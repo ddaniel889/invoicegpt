@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { ReactComponent as HorizontalDots } from "../../../assets/S3/horizontalDots.svg";
 import { ReactComponent as PencilEdit } from "../../../assets/pencilEdit.svg";
@@ -67,6 +67,8 @@ export default function TablesContainer({
   tablesSidebar,
   feedBackIsOpen,
   setFeedBackIsOpen,
+  tableDataMain,
+  tablesContainerRef,
 }) {
   const dropdownOptions = [
     { value: "", label: "Seleccione categoría" },
@@ -90,13 +92,13 @@ export default function TablesContainer({
   const [tags, setTags] = useState([]);
   const [tagsChanges, setTagsChanges] = useState(false);
 
+  const tableHeaderRef = useRef(null);
+  let tableDataMapArray = tableDataMain;
+  //  Object.values(tableDataMap);
+  // tableDataMapArray = tableDataMapArray.map(table => {
+  //   return (table?.filter(tab => (tab?.hasOwnProperty("main"))))[0]
+  // }).filter(table => table?.main === true);
 
-
-  let tableDataMapArray = Object.values(tableDataMap);
-  tableDataMapArray = tableDataMapArray.map(table => {
-    const data = (table?.filter(tab => (tab?.hasOwnProperty("main"))))[0]
-    return data
-  }).filter(table => table?.main === true);
 
 
 
@@ -152,8 +154,8 @@ export default function TablesContainer({
   console.log(`\n tableDataMapArray ${JSON.stringify(tableDataMapArray)}`);
 
   return tableDataMapArray.map((table, index) => (
-    <div key={index} className={styles.tableWrapper}>
-      <div className={styles.tableHeader}>
+    <div key={index} className={styles.tableWrapper} ref={tableHeaderRef} >
+      <div className={styles.tableHeader} >
         {editTable != index &&
           <div className={styles.fadeInUp} style={{ width: '100%' }}>
             <App table={table}
@@ -223,6 +225,7 @@ export default function TablesContainer({
         <HeaderThirdPart options={options} getTableWithFilter={getTableWithFilter} table={table}
           readOnly={showDeleteTableModal !== null}
           feedBackIsOpen={feedBackIsOpen}
+          scrollTargetRef={tableHeaderRef}
           {...typedTableProps} />
 
 

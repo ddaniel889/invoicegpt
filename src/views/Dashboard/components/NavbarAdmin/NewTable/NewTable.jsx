@@ -1,4 +1,4 @@
-import { useDispatch } from "react-redux";
+import { shallowEqual, useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import React, { useState, useRef, useEffect } from "react";
 import styles from "./NewTable.module.css";
@@ -17,10 +17,16 @@ import HeaderCard from "../../HeaderCard/HeaderCard";
 import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import NewTag from "../../NewTag/NewTag";
 import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
-import { createTable, getTableDataFiltered, getTables, getTablesWithCounts } from "../../../../../actions/user";
+import { createTable, getTableDataFiltered, getTables, getTablesWithCounts, getTableDataMain } from "../../../../../actions/user";
 import { setShowModal } from "../../../../../slices/userSlices";
-
 const NewTable = () => {
+  const {  selectedWorkspaceId } = useSelector(
+     (state) => ({
+       selectedWorkspaceId: state.workspace.selectedWorkspaceId,
+     }),
+     shallowEqual
+   );
+   console.log(selectedWorkspaceId,'selectedWorkspaceId')
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch();
   const colorInputRef = useRef(null);
@@ -31,7 +37,7 @@ const NewTable = () => {
     name: "",
     type: {key: "blank", value: t("newTable")},
     columns: "",
-    AccessPermitType: "private",
+    AccessPermitType: "public",
   });
 
   const iconMap = {
@@ -140,6 +146,7 @@ const NewTable = () => {
       }
     }
     await dispatch(getTablesWithCounts())
+    await dispatch(getTableDataMain())
     close();
   };
 

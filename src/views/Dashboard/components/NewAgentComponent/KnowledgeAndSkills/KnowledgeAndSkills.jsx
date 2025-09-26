@@ -17,30 +17,91 @@ import { useVariableTablesSelector } from '../../../../../hooks/useVariableTable
 import AutomateDataComponent from "../../../screens/Automate/utils/automatesJson";
 import useTables from "../../../../../hooks/useTables";
 import ChatMenuCapacities from "../../../screens/ChatView/CapabilitiesMenu/CapabilitiesMenu";
-import { ReactComponent as AbcIcon } from "../../../screens/ChatView/assets/menu/capacities-ABC-icon.svg";
-import { ReactComponent as TableSuggestionsIcon } from "../../../screens/ChatView/assets/menu/capacities-table-suggestions-icon.svg";
-import { ReactComponent as DocumentIcon } from "../../../screens/ChatView/assets/menu/capacities-document-icon.svg";
-import { ReactComponent as BillableDocumentIcon } from "../../../screens/ChatView/assets/menu/capacities-billable-document-icon.svg";
-import { ReactComponent as PresentationIcon } from "../../../screens/ChatView/assets/menu/capacities-presentation-icon.svg";
-import { ReactComponent as FormIcon } from "../../../screens/ChatView/assets/menu/capacities-form-icon.svg";
-import { ReactComponent as MindmapIcon } from "../../../screens/ChatView/assets/menu/capacities-mindmap-icon.svg";
-import { ReactComponent as GraphIcon } from "../../../screens/ChatView/assets/menu/capacities-graph-icon.svg";
-import { ReactComponent as ScenarioSimulationIcon } from "../../../screens/ChatView/assets/menu/capacities-scenarioSimulation-icon.svg";
-import { ReactComponent as ImageIcon } from "../../../screens/ChatView/assets/menu/capacities-image-icon.svg";
-import { ReactComponent as VideoIcon } from "../../../screens/ChatView/assets/menu/capacities-video-icon.svg";
-import { ReactComponent as LipsyncIcon } from "../../../screens/ChatView/assets/menu/capacities-lipsync-icon.svg";
-import { ReactComponent as TextToSpeechIcon } from "../../../screens/ChatView/assets/menu/capacities-text-to-speech-icon.svg";
-import { ReactComponent as SpeechToTextIcon } from "../../../screens/ChatView/assets/menu/capacities-speech-to-text-icon.svg";
-import { ReactComponent as TranslationIcon } from "../../../screens/ChatView/assets/menu/capacities-translation-icon.svg";
-import { ReactComponent as ContactIcon } from "../../../screens/ChatView/assets/menu/capacities-contact-icon.svg";
-import { ReactComponent as SentimentAnalysisIcon } from "../../../screens/ChatView/assets/menu/capacities-sentiment-analysis-icon.svg";
-import { ReactComponent as AutomateIcon } from "../../../screens/ChatView/assets/menu/capacities-automate-icon.svg";
-import { ReactComponent as AssetIcon } from "../../../screens/ChatView/assets/menu/capacities-asset-icon.svg";
-import { ReactComponent as AppIcon } from "../../../screens/ChatView/assets/menu/capacities-app-icon.svg";
-import { ReactComponent as CodeIcon } from "../../../screens/ChatView/assets/menu/capacities-code-icon.svg";
-import { ReactComponent as AvatarIcon } from "../../../screens/ChatView/assets/menu/capacities-avatar-icon.svg";
-import { ReactComponent as MusicIcon } from "../../../screens/ChatView/assets/menu/capacities-music-icon.svg";
-import { ReactComponent as LogoIcon } from "../../../screens/ChatView/assets/menu/capacities-logo-icon.svg";
+// import { ReactComponent as AbcIcon } from "../../../screens/ChatView/assets/menu/capacities-ABC-icon.svg";
+// import { ReactComponent as TableSuggestionsIcon } from "../../../screens/ChatView/assets/menu/capacities-table-suggestions-icon.svg";
+// import { ReactComponent as BillableDocumentIcon } from "../../../screens/ChatView/assets/menu/capacities-billable-document-icon.svg";
+// import { ReactComponent as PresentationIcon } from "../../../screens/ChatView/assets/menu/capacities-presentation-icon.svg";
+// import { ReactComponent as FormIcon } from "../../../screens/ChatView/assets/menu/capacities-form-icon.svg";
+// import { ReactComponent as MindmapIcon } from "../../../screens/ChatView/assets/menu/capacities-mindmap-icon.svg";
+// import { ReactComponent as GraphIcon } from "../../../screens/ChatView/assets/menu/capacities-graph-icon.svg";
+// import { ReactComponent as ScenarioSimulationIcon } from "../../../screens/ChatView/assets/menu/capacities-scenarioSimulation-icon.svg";
+// import { ReactComponent as ImageIcon } from "../../../screens/ChatView/assets/menu/capacities-image-icon.svg";
+// import { ReactComponent as VideoIcon } from "../../../screens/ChatView/assets/menu/capacities-video-icon.svg";
+// import { ReactComponent as LipsyncIcon } from "../../../screens/ChatView/assets/menu/capacities-lipsync-icon.svg";
+// import { ReactComponent as TextToSpeechIcon } from "../../../screens/ChatView/assets/menu/capacities-text-to-speech-icon.svg";
+// import { ReactComponent as SpeechToTextIcon } from "../../../screens/ChatView/assets/menu/capacities-speech-to-text-icon.svg";
+// import { ReactComponent as TranslationIcon } from "../../../screens/ChatView/assets/menu/capacities-translation-icon.svg";
+// import { ReactComponent as ContactIcon } from "../../../screens/ChatView/assets/menu/capacities-contact-icon.svg";
+// import { ReactComponent as SentimentAnalysisIcon } from "../../../screens/ChatView/assets/menu/capacities-sentiment-analysis-icon.svg";
+// import { ReactComponent as AutomateIcon } from "../../../screens/ChatView/assets/menu/capacities-automate-icon.svg";
+// import { ReactComponent as AssetIcon } from "../../../screens/ChatView/assets/menu/capacities-asset-icon.svg";
+// import { ReactComponent as AppIcon } from "../../../screens/ChatView/assets/menu/capacities-app-icon.svg";
+// import { ReactComponent as CodeIcon } from "../../../screens/ChatView/assets/menu/capacities-code-icon.svg";
+// import { ReactComponent as AvatarIcon } from "../../../screens/ChatView/assets/menu/capacities-avatar-icon.svg";
+// import { ReactComponent as MusicIcon } from "../../../screens/ChatView/assets/menu/capacities-music-icon.svg";
+// import { ReactComponent as LogoIcon } from "../../../screens/ChatView/assets/menu/capacities-logo-icon.svg";
+
+
+
+import { ReactComponent as DocumentIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/documentIcon.svg";
+import { ReactComponent as AutohelpIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/autoHelpIcon.svg";
+import { ReactComponent as VerificationListIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/verificationListIcon.svg";
+import { ReactComponent as EmailResponsesIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/emailResponsesIcon.svg";
+import { ReactComponent as MultimediaCategoryIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/capabilitiesIcon.svg";
+import { ReactComponent as AudioCategoryIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/replicateAIIcon.svg";
+import { ReactComponent as OrganizeAndClassifyIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/organizeAndClassifyIcon.svg";
+import { ReactComponent as OcrWritingIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/ocrWritingIcon.svg";
+import { ReactComponent as SqlQueryIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/sqlQueryIcon.svg";
+import { ReactComponent as GenerateGraphIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/generateGraphIcon.svg";
+import { ReactComponent as MapIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/mapsIcon.svg";
+import { ReactComponent as PredictionsIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/predictionsIcon.svg";
+import { ReactComponent as TemporalManagementIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/temporalManagementIcon.svg";
+import { ReactComponent as CalendarManagementIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/calendarManagementIcon.svg";
+import { ReactComponent as CodeGeneratorIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/codeGeneratorIcon.svg";
+import { ReactComponent as DocumentProcessorIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/documentProcessorIcon.svg";
+import { ReactComponent as GenerateAppIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/generateAppIcon.svg";
+import { ReactComponent as TaskManagerIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/taskManagerIcon.svg";
+import { ReactComponent as GanttChartIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/ganttChartIcon.svg";
+import { ReactComponent as PatternDetectionIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/patternDetectionIcon.svg";
+import { ReactComponent as IdentificationAndRecognitionIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/identificationAndRecognitionIcon.svg";
+import { ReactComponent as TrendAnalysisIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/trendAnalysisIcon.svg";
+import { ReactComponent as ReportIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/reportIcon.svg";
+import { ReactComponent as FormBuilderIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/formBuilderIcon.svg";
+import { ReactComponent as ContentAggregatorIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/contentAggregatorIcon.svg";
+import { ReactComponent as SocialAnalysisIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/socialAnalysisIcon.svg";
+import { ReactComponent as MockupsGeneratorIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/mockupsGeneratorIcon.svg";
+import { ReactComponent as LipsyncIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/lipsyncIcon.svg";
+import { ReactComponent as LogoDesignerIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/logoDesignerIcon.svg";
+import { ReactComponent as StoryboardIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/storyboardIcon.svg";
+import { ReactComponent as MindmapIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/mindmapIcon.svg";
+import { ReactComponent as TextToSpeechIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/textToSpeechIcon.svg";
+import { ReactComponent as MusicComposerIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/musicComposerIcon.svg";
+import { ReactComponent as SpeechToTextIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/speechToTextIcon.svg";
+import { ReactComponent as IconsIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/iconsIcon.svg";
+import { ReactComponent as PresentationsCreatorIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/presentationsCreatorIcon.svg";
+import { ReactComponent as ImagesGeneratorIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/imagesGeneratorIcon.svg";
+import { ReactComponent as PodcastsProducerIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/podcastsProducerIcon.svg";
+import { ReactComponent as Avatar3DIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/avatar3DIcon.svg";
+import { ReactComponent as VideoEditorIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/videoEditorIcon.svg";
+import { ReactComponent as Animation2D3DIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/animation2D3DIcon.svg";
+import { ReactComponent as SubtitlesIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/subtitlesIcon.svg";
+import { ReactComponent as MultiLanguageTranslatorIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/multiLanguageTranslatorIcon.svg";
+import { ReactComponent as generateFacturableDocumentIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/generateFacturableDocumentIcon.svg";
+import { ReactComponent as generateAssetIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/generateAssetIcon.svg";
+import { ReactComponent as generateContactIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/generateContactIcon.svg";
+import { ReactComponent as generateTableSuggestionsIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/generateTableSuggestionsIcon.svg";
+import { ReactComponent as generateAutomationIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/generateAutomationIcon.svg";
+import { ReactComponent as YourPromptsIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/yourPromptsIcon.svg";
+import { ReactComponent as SmartSummarizerIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/smartSummarizerIcon.svg";
+import { ReactComponent as ScenarioSimulationIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/scenarioSimulationIcon.svg";
+import { ReactComponent as ManualGuideIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/manualGuideIcon.svg";
+import { ReactComponent as AnomalyDetectionIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/anomalyDetectionIcon.svg";
+import { ReactComponent as ComparisonToolIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/comparisonToolIcon.svg";
+import { ReactComponent as SentimentAnalysisIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/sentimentAnalysisIcon.svg";
+import { ReactComponent as KpiGeneratorIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/kpiGeneratorIcon.svg";
+import { ReactComponent as InfographicGeneratorIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/infographicGeneratorIcon.svg";
+import { ReactComponent as defaultIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/defaultsIcon.svg";
+import { ReactComponent as promptsIcon } from "../../../screens/ChatView/CapabilitiesMenu/assets/promptsIcon.svg";
 
 const initialSwitchStates = {
   documents: false,
@@ -78,32 +139,68 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
   const [showToolsDropdown, setShowToolsDropdown] = useState(false);
   // Mapeo de iconos para renderizar correctamente
   const iconMap = {
-    'ocrWriting': AbcIcon,
-    'tableSuggestions': TableSuggestionsIcon,
-    'document': DocumentIcon,
-    'billableDocument': BillableDocumentIcon,
-    'presentation': PresentationIcon,
-    'form': FormIcon,
-    'mindmap': MindmapIcon,
-    'graph': GraphIcon,
-    'scenarioSimulation': ScenarioSimulationIcon,
-    'predictions': ScenarioSimulationIcon,
-    'image': ImageIcon,
-    'video': VideoIcon,
-    'lipsync': LipsyncIcon,
-    'textToSpeech': TextToSpeechIcon,
-    'speechToText': SpeechToTextIcon,
-    'translation': TranslationIcon,
-    'sentimentAnalysis': SentimentAnalysisIcon,
-    'contact': ContactIcon,
-    'automation': AutomateIcon,
-    'asset': AssetIcon,
-    'app': AppIcon,
-    'code': CodeIcon,
-    'avatar3d': AvatarIcon,
-    'music': MusicIcon,
-    'logo': LogoIcon,
-    'map': LogoIcon,
+    // Prompts
+    "yourPrompts": YourPromptsIcon,
+    "intelligentSummarizer": SmartSummarizerIcon,
+    "scenarioSimulation": ScenarioSimulationIcon,
+    "manualGuide": ManualGuideIcon,
+    "anomalyDetection": AnomalyDetectionIcon,
+    "comparisonTool": ComparisonToolIcon,
+    "sentimentAnalysis": SentimentAnalysisIcon,
+    "kpiGenerator": KpiGeneratorIcon,
+    "infographicGenerator": InfographicGeneratorIcon,
+    
+    // Capacidades
+    "organizeAndClassify": OrganizeAndClassifyIcon,
+    "ocrWriting": OcrWritingIcon,
+    "sqlQuery": SqlQueryIcon,
+    "generateGraph": GenerateGraphIcon,
+    "map": MapIcon,
+    "predictions": PredictionsIcon,
+    "temporalManagement": TemporalManagementIcon,
+    "calendarManagement": CalendarManagementIcon,
+    "codeGenerator": CodeGeneratorIcon,
+    "document": DocumentIcon,
+    "documentProcessor": DocumentProcessorIcon,
+    "generateApp": GenerateAppIcon,
+    "autohelp": AutohelpIcon,
+    "verificationList": VerificationListIcon,
+    "emailResponses": EmailResponsesIcon,
+    "taskManager": TaskManagerIcon,
+    "ganttChart": GanttChartIcon,
+    "patternDetection": PatternDetectionIcon,
+    "identificationAndRecognition": IdentificationAndRecognitionIcon,
+    "trendAnalysis": TrendAnalysisIcon,
+    "report": ReportIcon,
+    "formBuilder": FormBuilderIcon,
+    "contentAggregator": ContentAggregatorIcon,
+    "socialAnalysis": SocialAnalysisIcon,
+    
+    // Replicate-AI
+    "mockupsGenerator": MockupsGeneratorIcon,
+    "lipsync": LipsyncIcon,
+    "logoDesigner": LogoDesignerIcon,
+    "storyboard": StoryboardIcon,
+    "mindmap": MindmapIcon,
+    "textToSpeech": TextToSpeechIcon,
+    "musicComposer": MusicComposerIcon,
+    "speechToText": SpeechToTextIcon,
+    "icons": IconsIcon,
+    "presentationsCreator": PresentationsCreatorIcon,
+    "imagesGenerator": ImagesGeneratorIcon,
+    "podcastsProducer": PodcastsProducerIcon,
+    "avatar3D": Avatar3DIcon,
+    "videoEditor": VideoEditorIcon,
+    "animation2D3D": Animation2D3DIcon,
+    "subtitles": SubtitlesIcon,
+    "multiLanguageTranslator": MultiLanguageTranslatorIcon,
+    
+    // Predeterminados
+    "generateFacturableDocument": generateFacturableDocumentIcon,
+    "generateAsset": generateAssetIcon,
+    "generateContact": generateContactIcon,
+    "generateTableSuggestions": generateTableSuggestionsIcon,
+    "generateAutomation": generateAutomationIcon,
   };
 
   // Función para manejar el clic en los capacityItems
@@ -550,6 +647,7 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
                searchIncluded={false}
                searchValue={searchTermCapabilities}
                onCapacityItemClick={handleCapacityItemClick}
+               allItemsActive={true}
              />
             </div>
           )}

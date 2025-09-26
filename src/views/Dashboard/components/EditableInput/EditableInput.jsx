@@ -29,6 +29,10 @@ const EditableInput = ({
   showEditButton,
   onClick,
   inputVisible,
+  sameLine,
+  customInput,
+  customPlaceholder,
+  customInfo,
 }) => {
   const { t } = useTranslation("accountSetting");
   const [sectionSelected, setSectionSelected] = useState(0);
@@ -87,10 +91,10 @@ const EditableInput = ({
     <div className={styles.editableInputContainer} style={{
       flexDirection:oneRow ? '':'column'
     }}>
-      <div className={`${styles.editableInputHeader} ${newFormat && styles.editableInputHeaderNewFormat}`} >
+      <div className={`${styles.editableInputHeader} ${newFormat && styles.editableInputHeaderNewFormat} ${sameLine && styles.editableInputHeaderSameLine}`} >
         <p>
           {!labelOptions && <span className={labelClassName}>{label}</span>}{" "}
-          {info && <span className={styles.info}>{info}</span>}
+          {info && <span className={styles.info} style={customInfo}>{info}</span>}
         </p>
         {!oneRow && !inputVisible && (
           <div
@@ -132,7 +136,7 @@ const EditableInput = ({
             className={`${styles.textarea} ${textareaInputClassname}`} 
           />
         ) : (
-          <div style={{ display: "flex", gap: "20px" , width: inputVisible && editable ? "100%" : "auto" }}>
+          <div className={` ${customPlaceholder == "black" && styles.customPlaceholderBlack}`} style={{ display: "flex", gap: "20px" , width: inputVisible && editable ? "100%" : "auto" }}>
             {" "}
             <input
               ref={inputRef}
@@ -149,6 +153,7 @@ const EditableInput = ({
               }}
               readOnly={readOnly !== undefined ? readOnly : !editable}
               className={`${styles.inputTypeClient} ${textareaInputClassname}`}
+              style={customInput}
             />
             {typeclient && (
               <div

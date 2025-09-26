@@ -57,6 +57,7 @@ import ModalStatesDoc from "../modalStatesDoc/ModalStatesDoc.jsx";
 import { formatAgoDate } from "../../../../utils/agoDateUtil";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
+import { setShowModal } from "../../../../slices/userSlices.js";
 
 
 import {
@@ -103,12 +104,21 @@ const NewBIll = ({ setShowNewBill,
   setShowSelectAgentInTable,
   setTalkToAIAssetInfoInTable,
   setShowDeleteBillInTable,
+  setShowLocationModalInTable,
+  setShowCreateParameterFromPopup,
+  setCurrentParameter,
+  reloadVariable,
+  setReloadVariable,
+  setShowDeleteTableModalParameterPopup
+
 }) => {
   const dispatch = useDispatch();
   const { t } = useTranslation("navbarAdmin");
   const { contact,contactTableId } = useSelector((state) => state.contacts); 
   const { tableView, tableDataMap } = useSelector(state => state.user)
   const { currentCode } = useSelector(state => state.variables)
+  const { globalInfoBill, isLoadingLocationNewBill, existCreateFolderNewBill } = useSelector((state) => state.docs);
+
   const navigate = useNavigate();
   const { user, fatherNewBill, fatherIdNewBill } = useSelector((state) => state.user);
   const [hasNote, setHasNote] = useState(false);
@@ -369,6 +379,7 @@ const NewBIll = ({ setShowNewBill,
           setStateDoc(response.payload.doc);
           setUpdatingDoc(true);
           const { parameters, ...rest } = response.payload.doc
+
           setInfoBill((prev) => ({
             ...prev,
             ...rest
@@ -379,11 +390,30 @@ const NewBIll = ({ setShowNewBill,
     }
   }, [docsId, dispatch, id]);
 
+
+  
+  
+
   useEffect(() => {
     if (currentDocument) {
-      setInfoBill(currentDocument);
+      const { parameters, ...rest } = currentDocument
+      setInfoBill((prev) => ({
+        ...prev,
+        ...rest
+      }));
     }
   }, [currentDocument])
+
+  useEffect(() => {
+    if (reloadVariable) {
+      const { parameters, ...rest } = tableDataMap[infoBill.tableId]?.find(tab => tab._id === infoBill._id)
+      setInfoBill((prev) => ({
+        ...prev,
+        ...rest
+      }))
+      setReloadVariable(false)
+    }
+  }, [reloadVariable])
 
   const handleAddNote = () => {
     setHasNote(true);
@@ -488,6 +518,8 @@ const NewBIll = ({ setShowNewBill,
     stateStripe: t("Paid"),
     location: user?.id,
     contactId: id,
+    corporativeLogos: [],
+    signatureImages: [],
   });
 
 
@@ -1062,10 +1094,11 @@ const NewBIll = ({ setShowNewBill,
     }));
   };
 
-  const handleOpenAsset = (asset) => {
+  const handleOpenAsset = (asset, type) => {
     navigate(`/admin/assets/${asset.id}`)
-    dispatch(setFatherNewAsset("docs"));
-    dispatch(setIdFatherNewAsset({ id: infoBill._id, tableId: infoBill.tableId }));
+
+    dispatch(setFatherNewAsset(type || "docs"));
+    dispatch(setIdFatherNewAsset({ id: infoBill._id, tableId: infoBill.tableId, type: type}));
   }
 
   useEffect(() => {
@@ -1415,6 +1448,25 @@ const NewBIll = ({ setShowNewBill,
    setInfoBillInTable &&  setInfoBillInTable(infoBill);
   }, [infoBill])
 
+  useEffect(() => {
+    console.log("globalInfoBill", globalInfoBill);
+    if(globalInfoBill){
+      setInfoBill(globalInfoBill);
+    }
+  }, [globalInfoBill])
+
+  useEffect(() => {
+    if(isLoadingLocationNewBill){
+      setIsLoading(isLoadingLocationNewBill);
+    }
+  }, [isLoadingLocationNewBill])
+  useEffect(() => {
+    if(existCreateFolderNewBill){
+      setExistCreateFolder(existCreateFolderNewBill);
+    }
+  }, [existCreateFolderNewBill])
+
+
   return (
     <div style={customStyleOverlay}>
       <div
@@ -1504,6 +1556,9 @@ const NewBIll = ({ setShowNewBill,
                 setShowSendEmailModalInTable={setShowSendEmailModalInTable}
                 setShowSelectAgentInTable={setShowSelectAgentInTable}
                 setTalkToAIAssetInfoInTable={setTalkToAIAssetInfoInTable}
+                setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
+                setCurrentParameter={setCurrentParameter}
+                setShowDeleteTableModalParameterPopup={setShowDeleteTableModalParameterPopup}
               />
             </div>
             <div className={styles.containerNewContactForm} style={customStyleColumnRightContactInfo}>
@@ -1521,10 +1576,12 @@ const NewBIll = ({ setShowNewBill,
                       <EditableInput
                         disabled={(infoBill?.finalState === "cancelDocument" || infoBill?.finalState === "approveDocument") && true}
                         nameInput={"documentTitle"}
+                        inputVisible={true}
                         placeholder={infoBill?.documentTitle || t("documentTitle")}
                         isEditing={inputsEditing.documentTitle}
                         value={infoBill?.documentTitle}
                         canEdit={canCreateTables}
+                        sameLine={true}
                         onSave={(e) => {
                           setInfoBill({
                             ...infoBill,
@@ -1586,7 +1643,7 @@ const NewBIll = ({ setShowNewBill,
                           }
                           placeholder={"/" + t('accountName')}
                           icon={<SearchSVG />}
-                          action={() => setShowLocationModal(true)}
+                          action={() => dispatch(setShowModal('locationNewBill'))}
                           graySelectLocationBtn={true}
 
                         />
@@ -1615,7 +1672,7 @@ const NewBIll = ({ setShowNewBill,
                       </div>
                     </div>
 
-                    <div className={styles.rowContainer}>
+                    <div className={`${styles.rowContainer} ${typeContainer === "popup" && styles.rowContainerPopup}`}>
                       <div className={styles.stateContainer}>
                         <p>{t("issueDate2")}</p>
                         <CalendarContextProvider>
@@ -1678,8 +1735,8 @@ const NewBIll = ({ setShowNewBill,
                     </div>
 
 
-                    <div className={styles.rowContainer}>
-                      <div className={styles.logoSelectorContainer}>
+                    <div className={`${styles.rowContainer} ${typeContainer === "popup" && styles.rowContainerPopup}`}>
+                      <div className={`${styles.logoSelectorContainer} ${typeContainer === "popup" && styles.logoSelectorContainerPopup}`}>
                         <LogoSelector
                           disabled={(infoBill?.finalState === "cancelDocument" || infoBill?.finalState === "approveDocument") && true}
                           text={t("logo")}
@@ -1764,7 +1821,31 @@ const NewBIll = ({ setShowNewBill,
                 <div className={styles.sectionContact} ref={clientRef}>
                   <h5 id="client">{t("client")}</h5>
                   <div className={styles.infoLabelIdentification}>
-                    <div className={styles.ClientRow1}>
+                     {typeContainer === "popup" && infoBill?.contacts?.length > 0 && infoBill?.contacts?.map((contact) => {
+
+                      let currentClientInfoBill = contact?.infoBill?.find((item) => item.default);
+                      if(!currentClientInfoBill) currentClientInfoBill = contact?.infoBill[0];
+                      return (
+                        <div className={`${styles.clientContent} ${typeContainer === "popup" && styles.clientContentPopup}`}>
+                          <div className={styles.clientContentleftSide}>
+                            <img src={contact?.image || emptyImage} alt="contact" />
+                            <div className={styles.contactInfo}>
+                              <p>{contact?.name || t('name')}</p>
+                              <div className={styles.contactInfoDetails}>
+                                <span>{contact?.companyEmail || t("email")}{", "}</span>
+                                <span>{currentClientInfoBill?.address || t("address")}{", "}</span>
+                                <span>{currentClientInfoBill?.zipCode || t("zipCodeOrPostCode")}{", "}</span>
+                                <span>{currentClientInfoBill?.country || t("countryOfResidence")}</span>
+                              </div>
+                            </div>
+                          </div>
+                          <div className={styles.clientContentrightSide}>
+                            <ButtonCircle onClick={() => !disabled ? handleDeleteClient(contact._id) : undefined} />
+                          </div>
+                        </div>
+                      )
+                    })}
+                    <div className={`${	styles.ClientRow1} ${typeContainer === "popup" && styles.ClientRow1Popup}`}>
                       <p>{t("client")}</p>
                       <div className={styles.ClientRow1Buttons}>
                         <Button disabledOption={disabled} action={() => !disabled ? setClientShow("search") : undefined} type="white" headerStyle={{ fontSize: "14px" }}> <Lupa /> {t("search")}</Button>
@@ -1791,8 +1872,15 @@ const NewBIll = ({ setShowNewBill,
                               ref={contactsRef}
                               handleContactClick={handleClientPopupClick}
                               type="contact"
+                              slice={3}
                               father={"clientNewBill"}
-                              setNewContact={setShowNewContact}
+                              setNewContact={(e) => {
+                                if(typeContainer === "popup") {
+                                  dispatch(setShowModal('newContact'));
+                                } else {
+                                  setShowNewContact(e);
+                                }
+                              }}
                               inputValue={inputValue}
                               customStyle={{
                                 bottom: "inherit",
@@ -1806,8 +1894,10 @@ const NewBIll = ({ setShowNewBill,
                         </div>
                       </>
                     )}
-                    {infoBill?.contacts?.length > 0 && infoBill?.contacts?.map((contact) => {
-                      const currentClientInfoBill = contact?.infoBill?.find((item) => item.default);
+                    {typeContainer !== "popup" && infoBill?.contacts?.length > 0 && infoBill?.contacts?.map((contact) => {
+
+                      let currentClientInfoBill = contact?.infoBill?.find((item) => item.default);
+                      if(!currentClientInfoBill) currentClientInfoBill = contact?.infoBill[0];
                       return (
                         <div className={styles.clientContent}>
                           <div className={styles.clientContentleftSide}>
@@ -1857,7 +1947,7 @@ const NewBIll = ({ setShowNewBill,
                             }));
                           }}
                           placeholder={t("defaultLanguage")}
-                          customdropdownContainerStyles={{ maxWidth: "200px" }}
+                          customdropdownContainerStyles={{ maxWidth: typeContainer === "popup" ? "150px" : "200px" }}
                           generalStyleFilterSort={{
                             maxWidth: "200px", minWidth: "50px", width: "fit-content",
                             backgroundColor: "transparent", color: "#264F88", fontSize: "14px"
@@ -1907,10 +1997,24 @@ const NewBIll = ({ setShowNewBill,
                   </div>
                 </div>
 
-                <div className={styles.invoicesLinesContainer} ref={invoicesLinesRef}>
+                <div className={`${styles.invoicesLinesContainer} ${typeContainer === "popup" && styles.invoicesLinesContainerPopup}`} ref={invoicesLinesRef}>
                   <div className={styles.invoicesLinesHeader}>
 
                     <h5 id="invoicesLines">{t("invoicesLines")}</h5>
+                  {typeContainer === "popup" && <div className={styles.invoiceRow1Search}>
+                        <SearchIconWithIcon
+                          disabled={disabled}
+                          ref={searchInputRefInvoice}
+                          searchTerm={inputValue2}
+                          setSearchTerm={setInputValue2}
+                          placeholder={t("searchAssetsInDocument")}
+                          father="InvoiceNewBill"
+                        >
+                          <div className={styles.slash} onClick={() => { setInputValue2(""); searchInputRefInvoice.current.focus(); }}>
+                            /
+                          </div>
+                        </SearchIconWithIcon>
+                      </div>}
                     <div className={styles.invoicesLinesButtons}>
                       <Button disabledOption={disabled} type="white"
                         headerStyle={{ fontSize: "14px", borderRadius: "999px" }} action={!disabled ? () => {
@@ -1924,7 +2028,7 @@ const NewBIll = ({ setShowNewBill,
 
                   </div>
                   <div className={styles.infoLabelIdentification}>
-                    <div className={styles.invoiceRow1}>
+                   {typeContainer !== "popup" && <div className={styles.invoiceRow1}>
                       <div className={styles.invoiceRow1Search}>
                         <SearchIconWithIcon
                           disabled={disabled}
@@ -1940,7 +2044,7 @@ const NewBIll = ({ setShowNewBill,
                         </SearchIconWithIcon>
                       </div>
                       <p> X {t("results")}</p>
-                    </div>
+                    </div>}
 
                   </div>
 
@@ -1969,6 +2073,7 @@ const NewBIll = ({ setShowNewBill,
                                   handleOpenAsset={handleOpenAsset}
                                   handleAddAssetWithTitle={handleAddAssetWithTitle}
                                   saveDocumentUnclosed={saveDocumentUnclosed}
+                                  typeContainer={typeContainer}
 
                                 />
                               ))}
@@ -1981,7 +2086,7 @@ const NewBIll = ({ setShowNewBill,
                 <div className={styles.sectionContact} ref={detailsFinancialRef}>
                   <h5 id="detailsFinancial">{t("detailsFinancial")}</h5>
                   <div className={styles.infoLabelIdentification}>
-                    <div className={styles.detailsFinancialContainer}>
+                    <div className={`${styles.detailsFinancialContainer} ${typeContainer === "popup" && styles.detailsFinancialContainerPopup}`}>
                       <div className={styles.detailsContainer}>
                         <div className={styles.textAndImport}>
                           <p>{t("taxBase")}</p>
@@ -2082,6 +2187,8 @@ const NewBIll = ({ setShowNewBill,
                                   isEditing={inputsEditing.discountGlobal}
                                   value={t(infoBill.discountGlobal)}
                                   showEditButton={true}
+                                  inputVisible={true}
+                                  sameLine={true}
                                   customInput={{ fontSize: "14px", color: "#71717a" }}
                                   customSpan={{ fontSize: "14px", color: "#222222" }}
                                   customLabelEditableInput={{ gap: "0" }}
@@ -2130,6 +2237,8 @@ const NewBIll = ({ setShowNewBill,
                                   isEditing={inputsEditing.equivalenceSurcharge}
                                   value={t(infoBill.equivalenceSurcharge)}
                                   showEditButton={true}
+                                  inputVisible={true}
+                                  sameLine={true}
                                   customInput={{ fontSize: "14px", color: "#71717a" }}
                                   customSpan={{ fontSize: "14px", color: "#222222" }}
                                   customLabelEditableInput={{ gap: "0" }}
@@ -2178,6 +2287,8 @@ const NewBIll = ({ setShowNewBill,
                                   isEditing={inputsEditing.retention}
                                   value={t(infoBill.retention)}
                                   showEditButton={true}
+                                  inputVisible={true}
+                                  sameLine={true}
                                   customInput={{ fontSize: "14px", color: "#71717a" }}
                                   customSpan={{ fontSize: "14px", color: "#222222" }}
                                   customLabelEditableInput={{ gap: "0" }}
@@ -2232,6 +2343,8 @@ const NewBIll = ({ setShowNewBill,
                                       value={t(expense.expensesCovered)}
                                       value2={t(expense.import)}
                                       showEditButton={true}
+                                      inputVisible={true}
+                                      sameLine={true}
                                       customInput={{ fontSize: "14px", color: "#71717a" }}
                                       customSpan={{ fontSize: "14px", color: "#222222" }}
                                       customInputTextareaContainer={{ width: "100%" }}

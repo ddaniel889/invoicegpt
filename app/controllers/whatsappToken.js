@@ -4,25 +4,115 @@ const { catchedAsync } = require("../utils/err");
 const { connectDB } = require("./utils"); 
 const path = require("path");
 const fs = require("fs").promises;
+const { exec } = require("child_process");
+const { promisify } = require("util");
+const execAsync = promisify(exec);
 
+// Función para limpiar sesiones bloqueadas
+const cleanupBlockedSessions = async (sessionFolderName) => {
+  try {
+    const sessionPath = path.resolve(__dirname, `../whatsapp_sessions/session-${sessionFolderName}`);
+    
+    // Verificar si la carpeta existe
+    try {
+      await fs.access(sessionPath);
+    } catch (err) {
+      if (err.code === 'ENOENT') {
+        console.log(`Sesión ${sessionFolderName} no existe, no hay nada que limpiar`);
+        return;
+      }
+      throw err;
+    }
+
+    console.log(`Limpiando sesión bloqueada: ${sessionFolderName}`);
+    
+    // En Windows, intentar desbloquear archivos
+    if (process.platform === 'win32') {
+      try {
+        // Intentar desbloquear archivos con handle.exe si está disponible
+        await execAsync(`handle.exe -p chrome.exe -a ${sessionPath} 2>nul || echo "handle.exe no disponible"`);
+      } catch (err) {
+        console.log('handle.exe no disponible o error:', err.message);
+      }
+    }
+
+    // Intentar eliminar la carpeta de sesión
+    try {
+      await fs.rm(sessionPath, { recursive: true, force: true });
+      console.log(`Sesión ${sessionFolderName} eliminada exitosamente`);
+    } catch (rmErr) {
+      if (rmErr.code === 'EBUSY') {
+        console.log(`Sesión ${sessionFolderName} está bloqueada, intentando forzar eliminación...`);
+        
+        // En Windows, intentar eliminar con rmdir /s /q
+        if (process.platform === 'win32') {
+          try {
+            await execAsync(`rmdir /s /q "${sessionPath}"`);
+            console.log(`Sesión ${sessionFolderName} eliminada con rmdir`);
+          } catch (winErr) {
+            console.error(`No se pudo eliminar sesión ${sessionFolderName} con rmdir:`, winErr.message);
+            throw new Error(`No se pudo eliminar la sesión bloqueada: ${sessionFolderName}`);
+          }
+        } else {
+          throw rmErr;
+        }
+      } else {
+        throw rmErr;
+      }
+    }
+  } catch (error) {
+    console.error(`Error limpiando sesión ${sessionFolderName}:`, error);
+    throw error;
+  }
+};
+
+// Función para matar procesos de Chrome/Puppeteer
+const killChromeProcesses = async () => {
+  try {
+    if (process.platform === 'win32') {
+      // En Windows, matar procesos de Chrome
+      await execAsync('taskkill /f /im chrome.exe 2>nul || echo "No hay procesos de Chrome"');
+      await execAsync('taskkill /f /im chrome.exe --type WINDOW 2>nul || echo "No hay ventanas de Chrome"');
+    } else {
+      // En Linux/Mac
+      await execAsync('pkill -f chrome || echo "No hay procesos de Chrome"');
+    }
+    console.log('Procesos de Chrome terminados');
+  } catch (error) {
+    console.log('Error terminando procesos de Chrome:', error.message);
+  }
+};
 
 const createWhatsappTokenController = async (req, res) => {
-  const { userId, deviceId } = req.body;
+  const { deviceId } = req.body;
   const user = req.user;
   const id = user._id.split("_").pop();
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+  console.log('si llega',deviceId)
 
-  if (!userId || !deviceId) {
+  // Timeout general para evitar que la función se cuelgue
+  const timeoutId = setTimeout(() => {
+    if (!res.headersSent) {
+      console.log(`Timeout general en createWhatsappTokenController para ${id}/${deviceId}`);
+      res.status(408).json({ 
+        error: "Timeout: La operación tardó demasiado tiempo",
+        status: "timeout"
+      });
+    }
+  }, 60000); // 30 segundos
+
+  if ( !deviceId) {
+    clearTimeout(timeoutId);
     return res
       .status(400)
       .json({ error: "Se requiere ID de usuario y ID de dispositivo." });
   }
 
-  const docId = `whatsapp_${userId}_${deviceId}`;
+  const docId = `whatsapp_${id}_${deviceId}`;
 
   try {
     const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
-
+console.log('ldjsf')
     let deviceDoc = null;
 
     try {
@@ -32,6 +122,8 @@ const createWhatsappTokenController = async (req, res) => {
         deviceDoc.status === "authenticated" ||
         deviceDoc.status === "ready"
       ) {
+        clearTimeout(timeoutId);
+        console.log('111')
         return res.status(200).json({
           message: "Dispositivo ya autenticado y listo",
           authenticated: true,
@@ -42,18 +134,22 @@ const createWhatsappTokenController = async (req, res) => {
         deviceDoc.qrExpiry &&
         deviceDoc.qrExpiry > Date.now()
       ) {
+        clearTimeout(timeoutId);
+        console.log('222')
         return res.json({
           qr: deviceDoc.qrCode,
           authenticated: false,
         });
       }
     } catch (err) {
+      console.log('333')
       if (err.statusCode === 404) {
         deviceDoc = {
           _id: docId,
           type: "WhatsApp",
           userId: id,
-          deviceId,
+          deviceId:id,
+          name: deviceId,
           status: "initializing", 
           registeredPhoneNumber: null,
           createdAt: new Date().toISOString(),
@@ -67,31 +163,99 @@ const createWhatsappTokenController = async (req, res) => {
       }
     }
 
-    const sessionFolderName = `${userId}_${deviceId}`.replace(
+    const sessionFolderName = `${id}_${deviceId}`.replace(
       /[^a-zA-Z0-9_-]/g,
       "_"
     ); 
-    const client = new Client({
-      authStrategy: new LocalAuth({
-        clientId: sessionFolderName,
-        dataPath: path.resolve(__dirname, "../whatsapp_sessions"), 
-      }),
-      puppeteer: {
-        args: ["--no-sandbox", "--disable-setuid-sandbox"],
-      },
+
+    // Limpiar sesiones bloqueadas antes de crear nueva
+    try {
+      console.log('Limpiando sesiones bloqueadas...');
+      await killChromeProcesses();
+      await cleanupBlockedSessions(sessionFolderName);
+      console.log('Limpieza completada');
+    } catch (cleanupError) {
+      console.warn('Error durante la limpieza, continuando:', cleanupError.message);
+    }
+
+    // Retry automático en caso de error EBUSY
+    let client = null;
+    let retryCount = 0;
+    const maxRetries = 3;
+
+    while (retryCount < maxRetries) {
+      try {
+        client = new Client({
+          authStrategy: new LocalAuth({
+            clientId: sessionFolderName,
+            dataPath: path.resolve(__dirname, "../whatsapp_sessions"), 
+          }),
+          puppeteer: {
+            args: [
+              "--no-sandbox",
+              "--disable-setuid-sandbox",
+              "--disable-dev-shm-usage", // importante en contenedores
+              "--disable-gpu",
+              "--single-process" // útil en entornos con poca RAM
+            ],
+          },
+          webVersionCache: {
+            type: 'remote',
+            remotePath: 'https://raw.githubusercontent.com/wppconnect-team/wa-version/main/html/2.2412.54.html',
+          }
+        });
+        break; // Si se crea exitosamente, salir del loop
+      } catch (clientError) {
+        retryCount++;
+        console.error(`Error creando cliente (intento ${retryCount}/${maxRetries}):`, clientError.message);
+        
+        if (clientError.message && clientError.message.includes('EBUSY') && retryCount < maxRetries) {
+          console.log(`Reintentando en 2 segundos... (${retryCount}/${maxRetries})`);
+          await new Promise(resolve => setTimeout(resolve, 2000));
+          
+          // Limpiar nuevamente antes del retry
+          try {
+            await killChromeProcesses();
+            await cleanupBlockedSessions(sessionFolderName);
+          } catch (cleanupErr) {
+            console.warn('Error en limpieza de retry:', cleanupErr.message);
+          }
+        } else {
+          throw clientError; // Re-lanzar el error si no es EBUSY o se agotaron los reintentos
+        }
+      }
+    }
+
+    if (!client) {
+      throw new Error('No se pudo crear el cliente después de múltiples intentos');
+    }
+
+    // Promesa para esperar el evento QR
+    let qrPromise = null;
+    let qrResolve = null;
+    qrPromise = new Promise((resolve) => {
+      qrResolve = resolve;
     });
 
-
+    client.on("auth_failure", (msg) => {
+      console.error("FALLO DE AUTENTICACIÓN:", msg);
+    });
+    
+    client.on("loading_screen", (percent, message) => {
+      console.log(`Cargando WhatsApp Web... ${percent}%: ${message}`);
+    });
 
     client.on("qr", async (qr) => {
       try {
+        console.log('Evento QR recibido, generando DataURL...');
         const qrDataUrl = await qrcode.toDataURL(qr);
-
+        console.log('QR DataURL generado exitosamente')
         
         let currentDoc;
         try {
           currentDoc = await dbAuth.get(docId);
         } catch (getErr) {
+          console.log('555')
           if (getErr.statusCode === 404) {
             console.warn(
               `Documento ${docId} no encontrado al actualizar QR. Usando datos base.`
@@ -100,8 +264,9 @@ const createWhatsappTokenController = async (req, res) => {
             currentDoc = {
               _id: docId,
               type: "WhatsApp",
-              userId,
+              userId:id,
               deviceId,
+              name: deviceId,
               createdAt: deviceDoc?.createdAt || new Date().toISOString(), 
             };
             
@@ -118,10 +283,17 @@ const createWhatsappTokenController = async (req, res) => {
 
         
         const updateResult = await dbAuth.insert(currentDoc);
-       
+        console.log('QR guardado en base de datos exitosamente');
         
-        deviceDoc = { ...currentDoc, _rev: updateResult.rev }; 
+        deviceDoc = { ...currentDoc, _rev: updateResult.rev };
+        
+        // Resolver la promesa del QR
+        if (qrResolve) {
+          qrResolve();
+          qrResolve = null;
+        } 
       } catch (error) {
+        console.log('666')
         if (error.statusCode === 409) {
           console.error(
             `CONFLICTO (409) al actualizar QR para ${docId}. Reintentar podría ser necesario. Error: ${error.message}`
@@ -137,6 +309,7 @@ const createWhatsappTokenController = async (req, res) => {
     });
 
     client.on("authenticated", async () => {
+      console.log('777')
       try {
         
         let currentDoc = await dbAuth.get(docId); 
@@ -153,6 +326,7 @@ const createWhatsappTokenController = async (req, res) => {
 
         deviceDoc = { ...currentDoc, _rev: updateResult.rev };
       } catch (error) {
+        console.log('888')
         if (error.statusCode === 404) {
           console.error(
             `Error CRÍTICO: Documento ${docId} no encontrado al intentar marcar como AUTHENTICATED.`
@@ -169,8 +343,26 @@ const createWhatsappTokenController = async (req, res) => {
         }
       }
     });
-
+    console.log('Iniciando cliente de WhatsApp...');
+    client.on("ready", () => console.log("Cliente listo"));
+    client.on("authenticated", () => {
+      console.log("Autenticado");
+      // Enviar notificación de autenticación exitosa al frontend
+      if (res && !res.headersSent) {
+        res.json({
+          message: "¡WhatsApp autenticado exitosamente! Tu dispositivo está listo para usar.",
+          authenticated: true,
+          success: true,
+          status: "authenticated"
+        });
+      }
+    });
+    client.on("qr", () => console.log("QR generado"));
+    client.on("disconnected", (reason) => console.log("Desconectado:", reason));
+    client.on("auth_failure", (msg) => console.log("Fallo de auth:", msg));
+    client.on("loading_screen", (percent, message) => console.log(`Cargando: ${percent}% - ${message}`));
     client.on("ready", async () => {
+      console.log('999')
       let currentPhoneNumber = null;
       try {
         
@@ -193,6 +385,7 @@ const createWhatsappTokenController = async (req, res) => {
         const updateResult = await dbAuth.insert(currentDoc);
         deviceDoc = { ...currentDoc, _rev: updateResult.rev };
       } catch (error) {
+        console.log('1000')
         if (error.statusCode === 404) {
           console.error(
             `Error CRÍTICO: Documento ${docId} no encontrado al intentar marcar como READY.`
@@ -211,7 +404,7 @@ const createWhatsappTokenController = async (req, res) => {
     });
 
     client.on("disconnected", async (reason) => {
-
+      console.log('1111')
       try {
         
         let currentDoc = await dbAuth.get(docId);
@@ -237,6 +430,7 @@ const createWhatsappTokenController = async (req, res) => {
 
         
       } catch (error) {
+        console.log('1212')
         if (error.statusCode === 404) {
           console.error(
             `Error: Documento ${docId} no encontrado al intentar marcar como DISCONNECTED.`
@@ -257,14 +451,17 @@ const createWhatsappTokenController = async (req, res) => {
 
 
     if (deviceDoc && deviceDoc.status === "initializing" && !deviceDoc._rev) {
+      console.log('1313')
       try {
         const insertResult = await dbAuth.insert(deviceDoc);
         deviceDoc._rev = insertResult.rev; 
       } catch (initialInsertErr) {
+        console.log('1414')
         console.error(
           `Error CRÍTICO al insertar documento inicial ${docId}:`,
           initialInsertErr
         );
+        clearTimeout(timeoutId);
         await client.destroy().catch(() => {}); 
         return res
           .status(500)
@@ -273,44 +470,85 @@ const createWhatsappTokenController = async (req, res) => {
     }
 
     
-    await client.initialize();
+    try {
+      console.log('inicializando cliente')
+      await client.initialize();
+      await console.log('cliente inicializado')
+    } catch (initError) {
+      console.error(`Error al inicializar cliente para ${docId}:`, initError);
+      clearTimeout(timeoutId);
+      await client.destroy().catch(() => {});
+      return res.status(500).json({ 
+        error: "Error al inicializar el cliente de WhatsApp",
+        details: initError.message 
+      });
+    }
 
     
-    let attempts = 0;
-    const maxAttempts = 15; 
-    while (
-      deviceDoc &&
-      !deviceDoc.qrCode &&
-      deviceDoc.status !== "authenticated" &&
-      deviceDoc.status !== "ready" &&
-      attempts < maxAttempts
-    ) {
-     
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      attempts++;
+    // Esperar a que se genere el QR o se autentique
+    console.log('Esperando generación de QR...');
+    
+    try {
+      // Esperar el evento QR con timeout
+      await Promise.race([
+        qrPromise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout esperando QR')), 60000))
+      ]);
+      console.log('Evento QR recibido, actualizando documento...');
       
-      try {
-        const refreshedDoc = await dbAuth.get(docId);
-        deviceDoc = refreshedDoc; 
-      } catch (refreshErr) {
-        if (refreshErr.statusCode !== 404) {
-          console.error(
-            `Error al refrescar estado de ${docId} durante espera:`,
-            refreshErr
-          );
-        }
+      // Refrescar el documento después del evento QR
+      const refreshedDoc = await dbAuth.get(docId);
+      deviceDoc = refreshedDoc;
+      
+    } catch (qrError) {
+      console.log('Timeout o error esperando QR, continuando con verificación manual...');
+      
+      // Fallback: verificación manual
+      let attempts = 0;
+      const maxAttempts = 20; // 10 segundos máximo
+      
+      while (
+        deviceDoc &&
+        !deviceDoc.qrCode &&
+        deviceDoc.status !== "authenticated" &&
+        deviceDoc.status !== "ready" &&
+        attempts < maxAttempts
+      ) {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        attempts++;
         
+        console.log(`Verificación manual ${attempts}/${maxAttempts} - Estado: ${deviceDoc.status}`);
+        
+        try {
+          const refreshedDoc = await dbAuth.get(docId);
+          deviceDoc = refreshedDoc;
+          
+          if (refreshedDoc.qrCode) {
+            console.log('QR encontrado en verificación manual!');
+            break;
+          }
+        } catch (refreshErr) {
+          if (refreshErr.statusCode !== 404) {
+            console.error(`Error al refrescar estado:`, refreshErr);
+          }
+        }
       }
     }
 
+    // Verificar si se generó el QR o se autenticó
     if (
-      attempts >= maxAttempts &&
       !deviceDoc.qrCode &&
       deviceDoc.status !== "authenticated" &&
       deviceDoc.status !== "ready"
     ) {
-      console.warn(`Timeout esperando QR o autenticación para ${docId}`);
-      
+      console.log('1616')
+      console.warn(`No se pudo generar QR o autenticar para ${docId}`);
+      clearTimeout(timeoutId);
+      await client.destroy().catch(() => {});
+      return res.status(408).json({
+        error: "No se pudo generar el código QR para autenticación",
+        status: deviceDoc?.status || "qr_generation_failed"
+      });
     }
 
     
@@ -318,21 +556,56 @@ const createWhatsappTokenController = async (req, res) => {
     const isAuthenticated =
       finalStatus === "authenticated" || finalStatus === "ready";
 
-
-    res.json({
-      qr: !isAuthenticated ? deviceDoc?.qrCode : null, 
-      authenticated: isAuthenticated,
-      status: finalStatus, 
-    });
+    // Asegurar que siempre se retorne una respuesta
+    if (!res.headersSent) {
+      clearTimeout(timeoutId);
+      
+      // Si no hay QR pero tampoco está autenticado, esperar un poco más
+      if (!deviceDoc?.qrCode && !isAuthenticated && finalStatus === "initializing") {
+        console.log('Esperando generación de QR...');
+        // Esperar un poco más para que se genere el QR
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        
+        try {
+          const refreshedDoc = await dbAuth.get(docId);
+          if (refreshedDoc.qrCode) {
+            deviceDoc = refreshedDoc;
+          }
+        } catch (err) {
+          console.log('Error al refrescar documento final:', err);
+        }
+      }
+      
+      res.json({
+        qr: !isAuthenticated ? deviceDoc?.qrCode : null, 
+        authenticated: isAuthenticated,
+        status: finalStatus, 
+      });
+    }
   } catch (error) {
+    console.log('1717')
     console.error(
-      `Error general en createWhatsappTokenController para ${userId}/${deviceId}:`,
+      `Error general en createWhatsappTokenController para ${id}/${deviceId}:`,
       error
     );
    
-    return res
-      .status(500)
-      .json({ error: `Error al iniciar la sesión: ${error.message}` });
+    // Asegurar que siempre se retorne una respuesta
+    if (!res.headersSent) {
+      clearTimeout(timeoutId);
+      
+      // Manejar errores específicos de EBUSY
+      if (error.message && error.message.includes('EBUSY')) {
+        return res.status(503).json({ 
+          error: "Sesión de WhatsApp bloqueada. Intenta nuevamente en unos segundos.",
+          details: "Los archivos de sesión están siendo utilizados por otro proceso",
+          retryAfter: 10
+        });
+      }
+      
+      return res
+        .status(500)
+        .json({ error: `Error al iniciar la sesión: ${error.message}` });
+    }
   }
 };
 
@@ -370,6 +643,7 @@ const getUserDevicesController = async (req, res) => {
       disconnectedReason: device.disconnectedReason, 
       id: device._id,
       type: device.type,
+      name: device.name,
       userId: device.userId,
     }));
 

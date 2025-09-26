@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import styles from "./Tables.module.css";
@@ -22,7 +22,7 @@ import SendEmailModal from "../../components/SendEmailModal/SendEmailModal.jsx";
 import {
   setCurrentTableNew,
 } from "../../../../slices/userSlices";
-import { getVariable } from "../../../../actions/user";
+import { getTableDataMain, getVariable } from "../../../../actions/user";
 
 
 
@@ -208,7 +208,9 @@ const Tables = () => {
     showDeleteBillInTable,
     setShowDeleteBillInTable,
     handleDeleteBillInTable,
+    tableDataMain,
   } = useTables({ id, styles });
+
 
   const { workspaceSelected } = useSelector((state) => state.workspace);
   const { user } = useSelector((state) => state.user);
@@ -222,6 +224,12 @@ const Tables = () => {
       }
       }
       fn()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (tableDataMain === undefined || tableDataMain.length === 0) {
+   dispatch(getTableDataMain())
     }
   }, [])
 
@@ -307,7 +315,7 @@ const Tables = () => {
 
   const [tablesFiltered, setTablesFiltered] = useState(tables);
   const [initialParameterType, setInitialParameterType] = useState(null);
-
+  const tablesContainerRef = useRef(null);
   useEffect(() => {
     setTablesFiltered(tables);
   }, [tables]);
@@ -324,9 +332,9 @@ const Tables = () => {
     <div
       className={`${styles.mainContainer} ${showPopupNewTransaction ? styles.sectionTableMoreBill : showPopup ? styles.sectionTableMore : ""}`}
     >
-      <div className={`${styles.tablesContainer}`}>
+      <div className={`${styles.tablesContainer}`} id="tablesContainer" ref={tablesContainerRef}>
         {!id && (
-          <div className={styles.headerInfoAccount}>
+          <div className={styles.headerInfoAccount} >
             <TableStatsComponent
               stats={stats}
               styles={styles}
@@ -444,6 +452,8 @@ const Tables = () => {
             tablesSidebar={tablesSidebar}
             feedBackIsOpen={feedBackIsOpen}
             setFeedBackIsOpen={setFeedBackIsOpen}
+            tableDataMain={tableDataMain}
+            tablesContainerRef={tablesContainerRef}
           />}
 
 
@@ -684,6 +694,11 @@ const Tables = () => {
             setShowSelectAgentInTable={setShowSelectAgentInTable}
             setTalkToAIAssetInfoInTable={setTalkToAIAssetInfoInTable}
             setShowDeleteBillInTable={setShowDeleteBillInTable}
+            setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
+            setCurrentParameter={setCurrentParameter}
+            reloadVariable={reloadVariable}
+            setReloadVariable={setReloadVariable}
+            setShowDeleteTableModalParameterPopup={setShowDeleteTableModalParameter}
           />
         </div>
       </div>
@@ -812,6 +827,8 @@ const Tables = () => {
             type={'bill'}
             variant={'simple'}
           />}
+
+          
     </div>
   );
 };

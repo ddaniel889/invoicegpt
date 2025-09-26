@@ -569,6 +569,8 @@
       svg{
         height: 40px;
         width: 40px;
+        color: #000000;
+        fill: #000000;
       }
     }
   }

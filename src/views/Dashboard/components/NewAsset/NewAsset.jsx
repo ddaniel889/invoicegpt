@@ -545,7 +545,7 @@ await dispatch(updateVariableTableData({
   ];
 
   useEffect(() => {
-    if (fatherNewAsset === "docs" && idFatherNewAsset.id && idFatherNewAsset.tableId) {
+    if ((fatherNewAsset === "docs" && idFatherNewAsset.id && idFatherNewAsset.tableId) || (fatherNewAsset === "tables" &&  idFatherNewAsset?.type === "tables")) {
       const fn = async () => {
         let response =  await dispatch(getTableDataById({ tableId: idFatherNewAsset.tableId, rowId: idFatherNewAsset.id }))
         if(response?.payload?.data?.length > 0) {
@@ -851,7 +851,7 @@ await dispatch(updateVariableTableData({
   ]
 
   const handleCreateAsset = async () => {
-    if (fatherNewAsset === "docs" && idFatherNewAsset.id && idFatherNewAsset.tableId) {
+    if ((fatherNewAsset === "docs" && idFatherNewAsset.id && idFatherNewAsset.tableId) || (fatherNewAsset === "tables" && idFatherNewAsset.type === "tables")) {
       let newDocData = { ...docData, localAssets: docData.localAssets.map((asset) => asset.id === userData.id ? userData : asset) }
       await dispatch(updateTableData({ tableId: idFatherNewAsset.tableId, data: newDocData }));
       await dispatch(getTableDataFiltered({ tableId: idFatherNewAsset.tableId }));

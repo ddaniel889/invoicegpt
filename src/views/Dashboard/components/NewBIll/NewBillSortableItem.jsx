@@ -10,7 +10,7 @@ import styles from "./NewBIll.module.css";
 import { ReactComponent as HorizontalDots } from "../../assets/S3/horizontalDots.svg";
 import { ReactComponent as GrabIcon } from "../../assets/grabIcon.svg";
 import iconImageDefaultProdOrServ from "../../assets/imageDefaultProdOrServ.svg";
-
+import emptyImage from "../../assets/ImageEmpty.svg";
 import EditableInput from "../EditableInput/EditableInput";
 import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
 import ContactsPopup from "../ContactsPopup/ContactsPopup";
@@ -20,7 +20,13 @@ import DeleteButton from "../DeleteButton/DeleteButton";
 import { v4 as uuidv4 } from "uuid";
 import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import { ReactComponent as AssetIconColor } from "../../assets/AssettSectionIcon.svg";
+import { ReactComponent as PlusIconCircleGreen } from "../../assets/plusIconCircleGreen.svg";
+import { ReactComponent as PencilBlack } from "../../assets/pencilBlack.svg";
+import { ReactComponent as DotsBlack } from "../../assets/dotsBlack.svg";
 import OptionsPopup from "../OptionsPopup/OptionsPopup";
+import { useDispatch } from "react-redux";
+import { setShowModal } from "../../../../slices/userSlices.js";
+import { setGlobalInfoBill } from "../../../../slices/docsSlices.js";
 
 
 
@@ -37,8 +43,10 @@ const SortableItem = ({ parameter,
   handleOpenAsset,
   handleAddAssetWithTitle,
   disabled,
-  saveDocumentUnclosed
+  saveDocumentUnclosed,
+  typeContainer
 }) => {
+  const dispatch = useDispatch();
   const {
     attributes,
     listeners,
@@ -258,7 +266,7 @@ const SortableItem = ({ parameter,
     return (
 
       <li
-        className={styles.sortableItemContainer}
+        className={`${styles.sortableItemContainer} ${typeContainer === "popup" ? styles.sortableItemContainerPopup : ""}`}
         ref={setNodeRef}
         style={style}
         onClick={handleClick}
@@ -267,7 +275,7 @@ const SortableItem = ({ parameter,
           <div
             className={`${styles.infoParameterItem} `}
           >
-            {true  && (
+            {(typeContainer === "popup" && parameter.asset === "edit") ? null : typeContainer === "popup" && parameter.asset === "save" ? null : (
               <GrabIcon
                 ref={setActivatorNodeRef}
                 {...listeners}
@@ -292,8 +300,9 @@ const SortableItem = ({ parameter,
                           value={t(parameter?.title)}
                           showEditButton={true}
                           inputVisible={true}
+                          sameLine={true}
                           customSpan={{fontSize:"14px", color:"black", fontWeight:"700"}}
-                          customInput={{fontSize:"14px", color:"#71717a", fontWeight:"600", background:"white"}}
+                          customInput={{fontSize:"14px", color:"black" }}
                           onSave={(e) => {
                             setInfoBill({
                               ...infoBill,
@@ -311,8 +320,9 @@ const SortableItem = ({ parameter,
 
                           newFormat={true}
                         ></EditableInput>
-  <div>
-<EditableInput
+                        {typeContainer !== "popup" && (
+                         <div>
+                         <EditableInput
                           nameInput={"description"}
 
                           placeholder={t(parameter.description) || t("description")}
@@ -322,8 +332,8 @@ const SortableItem = ({ parameter,
                           showEditButton={true}
                           inputVisible={true}
                           customSpan={{fontSize:"14px", color:"black", fontWeight:"700"}}
-                          customInput={{fontSize:"14px", color:"#71717a", fontWeight:"600", background:"white"}}
-                          onSave={(e) => {
+                            customInput={{fontSize:"14px", color:"black"}}
+                            onSave={(e) => {
                             setInfoBill({
                               ...infoBill,
                               localAssets: infoBill.localAssets.map((item) =>
@@ -340,6 +350,7 @@ const SortableItem = ({ parameter,
                           newFormat={true}
                         ></EditableInput>
                         </div>
+                        )}
                         </div>
                         <div className={styles.btnsContainer}>
                         <DeleteButton
@@ -351,7 +362,7 @@ const SortableItem = ({ parameter,
                           }
                           }}
                         />
-                        <Button
+                       {typeContainer !== "popup" ? (<Button
                         type="white"
                         disabledOption={disabled}
                         headerStyle={{borderRadius: "999px"}}
@@ -360,7 +371,13 @@ const SortableItem = ({ parameter,
                           }}
                         >
                           + {t("addAsset")}
-                        </Button>
+                        </Button>)
+                        : 
+                          (<PlusIconCircleGreen className={styles.plusIconCircleGreen}  onClick={() => {
+                            handleAddAssetWithTitle(parameter.id)
+                          }}/> 
+                       
+                        )}
                         </div>
                     </div>}
                     {parameter.type === "asset" && <div className={styles.assetContainer}>
@@ -384,6 +401,7 @@ const SortableItem = ({ parameter,
     handleSelectItem={handleContactPopupClick}
     setShowNewContact={setShowContactPopup}
     type="asset"
+    slice={typeContainer === "popup" ? 3 : 5}
     father={"productsOrServicesRelated"}
     customAssetAction={handleEmptyEditAsset}
     inputValue={searchTerm}
@@ -399,8 +417,8 @@ const SortableItem = ({ parameter,
                       <div className={styles.assetContent}>
 
 
-<div className={styles.row1}>
-<ProfileModalTemplate
+                        {typeContainer !== "popup" ? ( <div className={styles.row1}>
+  <ProfileModalTemplate
         disabled={disabled}
         image={parameter?.image}
         handleContactData={handleImageData}
@@ -504,8 +522,102 @@ const SortableItem = ({ parameter,
                         </div>
 
 
-</div>
-<div className={styles.row2}>
+                        </div>)
+                        : (<div className={styles.row1}>
+                          <div className={styles.grabIconContainer}>
+                          <GrabIcon
+                ref={setActivatorNodeRef}
+                {...listeners}
+                {...attributes}
+                onClick={handleClick}
+                style={{
+                  cursor: "pointer",
+                  margin: "0px 10px 0px 2px",
+                  outline: "none"
+                }}
+              />
+              </div>
+                          <ProfileModalTemplate
+                                disabled={disabled}
+                                image={parameter?.image}
+                                handleContactData={handleImageData}
+                                id={parameter.id}
+                                sticky={true}
+                                customStyle={{
+                                  width: "30px",
+                                  height: "30px",
+                                  borderRadius:"8px" ,
+                                }}
+                              />
+                        
+                        <div className={styles.rightSide}>
+                                                <EditableInput
+                                                  disabled={disabled}
+                                                  nameInput={"name"}
+                                                  placeholder={t(parameter.name)  || t("assetName3")}
+                                                  isEditing={inputsEditing[parameter.id]?.assetName}
+                                                  value={t(parameter.name)}
+                                                  showEditButton={true}
+                                                  customPlaceholder={"black"}
+                                                  sameLine={true}
+                                                  inputVisible={true}
+                                                  customInput={{fontSize:"12px", color:"black", fontWeight:"600", padding:"0", height:"20px"}}
+                                                  customLabelEditableInput={{gap:"0"}}
+                                                  placeholderColor="black"
+                                                  onSave={(e) => {
+                                                    setInfoBill({
+                                                      ...infoBill,
+                                                      localAssets: infoBill.localAssets.map((item) =>
+                                                        item.id === parameter.id ? { ...item, name: e.newValue } : item
+                                                      ),
+                                                    });
+                                                  }}
+                                                  onClick={() =>
+                                                    setInputsEditing((prev) => ({
+                                                      ...prev,
+                                                      [parameter.id]: {assetName:!prev[parameter.id]?.assetName},
+                                                    }))
+                                                  }
+                        
+                                                  newFormat={true}
+                                                ></EditableInput>
+                                                
+                                               
+                                                <EditableInput
+                                                disabled={disabled}
+                                                nameInput={"description"}
+                                                placeholder={t(parameter.title)  || t("description")}
+                                                isEditing={inputsEditing[parameter.id]?.assetDescription}
+                                                value={t(parameter.description)}
+                                                sameLine={true}
+                                                inputVisible={true}
+                                                showEditButton={true}
+                                                  customInput={{fontSize:"12px", color:"black", padding:"0", height:"20px"}}
+                                                  customLabelEditableInput={{gap:"0"}}
+                                                 placeholderColor="black"
+                                                onSave={(e) => {
+                                                  setInfoBill({
+                                                    ...infoBill,
+                                                    localAssets: infoBill.localAssets.map((item) =>
+                                                      item.id === parameter.id ? { ...item, description: e.newValue } : item
+                                                    ),
+                                                  });
+                                                }}
+                                                onClick={() =>
+                                                  setInputsEditing((prev) => ({
+                                                    ...prev,
+                                                    [parameter.id]: {assetDescription:!prev[parameter.id]?.assetDescription},
+                                                  }))
+                                                }
+                                                newFormat={true}
+                                              ></EditableInput>
+                        
+                                                </div>
+                        
+                        
+                                                </div>)}
+                        {typeContainer !== "popup" ? (
+                         <div className={styles.row2}>
                       <div className={styles.textAndInputContainer}>
                           <p>{t("quantity")}</p>
                         <EditableInput
@@ -626,12 +738,241 @@ const SortableItem = ({ parameter,
                 
                  
                         
-</div>
+                        </div>)
+                        : (<div className={styles.row2}>
+                          <div className={styles.row2Content}>
+                          <div className={styles.textAndInputContainer}>
+                              <p>{t("quantity")}</p>
+                            <EditableInput
+                              disabled={disabled}
+                              nameInput={"quantity"}
+                              placeholder={t(parameter.quantity)  || "1"}
+                              placeholderSpan={t(parameter.quantity)  || "1"}
+                              isEditing={inputsEditing[parameter.id]?.assetQuantity}
+                              value={t(parameter.quantity)}
+                              showEditButton={true}
+                              customPlaceholder={"black"}
+                              customInfo={{fontSize:"12px", color:"#757575 !important"}}
+                              info={t(parameter.quantity)  || "1"}
+                              customSpan={{fontSize:"12px", color:"black"}}
+                              customInput={{fontSize:"12px", color:"black"}}
+                              customLabelEditableInput={{gap: "0"}}
+                              placeholderColor="black"
+                              onSave={(e) => {
+                                setInfoBill({
+                                  ...infoBill,
+                                  localAssets: infoBill.localAssets.map((item) =>
+                                    item.id === parameter.id ? { ...item, quantity: e.newValue } : item
+                                  ),
+                                });
+                              }}
+                              onClick={() =>
+                                setInputsEditing((prev) => ({
+                                  ...prev,
+                                  [parameter.id]: {assetQuantity:!prev[parameter.id]?.assetQuantity},
+                                }))
+                              }
+                              newFormat={true}
+                            ></EditableInput>
+                            </div>
+                            <div className={styles.textAndInputContainer}>
+                              <div className={styles.priceTitleContainer}>
+                            <p>{t("price")}</p>
+                            <span>+ {t("supplement")}</span>
+                            </div>
+                             <EditableInput
+                            disabled={disabled}
+                            nameInput={"currency"}
+                            customInfo={{fontSize:"12px", color:"#757575 !important"}}
+                            placeholder={parameter.baseImport  || "0.0 €"}
+                            placeholderSpan={parameter.baseImport  || "0.0"}
+                            isEditing={inputsEditing[parameter.id]?.assetBaseImport}
+                            value={t(parameter.baseImport)}
+                            showEditButton={true}
+                            customPlaceholder={"black"}
+                            info={t(parameter.baseImport)  || "0.0 €"}
+                            customSpan={{fontSize:"12px", color:"black"}}
+                            customInput={{fontSize:"12px", color:"black"}}
+                            customLabelEditableInput={{gap: "0",marginBottom:"0"}}
+                             placeholderColor="black"
+                            onSave={(e) => {
+                              setInfoBill({
+                                ...infoBill,
+                                localAssets: infoBill.localAssets.map((item) =>
+                                  item.id === parameter.id ? { ...item, baseImport: e.newValue} : item
+                                ),
+                              });
+                            }}
+                            onClick={() =>
+                              setInputsEditing((prev) => ({
+                                ...prev,
+                                [parameter.id]: {assetBaseImport:!prev[parameter.id]?.assetBaseImport},
+                              }))
+                            }
+                            newFormat={true}
+                          ></EditableInput> 
+                          </div>
+                          </div>
+                          <div className={styles.row2Content}>
+                             <div className={styles.discount}>
+                              <p>{t("discountPercentage")}</p>
+                              <EditableInput
+                              disabled={disabled}
+                              nameInput={"discountPercentage"}
+                              placeholder={t(parameter.discountQuantity?.quantity)  || "10%"}
+                              placeholderSpan={t(parameter.discountQuantity?.quantity)  || "10%"}
+                              isEditing={inputsEditing[parameter.id]?.assetDiscountQuantity}
+                              value={t(parameter.discountQuantity?.quantity)}
+                              showEditButton={true}
+                              inputVisible={true}
+                              customPlaceholder={"black"}
+                              sameLine={true}
+                              customSpan={{fontSize:"12px", color:"black"}}
+                              customInput={{fontSize:"12px", color:"black"}}
+                              customLabelEditableInput={{gap: "0"}}
+                              placeholderColor="black"
+                              onSave={(e) => {
+                                setInfoBill({
+                                  ...infoBill,
+                                  localAssets: infoBill.localAssets.map((item) =>
+                                    item.id === parameter.id ? { ...item, discountQuantity: { ...item.discountQuantity, quantity: e.newValue } } : item
+                                  ),
+                                });
+                              }}
+                              onClick={() =>
+                                setInputsEditing((prev) => ({
+                                  ...prev,
+                                  [parameter.id]: {assetDiscountQuantity:!prev[parameter.id]?.assetDiscountQuantity},
+                                }))
+                              }
+                              newFormat={true}
+                            ></EditableInput>
+                          <Button
+                           type="white" 
+                           disabledOption={disabled}
+                            action={() => {
+                              if(typeContainer !== "popup") {
+                              setSelectedAssetLine(parameter.id)
+                              setShowDiscountModal(true)
+                              } else {
+                                dispatch(setShowModal({type:"discountQuantity", selectedAssetLine:parameter.id}))
+                                dispatch(setGlobalInfoBill({
+                                  ...infoBill,
+                                }))
+                              }
+                            }}
+                            headerStyle={{fontSize: "13px", backgroundColor: "#FAFAFA",padding: "5px 10px", width: "100%" }} 
+                          >
+                            {t("addDiscount2")}
+                          </Button>
+                             </div>
+    
+                             <div className={styles.taxs}>
+                              <p>{t("taxPercentage")}</p>
+                              <EditableInput
+                              disabled={disabled}
+                              nameInput={"discountPercentage"}
+                              placeholder={t(parameter.taxQuantity?.quantity)  || "10%"}
+                              placeholderSpan={t(parameter.taxQuantity?.quantity)  || "10%"}
+                              isEditing={inputsEditing[parameter.id]?.assetTaxQuantity}
+                              value={t(parameter.taxQuantity?.quantity)}
+                              showEditButton={true}
+                              inputVisible={true}
+                              sameLine={true}
+                              customPlaceholder={"black"}
+                              customSpan={{fontSize:"12px", color:"black"}}
+                              customInput={{fontSize:"12px", color:"black"}}
+                              customLabelEditableInput={{gap: "0"}}
+                              placeholderColor="black"
+                              onSave={(e) => {
+                                setInfoBill({
+                                  ...infoBill,
+                                  localAssets: infoBill.localAssets.map((item) =>
+                                    item.id === parameter.id ? { ...item, taxQuantity: { ...item.taxQuantity, quantity: e.newValue } } : item
+                                  ),
+                                });
+                              }}
+                              onClick={() =>
+                                setInputsEditing((prev) => ({
+                                  ...prev,
+                                  [parameter.id]: {assetTaxQuantity:!prev[parameter.id]?.assetTaxQuantity},
+                                }))
+                              }
+                              newFormat={true}
+                            ></EditableInput>
+                              <Button
+                               type="white"
+                               headerStyle={{fontSize: "13px", backgroundColor: "#FAFAFA",padding: "5px 10px", width: "100%" }} 
+                               disabledOption={disabled}
+                                action={() => {
+                                  if(typeContainer !== "popup") {
+                                  setSelectedAssetLine(parameter.id)                              
+                                  setShowTaxModal(true)}
+                                  else {
+                                    dispatch(setShowModal({type:"taxQuantity", selectedAssetLine:parameter.id}))
+                                    dispatch(setGlobalInfoBill({
+                                      ...infoBill,
+                                    }))
+                                  } 
+                                }}
+                              >
+                                {t("addTax2")}
+                                
+                              </Button>
+    
+                              </div>
+                              </div>
+                              <div className={styles.row2ContentButtons}>
+
+                              <div className={styles.buttonsContainer}>
+                      <Button
+                        type="white"
+                        headerStyle={{padding: "8px", borderRadius: "8px"}} 
+                        disabledOption={disabled}
+                        action={() => {
+                          handleOpenAsset(parameter)
+                        }}
+                      >
+                        <div className={styles.iconContainer}>
+                         <AssetIconColor />
+                        </div>
+                        {t("open")}
+                      </Button>
+                      
+                              <DeleteButton
+                              customStyleAssetLine={{padding:"2px", backgroundColor:"#C5221F",  width: "18px", height: "18px"}}
+                              disabled={disabled}
+                               action={ () =>  {
+                                if(!disabled) {
+                                handleDeleteAsset()
+                               }
+                              }}
+                              />
+                              </div>
+                              
+                              <Button
+                               headerStyle={{}} 
+                               disabledOption={disabled}
+                                action={() => {
+                                  handleSaveAsset()
+                                }}
+                              >
+                                {t("save")}
+                              </Button>
+                              
+    
+                            
+                              </div>
+                    
+                     
+                            
+                            </div>)}
                         
                       </div>
                     )}
 
-                    {parameter.asset === "save" && 
+                    {parameter.asset === "save" && typeContainer !== "popup" ?(
+                    
                     <div className={styles.saveAssetContainer}
                     onClick={(e) => {
                       setTimeout(() => {
@@ -758,7 +1099,154 @@ const SortableItem = ({ parameter,
             />
           </div>
         )}
-                    </div>
+                    </div>) : parameter.asset === "save" && typeContainer === "popup" ? (
+                      <div className={`${styles.saveAssetContainer} ${styles.saveAssetContainerPopup}`}
+                      onClick={(e) => {
+                        setTimeout(() => {
+                          if (!e.detail || e.detail === 1) {
+                            handleAssetEdit();
+                          }
+                        }, 200);
+                      }}
+                      onDoubleClick={() => handleOpenAsset(parameter)}
+                      >
+                        <div
+                          key={parameter._id}
+                          className={`${styles.asset} ${styles.chatCard} ${styles.transparent}`}
+          
+                        >
+                          <GrabIcon
+                ref={setActivatorNodeRef}
+                {...listeners}
+                {...attributes}
+                onClick={handleClick}
+                style={{
+                  cursor: "pointer",
+                  margin: "0px 10px 0px 2px",
+                  outline: "none"
+                }}
+              />
+                          <img style={{ borderRadius: "0px" }}
+                            src={parameter.image || emptyImage}
+                            width={30}
+                            height={30}
+                            alt=""
+                            onError={(e) => {
+                              e.target.onerror = null;
+                              e.target.src = emptyImage;
+                            }}
+                          />
+                          <div >
+                            <p>{parameter.name ? parameter.name : t("assetName3")}</p>
+          
+                            <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{parameter.description ? parameter.description : t("description") }</span>
+                          </div>
+                        </div>
+                        <div className={styles.textContainerMain}>
+                          <div className={styles.textContainer}>
+                          <p>{t("quantity")}</p>
+                          <span>{parameter.quantity || t("quantity")}</span>
+                        </div>
+                        <div className={styles.textContainer}>
+                          <p>{t("price")}</p>
+                          <span>{parameter.baseImport || t("-")}</span>
+                        </div>
+                        <div className={styles.textContainer}>
+                          <p>{t("discountPercentage")}</p>
+                          <span>{typeof parameter.discountQuantity === "object" ? parameter.discountQuantity.quantity :  t("-")}</span>
+                        </div>
+                        <div className={styles.textContainer}>
+                          <p>{t("taxPercentage")}</p>
+                          <span>{typeof parameter.taxQuantity === "object" ? parameter.taxQuantity.quantity :  t("-")}</span>
+                        </div>
+                        <div className={styles.textContainer}>
+                          <p>{t("total")}</p>
+                          <span>{parameter.total || t("-")}</span>
+                        </div>
+                        </div>
+                        <div className={styles.buttonsContainerMain}>
+                          <div className={styles.buttonsContainer}>
+                        <div className={styles.buttonsContainer}>
+                        <Button
+                          type="white"
+                          headerStyle={{padding: "8px", borderRadius: "8px", color: "#666"}} 
+                          disabledOption={disabled}
+                          action={() => {
+                            handleOpenAsset(parameter, "tables")
+                          }}
+                        >
+                          <div className={styles.iconContainer}>
+                           <AssetIconColor />
+                          </div>
+                          {t("open")}
+                        </Button>
+                        </div>
+                        <div className={styles.buttonsContainer}>
+                        <Button
+                          type="white"
+                          headerStyle={{padding: "8px", borderRadius: "8px"}} 
+                          action={() => {
+                            handleAssetEdit()
+                          }}
+                        >
+                          <div className={styles.iconContainerPencil}>
+                           <PencilBlack />
+                          </div>
+                         
+                        </Button>
+                        </div>
+                        </div>
+                        <div className={styles.buttonsContainer} ref={(el) => {
+                  if (!popupButtonRef.current[parameter.id]) {
+                    popupButtonRef.current[parameter.id] = {};
+                  }
+                  return (popupButtonRef.current[parameter.id][index] = el);
+                }} >
+                        <Button type="white" headerStyle={{padding: "8px", borderRadius: "8px"}} action={() => handleActions(index)} disabledOption={disabled}  >
+                  <div  ref={dotsButtonRef}  >
+                  <DotsBlack />
+                </div>
+                  </Button>
+                  </div>
+                      </div>
+                      
+                      {selectedRowIndex === index &&  (
+            <div className={styles.optionsPopupContainer}>
+              <OptionsPopup
+                style={{ position: "fixed", top: menuPosition.top, left: menuPosition.left }}
+                close={setSelectedRowIndex}
+                options={[
+                  {
+                    label: t("openAsset"),
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      handleOpenAsset(parameter)
+                      setSelectedRowIndex(null);
+                    },
+                  },
+                  {
+                    label: `${t("double")}`,
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      handleDoubleAsset();
+                      setSelectedRowIndex(null);
+                    },
+                  },
+                  {
+                    label: t("delete"),
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      handleDeleteAsset()
+                      setSelectedRowIndex(null);
+                    },
+                  },
+               
+                ]}
+              />
+            </div>
+          )}
+                      </div>
+                    ) : null
                     }
                   
                     </div>}

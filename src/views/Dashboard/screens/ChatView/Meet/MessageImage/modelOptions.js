@@ -77,6 +77,17 @@ const modelOptions = [
 		maxFiles: 2,
 	},
 	{
+		label: "Bria Generate Background",
+		description:
+			"Bria Background Generation permite intercambiar fácilmente fondos en imágenes a través de prompts de texto o referencia de imagen, brindando resultados realistas y pulcros. Desarrollado exclusivamente en datos licenciados para uso comercial seguro sin riesgos",
+		value: "bria/generate-background",
+		precie: "0.04",
+		type: "image",
+		model: "bria/generate-background",
+		supportsFiles: true,
+		maxFiles: 1,
+	},
+	{
 		label: "Invsr",
 		description:
 			"Invsr es un modelo de generación de imágenes que se utiliza para mejorar la calidad de las imágenes de baja resolución",

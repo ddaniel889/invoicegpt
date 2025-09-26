@@ -36,6 +36,7 @@ import {
   setAutomateNameTitleIn,
   setSelectedEmailConnection,
 } from "../../../../../../slices/automateSlices";
+import { getUserDevices } from "../../../../../../actions/automate";
 
 
 const AutomateCreateIn = ({
@@ -86,8 +87,7 @@ const AutomateCreateIn = ({
   const [showOutlookModalAddConnection, setShowOutlookModalAddConnection] =
     useState(false);
 
-  const { authData, tryConnectionAutomate } = useSelector((state) => state.automate);
-
+  const { authData, tryConnectionAutomate, userDevices: userDevicesFromStore } = useSelector((state) => state.automate);
   const [showGmailModalAddConnection, setShowGmailModalAddConnection] =
     useState(false);
 
@@ -227,62 +227,75 @@ const AutomateCreateIn = ({
   }, []);
 
   useEffect(() => {
+    if (type === "WhatsApp") {
+      dispatch(getUserDevices());
+    }
+  }, [type]);
+console.log('userDevicesFromStore', userDevicesFromStore)
+  useEffect(() => {
     if (type === "Gmail") {
     } else if (type === "Outlook") {
-      const constructorEqualAuthData = authData?.map(
-        (ele) => {
-          return {
-            selectedWorkspace: ele?.selectedWorkspace,
-            userId: ele.userId,
-            email: ele.account?.mail,
-            type: type,
-            id: ele._id,
-          };
-        }
-      );
-      setAuthOutlook(constructorEqualAuthData);
+      if (authData) {
+        const constructorEqualAuthData = authData?.map(
+          (ele) => {
+            return {
+              selectedWorkspace: ele?.selectedWorkspace,
+              userId: ele.userId,
+              email: ele.account?.mail,
+              type: type,
+              id: ele._id,
+            };
+          }
+        );
+        setAuthOutlook(constructorEqualAuthData);
+      }
     } else if (type === "Google Drive") {
-      const constructorEqualAuthData = authData?.map(
-        (ele) => {
-          return {
-            selectedWorkspace: ele?.selectedWorkspace,
-            userId: ele.userId,
-            email: ele.email,
-            type: type,
-            id: ele._id,
-          };
-        })
-      setAuthDrive(constructorEqualAuthData);
+      if (authData) {
+        const constructorEqualAuthData = authData?.map(
+          (ele) => {
+            return {
+              selectedWorkspace: ele?.selectedWorkspace,
+              userId: ele.userId,
+              email: ele.email,
+              type: type,
+              id: ele._id,
+            };
+          }
+        );
+        setAuthDrive(constructorEqualAuthData);
+      }
     } else if (type === "WhatsApp") {
-      const devices = userDevices?.devices?.map((ele) => {
-        return {
-          selectedWorkspace: ele?.selectedWorkspace,
-          userId: ele.userId,
-          type: ele.type,
-          email: ele.deviceId,
-          id: ele.id,
-        };
-      });
-      setUserDevices(devices);
-    } else if (type === "One Drive") {
-      const constructorEqualAuthDataOneDrive = authData?.map(
-        (ele) => {
+      if (userDevicesFromStore?.devices) {
+        const devices = userDevicesFromStore?.devices?.map((ele) => {
           return {
             selectedWorkspace: ele?.selectedWorkspace,
             userId: ele.userId,
-            type: type,
-            email: ele.account?.mail,
-            id: ele._id,
+            type: ele.type,
+            email: ele.name,
+            id: ele.id,
           };
-        }
-      );
-      setAuthOneDrive(constructorEqualAuthDataOneDrive);
+        });
+        setUserDevices(devices);
+      }
+    } else if (type === "One Drive") {
+      if (authData) {
+        const constructorEqualAuthDataOneDrive = authData?.map(
+          (ele) => {
+            return {
+              selectedWorkspace: ele?.selectedWorkspace,
+              userId: ele.userId,
+              type: type,
+              email: ele.account?.mail,
+              id: ele._id,
+            };
+          }
+        );
+        setAuthOneDrive(constructorEqualAuthDataOneDrive);
+      }
     } else {
       setUserDevices([]);
     }
-  }, [
-    authData
-  ]);
+  }, [authData, userDevicesFromStore, type]);
 
   useEffect(() => {
     if (configuration.id) {
@@ -292,7 +305,14 @@ const AutomateCreateIn = ({
     }
   }, [type, configuration.id]);
 
-
+  const showAddConnectionPopup = () => {
+      if (type === "WhatsApp") {
+        setShowCategory("qr");
+      } else {
+        setShowAddConnection(true);
+      }
+  }
+  
   return (
     <div style={{
       height: toggleChatSettings == 'chat' && '90%',
@@ -334,13 +354,7 @@ const AutomateCreateIn = ({
                       }))
                       : []
         }
-        action={() => {
-          if (type === "WhatsApp") {
-            setShowCategory("qr");
-          } else {
-            setShowAddConnection(true);
-          }
-        }}
+        action={showAddConnectionPopup}
         icon={iconComponents[type]}
         handleConfigurationChange={handleConfigurationChange}
         placeholder={

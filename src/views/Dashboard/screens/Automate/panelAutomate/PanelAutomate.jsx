@@ -35,6 +35,7 @@ import {
   tryConnectionAutomate,
   whatsappFiles,
   getAuth,
+  getUserDevices,
 } from "../../../../../actions/automate";
 
 
@@ -310,6 +311,7 @@ const PanelAutomate = ({
 
   useEffect(() => {
     dispatch(getAuth(type));
+    dispatch(getUserDevices());
   }, [type]);
 
 

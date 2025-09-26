@@ -66,7 +66,8 @@ import UpgradePlanWrapper from "../../screens/UpgradePlan/UpgradePlan";
 import UserProfileMenuV2 from "./UserProfileMenuV2";
 import TokenModal from "./GeneralSettings/components/ConnectedApps/tokenModal/tokenModal";
 import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
-
+import AddDiscount from "../AddDiscount/AddDiscount";
+import AddTax from "../AddTax/AddTax";
 import {
   getSelectedWorkspace,
   getWorkspacesByIdAction,
@@ -114,6 +115,8 @@ import { setFatherNewContact } from "../../../../slices/contactsSlices.js";
 import { usePermissions } from "../../../../utils/usePermissions.js";
 
 import { setConfigurationData } from "../../../../slices/automateSlices.js";
+import { setGlobalInfoBill, setIsLoadingLocationNewBill } from "../../../../slices/docsSlices.js";
+
 
 
 
@@ -134,7 +137,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   const {
     selectedAgent, searchTerm: searchTermState
   } = useSelector((state) => state.chat);
-
+  const { globalInfoBill, isLoadingLocationNewBill, existCreateFolderNewBill } = useSelector((state) => state.docs);
   const [showSelectAgent, setShowSelectAgent] = useState(false);
   const [searchAutomate, setSearchAutomate] = useState();
   const [editingCurrency, setEditingCurrency] = useState(false);
@@ -1472,6 +1475,15 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     await dispatch(createVariable({ variableData: { category: "global", title: parameter.name, type: "global", variables: [parameter] } }))
   }
 
+  const handleInputChange = (id, field, value) => {
+      dispatch(setGlobalInfoBill((prev) => ({
+        ...prev,
+      localAssets: prev?.localAssets?.map((article) =>
+        article.id === id ? { ...article, [field]: value } : article
+      ),
+    })));
+  };
+
   return (
     <>
       {isOpenNews && (
@@ -2477,6 +2489,21 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
         />
 
       )}
+      {showModal == 'locationNewBill' && (
+                  <SelectLocation
+                    onClose={() => dispatch(setShowModal(false))}
+                    setSelectedLocationNew={(option) => {
+                      dispatch(setGlobalInfoBill({
+                        ...globalInfoBill,
+                        location: option,
+                      }));
+                    }}
+                    selectedLocationNew={globalInfoBill?.location}
+                    showNewFolder={false}
+                    setIsLoading={setIsLoadingLocationNewBill}
+                    existCreateFolder={existCreateFolderNewBill}
+                  />
+                )}
 
 
       {true && (
@@ -2494,6 +2521,33 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
           close={() => dispatch(setShowModal(false))}
         />
       )}
+
+{showModal?.type == 'discountQuantity' && (
+          <AddDiscount
+            setShowDiscountModal={() => dispatch(setShowModal(false))}
+            isAnimating={isAnimating}
+            setIsAnimating={setIsAnimating}
+            // setEditingDiscount={setEditingDiscount}
+            setDiscountQuantity={(value) => {
+              handleInputChange(showModal?.selectedAssetLine, showModal?.type, value);
+            }}
+            fatherSelectedDiscount={globalInfoBill?.localAssets?.find(asset => asset.id === showModal?.selectedAssetLine)?.discountQuantity}
+          />
+        )}
+
+{showModal?.type == 'taxQuantity' && (
+          <AddTax
+            setShowTaxModal={() => dispatch(setShowModal(false))}
+            isAnimating={isAnimating}
+            setIsAnimating={setIsAnimating}
+            setTaxQuantity={(value) => {
+              handleInputChange(showModal?.selectedAssetLine, showModal?.type, value);
+            }}
+            fatherSelectedTax={globalInfoBill?.localAssets?.find(asset => asset.id === showModal?.selectedAssetLine)?.taxQuantity}
+            // setEditingTax={setEditingTax}
+
+          />
+        )}
     </>
   );
 };

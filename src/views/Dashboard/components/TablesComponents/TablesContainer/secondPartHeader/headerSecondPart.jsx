@@ -12,7 +12,7 @@ import CustomDropdown from '../../../CustomDropdown/CustomDropdown';
 import DeleteButton from '../../../DeleteButton/DeleteButton';
 import NewTag from '../../../NewTag/NewTag';
 import OptionsSwitchComponent from '../../../OptionsSwichComponent/OptionsSwitchComponent';
-import { createTableData, refreshTableInfo, getTableDataFiltered, updateTableData } from '../../../../../../actions/user';
+import { createTableData, refreshTableInfo, getTableDataFiltered, updateTableData, getTableDataMain } from '../../../../../../actions/user';
 
 export default function HeaderSecondPart({ table,
   handleTableAccessPermitTypeUpdate,
@@ -181,7 +181,8 @@ export default function HeaderSecondPart({ table,
                 category: category ? category : table.category, _id: table._id
               }
             }))
-            await dispatch(getTableDataFiltered({ tableId: table.tableId }))
+            // await dispatch(getTableDataFiltered({ tableId: table.tableId }))
+            await dispatch(getTableDataMain())
             setEditTable(null)
           }
           }>

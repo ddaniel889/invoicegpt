@@ -218,7 +218,10 @@ const FilterInfoDateKeyComponent = ({
     if (tables.length > 0) {
       const getTableDataFn = async () => {
         const tableIds = tables.map(table => table._id);
-        await dispatch(getTableDataFiltered({ tableId: tableIds}))
+        // Hacer una llamada por cada tableId ya que el endpoint solo acepta un ID a la vez
+        for (const tableId of tableIds) {
+          await dispatch(getTableDataFiltered({ tableId }));
+        }
       }
       getTableDataFn();
     }

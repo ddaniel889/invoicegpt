@@ -842,7 +842,7 @@ const CustomDropdown = ({
                           <img src={english_flag} />
                           Inglés
                         </>
-                      ) : option.email && fromHeader ? (
+                      ) : option?.email && fromHeader ? (
                         option.email
                       ) : father == "ChatToken" ? (
                         <>

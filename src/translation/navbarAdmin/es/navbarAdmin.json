@@ -393,5 +393,8 @@
  "nameAndFileIsRequired":"El nombre y el archivo son requeridos",
  "nameFileRequiredCreateTransaction":"El nombre del archivo es requerido para crear una transacción",
  "deleteBillTitle":"Eliminar factura",
- "deleteBillDescription":"¿Quieres eliminar la factura?"
+ "deleteBillDescription":"¿Quieres eliminar la factura?",
+ "searchAssetsInDocument":"Buscar activos en el documento",
+ "addDiscount2":"Añadir Desc.",
+ "addTax2":"Añadir Imp."
 }
