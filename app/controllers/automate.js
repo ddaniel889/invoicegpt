@@ -1000,6 +1000,7 @@ const filterImageGptController = async (req, res) => {
         data: Object.fromEntries(Object.entries(attachmentData).filter(([, v]) => v != null)),
         type: 'docs', // assets, contacts, docs
       });
+      
 
       console.log('resolvedTableId', resolvedTableId)
       console.log('dataDbName', dataDbName)

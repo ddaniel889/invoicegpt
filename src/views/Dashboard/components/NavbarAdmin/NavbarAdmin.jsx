@@ -25,6 +25,7 @@ import { ReactComponent as Star } from "../../assets/starPlus.svg";
 import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
 import { ReactComponent as ImageEmpty } from "../../assets/ImageEmpty.svg";
 import IconWorkspace from "../../assets/icon-workspace.svg";
+import { ReactComponent as IconOpenWorkspace } from "../../assets/icon-open-workspace.svg";
 import { menuOptions } from "./menuOptions.js";
 import AddPaymethodPopup from "./AddPaymethodPopup/AddPaymethodPopup";
 import AudioWaves from "../AudioWaves/AudioWaves";
@@ -1518,6 +1519,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
                   }}
                 >
                   <img src={workspaceSelected?.image || IconWorkspace} alt="" />
+                  <label>
+                    <IconOpenWorkspace />
+                  </label>
                 </div>
                 <b>
                   {workspaceSelected?.title || (
@@ -1553,11 +1557,20 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
                         ).map((workspace) => (
                           <div
                             className={`${styles.workspaceItem} ${selectedWorkspaceId === workspace._id ? styles.selected : ''}`}
-                            onClick={() => workspace?.currentMember?.status !== "pending" &&
-                              handleSaveUpgrade(workspace, workspace._id)}
+                            onClick={(e) => {
+                              e.preventDefault()
+                              e.stopPropagation()
+                              if (workspace?.currentMember?.status !== "pending") {
+                                alert(2)
+                                handleSaveUpgrade(workspace, workspace._id)
+                              }
+                            }
+                              // workspace?.currentMember?.status !== "pending" &&
+                            }
                           >
+                            {/* {JSON.stringify(workspace.image)} */}
                             <div className={styles.workspaceIcon}>
-                              <img src={workspace?.image || ImageEmpty} alt="" />
+                              <img src={workspace?.image || IconWorkspace} alt="" />
                             </div>
                             <div className={styles.workspaceInfo}>
                               <span className={styles.workspaceName}>{workspace.title || t('workspaceName')}</span>
@@ -1579,10 +1592,24 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
                           />
                         </div>)}
                       {billingStatus !== 'failed' && (
-                        <div className={styles.newWorkspaceItem} onClick={newWorkspace}>
+                        <div
+                          className={styles.newWorkspaceItem}
+                          // onClick={newWorkspace}
+                          onClick={(e) => {
+                            e.preventDefault()
+                            e.stopPropagation()
+                            const pathname = location.pathname.replace(/\/settings\/[^\/]+/, '') + '/settings/newWorkspace'
+                            navigate(pathname)
+                          }}
+                        >
 
                           <div className={styles.workspaceIcon}>+</div>
-                          <span className={styles.workspaceName}>{t('newWorkspace')}</span>
+                          <span
+                            className={styles.workspaceName}
+
+                          >
+                            {t('newWorkspace')}
+                          </span>
                         </div>
                       )}
                     </div>

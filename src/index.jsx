@@ -13,6 +13,7 @@ import AccountsDashboard from "./views/Dashboard/screens/AccountSettings/Account
 import Automate from "./views/Dashboard/screens/Automate/Automate.jsx";
 import CalendarView from "./views/Dashboard/screens/CalendarView/CalendarView.jsx";
 import ChatView from "./views/Dashboard/screens/ChatView/ChatView.jsx";
+import ChatViewInterface from "./views/Dashboard/screens/ChatViewInterface/ChatViewInterface.jsx";
 import ContactForm from "./views/Dashboard/screens/ContactForm/ContactForm.jsx";
 import Dashboard from "./views/Dashboard/screens/DashboardHome/Dashboard.jsx";
 import DashboardLogin from "./views/Dashboard/screens/DashboardLogin/DashboardLogin.jsx";
@@ -48,7 +49,7 @@ import NewAsset from "./views/Dashboard/components/NewAsset/NewAsset.jsx";
 import NewBIll from "./views/Dashboard/components/NewBIll/NewBIll.jsx";
 
 const Layout = () => {
-  
+
   const ComponentPrivate = () => {
     const navigate = useNavigate();
 
@@ -58,7 +59,7 @@ const Layout = () => {
     const [isLoading, setIsLoading] = useState(true);
     const location = useLocation();
     const backgroundLocation = location.state?.backgroundLocation;
-    const {userFiles} =    useSelector((state) => state.scaleway);
+    const { userFiles } = useSelector((state) => state.scaleway);
     const { workspaceSelected } = useSelector((state) => state.workspace);
     const dispatch = useDispatch();
 
@@ -78,10 +79,10 @@ const Layout = () => {
 
       const baseDarken = base.clone().darken(10).toHexString();
       return {
-        '--_10a37f-background': base.toHexString(), 
+        '--_10a37f-background': base.toHexString(),
 
         '--10b981-background': base.toHexString(),
-        '--_0b745a-background': baseDarken, 
+        '--_0b745a-background': baseDarken,
 
         '--009f7a-color': color3,
 
@@ -93,8 +94,8 @@ const Layout = () => {
 
         '--_16c0982e-background': color6,
 
-        '--16C097-fill': color2, 
-        
+        '--16C097-fill': color2,
+
       };
     }
 
@@ -127,7 +128,7 @@ const Layout = () => {
 
       }, 666);
 
-     
+
 
       return () => clearTimeout(timer);
     }, [user]);
@@ -140,7 +141,7 @@ const Layout = () => {
           getAllUserAutomations({
             token: parsedUser.accessToken,
           })
-          
+
         );
         dispatch(
           getUserFiles({
@@ -150,7 +151,7 @@ const Layout = () => {
 
         getNotificationsFnPending().then()
       }
-    }, [user, localStorage.getItem("user"),workspaceSelected]);
+    }, [user, localStorage.getItem("user"), workspaceSelected]);
 
     useEffect(() => {
       if (user?.language) {
@@ -178,27 +179,47 @@ const Layout = () => {
 
 
       document.documentElement.setAttribute("data-theme", theme);
-      
+
     }, [theme, themeColor]);
 
     if (!init || isLoading || loading) {
       return component;
- 
+
     }
 
+
+    const PrivateComponent = () => {
+      return <ChatViewInterface />
+
+      
+      return (
+        <>
+          <Routes>
+            <Route path="/ide" element={<PanelTemplateWrapper isOpenChat={true}><ChatViewInterface /></PanelTemplateWrapper>} />
+            <Route path="/ide/:pluginId" element={<PanelTemplateWrapper isOpenChat={true}><ChatViewInterface /></PanelTemplateWrapper>} />
+          </Routes>
+        </>
+      )
+    }
 
     return (
       <>
         <Routes location={backgroundLocation || location}>
+
+          {/* <Route path="/ide" element={<PanelTemplateWrapper isOpenChat={true}><ChatViewInterface /></PanelTemplateWrapper>} />
+          <Route path="/ide/:pluginId" element={<PanelTemplateWrapper isOpenChat={true}><ChatViewInterface /></PanelTemplateWrapper>} /> */}
+          <Route path="/ide" element={<PanelTemplateWrapper isOpenChat={true}><PrivateComponent /></PanelTemplateWrapper>} />
+          <Route path="/ide/:pluginId" element={<PanelTemplateWrapper isOpenChat={true}><PrivateComponent /></PanelTemplateWrapper>} />
+
           <Route path="/tables/settings/*" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
           <Route path="/tables" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
           <Route path="/tables/:id/settings/*" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
           <Route path="/tables/:id" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
 
           <Route path="/instructions" element={<PanelTemplateWrapper isOpenChat={true}><Instructions /></PanelTemplateWrapper>} />
-   
-          <Route path="/help" element={<PanelTemplateWrapper><HelpPage appTheme={true}/></PanelTemplateWrapper>}></Route>
-          <Route path="/help/:categoryId" element={<PanelTemplateWrapper><HelpPage appTheme={true}/></PanelTemplateWrapper>}></Route>
+
+          <Route path="/help" element={<PanelTemplateWrapper><HelpPage appTheme={true} /></PanelTemplateWrapper>}></Route>
+          <Route path="/help/:categoryId" element={<PanelTemplateWrapper><HelpPage appTheme={true} /></PanelTemplateWrapper>}></Route>
           <Route path="/news" element={<PanelTemplateWrapper><NewsViewer /></PanelTemplateWrapper>}></Route>
           <Route path="/news/*" element={<PanelTemplateWrapper><NewsViewer /></PanelTemplateWrapper>}></Route>
           <Route path="/home/*" element={<PanelTemplateWrapper><Dashboard /></PanelTemplateWrapper>}></Route>

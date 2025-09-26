@@ -11,9 +11,13 @@ import { generateDayHours } from '../utils'
 
 const CalendarTimeline = ({scrollX}) => {
 	const dispatch = useDispatch()
-	const { selectedCalendarEvents, selectedCalendarData } = useSelector(
-		(state) => state.calendar
-	)
+	const selectedCalendarEvents = []
+	const selectedCalendarData = {}
+	
+	// const { 
+	// 	selectedCalendarEvents, 
+	// 	selectedCalendarData 
+	// } = useSelector((state) => state.calendar)
 	const {
 		getRandomColor,
 		showEventOptionsPopUp,

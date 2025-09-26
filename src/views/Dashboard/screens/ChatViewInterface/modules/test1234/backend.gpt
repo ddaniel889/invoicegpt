@@ -1,0 +1,24 @@
+sendRealMessage
+sendTextMessage
+
+agent
+ - actions
+ - automate
+ - graph
+ - worker
+ - test
+ - delete
+ - clone
+
+promptMeet
+ - api
+ - extractCodeBlocks
+
+ function
+
+ meetAction
+
+ delete action
+ delete automate
+ add graph
+ 

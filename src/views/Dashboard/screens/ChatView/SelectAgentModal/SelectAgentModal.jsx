@@ -149,23 +149,26 @@ const SelectAgentModal = ({
           ref={searchInputRef}
           father={"selectAgentModal"}
         >
-          <Button
-            headerStyle={{
-              all: "unset",
-              background: "var(--f0-border)",
-              color: "var(--_6-color)",
-              padding: "1.5px 4.5px",
-              borderRadius: "4px",
-              fontWeight: 300,
-              cursor: "pointer",
-              fontSize: "12px",
-              marginRight: "4px",
-            }}
+          <div className={styles.kButton}>
+            K
+          </div>
+          {/* <Button
+            // headerStyle={{
+            //   all: "unset",
+            //   background: "var(--f0-border)",
+            //   color: "var(--_6-color)",
+            //   padding: "1.5px 4.5px",
+            //   borderRadius: "4px",
+            //   fontWeight: 300,
+            //   cursor: "pointer",
+            //   fontSize: "12px",
+            //   marginRight: "4px",
+            // }}
             type="white"
             action={() => searchInputRef.current.focus()}
           >
             K
-          </Button>
+          </Button> */}
         </SearchIconWithIcon>
         <div style={{ display: "flex", justifyContent: "space-between" }}>
           <FiltersDropdownContainer

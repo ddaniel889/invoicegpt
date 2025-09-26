@@ -33,9 +33,9 @@
   overflow-y: scroll;
   height: 400px;
   background-color: var(--white-color);
-
-  width: 90%;
+  width: 98%;
   margin: 0 auto;
+  border-radius: 10px;
   @media (width<768px) {
     height: calc(100% - 60px);
   }
@@ -44,10 +44,10 @@
 .currencyContent {
   width: 100%;
   box-sizing: border-box;
-  padding: 20px;
+  padding: 8px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 8px;
   height: 100%;
 
   p {
@@ -63,6 +63,13 @@
     justify-content: space-between;
     align-items: center;
     display: flex;
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--gray-50);
+    cursor: pointer;
+    &:hover {
+      background: var(--gray-100);
+    }
   }
   .selectedName {
     font-weight: bold;

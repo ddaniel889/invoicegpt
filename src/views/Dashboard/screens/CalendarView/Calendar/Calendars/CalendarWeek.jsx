@@ -12,12 +12,16 @@ const ITEM_TYPE = 'event'
 
 const CalendarWeek = ( {scrollX}) => {
 	const dispatch = useDispatch()
-	const {
-		selectedCalendarEvents,
-		selectedCalendarData,
-		userInvitations,
-		selectedSecondaryCalendarEvents,
-	} = useSelector((state) => state.calendar)
+	const selectedCalendarEvents = []
+	const selectedSecondaryCalendarEvents = []
+	const userInvitations = []
+	const selectedCalendarData = {}
+	// const {
+	// 	selectedCalendarEvents,
+	// 	selectedCalendarData,
+	// 	userInvitations,
+	// 	selectedSecondaryCalendarEvents,
+	// } = useSelector((state) => state.calendar)
 	const {
 		selectedDate,
 		getWeekFromToday,

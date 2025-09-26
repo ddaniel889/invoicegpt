@@ -13,6 +13,7 @@
   border: 1px solid var(--ed-background);
   border-radius: 8px;
   padding: 0px 8px 0px 2px;
+  margin-bottom: 6px;
   -webkit-border-radius: 8px;
   -moz-border-radius: 8px;
   -ms-border-radius: 8px;
@@ -44,6 +45,8 @@
   width: 24px;
   height: 24px;
   color: var(--_67-color);
+  
+  
 }
 
 .searchInput {
@@ -113,12 +116,12 @@
 }
 
 .slash{
-  color:#C5221F;
-  background-color:#ECECF1;
-  padding: 1px 6px;
-    border-radius: 4px;
-    font-size: 11px;
-    cursor: pointer;
+  color: var(--gray-700);
+  background-color: var(--ed-background);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  cursor: pointer;
 }
 
 .slashInputWrapper{

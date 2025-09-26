@@ -51,10 +51,13 @@
   background-color: black;
   padding: 5px;
   border-radius: 5px;
+  min-width: 40px;
+  align-items: center;
+  justify-content: center;
 
   svg {
-    width: 30px;
-    height: 30px;
+    width: 22px;
+    height: 22px;
     fill: white;
   }
 }
@@ -183,6 +186,10 @@
   color: var(--black);
   text-align: left;
   white-space: nowrap;
+
+  p{
+    margin: 0px;
+  }
 }
 
 .categorySection {
@@ -194,7 +201,7 @@
   padding: 0;
   position: relative;
   flex-shrink: 0;
-  width: 100%;  
+  width: 100%;
   margin: 3px 0px;
   height: 15px;
 
@@ -462,6 +469,10 @@
   color: #000000;
   text-align: left;
   white-space: nowrap;
+
+  p{
+    margin: 0px;
+  }
 }
 
 .addRecordButton {
@@ -479,6 +490,9 @@
   cursor: pointer;
   transition: all 0.2s ease;
   border: none;
+
+  
+
   &:hover {
     background-color: var(--009f7a-color);
   }
@@ -502,6 +516,9 @@
   color: #ffffff;
   text-align: left;
   white-space: nowrap;
+  p{
+    margin: 0px;
+  }
 }
 
 .moreOptionsButton {
@@ -619,6 +636,53 @@
   transition: all 0.2s ease;
   position: relative;
   flex-shrink: 0;
+
+  svg{
+    width: 10px !important;
+    height: 10px !important;
+  }
+
+    &::before {
+      content: attr(data-tooltip);
+      position: absolute;
+      top: 120%;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 5px 10px;
+      background: var(--black);
+      color: var(--white-color);
+      border-radius: 4px;
+      font-size: 12px;
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+      z-index: 99999;
+      white-space: pre-line;
+      text-align: center;
+      line-height: 20px;
+    }
+  
+    &::after {
+      content: "";
+      position: absolute;
+      top: calc(100% - 2px);
+      left: 50%;
+      transform: translateX(-50%);
+      border: 5px solid transparent;
+      border-bottom-color: var(--black);
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+      z-index: 99999;
+  
+    }
+  
+    &:hover::before,
+    &:hover::after {
+      opacity: 1;
+      visibility: visible;
+    }
 }
 
 .addTagButton:hover {
@@ -626,11 +690,6 @@
   border-color: #d0d0d0;
 }
 
-.addTagIcon {
-  width: 14px;
-  height: 14px;
-  color: #71717a;
-}
 
 .selectContainer {
   position: absolute;
@@ -771,6 +830,8 @@
 
     svg {
       stroke: black;
+      width: 20px !important;
+      height: 20px !important;
       padding-left: 5px;
     }
   }
@@ -798,6 +859,12 @@
       height: 14px;
       color: #71717a;
     }
+    /* &.addButton {
+      svg{
+        width: 10px;
+        height: 10px;
+      }
+    } */
   }
 }
 

@@ -19,13 +19,13 @@ const SelectCurrencyPopup = ({
   father
 }) => {
 
-   const close = () => {
+  const close = () => {
     setShowSelectCurrencyPopup(false)
     setStyleFixed(false)
   };
-  
 
-  const [selectedCode, setSelectedCode] = useState(selectedCurrency); 
+
+  const [selectedCode, setSelectedCode] = useState(selectedCurrency);
   const [tempSelectedSymbol, setTempSelectedSymbol] = useState(symbolSelected);
   const currencies = [
     { name: "United States Dollar", code: "USD", symbol: "US$" },
@@ -55,7 +55,7 @@ const SelectCurrencyPopup = ({
   const [t] = useTranslation("InvoiceForm");
 
   const handleSelectCurrency = (currency) => {
-    setSelectedCode(currency.code); 
+    setSelectedCode(currency.code);
     setTempSelectedSymbol(currency.symbol);
   };
 
@@ -65,8 +65,8 @@ const SelectCurrencyPopup = ({
       currency: selectedCode,
     };
     if (selectedCode) {
-      setSelectedCurrency(selectedCode); 
-      setShowSelectCurrencyPopup(false); 
+      setSelectedCurrency(selectedCode);
+      setShowSelectCurrencyPopup(false);
       setSymbolSelected(tempSelectedSymbol);
       handleConfigurationChange("totalAmount", updateCurrencyInTotalAmount);
     }
@@ -75,108 +75,106 @@ const SelectCurrencyPopup = ({
 
 
   return (
-    <div style={ father == "general" ? {
+    <div style={father == "general" ? {
       zIndex: "9099",
       position: "absolute"
-    }:{}}>
+    } : {}}>
 
-    { father == "general" ? <ModalBlackBgTemplate
+      {father == "general" ? <ModalBlackBgTemplate
         close={close}
-        customStyle={{minHeight: "fit-content",
-    height: "0%",
-    width: "70%",
-    maxHeight:"fit-content"
-  }}
+        customStyle={{
+          minHeight: "fit-content",
+          height: "0%",
+          width: "70%",
+          maxWidth: "400px",
+          maxHeight: "fit-content"
+        }}
       >
 
-      <div className={styles.ShowSelectCurrencyPopup} style={{padding:" 0px 0px 8px", position: "relative",}}>
-        <HeaderCard
-          title={t('selectCurrency')}
-          setState={setShowSelectCurrencyPopup}
-        >
-          <Button type="white" action={() => {setShowSelectCurrencyPopup(false), setStyleFixed(false)}}>
-            {t('cancel')}
-          </Button>
-          <Button action={handleConfirmSelection} disabled={!selectedCode}>
-            {t('select')}
-          </Button>
-        </HeaderCard>
-      <div className={styles.scroll}>
-      <div className={styles.currencyContent}>
-          {currencies.map((currency) => (
-            <div
-              key={currency.code}
-              className={`${styles.currencyItem} ${
-                selectedCode === currency.code ? styles.selected : ""
-              }`}
-              onClick={() => handleSelectCurrency(currency)}
-            >
-              <div>
-                <p
-                  className={`${styles.currencyName} ${
-                    selectedCode === currency.code ? styles.selectedName : ""
-                  }`}
+        <div className={styles.ShowSelectCurrencyPopup} style={{ padding: " 0px 0px 8px", position: "relative", }}>
+          <HeaderCard
+            title={t('selectCurrency')}
+            setState={setShowSelectCurrencyPopup}
+          >
+            <Button type="white" action={() => { setShowSelectCurrencyPopup(false), setStyleFixed(false) }}>
+              {t('cancel')}
+            </Button>
+            <Button action={handleConfirmSelection} disabled={!selectedCode}>
+              {t('select')}
+            </Button>
+          </HeaderCard>
+          <div className={styles.scroll}>
+            <div className={styles.currencyContent}>
+              {currencies.map((currency) => (
+                <div
+                  key={currency.code}
+                  className={`${styles.currencyItem} ${selectedCode === currency.code ? styles.selected : ""
+                    }`}
+                  onClick={() => handleSelectCurrency(currency)}
                 >
-                  {currency.name}
-                </p>
-                <p className={styles.currencyDesc}>
-                  ({currency.symbol}) {currency.code}
-                </p>
-              </div>
-              {selectedCode === currency.code && <Check />}
+                  <div>
+                    <p
+                      className={`${styles.currencyName} ${selectedCode === currency.code ? styles.selectedName : ""
+                        }`}
+                    >
+                      {currency.name}
+                    </p>
+                    <p className={styles.currencyDesc}>
+                      ({currency.symbol}) {currency.code}
+                    </p>
+                  </div>
+                  {selectedCode === currency.code && <Check />}
+                </div>
+              ))}
             </div>
-          ))}
+          </div>
         </div>
-      </div>
-      </div>
 
-        </ModalBlackBgTemplate>: <>
-         <div
-        className={styleFixed ? styles.bgFixed : styles.bg} 
-        onClick={() => {setShowSelectCurrencyPopup(false),setStyleFixed(false)}}
-      ></div>
-      <div className={styles.ShowSelectCurrencyPopup}>
-        <HeaderCard
-          title={t('selectCurrency')}
-          setState={setShowSelectCurrencyPopup}
-        >
-          <Button type="white" action={() => {setShowSelectCurrencyPopup(false), setStyleFixed(false)}}>
-            {t('cancel')}
-          </Button>
-          <Button action={handleConfirmSelection} disabled={!selectedCode}>
-            {t('select')}
-          </Button>
-        </HeaderCard>
-      <div className={styles.scroll}>
-      <div className={styles.currencyContent}>
-          {currencies.map((currency) => (
-            <div
-              key={currency.code}
-              className={`${styles.currencyItem} ${
-                selectedCode === currency.code ? styles.selected : ""
-              }`}
-              onClick={() => handleSelectCurrency(currency)}
-            >
-              <div>
-                <p
-                  className={`${styles.currencyName} ${
-                    selectedCode === currency.code ? styles.selectedName : ""
-                  }`}
+      </ModalBlackBgTemplate> : <>
+        <div
+          className={styleFixed ? styles.bgFixed : styles.bg}
+          onClick={() => { setShowSelectCurrencyPopup(false), setStyleFixed(false) }}
+        ></div>
+        <div className={styles.ShowSelectCurrencyPopup}>
+          <HeaderCard
+            title={t('selectCurrency')}
+            setState={setShowSelectCurrencyPopup}
+          >
+            <Button type="white" action={() => { setShowSelectCurrencyPopup(false), setStyleFixed(false) }}>
+              {t('cancel')}
+            </Button>
+            <Button action={handleConfirmSelection} disabled={!selectedCode}>
+              {t('select')}
+            </Button>
+          </HeaderCard>
+          <div className={styles.scroll}>
+            <div className={styles.currencyContent}>
+              {currencies.map((currency) => (
+                <div
+                  key={currency.code}
+                  className={`${styles.currencyItem} ${selectedCode === currency.code ? styles.selected : ""
+                    }`}
+                  onClick={() => handleSelectCurrency(currency)}
                 >
-                  {currency.name}
-                </p>
-                <p className={styles.currencyDesc}>
-                  ({currency.symbol}) {currency.code}
-                </p>
-              </div>
-              {selectedCode === currency.code && <Check />}
+                  <div>
+                    <p
+                      className={`${styles.currencyName} ${selectedCode === currency.code ? styles.selectedName : ""
+                        }`}
+                    >
+                      {currency.name}
+                    </p>
+                    <p className={styles.currencyDesc}>
+                      ({currency.symbol}) {currency.code}
+                    </p>
+                  </div>
+                  {selectedCode === currency.code && <Check />}
+                </div>
+              ))}
             </div>
-          ))}
+          </div>
         </div>
-      </div>
-      </div>
-        
-        </> }
+
+      </>}
     </div>
   );
 };

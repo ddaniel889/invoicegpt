@@ -657,6 +657,7 @@ export const sendEmailNewsletter = createAsyncThunk(
 export const logout = async (_) => {
   try {
 
+    return false
       if (apiUrl === 'https://facturagpt.com') {
       localStorage.removeItem("user");
       localStorage.removeItem("lastPath");

@@ -1,0 +1,36 @@
+.status{
+    background: red;
+}
+
+
+.textarea{
+    background: blue;
+}
+
+/**/
+
+.tabs{
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    margin-bottom: 8px;
+    label{
+        padding: 2px 10px;
+        border-radius: 12px;
+        background: #f5f5f5;
+        color: #000000;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        margin-bottom: 8px;
+    }
+    button {
+        border: 1px solid #000000;
+        border-radius: 12px;
+        padding: 2px 10px;
+        background: #f5f5f5;
+        color: #000000;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        margin-bottom: 8px;
+    }
+}

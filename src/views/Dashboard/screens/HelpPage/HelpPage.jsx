@@ -448,7 +448,12 @@ const HelpPage = ({
                   onFocusP={() => setIsFocused(true)}
                   onBlurP={() => setIsFocused(false)}
                 >
-
+                  <div
+                    className={styles.searchContainerIcon}
+                    onClick={() => handlePrint()}
+                  >
+                    <IconPrint />
+                  </div>
                   <div className={styles.searchContainerIcon}>
                     <KIcon />
                   </div>
@@ -484,14 +489,14 @@ const HelpPage = ({
                   </div>
                 )}
               </div>
-
+              {/* 
               <button
                 className={styles.printButton}
                 onClick={() => handlePrint()}
               >
                 <IconPrint />
                 Imprimir/Guardar PDF (nativo)
-              </button>
+              </button> */}
               <div
                 ref={pdfRef}
                 style={{

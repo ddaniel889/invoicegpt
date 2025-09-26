@@ -44,7 +44,7 @@ import { ReactComponent as IconMagic } from "./assets/icon-magic.svg";
 import { ReactComponent as ContactIconColor } from "../../../assets/contactIconColor.svg";
 import { ReactComponent as AssetIconColor } from "../../../assets/assetIconColor.svg";
 import { ReactComponent as DocIconColor } from "../../../assets/docIconColor.svg";
-import { ReactComponent as TableIconColor } from "../../../assets/tableIconColor.svg";
+// import { ReactComponent as TableIconColor } from "../../../assets/tableIconColor.svg";
 import { ReactComponent as TableIconDefault } from "../../../assets/tableIconDefault.svg";
 import { ReactComponent as TableIconAdd } from "../../../assets/tableIconAddDefault.svg";
 
@@ -314,7 +314,8 @@ const HomeExplorer = ({
         icon: <IconAddTable />,
         helpId: '2-21',
         action: () => {
-            navigate("/admin/tables");
+            dispatch(setShowModal('newTable'));
+            // navigate("/admin/tables");
         },
         disabled: false 
     }, {
@@ -401,6 +402,7 @@ const HomeExplorer = ({
         name: t('getPlus'),
         icon: <IconStar />,
         helpId: '2-10',
+        className: 'plusIcon',
         action: () => {
             dispatch(setShowModal('plus'));
         }
@@ -452,7 +454,8 @@ const HomeExplorer = ({
         contacts: <ContactIconColor />,
         docs: <DocIconColor />,
         assets: <AssetIconColor />,
-        blank: <TableIconColor />,
+        // blank: <TableIconColor />,
+        blank: <TableIconDefault />,
     };
 
     useEffect(() => {
@@ -634,7 +637,7 @@ const HomeExplorer = ({
                                     dispatch(setShowModal({
                                         name: "add",
                                         x: 60,
-                                        y: e.target.getBoundingClientRect().y - 360
+                                        y: e.target.getBoundingClientRect().y - 160
                                     }))
                                 }}
                                 onMouseLeave={() => {
@@ -821,7 +824,10 @@ const HomeExplorer = ({
                         >
                             {item.helpId ? (
                                 <HelpPopup helpId={item.helpId}>
-                                    <div className={styles.menuItemIcon}>
+                                    <div 
+                                    className={`${styles.menuItemIcon} ${item.className ? styles[item.className] : ''}`}
+                                    
+                                    >
                                         {item.icon}
                                     </div>
                                 </HelpPopup>

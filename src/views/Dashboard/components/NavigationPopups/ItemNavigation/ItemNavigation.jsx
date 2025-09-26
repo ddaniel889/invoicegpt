@@ -83,9 +83,7 @@ const ItemNavigation = ({ items,
     <ul className={`${styles.ItemNavigation} ${contianer === 'contactAssetNavigation' ? styles.ItemNavigationOfContactAssetNavigation : ""}`}>
       {FunctionsValidation ? (
 <div>
-iedknujik
   {items.map(({ id, label, Icon, desc, ref, customIcon }, index) => (
-
     <li
       key={id}
       onClick={() => handleClick(id, index)}

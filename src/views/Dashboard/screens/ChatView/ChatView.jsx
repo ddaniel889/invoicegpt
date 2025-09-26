@@ -3909,10 +3909,10 @@ export const ChatBody = ({
                   ))}
                 </div>
                 <div className={styles.linksContainerFooterChat}>
-                  <a href="/terms">{t("cookies")}</a>
-                  <a href="/terms">{t("privacy")}</a>
-                  <a href="/home">{t("home")}</a>
-                  <a href="/contact">{t("more")}</a>
+                  <a onClick={() => {navigate('/terms')}}>{t("cookies")}</a>
+                  <a onClick={() => {navigate('/terms')}}>{t("privacy")}</a>
+                  <a onClick={() => {navigate('/home')}}>{t("home")}</a>
+                  <a onClick={() => {navigate('/admin/help')}}>{t("more")}</a>
                 </div>
               </div>
             </>

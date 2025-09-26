@@ -228,7 +228,7 @@ useEffect(() => {
             </div>
           </div>
         </div>
-        <div className={styles.searchContainer}>
+        {/* <div className={styles.searchContainer}>
           <div className={styles.searchInputWrapper}>
             <div className={styles.searchIcon}>
               <img src={searchMagnify} alt="searchMagnify" />
@@ -258,7 +258,7 @@ useEffect(() => {
             </div>
           </div>
           <FilterIcon2InExplore style={{ paddingRight: "15px" }} />
-        </div>
+        </div> */}
         <div className={styles.buttonsContainer}>
           <div id="typeContact" className={`${styles.typeContact}`}>
             <>

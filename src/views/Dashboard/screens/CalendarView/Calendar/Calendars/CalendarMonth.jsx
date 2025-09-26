@@ -8,13 +8,17 @@ import { daysOfWeek, formatDate } from '../utils'
 
 const CalendarMonth = ({ fromPreview, previewSettings }) => {
 	const dispatch = useDispatch()
-	const { kanban } = useSelector((state) => state.kanban)
-	const {
-		selectedCalendarEvents,
-		selectedSecondaryCalendarEvents,
-		userInvitations,
-		selectedCalendarData,
-	} = useSelector((state) => state.calendar)
+	// const { kanban } = useSelector((state) => state.kanban)
+	const selectedCalendarEvents = []
+	const selectedSecondaryCalendarEvents = []
+	const userInvitations = []
+	const selectedCalendarData = {}
+	// const {
+	// 	// selectedCalendarEvents,
+	// 	// selectedSecondaryCalendarEvents,
+	// 	// userInvitations,
+	// 	// selectedCalendarData,
+	// } = useSelector((state) => state.calendar)
 	const {
 		selectedDate,
 		setSelectedHour,

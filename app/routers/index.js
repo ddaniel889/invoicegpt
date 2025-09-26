@@ -23,6 +23,7 @@ const updateRouter = require("./update");
 
 const formulasRouter = require("./formulas");
 
+const pluginsRouter = require("./plugins");
 
 // mainRouter.use("/calendar", calendarRouter);
 mainRouter.use("/update", updateRouter);
@@ -47,6 +48,7 @@ mainRouter.use("/whatsappToken", whatsappTokenRouter);
 mainRouter.use("/scraping", scrapingRouter);
 mainRouter.use("/workspace", workspacesManagerRouter);
 mainRouter.use("/formulas", formulasRouter);
+mainRouter.use("/plugins", pluginsRouter);
 
 
 

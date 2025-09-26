@@ -92,6 +92,7 @@ export default function NewDocument({ setShowModal, setActiveFileExplore, setIsO
             icon: <GenerateIcon />,
             title: t("generateDoc"),
             desc: t("generateDesc"),
+            available: false,
             action: () => {
                 navigate("/admin/chat")
                 dispatch(setShowModal(false))
@@ -102,6 +103,7 @@ export default function NewDocument({ setShowModal, setActiveFileExplore, setIsO
             icon: <GenerateIconFacturable />,
             title: t("factDocu"),
             desc: t("factDesc"),
+            available: true,
             action: () => {
                 dispatch(setShowModal('newBill'))
             },
@@ -111,6 +113,7 @@ export default function NewDocument({ setShowModal, setActiveFileExplore, setIsO
             icon: <Camera />,
             title: t("TakePicture"),
             desc: t("pictureDesc"),
+            available: true,
             action: () => {
                 console.log("Abrir cámara no implementado aún");
             },
@@ -122,6 +125,7 @@ export default function NewDocument({ setShowModal, setActiveFileExplore, setIsO
             title: t("uploadDocument"),
             desc: t("upDocDesc"),
             type: "dropzone",
+            available: true,
             onDrop: handleDropFiles
         }
     ];
@@ -174,7 +178,7 @@ export default function NewDocument({ setShowModal, setActiveFileExplore, setIsO
                             return (
                                 <div
                                     key={index}
-                                    className={`${styles.contentCard} ${loader && item.type === "dropzone" ? styles.loaderBorder : ''}`}
+                                    className={`${styles.contentCard} ${loader && item.type === "dropzone" ? styles.loaderBorder : ''} ${!item.available ? styles.unavailable : ''}`}
                                     onClick={!isDropZone ? item.action : undefined}
                                     onDrop={isDropZone ? (e) => item.onDrop(e) : undefined}
                                     onDragOver={isDropZone ? (e) => {
@@ -194,6 +198,10 @@ export default function NewDocument({ setShowModal, setActiveFileExplore, setIsO
                                     <div>{item.icon}</div>
                                     <p>{item.title}</p>
                                     <span>{item.desc}</span>
+
+                                    <label>
+                                        Soon
+                                    </label>
                                 </div>
                             );
                         })}

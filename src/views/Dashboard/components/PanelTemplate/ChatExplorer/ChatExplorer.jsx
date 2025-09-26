@@ -887,6 +887,7 @@ const ChatExplorer = ({
                             ref={(el) => (moreButtonRefs.current[agent._id] = el)}
                             className={styles.moreButton}
                             onClick={(e) => {
+                              e.preventDefault()
                               e.stopPropagation();
                               setSelectedOption({
                                 agent,

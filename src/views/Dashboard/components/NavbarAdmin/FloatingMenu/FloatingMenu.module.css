@@ -78,16 +78,17 @@
   cursor: pointer;
   text-align: left;
   .shortcut {
-    font-size: 12px;
-    background-color: var(--db-background);
-    border-radius: 4px;
-    padding: 4px 6px;
-    color: var(--_9B-color);
-    font-weight: 400;
     margin-left: auto;
     margin-right: 14px;
     right: -10px;
     position: relative;
+    font-size: 8px;
+    color: var(--_4f5660-color);
+    background: var(--gray-100);
+    padding: 4px 6px;
+    border-radius: 4px;
+    font-weight: 600 !important;
+    border: none;
   }
 }
 .disabledMenuItem{
