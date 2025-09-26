@@ -258,8 +258,28 @@
         }
     }
 }
+.plus {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--_10a37f-background);
+  outline: none;
+  border: none;
+  cursor: pointer;
+  background: var(--_16c09821-background);
+  font-weight: 550;
+  padding: 5px 10px;
+  border-radius: 16px;
+  line-height: 12px;
+  border: 1px solid var(--_10a37f-background);
+  white-space: nowrap;
 
-
+}
+@media screen and (width <=1100px) {
+  .hiddenTablet {
+    display: none;
+  }
+}
 @keyframes scrollLeftInfinite {
     0% {
         transform: translateX(0);

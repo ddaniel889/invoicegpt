@@ -32,6 +32,8 @@ const {
   getAllAgentsWithCreatorController,
   scrapingController,
   graphController,
+  getAgentsControllerByAccount,
+  getWorksSpacePublic,
   templateSaveController,
   getDefaultAutomateAgentController,
   getRecommendedAgentsController,
@@ -60,6 +62,8 @@ chatByClientRouter
   .post("/create-agent", authenticateToken, createAgentController)
   .post("/fetchRatingStar", authenticateToken, fetchRatingStar)
   .get("/get-agents", authenticateToken, getAgentsController)
+  .get("/get-agentsAccount", authenticateToken, getAgentsControllerByAccount)
+  .post("/get-workspacePublic", authenticateToken, getWorksSpacePublic)
   .post("/get-agents-by-ids", authenticateToken, getAgentsByIdsController)
   .post("/get-public-agents", authenticateToken, getPublicAgentsController)
   .put("/pin-agents/:agentId", authenticateToken, updateAgentPinnedController)

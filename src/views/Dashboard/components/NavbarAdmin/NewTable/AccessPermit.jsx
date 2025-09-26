@@ -2,7 +2,7 @@ import { FaChevronDown } from "react-icons/fa";
 import { shallowEqual } from "react-redux";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import styles from "./NewTable.module.css";
 import { ReactComponent as Copy } from "../../../assets/icon-copy.svg";
 import { ReactComponent as GreenCopyIcon } from "../../../assets/greenCopyIcon.svg";
@@ -20,7 +20,8 @@ const AccessPermit = ({ tableData, setTableData }) => {
     }),
     shallowEqual
   );
-
+const currentWorkspace = useSelector(state => state.workspace.workspaceSelected);
+console.log(currentWorkspace,'currentWorkspace')
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
