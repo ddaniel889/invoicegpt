@@ -1120,6 +1120,8 @@ export const updateTableData = createAsyncThunk(
   "user/update-table-data",
   async ({ tableId, data }, { rejectWithValue }) => {
     try {
+      console.log('tableId', tableId)
+      console.log('data', data)
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;

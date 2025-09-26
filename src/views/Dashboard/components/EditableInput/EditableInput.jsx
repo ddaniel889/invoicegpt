@@ -33,6 +33,7 @@ const EditableInput = ({
   customInput,
   customPlaceholder,
   customInfo,
+  symbol,
 }) => {
   const { t } = useTranslation("accountSetting");
   const [sectionSelected, setSectionSelected] = useState(0);
@@ -136,7 +137,7 @@ const EditableInput = ({
             className={`${styles.textarea} ${textareaInputClassname}`} 
           />
         ) : (
-          <div className={` ${customPlaceholder == "black" && styles.customPlaceholderBlack}`} style={{ display: "flex", gap: "20px" , width: inputVisible && editable ? "100%" : "auto" }}>
+          <div className={` ${symbol && styles.inputWithSymbol} ${customPlaceholder == "black" && styles.customPlaceholderBlack}`} style={{ display: "flex", gap: "20px" , width: inputVisible && editable ? "100%" : "auto" }}>
             {" "}
             <input
               ref={inputRef}
@@ -155,6 +156,7 @@ const EditableInput = ({
               className={`${styles.inputTypeClient} ${textareaInputClassname}`}
               style={customInput}
             />
+            {symbol && <span className={!editable && styles.symbol}>{symbol}</span>}
             {typeclient && (
               <div
                 className={`${styles.typeClient} ${readOnly ? styles.typeClientActivate : styles.typeClientDisabled}`}

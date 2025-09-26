@@ -116,6 +116,7 @@ import { usePermissions } from "../../../../utils/usePermissions.js";
 import { setConfigurationData } from "../../../../slices/automateSlices.js";
 import { setGlobalInfoBill, setIsLoadingLocationNewBill } from "../../../../slices/docsSlices.js";
 
+import { setGlobalTags, setGlobalSelectedTags } from "../../../../slices/userSlices.js";
 
 
 
@@ -144,6 +145,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   const [showWorkspace, setShowWorkspace] = useState(false);
   const [newWorkspace, setNewWorkspace] = useState(true)
   const [modalOpen, setModalOpen] = useState(false)
+
   const [workspaceData, setWorkspaceData] = useState({
     type: "private",
     typePay: "free",
@@ -429,8 +431,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     contactsTable,
     docsTable,
     tablesFiltered,
-    billingStatus
+    billingStatus,
+    globalTags,
+    globalSelectedTags
   } = useSelector((state) => state.user, shallowEqual);
+
+  const [selectedTags, setSelectedTags] = useState( [])
+  const [tags, setTags] = useState( [])
 
 
   const {
@@ -1483,6 +1490,33 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     })));
   };
 
+  useEffect(() => {
+    if (showModal?.status == "open") {
+    setSelectedTags(showModal?.selectedTags)
+    setTags(showModal?.tags)
+    dispatch(setGlobalSelectedTags(showModal?.selectedTags))
+    dispatch(setGlobalTags(showModal?.tags))
+    dispatch(setShowModal({...showModal, status: "close"}))
+
+  }
+
+  }, [showModal?.status])
+
+  useEffect(() => {
+    if(showModal?.type == 'cleanTags'){
+    dispatch(setGlobalSelectedTags([]))
+    dispatch(setGlobalTags([]))
+    setSelectedTags([])
+    setTags([])
+    dispatch(setShowModal(false))
+  }
+  }, [showModal?.type])
+
+  useEffect(() => {
+      dispatch(setGlobalSelectedTags(selectedTags))
+      dispatch(setGlobalTags(tags))
+  }, [tags, selectedTags])
+
   return (
     <>
       {isOpenNews && (
@@ -2354,6 +2388,14 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
       {showModal == 'newTag' && (
         <NewTag setShowNewTagModal={setShowNewTagModal} />
       )}
+
+        {showModal?.type == 'newTag' && (
+        <NewTag setShowNewTagModal={() => dispatch(setShowModal({...showModal, type:""}))}
+                 setSelectedTags={setSelectedTags}
+        selectedTags={showModal?.status == "open" ? showModal?.selectedTags : selectedTags || []}
+        setTags={setTags}
+        tags={showModal?.status == "open" ? showModal?.tags : tags || []} />
+          )}
 
       {showModal == 'createFolder' && (
         <CreateFolderModal

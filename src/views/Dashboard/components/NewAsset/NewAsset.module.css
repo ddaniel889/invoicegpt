@@ -949,3 +949,7 @@ input{
 .editableInputDropdownContainer{
   width: 50%;
 }
+
+.newClientContainerPopup{
+  padding-top: 20px;
+}

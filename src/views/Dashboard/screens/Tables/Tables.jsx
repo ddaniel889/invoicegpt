@@ -541,7 +541,7 @@ const Tables = () => {
               maxWidth: "96%",
               height: "min-content",
               width: "96%",
-              padding: "0px 20px",
+              padding: "0px 10px",
             }}
             customStyleContentContainer={{
               padding: "0px",
@@ -601,7 +601,7 @@ const Tables = () => {
             }}
             customStyleColumnRightContactInfo={{ alignItems: "center" }}
             customStyleModalTemplate={{ height: "100%" }}
-            customStyleModalTemplateHeader={{ padding: "2px 5px 0px" }}
+            customStyleModalTemplateHeader={{ padding: "2px 5px 0px", width: "291px", marginLeft: "1px" }}
             customStyleLeftSide={{ maxWidth: "96%", height: "min-content" }}
             customStyleContentContainer={{
               padding: "0px",
@@ -636,6 +636,8 @@ const Tables = () => {
             setReloadVariable={setReloadVariable}
             canCreateTables={canCreateTables}
             canDeleteTables={canDeleteTables}
+            setShowSelectAgentInTable={setShowSelectAgentInTable}
+            setTalkToAIAssetInfoInTable={setTalkToAIAssetInfoInTable}
           />
         </div>
         <div

@@ -1579,15 +1579,16 @@ export default function useTables({ id, styles }) {
 
   };
 
-  const updateParameter = async (parameter, tableId) => {
+  const updateParameter = async (parameter, tableId ) => {
 
+    console.log('parameter', parameter)
     await dispatch(updateVariableTableData({
       tableId: tableId,
       mainId: tableDataMap[tableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
       data: { editParameter: { name: parameter.name, id: parameter.id, parameter: parameter } }
     }))
     await dispatch(getTableDataFiltered({ tableId: tableId }))
-    setReloadVariable(true)
+    setReloadVariable(parameter.rowId)
   }
 
 

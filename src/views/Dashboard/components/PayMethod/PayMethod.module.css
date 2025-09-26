@@ -61,4 +61,7 @@
   input {
     width: fit-content;
   }
+  input[type="checkbox"] {
+    accent-color: #10a37f;
+  }
 }

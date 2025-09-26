@@ -570,6 +570,7 @@ display: flex;
   color: #E7000B;
   font-size: 12px;
   padding: 20px 10px;
+  pointer-events: auto;
 
 }
 

@@ -184,9 +184,11 @@ const SortableItem = ({ parameter,
     });
   }
 
-  const handleActions = (rowIndex) => {
+  const handleActions = (rowIndex, e) => {
+    e.stopPropagation();
     setSelectedRowIndex(selectedRowIndex === rowIndex ? null : rowIndex);
   };
+
 
   const handleDoubleAsset = () => {
 
@@ -233,10 +235,10 @@ const SortableItem = ({ parameter,
 
     const canOpenBelow = rect.bottom + VERTICAL_GAP + MENU_ESTIMATED_HEIGHT <= viewportHeight;
     const top = canOpenBelow
-      ? rect.bottom + VERTICAL_GAP
-      : Math.max(8, rect.top - VERTICAL_GAP - MENU_ESTIMATED_HEIGHT);
+      ? (typeContainer === "popup" ? rect.bottom + VERTICAL_GAP -50 : rect.bottom + VERTICAL_GAP)
+      : (typeContainer === "popup" ? Math.max(8, rect.top - VERTICAL_GAP - MENU_ESTIMATED_HEIGHT -50) : Math.max(8, rect.top - VERTICAL_GAP - MENU_ESTIMATED_HEIGHT));
 
-    const left = rect.left -80;
+    const left = typeContainer === "popup" ? 110 : rect.left -80;
     return { top, left };
   };
 
@@ -1057,7 +1059,7 @@ const SortableItem = ({ parameter,
                 }
                 return (popupButtonRef.current[parameter.id][index] = el);
               }} >
-                      <Button type="white" headerStyle={{padding: "8px", borderRadius: "8px"}} action={() => handleActions(index)} disabledOption={disabled}  >
+                      <Button type="white" headerStyle={{padding: "8px", borderRadius: "8px"}} action={(e) => handleActions(index, e)} disabledOption={disabled}  >
                 <div ref={dotsButtonRef}  >
                 <HorizontalDots />
               </div>
@@ -1108,7 +1110,7 @@ const SortableItem = ({ parameter,
                           }
                         }, 200);
                       }}
-                      onDoubleClick={() => handleOpenAsset(parameter)}
+                      onDoubleClick={() => handleOpenAsset(parameter, "tables")}
                       >
                         <div
                           key={parameter._id}
@@ -1202,7 +1204,7 @@ const SortableItem = ({ parameter,
                   }
                   return (popupButtonRef.current[parameter.id][index] = el);
                 }} >
-                        <Button type="white" headerStyle={{padding: "8px", borderRadius: "8px"}} action={() => handleActions(index)} disabledOption={disabled}  >
+                        <Button type="white" headerStyle={{padding: "8px", borderRadius: "8px"}} action={(e) =>{ handleActions(index, e)}} disabledOption={disabled}  >
                   <div  ref={dotsButtonRef}  >
                   <DotsBlack />
                 </div>
@@ -1220,7 +1222,7 @@ const SortableItem = ({ parameter,
                     label: t("openAsset"),
                     onClick: (e) => {
                       e.stopPropagation();
-                      handleOpenAsset(parameter)
+                      handleOpenAsset(parameter, "tables")
                       setSelectedRowIndex(null);
                     },
                   },

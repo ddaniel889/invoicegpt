@@ -3985,6 +3985,9 @@ const updateTableDataController = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split('_').pop();
 
+    console.log('data', data)
+    console.log('tableId', tableId)
+
     try {
       const userPermissions = await checkUserPermissions(user);
 
@@ -4006,18 +4009,40 @@ const updateTableDataController = async (req, res) => {
       return res.status(400).json({ error: 'Faltan datos requeridos: tableId' });
     }
 
+    if (!data || !data._id) {
+      console.log('entra en el if de data o data._id')
+      console.log('data._id', data._id)
+      return res.status(400).json({ error: 'Faltan datos requeridos: data o data._id' });
+    }
+
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    console.log('selectedWorkspace', selectedWorkspace)
 
     const dbName = `db_${selectedWorkspace}_table_${tableId}`;
 
-
+    console.log('dbName', dbName)
 
     const db = await connectDB(dbName);
-    const doc = await db.get(data._id);
+    console.log('db', db)
+    
+    // Verificar que el documento existe antes de intentar obtenerlo
+    let doc;
+    try {
+      doc = await db.get(data._id);
+      console.log('doc', doc)
+    } catch (getError) {
+      console.error('Error obteniendo documento:', getError);
+      return res.status(404).json({ error: 'Documento no encontrado' });
+    }
+
     const { _rev, ...dataWithoutRev } = data;
     const updatedDoc = { ...doc, ...dataWithoutRev };
+    console.log('updatedDoc', updatedDoc)
 
     await db.insert(updatedDoc);
+
+    console.log('updatedDoc', updatedDoc)
 
     return res.status(201).json({ message: 'Fila actualizada exitosamente', data: updatedDoc });
 

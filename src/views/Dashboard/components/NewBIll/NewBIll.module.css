@@ -245,7 +245,6 @@
   }
   .payMethodsheader{
     display: flex;
-    align-items: center;
     justify-content: space-between;
   }
   .optionsDetailsBill{
@@ -260,6 +259,10 @@
     display: flex;
     align-items: center;
     gap: 5px;
+    input[type="checkbox"] {
+      accent-color: #10a37f; /* verde */
+    }
+    
   }
   .expensesContainer{
     display: flex;
@@ -1335,6 +1338,57 @@ gap: 50px;
 
 .detailsFinancialContainerPopup{
   flex-direction: column;
+  gap: 0px;
+
+  .detailsContainer{
+    .textAndImport{
+      gap: 0px;
+      p{
+        margin: 0;
+        font-size: 12px;
+      }
+    }
+
+    .textAndImportBlack{
+      p{
+        margin: 0;
+        font-size: 12px;
+      }
+    }
+
+    .totalToPay{
+      padding: 15px;
+     p{
+      margin: 0;
+     }
+    }
+  }
+
+  .checkboxTextContainer{
+    .textAndInputContainer{
+      p{
+        margin: 0;
+        font-size: 12px;
+      }
+      .amountAlreadyPaidContainer{
+        input{
+          font-size: 12px;
+        }
+      }
+
+      .inputAndText{
+        .inputContainer{
+          input{
+            font-size: 12px;
+          }
+        }
+        .textContainer{
+         flex:none;
+        }
+      }
+     
+    }
+  }
 }
 
 .priceTitleContainer{
@@ -1427,6 +1481,128 @@ gap: 50px;
   }
 }
 }
+
+.doubleInputContainer{
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+   gap: 10px;
+   margin-bottom: 10px;
+   .textContainer{
+     display: flex;
+     align-items: center;
+     gap: 0px;
+     width: 100%;
+     justify-content: start;
+     .textContainerLeft{
+       flex: 1;
+       display: flex;
+       align-items: center;
+       justify-content: start;
+     }
+     .textContainerRight{
+       flex: 1;
+       display: flex;
+       align-items: center;
+       justify-content: end;
+       gap: 5px;
+
+       svg{
+         width: 15px;
+         height: 15px;
+       }
+     }
+   }
+   .inputContainer{
+     display: flex;
+     align-items: start;
+     flex-direction: column;
+     width: 100%;
+     gap: 10px;
+
+     .firstInputContainer{
+       width: 100%;
+       input{
+         width: 100%;
+         border: none;
+         outline: none;
+         background: #f4f4f4;
+         color: #71717A;
+         border-radius: 8px;
+         padding: 8px;
+       }
+     }
+     .secondInputContainer{
+       display: flex;
+       align-items: center;
+       width: 60%;
+       flex: 1;
+       input{
+         border: none;
+         outline: none;
+         background: #f4f4f4;
+         color: #71717A;
+         border-radius: 8px;
+         padding: 8px;
+       }
+     }
+   }
+
+
+ }
+
+ .euroSpan{
+  font-size: 12px;
+  color: #71717A;
+  margin-left: -5px; 
+  background-color: #f4f4f4;
+  display: flex;
+    height: 30px;
+    padding: 0 5px;
+    align-items: center;
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+ }
+
+ .amountAlreadyPaidContainerPopup{
+  padding: 0px 8px !important;
+    width: 70% !important;
+ }
+
+ .conditionsPaymethodContentPopup{
+  textarea{
+    font-size: 12px !important;
+  }
+
+  .buttonSpecialPosition{
+    button{
+      margin-top: -28px;
+    }
+  }
+
+  .infoBillContainer{
+    .info{
+      gap: 10px;
+      p{
+        font-size: 12px !important;
+        gap: 5px;
+      }
+    }
+    .textAndInputContainer{
+      .inputAndText{
+        .inputContainer{
+          .secondInputContainer{
+            input{
+              font-size: 12px !important;
+            }
+          }
+        }
+      }
+    }
+
+  }
+ }
+ 
 
 
 

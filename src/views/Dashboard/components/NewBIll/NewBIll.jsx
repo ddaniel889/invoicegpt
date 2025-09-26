@@ -164,6 +164,7 @@ const NewBIll = ({ setShowNewBill,
   const [typeLocation, setTypeLocation] = useState(null)
   const [locationParameter, setLocationParameter] = useState(null)
   const [currentLocalParameter, setCurrentLocalParameter] = useState(null)
+  const [editingExpensesCovered, setEditingExpensesCovered] = useState(false)
 
   const [stateDoc, setStateDoc] = useState(fatherDoc ? { ...fatherDoc } : {
     _id: uuidv4(),
@@ -405,7 +406,7 @@ const NewBIll = ({ setShowNewBill,
   }, [currentDocument])
 
   useEffect(() => {
-    if (reloadVariable) {
+    if (reloadVariable == infoBill._id) {
       const { parameters, ...rest } = tableDataMap[infoBill.tableId]?.find(tab => tab._id === infoBill._id)
       setInfoBill((prev) => ({
         ...prev,
@@ -2090,11 +2091,11 @@ const NewBIll = ({ setShowNewBill,
                       <div className={styles.detailsContainer}>
                         <div className={styles.textAndImport}>
                           <p>{t("taxBase")}</p>
-                          <p>{t(infoBill?.totalBaseImport || "0,00 €")}</p>
+                          <p>{t(infoBill?.totalBaseImport || "0,00")} €</p>
                         </div>
                         <div className={styles.textAndImport}>
                           <p>{t("tax")}</p>
-                          <p>{t((infoBill?.totalTaxes || 0)?.toFixed(2) || "0,00 €")}</p>
+                          <p>{t((infoBill?.totalTaxes || 0)?.toFixed(2) || "0,00")} €</p>
                         </div>
                         {infoBill?.equivalenceSurchargeChecked && (
                           <div className={styles.textAndImport}>
@@ -2109,7 +2110,7 @@ const NewBIll = ({ setShowNewBill,
                         {infoBill?.expensesCoveredChecked && (
                           <div className={styles.textAndImport}>
                             <p>{t("expensesCovered")}</p>
-                            <p>-{t((infoBill?.totalExpensesCovered || 0)?.toFixed(2) || "0,00 €")}</p>
+                            <p>-{t((infoBill?.totalExpensesCovered || 0)?.toFixed(2) || "0,00")} €</p>
                           </div>)}
                         <div className={styles.textAndImportBlack}>
                           <p>{t("subtotal")}</p>
@@ -2158,7 +2159,7 @@ const NewBIll = ({ setShowNewBill,
                             }}
                             textStyles={{
                               color: "#757575",
-                              fontSize: "14px",
+                              fontSize: typeContainer === "popup" ? "12px" : "14px",
                               userSelect: "none",
                             }}
                             arrowColorCustom={"#757575"}
@@ -2167,7 +2168,7 @@ const NewBIll = ({ setShowNewBill,
                         </div>
                         <div className={styles.textAndInputContainer}>
                           <div className={styles.checkBoxAndText}>
-                            <input disabled={disabled} type="checkbox" checked={infoBill?.discountGlobalChecked}
+                            <input className={styles.checkbox} disabled={disabled} type="checkbox" checked={infoBill?.discountGlobalChecked}
                               onChange={(e) => {
                                 setInfoBill((prev) => ({
                                   ...prev,
@@ -2182,14 +2183,14 @@ const NewBIll = ({ setShowNewBill,
                               <div className={styles.inputContainer}>
                                 <EditableInput
                                   disabled={(infoBill?.finalState === "cancelDocument" || infoBill?.finalState === "approveDocument") && true}
-                                  nameInput={"percentage"}
+                                  symbol={"%"}
                                   placeholder={t(infoBill.discountGlobal) || t("percentage")}
                                   isEditing={inputsEditing.discountGlobal}
                                   value={t(infoBill.discountGlobal)}
                                   showEditButton={true}
                                   inputVisible={true}
                                   sameLine={true}
-                                  customInput={{ fontSize: "14px", color: "#71717a" }}
+                                  customInput={{ fontSize: typeContainer === "popup" ? "12px" : "14px", color: "#71717a", width: "100%" }}
                                   customSpan={{ fontSize: "14px", color: "#222222" }}
                                   customLabelEditableInput={{ gap: "0" }}
                                   placeholderColor="#71717a"
@@ -2232,14 +2233,14 @@ const NewBIll = ({ setShowNewBill,
                               <div className={styles.inputContainer}>
                                 <EditableInput
                                   disabled={(infoBill?.finalState === "cancelDocument" || infoBill?.finalState === "approveDocument") && true}
-                                  nameInput={"percentage"}
+                                  symbol={"%"}
                                   placeholder={t(infoBill.equivalenceSurcharge) || t("percentage")}
                                   isEditing={inputsEditing.equivalenceSurcharge}
                                   value={t(infoBill.equivalenceSurcharge)}
                                   showEditButton={true}
                                   inputVisible={true}
                                   sameLine={true}
-                                  customInput={{ fontSize: "14px", color: "#71717a" }}
+                                  customInput={{ fontSize: typeContainer === "popup" ? "12px" : "14px", color: "#71717a" }}
                                   customSpan={{ fontSize: "14px", color: "#222222" }}
                                   customLabelEditableInput={{ gap: "0" }}
                                   placeholderColor="#71717a"
@@ -2282,14 +2283,14 @@ const NewBIll = ({ setShowNewBill,
                               <div className={styles.inputContainer}>
                                 <EditableInput
                                   disabled={(infoBill?.finalState === "cancelDocument" || infoBill?.finalState === "approveDocument") && true}
-                                  nameInput={"percentage"}
+                                  symbol={"%"}
                                   placeholder={t(infoBill.retention) || t("percentage")}
                                   isEditing={inputsEditing.retention}
                                   value={t(infoBill.retention)}
                                   showEditButton={true}
                                   inputVisible={true}
                                   sameLine={true}
-                                  customInput={{ fontSize: "14px", color: "#71717a" }}
+                                  customInput={{ fontSize: typeContainer === "popup" ? "12px" : "14px", color: "#71717a" }}
                                   customSpan={{ fontSize: "14px", color: "#222222" }}
                                   customLabelEditableInput={{ gap: "0" }}
                                   placeholderColor="#71717a"
@@ -2332,51 +2333,15 @@ const NewBIll = ({ setShowNewBill,
                               {infoBill?.expensesCovered?.length > 0 && infoBill?.expensesCovered?.map((expense, index) => (
                                 <div className={styles.inputAndText}>
                                   <div className={styles.inputContainer}>
-                                    <EditableInput
-                                      disabled={(infoBill?.finalState === "cancelDocument" || infoBill?.finalState === "approveDocument") && true}
-                                      nameInput={"currency"}
-                                      doubleInput={true}
-                                      placeholder={t(expense.expensesCovered) || t("expensesCovered")}
-                                      placeholderInput2={t(expense.import) || t("import")}
-                                      spanInput2={t("0,00")}
-                                      isEditing={inputsEditing[expense.id]}
-                                      value={t(expense.expensesCovered)}
-                                      value2={t(expense.import)}
-                                      showEditButton={true}
-                                      inputVisible={true}
-                                      sameLine={true}
-                                      customInput={{ fontSize: "14px", color: "#71717a" }}
-                                      customSpan={{ fontSize: "14px", color: "#222222" }}
-                                      customInputTextareaContainer={{ width: "100%" }}
-                                      customSpan2={{ fontSize: "14px", color: "#222222", display: "flex", alignItems: "center", justifyContent: "end" }}
-                                      customLabelEditableInput={{ gap: "0" }}
-                                      placeholderColor="#71717a"
-                                      onSave={(e) => {
-                                        setInfoBill({
-                                          ...infoBill,
-                                          expensesCovered: infoBill.expensesCovered.map((item) =>
-                                            item.id === expense.id ? { ...item, expensesCovered: e.target.value } : item
-                                          ),
-                                        });
-                                      }}
-                                      onChange2={(e) => {
-                                        setInfoBill({
-                                          ...infoBill,
-                                          expensesCovered: infoBill.expensesCovered.map((item) =>
-                                            item.id === expense.id ? { ...item, import: e.target.value } : item
-                                          ),
-                                        });
-                                      }}
-                                      onClick={() =>
-                                        setInputsEditing((prev) => ({
-                                          ...prev,
-                                          [expense.id]: !prev[expense.id],
-                                        }))
-                                      }
-                                      newFormat={true}
-                                    ></EditableInput>
-                                  </div>
-                                  <div className={styles.deleteButtonContainer}>
+                                    <div className={styles.doubleInputContainer}>
+                                      <div className={styles.textContainer}>
+                                        <div className={styles.textContainerLeft}>
+                                        <p>{expense.expensesCovered || t("expensesCovered")  }</p>
+                                        </div>
+                                        <div className={styles.textContainerRight}>
+                                        <p>- {expense.import || t("0,00")} €</p>
+                                        <Pencil onClick={() => setEditingExpensesCovered( editingExpensesCovered === expense.id ? null : expense.id)}/>
+                                        <div className={styles.deleteButtonContainer}>
                                     <DeleteButton disabled={disabled}
                                       customStyleAssetLine={{ padding: "2px", backgroundColor: "#C5221F" }}
                                       action={() => {
@@ -2389,6 +2354,36 @@ const NewBIll = ({ setShowNewBill,
                                       }}
                                     />
                                   </div>
+                                  </div>
+                                        </div>
+                                        {editingExpensesCovered === expense.id && (
+                                          <div className={styles.inputContainer}>
+                                              <div className={styles.firstInputContainer}>
+                                          <input type="text" placeholder={t("expensesCovered")} value={expense.expensesCovered} onChange={(e) =>{
+                                        setInfoBill({
+                                          ...infoBill,
+                                          expensesCovered: infoBill.expensesCovered.map((item) =>
+                                            item.id === expense.id ? { ...item, expensesCovered: e.target.value } : item
+                                          ),
+                                        });
+                                      } } />
+                                      </div>
+                                      <div className={styles.secondInputContainer}>
+                                          <input type="text" placeholder={t("import")} value={expense.import} onChange={(e) =>{
+                                        setInfoBill({
+                                          ...infoBill,
+                                          expensesCovered: infoBill.expensesCovered.map((item) =>
+                                            item.id === expense.id ? { ...item, import: e.target.value } : item
+                                          ),
+                                        });
+                                      } }  />
+                                      <span className={styles.euroSpan}>€</span>
+                                      </div>
+                                        </div>
+                                        )}
+                                    </div>
+                                  </div>
+                                  
                                 </div>
                               ))}
                               <Button disabledOption={disabled} headerStyle={{
@@ -2419,7 +2414,7 @@ const NewBIll = ({ setShowNewBill,
                           </div>
                           {infoBill?.amountAlreadyPaidChecked && (
                             <div className={styles.inputAndText}>
-                              <div className={styles.amountAlreadyPaidContainer}>
+                              <div className={`${styles.amountAlreadyPaidContainer} ${typeContainer === "popup" && styles.amountAlreadyPaidContainerPopup}`}>
                                 <span className={styles.lessSpan}>-</span>
                                 <input type="text" value={infoBill?.amountAlreadyPaid} onChange={(e) => {
                                   setInfoBill((prev) => ({
@@ -2444,7 +2439,7 @@ const NewBIll = ({ setShowNewBill,
                     <h5 id="paymentMethods">{t("conditionsPaymethod")}</h5>
                   </div>
                   <div className={styles.infoLabelIdentification}>
-                    <div className={styles.conditionsPaymethodContent}>
+                    <div className={`${styles.conditionsPaymethodContent} ${typeContainer === "popup" && styles.conditionsPaymethodContentPopup}`}>
                       <textarea
                         disabled={disabled}
                         rows={6}
@@ -2462,8 +2457,8 @@ const NewBIll = ({ setShowNewBill,
                           disabledOption={disabled}
                           threshold={768}
                           smallContent={<AddBlack />}
-                          largeContent={<><AddBlack />{t("addPayMethod")}</>}
-                          buttonProps={{ type: "white", action: (e) => addPayMethod(e), headerStyle: { borderRadius: "999px" } }}
+                          largeContent={<><AddBlack />{ typeContainer === "popup" ? t("addPayMethod2") : t("addPayMethod")}</>}
+                          buttonProps={{ type: "white", action: (e) => addPayMethod(e), headerStyle: { borderRadius: "999px" , fontSize: typeContainer === "popup" ? "12px" : "14px" } }}
                         />
                       </div>
                       {infoBill?.paymethod?.length > 0 && (
@@ -2496,6 +2491,7 @@ const NewBIll = ({ setShowNewBill,
                                       default: false,
                                     });
                                   }}
+                                  headerStyle={{ fontSize: typeContainer === "popup" ? "12px" : "14px" }}
                                 >
                                   {t("save")}
                                 </Button>
@@ -2517,12 +2513,15 @@ const NewBIll = ({ setShowNewBill,
                                       <PayMethod
                                         method={currentPayMethod}
                                         onChange={handlePayMethodChange}
+                                        containerType={typeContainer}
                                       />
                                     )}
                                     <div className={styles.info}>
-                                      <p className={styles.infoPayMethod}>
-                                        {method.default && <CheckIconGreen />}
 
+                                      {typeContainer !== "popup" ? (
+                                        <p className={styles.infoPayMethod}>
+                                        {method.default && <CheckIconGreen />}
+                                      
                                         <span>{method.bank || t("bank")}, </span>
                                         <span>
                                           {method.accountNumber ||
@@ -2542,7 +2541,24 @@ const NewBIll = ({ setShowNewBill,
                                           {" "}
                                           {method.currency || t("currency")}
                                         </span>
-                                      </p>
+                                      </p>) : (
+                                         <p className={styles.infoPayMethod}>
+                                         {method.default && <CheckIconGreen />}
+                                       
+                                         <span>{method.bank || t("bank")},  {method.accountNumber ||
+                                             t("accountNumber")}
+                                           ,{" "}
+                                           {" "}
+                                           {method.swift || t("swiftBic")},{" "}
+                                           {method.routingNumber ||
+                                             t("routingNumber")}
+                                           ,{" "}
+                                           {" "}
+                                           {method.currency || t("currency")}
+                                            </span>
+                                        
+                                        
+                                       </p>)}
                                       <div
                                         onClick={() => {
                                           if (!disabled) {

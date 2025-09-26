@@ -40,6 +40,13 @@ const NewTag = ({
   const [presetColors, setPresetColors] = useState([]);
   const [localSelectedTags, setLocalSelectedTags] = useState(selectedTags)
 
+
+  useEffect(() => {
+    console.log('selectedTags', selectedTags)
+    console.log('tags', tags)
+    console.log('localSelectedTags', localSelectedTags)
+  }, [selectedTags, tags, localSelectedTags])
+
   useEffect(() => {
     if (localSelectedTags?.length === 0) {
       setLocalSelectedTags(selectedTags);
@@ -172,7 +179,7 @@ const NewTag = ({
               <div key={tag.id} className={styles.tagWrapper}>
                 <input
                   type="checkbox"
-                  checked={localSelectedTags.some(selected => selected.id === tag.id)}
+                  checked={localSelectedTags?.some(selected => selected.id === tag.id)}
 
                   onChange={() => handleLocalSelectTag(tag)}
                 />
