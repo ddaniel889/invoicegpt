@@ -14,7 +14,7 @@ import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import { deleteAssets } from "../../../../actions/assets";
 import { deleteContacts } from "@src/actions/contacts";
-import { deleteRowTable, getTableData } from "../../../../actions/user";
+import { deleteRowTable, getTableData, getTableDataFiltered, getTablesWithCounts } from "../../../../actions/user";
 import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 import { setFatherNewContact } from "../../../../slices/contactsSlices";
 
@@ -94,11 +94,16 @@ const ModalTemplate = ({
   };
 
   const handleDelete = async (clientSelected) => {
+
+    console.log('clientSelected', clientSelected)
+    console.log('tableId', tableId)
     try {
       if (tableId) {
 
         await dispatch(deleteRowTable({ tableId, rowId: clientSelected }))
-        dispatch(getTableData(tableId))
+        await dispatch(getTableDataFiltered({ tableId}));
+    await dispatch(getTablesWithCounts());
+        // dispatch(getTableData(tableId))
       } else if (father == "contact") {
         await dispatch(
           deleteContacts({ contactsSelected: clientSelected })
@@ -121,7 +126,7 @@ const ModalTemplate = ({
     <>
       <div className={type !== "popup" && styles.bg} onClick={() => onClick()}></div>
       <div style={customStyleModalTemplate}
-        className={`${type !== "popup" && styles.modalTemplate}  ${type !== "popup" && isAnimating ? styles.scaleDown : styles.scaleUp}`}
+        className={`${type !== "popup" && styles.modalTemplate}  ${type !== "popup" && isAnimating ? styles.scaleDown : styles.scaleUp} ${type === "popup" && styles.modalTemplatePopup}`}
       >
         <div className={styles.modalTemplateHeader} style={{ ...customStyleModalTemplateHeader, position: type === "popup" && currentScroll >= 160 ? "sticky" : "static", }} >
           <div className={styles.modalTemplateInfo}>

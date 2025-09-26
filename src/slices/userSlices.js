@@ -91,7 +91,10 @@ const userSlices = createSlice({
     billingStatus: null,
     devices:[],
     totalDataTables: [],
-    tableDataMapWithoutMain: {}
+    tableDataMapWithoutMain: {},
+    globalTags: [],
+    globalSelectedTags: [],
+    closeTableSidebar: false,
   },
   reducers: {
     setShowModal: (state, action) => {
@@ -190,6 +193,15 @@ const userSlices = createSlice({
     },
     setBillingStatus: (state, action) => {
       state.billingStatus = action.payload;
+    },
+    setGlobalTags: (state, action) => {
+      state.globalTags = action.payload;
+    },
+    setGlobalSelectedTags: (state, action) => {
+      state.globalSelectedTags = action.payload;
+    },
+    setCloseTableSidebar: (state, action) => {
+      state.closeTableSidebar = action.payload;
     }
   },
   extraReducers: (builder) => {
@@ -433,7 +445,10 @@ export const {
   setGlobalSearch,
   setIsAppleOS,
   setCategories,
-  setBillingStatus
+  setBillingStatus,
+  setGlobalTags,
+  setGlobalSelectedTags,
+  setCloseTableSidebar
 } = userSlices.actions;
 
 export default userSlices.reducer;

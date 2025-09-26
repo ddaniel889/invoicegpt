@@ -23,7 +23,9 @@ const ItemNavigation = ({ items,
   const handleClick = (id, index) => {
     setTypeState && setTypeState(id)
     setActiveId(id);
-    setCheckedItems(index)
+
+  //  setCheckedItems(index)
+
     isProgrammaticScroll.current = true;
 
     const container = document.getElementById('scrollContainer');

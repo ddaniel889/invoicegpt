@@ -396,5 +396,6 @@
  "deleteBillDescription":"¿Quieres eliminar la factura?",
  "searchAssetsInDocument":"Buscar activos en el documento",
  "addDiscount2":"Añadir Desc.",
- "addTax2":"Añadir Imp."
+ "addTax2":"Añadir Imp.",
+ "addPayMethod2":"Añadir método"
 }

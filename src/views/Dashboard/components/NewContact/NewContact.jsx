@@ -23,7 +23,7 @@ import {
   deleteRowTable,
   updateVariableTableData,
   createVariableTableData,
-  getTablesWithCounts
+  getTablesWithCounts,
 } from "../../../../actions/user";
 import {
   clearContact,
@@ -51,7 +51,7 @@ import DetailsBillInputs from "../DetailsBillInputs/DetailsBillInputs";
 import NavigationPopups from "../NavigationPopups/NavigationPopups";
 import NewTag from "../NewTag/NewTag";
 import PayMethod from "../PayMethod/PayMethod";
-import { setShowModal } from "../../../../slices/userSlices";
+import { setShowModal, setGlobalSelectedTags, setGlobalTags } from "../../../../slices/userSlices";
 import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
 import DynamicTable from "../../components/DynamicTable/DynamicTable";
 import optionDots from "../../assets/optionDots.svg";
@@ -100,12 +100,12 @@ const NewContact = ({
   const [showInput, setShowInput] = useState(false);
   const inputRef = useRef(null);
   const [inputValue, setInputValue] = useState("")
-  const { tableView, tableDataMap } = useSelector(state => state.user)
+  const { tableView, tableDataMap, globalTags, globalSelectedTags } = useSelector(state => state.user)
   const parametersRef = useRef(null)
   const billingRef = useRef(null)
   const contactRef = useRef(null)
   const documentsAssociatedRef = useRef(null)
-
+  const showModal = useSelector((state) => state.user.showModal);
   const [tableSelected, setTableSelected] = useState([])
   const [currentPhone, setCurrentPhone] = useState("")
   const [dropdownTable, setDropdownTable] = useState(null)
@@ -1341,6 +1341,24 @@ const NewContact = ({
     dispatch(setShowModal('newTable'))
     setShowPopupNewTable(true)
   }
+
+
+  useEffect(() => {
+    if(showModal?.id == contactData?._id) {
+      setContactData((prev) => ({
+        ...prev,
+        selectedtags: globalSelectedTags,
+        tags: globalTags,
+      }))
+
+      dispatch(updateTableData({ tableId: contactData.tableId, data: {...contactData, selectedtags: globalSelectedTags, tags: globalTags} }))
+      if(showModal?.type == '') {
+        dispatch(setShowModal({type: 'cleanTags'}))
+        dispatch(setGlobalSelectedTags([]))
+        dispatch(setGlobalTags([]))
+      }
+    }
+  }, [globalTags, globalSelectedTags])
 
 
   return (

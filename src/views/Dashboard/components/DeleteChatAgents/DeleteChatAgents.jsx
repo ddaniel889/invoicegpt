@@ -23,12 +23,14 @@ import { deleteAllAssets, getAllAssets } from "../../../../actions/assets";
 import {
   deleteAllTables,
   logicalDeletedAccount,
+  deleteRowTable,
+  getTableDataFiltered,
 } from "../../../../actions/user";
 import { deleteNotification } from "../../../../actions/notifications";
 
 
 import { setChatList, setEmptyChat } from "../../../../slices/chatSlices";
-import { setShowModal } from "../../../../slices/userSlices";
+import { setShowModal, setCloseTableSidebar } from "../../../../slices/userSlices";
 import { deleteWorkspace, getWorkspacesByIdAction } from "../../../../actions/workspaces";
 
 const DeleteChatAgents = ({
@@ -142,6 +144,12 @@ const DeleteChatAgents = ({
         handleDeleteCategory(deleteCategory);
       } else if (type == "asset") {
         handleDeleteCategory(deleteCategory);
+      } else if (type == "assetForPopup") {
+        await dispatch(deleteRowTable({ tableId: selectedOption.tableId, rowId: selectedOption.rowId }))
+        await dispatch(getTableDataFiltered({
+          tableId: selectedOption.tableId,
+        }));
+        dispatch(setCloseTableSidebar(selectedOption.rowId));
       } else if (type == "contact") {
         handleDeleteCategory(deleteCategory);
       } else if (type == "bill") {
@@ -199,8 +207,6 @@ const DeleteChatAgents = ({
     dispatch(setShowModal(false));
    closeModal && closeModal()
     if (type == "folder" || type == "fileS3" || type == "asset" || type == "contact" || type == "bill") setDeleteChats(false);
-
-
   };
 
   const textsByType = {
@@ -286,6 +292,10 @@ const DeleteChatAgents = ({
       description: t("deleteAutomationDescription"),
     },
     asset: {
+      title: t("deleteAssetTitle"),
+      description: t("deleteOneAssetDescription"),
+    },
+    assetForPopup: {
       title: t("deleteAssetTitle"),
       description: t("deleteOneAssetDescription"),
     },

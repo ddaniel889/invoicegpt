@@ -91,6 +91,7 @@ import {
   handleFileUpload,
 } from "../../../../../utils/pdfUtils";
 import SeeBill from '../../Preview/SeeBill/SeeBill'
+import { setShowModal } from "../../../../../slices/userSlices.js";
 
 
 
@@ -1279,7 +1280,11 @@ const ContactAssetNavigation = ({
             
             action={() => {
               if(canEdit){
-                setShowAddTags(true);
+                if(typeContainer === "popup"){
+                  dispatch(setShowModal({type: "newTag", id: data?._id, selectedTags: data.selectedtags || [], tags: data.tags || [], status: "open"}))
+                }else{
+                  setShowAddTags(true)
+                }
               }
             }}
             >
@@ -1484,7 +1489,11 @@ const ContactAssetNavigation = ({
 
            action={() => {
              if(canEdit){
-               setShowAddTags(true);
+              if(typeContainer === "popup"){
+                dispatch(setShowModal({type: "newTag", id: data?._id, selectedTags: data.selectedtags || [], tags: data.tags || [], status: "open"}))
+              }else{
+                setShowAddTags(true)
+              }
              }
            }}
          >

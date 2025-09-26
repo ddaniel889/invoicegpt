@@ -51,7 +51,7 @@ import {
   createVariableTableData, deleteRowTable, updateVariableTableData, getTablesWithCounts
 } from "../../../../actions/user";
 import { setContactTableId } from "../../../../slices/contactsSlices";
-import { setShowModal } from "../../../../slices/userSlices";
+import { setShowModal, setGlobalSelectedTags, setGlobalTags, setCloseTableSidebar } from "../../../../slices/userSlices";
 import { getOneDocsById } from "../../../../actions/docs";
 
 
@@ -203,7 +203,8 @@ const NewProduct = ({
   father,
   canCreateTables = true,
   canDeleteTables = false,
-
+  setShowSelectAgentInTable,
+  setTalkToAIAssetInfoInTable,
 }) => {
   const [showVariableModal, setShowVariableModal] = useState(false);
   const [showCreateParameter, setShowCreateParameter] = useState(false)
@@ -213,7 +214,8 @@ const NewProduct = ({
   const [isAnimating, setIsAnimating] = useState(false);
   const [isAnimatingModal, setIsAnimatingModal] = useState(false);
   const { asset, fatherNewAsset, idFatherNewAsset } = useSelector((state) => state.assets);
-  const { category, user, tableDataMap, tables } = useSelector(state => state.user)
+  const { category, user, tableDataMap, tables, globalTags, globalSelectedTags, closeTableSidebar } = useSelector(state => state.user)
+  const showModal = useSelector((state) => state.user.showModal);
   const [billingDetails, setBillingDetails] = useState([]);
   const [assetState, setAssetState] = useState();
   const [typeLocation, setTypeLocation] = useState(null)
@@ -496,7 +498,7 @@ await dispatch(updateVariableTableData({
   };
 
   useEffect(() => {
-    if (reloadVariable) {
+    if (reloadVariable == userData._id) {
       setUserData((prev) => ({
         ...prev,
         ...tableDataMap[tableId]?.find(tab => tab._id === userData._id)
@@ -545,7 +547,7 @@ await dispatch(updateVariableTableData({
   ];
 
   useEffect(() => {
-    if ((fatherNewAsset === "docs" && idFatherNewAsset.id && idFatherNewAsset.tableId) || (fatherNewAsset === "tables" &&  idFatherNewAsset?.type === "tables")) {
+    if ((fatherNewAsset === "docs" && idFatherNewAsset?.id && idFatherNewAsset?.tableId) || (fatherNewAsset === "tables" &&  idFatherNewAsset?.type === "tables")) {
       const fn = async () => {
         let response =  await dispatch(getTableDataById({ tableId: idFatherNewAsset.tableId, rowId: idFatherNewAsset.id }))
         if(response?.payload?.data?.length > 0) {
@@ -851,7 +853,7 @@ await dispatch(updateVariableTableData({
   ]
 
   const handleCreateAsset = async () => {
-    if ((fatherNewAsset === "docs" && idFatherNewAsset.id && idFatherNewAsset.tableId) || (fatherNewAsset === "tables" && idFatherNewAsset.type === "tables")) {
+    if ((fatherNewAsset === "docs" && idFatherNewAsset?.id && idFatherNewAsset?.tableId) || (fatherNewAsset === "tables" && idFatherNewAsset?.type === "tables")) {
       let newDocData = { ...docData, localAssets: docData.localAssets.map((asset) => asset.id === userData.id ? userData : asset) }
       await dispatch(updateTableData({ tableId: idFatherNewAsset.tableId, data: newDocData }));
       await dispatch(getTableDataFiltered({ tableId: idFatherNewAsset.tableId }));
@@ -888,7 +890,15 @@ await dispatch(updateVariableTableData({
     handleCloseNewClient();
   };
   const handleDelete = async () => {
-    setShowDeleteAsset(true)
+    if(typeContainer == "popup"){
+      dispatch(setShowModal({modal: "deleteChats",
+          type: "assetForPopup",
+          variant: "simple",
+          selectedOption: {tableId: userData.tableId, rowId: userData._id},
+        }))
+    }else{
+      setShowDeleteAsset(true)
+    }
   };
   const [mockDocs, setMockDocs] = useState([
 
@@ -1580,6 +1590,9 @@ await dispatch(updateVariableTableData({
     const { companyPhoneNumber, referenceUrl, companyEmail } = userData;
     switch (type) {
       case 'clipboard':
+        if(typeContainer == "popup") {
+          navigator.clipboard.writeText(window.location.href.replace("/tables", "/assets/" + userData._id))
+        }else{
         navigator.clipboard.writeText(window.location.href)
           .then(() => console.log('URL copiada al portapapeles'))
           .catch((err) => console.error('Error al copiar al portapapeles:', err));
@@ -1587,6 +1600,7 @@ await dispatch(updateVariableTableData({
         setTimeout(() => {
           setCopyclipboard(false)
         }, 5000);
+        }
         break;
 
       case 'callPhoneNumber':
@@ -1598,14 +1612,11 @@ await dispatch(updateVariableTableData({
 
       case 'website':
         if (typeof referenceUrl === "string" ) {
-          console.log("webSite", referenceUrl)
           const formattedWebsite = referenceUrl.startsWith('http://') || referenceUrl.startsWith('https://')
             ? referenceUrl
             : `https://${referenceUrl}`;
           window.open(formattedWebsite, '_blank');
         } else if (referenceUrl && typeof referenceUrl === "object") {
-          console.log("webSite", referenceUrl)
-          console.log("url", individual)
           const formattedWebsite = individual[0].startsWith('http://') || individual[0].startsWith('https://')
             ? individual[0]
             : `https://${individual[0]}`;
@@ -1758,6 +1769,29 @@ await dispatch(updateVariableTableData({
     setShowPopupNewTable(true)
   }
 
+  useEffect(() => {
+    if(showModal?.id == userData?._id) {
+      setUserData((prev) => ({
+        ...prev,
+        selectedtags: globalSelectedTags,
+        tags: globalTags,
+      }))
+
+      dispatch(updateTableData({ tableId: userData.tableId, data: userData }))
+      if(showModal?.type == '') {
+        dispatch(setShowModal({type: 'cleanTags'}))
+        dispatch(setGlobalSelectedTags([]))
+        dispatch(setGlobalTags([]))
+      }
+    }
+  }, [globalTags, globalSelectedTags])
+
+  useEffect(() => {
+    if(closeTableSidebar == userData._id) {
+      dispatch(setCloseTableSidebar(false))
+      handleCloseNewClient()
+    }
+  }, [closeTableSidebar])
 
   return (
     <div className={typeContainer !== "popup" && styles.overlay} style={{zIndex: showPopupNewTable && 2, ...customStyleOverlay}} >
@@ -1828,14 +1862,16 @@ await dispatch(updateVariableTableData({
                 setCurrentParameter={setCurrentParameter}
                 reloadVariable={reloadVariable}
                 setReloadVariable={setReloadVariable}
-                assetId={assetId}
+                assetId={assetId || userData._id}
                 setCurrentLocalParameter={setCurrentLocalParameter}
                 canEdit={canCreateTables}
                 canDelete={canDeleteTables}
-              />
+                setShowSelectAgentInTable={setShowSelectAgentInTable}
+                setTalkToAIAssetInfoInTable={setTalkToAIAssetInfoInTable}
+                />
             </div>
             <div style={{ pointerEvents: "auto" }}
-              className={`${styles.newClientContainer} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
+              className={`${styles.newClientContainer} ${isAnimating ? styles.scaleDown : styles.scaleUp} `}
             >
               <form className={styles.formNewProduct} id="scrollContainer" style={customStyleFormNewProduct}>
 
