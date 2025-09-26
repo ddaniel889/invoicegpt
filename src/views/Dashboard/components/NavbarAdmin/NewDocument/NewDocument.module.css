@@ -106,7 +106,7 @@
 
 .contentCard:nth-child(3) {
     grid-column: span 2;
-    width: 94%;
+    width: 100%;
 }
 
 
@@ -122,6 +122,7 @@
     display: flex;
     flex-direction: column;
     cursor: pointer;
+    position: relative;
 
     &:hover {
         background-color: var(--ed-background);
@@ -146,7 +147,7 @@
     p {
         font-weight: 500;
         margin: 10px 0px;
-        font-size: 18px;
+        font-size: 16px;
     }
 
     span {
@@ -154,6 +155,31 @@
         line-height: 20px;
         color: var(--_4f5660-color);
         font-weight: 400;
+    }
+
+    label {
+        top: 10px;
+        right: 10px;
+        display: none;
+        position: absolute;
+        border-radius: 12px;
+        padding: 6px 12px;
+        font-size: 12px;
+        font-weight: 500;
+        background: var(--ed-background);
+        color: var(--_67-color);
+    }
+
+    &.unavailable {
+        cursor: not-allowed;
+        opacity: 0.8;
+        filter: grayscale(100%);
+        &:hover {
+            background-color: var(--ed-background) !important;
+        }
+        label {
+            display: block;
+        }
     }
 }
 

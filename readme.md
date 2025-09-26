@@ -72,7 +72,11 @@ kill -9 $(lsof -t -i:3006)
 Producción (PM2 ejemplo):
 ```bash
 pm2 start npm --name "frontend" -- run start
-pm2 start app/index.js --name "backend"
+-
+pm2 start app/index.js --dev --name "backend"
+pm2 start app/index.js --name backend --watch -- --dev
+
+
 pm2 start app/monitor.js --name "monitor"
 ```
 Certificados SSL:

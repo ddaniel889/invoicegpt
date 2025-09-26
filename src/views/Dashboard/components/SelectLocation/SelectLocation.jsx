@@ -20,6 +20,7 @@ import { setNotification } from "@src/slices/notificationsSlices";
 import { setShowModal } from "../../../../slices/userSlices";
 import { handleFileUpload } from "../../../../utils/pdfUtils";
 import useCloseOnEsc from "../../../../utils/useClose";
+import { filterImageGpt } from "../../../../actions/automate";
 
 const SelectLocation = ({
   onClose,
@@ -32,14 +33,14 @@ const SelectLocation = ({
   existCreateFolder,
   setFatherLocationModal,
   fatherLocationModal,
-  uploadFile=true,
-  
+  uploadFile = true,
+
 }) => {
   const dispatch = useDispatch();
   const [t] = useTranslation("InvoiceForm");
 
   const { userFiles } = useSelector((state) => state.scaleway);
-  
+
   const [isClosing, setIsClosing] = useState(false);
   const [expandedPaths, setExpandedPaths] = useState(new Set());
   const [showCreateFolderModal, setShowCreateFolderModal] = useState(false);
@@ -70,7 +71,7 @@ const SelectLocation = ({
   );
 
   const handleClose = () => {
-     setFatherLocationModal && setFatherLocationModal(false)
+    setFatherLocationModal && setFatherLocationModal(false)
     setIsClosing(true);
     setTimeout(() => {
       onClose();
@@ -91,7 +92,7 @@ const SelectLocation = ({
 
 
 
-  
+
   const renderFolders = (folders, path = "", depth = 0) => {
     if (!folderStructure || Object.keys(folderStructure).length === 0 && !showNewFolder) {
       return (<div
@@ -106,7 +107,7 @@ const SelectLocation = ({
     }
 
     const renderFolderName = (folderName) => {
-      if(folderName == "S3"){
+      if (folderName == "S3") {
         return "S3"
       }
       return folderName
@@ -180,7 +181,7 @@ const SelectLocation = ({
               )}
 
               <span>
-                 {folderName === `${workspaceSelected?._id}` ? "/Inicio" : `/${currentPath?.split("/")?.slice(1,2)?.join("") || "Not found"}`}
+                {folderName === `${workspaceSelected?._id}` ? "/Inicio" : `/${currentPath?.split("/")?.slice(1, 2)?.join("") || "Not found"}`}
               </span>
             </div>
           </div>
@@ -231,26 +232,38 @@ const SelectLocation = ({
 
         const objectUrl = URL.createObjectURL(file);
 
-   
+
         const userLocalStorage = localStorage.getItem("user");
         const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
 
+
+        if(true) {
+          const response = await dispatch(
+            filterImageGpt({
+              file: file,
+            })
+          );
+
        
-        await handleFileUpload(file, location,"","","","",selectedLocation);
-        await dispatch(getUserFiles({ }));
-        dispatch(setFromHome(true))
-          await dispatch(getUserFiles({ })).unwrap();
+        }else {
+
+          await handleFileUpload(file, location, "", "", "", "", selectedLocation);
+          await dispatch(getUserFiles({}));
+          dispatch(setFromHome(true))
+          await dispatch(getUserFiles({})).unwrap();
           dispatch(setFromHome(false))
-        img.src = objectUrl;
+          img.src = objectUrl;
+  
+          setIsLoading(false);
+  
+          dispatch(setNotification({
+            id: 'is-completed',
+            type: 'folder',
+            text: 'notification #1',
+            fileName: file
+          }));
+        }
 
-        setIsLoading(false);
-
-        dispatch(setNotification({
-          id: 'is-completed',
-          type: 'folder',
-          text: 'notification #1',
-          fileName:file
-        }));
       };
 
       fileInput.click();
@@ -258,7 +271,7 @@ const SelectLocation = ({
       console.error("Error in handleUploadFile:", error);
     }
   };
-  
+
   useCloseOnEsc(onClose)
 
 
@@ -285,15 +298,15 @@ const SelectLocation = ({
           </Button>
           <Button
             action={() => {
-              if(fatherLocationModal){
+              if (fatherLocationModal) {
                 setSelectedLocationNew && setSelectedLocationNew(selectedLocation);
                 dispatch(setShowModal("createFolder"))
                 setFatherLocationModal && setFatherLocationModal(false)
-              }else{
+              } else {
                 pickLocation(selectedLocation);
-              setSelectedLocationNew && setSelectedLocationNew(selectedLocation);
-              uploadFile && handleUploadFile(selectedLocation) 
-              handleClose();
+                setSelectedLocationNew && setSelectedLocationNew(selectedLocation);
+                uploadFile && handleUploadFile(selectedLocation)
+                handleClose();
               }
             }}
           >

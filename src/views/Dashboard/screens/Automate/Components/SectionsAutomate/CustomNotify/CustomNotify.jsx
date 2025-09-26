@@ -43,7 +43,7 @@ const CustomNotify = ({
   configuration,
   handleConfigurationChange,
   icon,
-  action,
+  showAddConnectionPopup,
   emailConnections = [],
   selectedEmailConnection,
   setSelectedEmailConnection,
@@ -213,6 +213,7 @@ const CustomNotify = ({
           handleConfigurationChange={handleConfigurationChange}
           configuration={configuration}
           setShowGmailModalAddConnection={setShowGmailModalAddConnection}
+          showAddConnectionPopup={showAddConnectionPopup}
         />}
 
         <div
@@ -240,6 +241,7 @@ const CustomNotify = ({
             icon={"Gmail"}
             cssGmail={showContent.info1 ? styles.cssGmail : ""}
             setShowGmailModalAddConnection={setShowGmailModalAddConnection}
+            showAddConnectionPopup={showAddConnectionPopup}
           />
           {showContent.info1 && configuration.mailBox && (
             <CustomAutomationsWrapper
@@ -346,6 +348,7 @@ const CustomNotify = ({
             fromWhatsApp={true}
             setShowCategory={setShowCategory}
             keyWordToSetShowCategory="qr"
+            showAddConnectionPopup={showAddConnectionPopup}
           />
         )}
       {showContent.info1 && (

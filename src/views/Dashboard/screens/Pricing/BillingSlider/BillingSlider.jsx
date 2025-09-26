@@ -8,7 +8,9 @@ const BillingSlider = ({
   additionalInfo, 
   setAdditionalInfo,
   displayValue, 
-  setDisplayValue 
+  setDisplayValue,
+  numTotal,
+  setNumTotal
 }) => {
   const { t } = useTranslation("billingSlider");
 
@@ -19,21 +21,55 @@ const BillingSlider = ({
   };
 
   const marks = [
-    { value: 1000, label: `${t("until")} 20`, position: "5%" }, 
-    { value: 500000, label: "+20", position: "14%" }, 
-    { value: 1000000, label: "+200", position: "23%" }, 
-    { value: 1500000, label: "+500", position: "32%" }, 
-    { value: 2000000, label: "+1K", position: "41%" }, 
-    { value: 2500000, label: "2K", position: "50%" }, 
-    { value: 3000000, label: "5K", position: "59%" }, 
-    { value: 3500000, label: "+10K", position: "68%" }, 
-    { value: 4000000, label: "+20K", position: "77%" }, 
-    { value: 4500000, label: "+50K", position: "86%" }, 
-    { value: 5000000, label: "+100K", position: "95%" }, 
+    { value: 20, label: `${t("until")} 20`, position: "5%" }, 
+    { value: 20, label: "+20", position: "14%" }, 
+    { value: 200, label: "+200", position: "23%" }, 
+    { value: 500, label: "+500", position: "32%" }, 
+    { value: 1000, label: "+1K", position: "41%" }, 
+    { value: 2000, label: "2K", position: "50%" }, 
+    { value: 5000, label: "5K", position: "59%" }, 
+    { value: 10000, label: "+10K", position: "68%" }, 
+    { value: 20000, label: "+20K", position: "77%" }, 
+    { value: 50000, label: "+50K", position: "86%" }, 
+    { value: 100000, label: "+100K", position: "95%" }, 
+    // { value: 1000, label: `${t("until")} 20`, position: "5%" }, 
+    // { value: 500000, label: "+20", position: "14%" }, 
+    // { value: 1000000, label: "+200", position: "23%" }, 
+    // { value: 1500000, label: "+500", position: "32%" }, 
+    // { value: 2000000, label: "+1K", position: "41%" }, 
+    // { value: 2500000, label: "2K", position: "50%" }, 
+    // { value: 3000000, label: "5K", position: "59%" }, 
+    // { value: 3500000, label: "+10K", position: "68%" }, 
+    // { value: 4000000, label: "+20K", position: "77%" }, 
+    // { value: 4500000, label: "+50K", position: "86%" }, 
+    // { value: 5000000, label: "+100K", position: "95%" }, 
   ];
 
 
-  
+  const parsePercent = (pos) => parseFloat(String(pos).replace('%','')) || 0;
+
+  const computeNumTotalFromSlider = (rawValue) => {
+    const valueNumber = typeof rawValue === 'number' ? rawValue : Number(rawValue);
+    const percent = ((valueNumber - 0) / (100000 - 0)) * 100;
+    const marksWithPercent = marks
+      .map((m) => ({ ...m, percent: parsePercent(m.position) }))
+      .sort((a, b) => a.percent - b.percent);
+
+    if (!marksWithPercent.length) return Math.round(valueNumber);
+
+    if (percent <= marksWithPercent[0].percent) return marksWithPercent[0].value;
+    if (percent >= marksWithPercent[marksWithPercent.length - 1].percent) return marksWithPercent[marksWithPercent.length - 1].value;
+
+    const idx = marksWithPercent.findIndex((m, i) => i < marksWithPercent.length - 1 && percent >= m.percent && percent <= marksWithPercent[i + 1].percent);
+    if (idx === -1) return Math.round(valueNumber);
+
+    const m0 = marksWithPercent[idx];
+    const m1 = marksWithPercent[idx + 1];
+    const range = (m1.percent - m0.percent) || 1;
+    const t = (percent - m0.percent) / range;
+    const interpolated = m0.value + t * (m1.value - m0.value);
+    return Math.round(interpolated);
+  };
   
   useEffect(() => {
     setAdditionalInfo(t("free"));
@@ -110,11 +146,17 @@ const BillingSlider = ({
     getDisplayValues(sliderValue);
   }, [sliderValue]);
 
+  useEffect(() => {
+    setNumTotal(computeNumTotalFromSlider(sliderValue));
+  }, [sliderValue]);
+
 
 
   const handleChange = (event) => {
-    setSliderValue(event.target.value);
-    getDisplayValues(event.target.value); 
+    const nextValue = Number(event.target.value);
+    setSliderValue(nextValue);
+    getDisplayValues(nextValue); 
+    setNumTotal(computeNumTotalFromSlider(nextValue));
   };
 
   return (

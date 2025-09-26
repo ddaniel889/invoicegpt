@@ -26,6 +26,7 @@ import { ReactComponent as MoreCasualGreenIcon } from "../../assets/MoreCasualGr
 import { ReactComponent as MoreFormalGreenIcon } from "../../assets/MoreFormalGreenIcon.svg";
 import { ReactComponent as NotificationSoundActive } from "../../assets/NotificationSoundActive.svg";
 import { ReactComponent as NotificationSoundDisabled } from "../../assets/NotificationSoundDisabled.svg";
+import { ReactComponent as WorldIcon } from "../../assets/WorldIcon.svg";
 import { ReactComponent as LanguageIcon } from "../../assets/LanguageIcon.svg";
 import { v4 as uuidv4 } from "uuid";
 import ImageEmpty from "../../assets/ImageEmpty.svg";

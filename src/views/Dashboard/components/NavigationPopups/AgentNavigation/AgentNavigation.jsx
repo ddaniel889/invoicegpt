@@ -144,7 +144,7 @@ const AgentNavigation = ({ type,
         headerStyle={{
           borderRadius: "999px",
           width: "fit-content",
-          textWrap: "nowrap"
+          // textWrap: "nowrap"
         }}
       >
         <AddBlack /> {t("addScheduledResponses")}

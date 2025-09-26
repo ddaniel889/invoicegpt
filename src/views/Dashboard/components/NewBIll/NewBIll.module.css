@@ -321,7 +321,9 @@
     }
 
     h5 {
-      color: #666;
+      color: var(--_10a37f-background);
+    font-size: 20px;
+    margin: 16px 0px;
     }
 
     h4 {
@@ -334,7 +336,6 @@
     .infoLabelIdentification {
       background-color: var(--white-color);
       padding: 10px 20px;
-      border: 1px solid var(--db-background);
       border-radius: 16px;
       display: flex;
       flex-direction: column;

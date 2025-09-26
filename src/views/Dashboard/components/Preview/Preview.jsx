@@ -994,7 +994,9 @@ const DocumentPreview = ({
     handleDropFiles(event, currentId);
   };
 
-  const { selectedConfig } = useSelector((state) => state.qrCode);
+  // const { selectedConfig } = useSelector((state) => state.qrCode);
+
+  const selectedConfig = {}
 
   const handleSaveQRConfig = (config) => {
     // dispatch(saveQRConfig(config));

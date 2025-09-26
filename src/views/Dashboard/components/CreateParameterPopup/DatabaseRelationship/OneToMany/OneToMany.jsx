@@ -1,13 +1,15 @@
 import { useTranslation } from 'react-i18next'
 import React from 'react'
 import styles from '../../CreateParameterPopup.module.css'
-import RelationshipsFormulas from '../RelationshipsFormulas/RelationshipsFormulas'
+import RelationshipsFormulas, { FormulaJSONProvider } from '../RelationshipsFormulas/RelationshipsFormulas'
 
 const OneToMany = ({parameterData, handleChange}) => {
     const [t] = useTranslation("Contacts");
   return (
     <div>
     <p className={styles.textContent}>{t("oneToMany")}</p>
+    <FormulaJSONProvider>
+
     <RelationshipsFormulas 
       parameterData={{
         ...parameterData, 
@@ -16,7 +18,8 @@ const OneToMany = ({parameterData, handleChange}) => {
       }} 
       handleChange={handleChange} 
       blockScrollClasses={['contentParameter']}
-    />
+      />
+      </FormulaJSONProvider>
 </div>
   )
 }

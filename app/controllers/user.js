@@ -140,10 +140,10 @@ const getDB = async (req, res) => {
     const { type } = req.params;
 
     if (type == "delete-all") {
-      return false
+      // return false
       const _dbs = ['db_accounts', 'db_automations', 'db_auths', 'db_workspaces', 'db_agents', 'db_otp']
       const _dbs_finished = ['_auth']
-      const _dbs_included = ['_automations', '_auths', '_workspaces']
+      const _dbs_included = ['_automations', '_auths', '_workspaces', '_notices']
       const dbs = await nano.db.list();
 
       const filteredDbs = dbs.filter((db) => {
@@ -154,6 +154,10 @@ const getDB = async (req, res) => {
         return !hasAnyMatch;
       });
 
+      // return res.status(200).send({
+      //   filteredDbs,
+      //   message: `Found ${filteredDbs.length} databases with prefix db_${type}`,
+      // });
       for (const db of filteredDbs) {
         try {
           await nano.db.destroy(db);
@@ -2361,6 +2365,10 @@ const getUniqueFileController = async (req, res) => {
       return res.status(404).json({ message: "Adjunto no encontrado" });
     }
 
+    if(true) {
+      console.log('es un automate y necesita hacer algo especial')
+    }
+
 
     res.setHeader("Content-Type", fileDoc.content_type);
     res.send(attachment);
@@ -4223,7 +4231,6 @@ const getTableDataFiltered = async (req, res) => {
     }
 
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
-
     const db = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
 
     let selector = {};
@@ -4484,7 +4491,7 @@ const getTableDataFiltered = async (req, res) => {
     });
 
   } catch (err) {
-    console.error("Error:", err);
+    console.error("Error jalks:", err);
     return res.status(500).send("Error on getAllAssets");
   }
 

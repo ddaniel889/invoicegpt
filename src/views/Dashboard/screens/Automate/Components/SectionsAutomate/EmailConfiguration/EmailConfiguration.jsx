@@ -11,6 +11,7 @@ import CustomDropdown from "../../../../../components/CustomDropdown/CustomDropd
 import DeleteButton from "../../../../../components/DeleteButton/DeleteButton";
 import InputComponent from "../../../../../components/InputComponent/InputComponent";
 import MiniWordDocs from "../MiniWordDocs/MiniWordDocs";
+import { getAuth, getUserDevices } from "../../../../../../../actions/automate";
 
 const EmailConfiguration = ({
   showContent,
@@ -30,23 +31,38 @@ const EmailConfiguration = ({
   setShowCategory,
   keyWordToSetShowCategory,
   setShowGmailModalAddConnection,
+  showAddConnectionPopup,
 }) => {
   const [t] = useTranslation("AutomatesComponent");
 
   const [showMailBox, setShowMailBox] = useState(false);
   const [userDevices, setUserDevices] = useState([]);
-  // const [authData, setAuthData] = useState([]);
+  const [authDataLocal, setAuthDataLocal] = useState([]);
   const [authOutlook, setAuthOutlook] = useState([]);
+  const [authDrive, setAuthDrive] = useState([]);
+  const [authOneDrive, setAuthOneDrive] = useState([]);
   const [selectedEmailConnection, setSelectedEmailConnection] = useState("");
   const [selectedOutlookConnection, setSelectedOutlookConnection] =
     useState("");
   const [selectedNumberConnection, setSelectedNumberConnection] = useState("");
 
-  const { authData, tryConnectionAutomate } = useSelector((state) => state.automate);
-
-  console.log('authData',authData)
+  const { tryConnectionAutomate, userDevices: userDevicesFromStore } = useSelector((state) => state.automate);
+  // console.log('userDevicesFromStore', userDevicesFromStore)
+  const [authData, setAuthData] = useState([]);
+  // console.log("authData", authData);
   const dispatch = useDispatch();
 
+  useEffect( () => {
+    const getAuthDataFn = async () => {
+      const resp = await  dispatch(getAuth(icon));
+      dispatch(getUserDevices());
+      // console.log('resp', resp)
+      setAuthData(resp.payload || []);
+    }
+    getAuthDataFn();
+  }, [icon]);
+
+  
   const automates = useSelector((state) => state.automate);
 
   const handleDeletePhoneNumber = (index) => {
@@ -56,36 +72,85 @@ const EmailConfiguration = ({
       return pre;
     });
   };
-
+// console.log('icon', icon)
   useEffect(() => {
-    if (automates.userDevices) {
-      const devices = automates.userDevices?.devices?.map((ele) => {
-        return {
-          email: ele.deviceId,
-          userId: ele.userId,
-          type: ele.type,
-          id: ele.id,
-        };
-      });
-      setUserDevices(devices);
-    }
-    // if (automates.authData) {
-    //   setAuthData(automates.authData);
-    // }
-    if (automates.authOutlook?.success) {
-      const constructorEqualAuthData = automates.authOutlook?.data?.map(
-        (ele) => {
+    if (icon === "Gmail") {
+      if (authData) {
+        const constructorEqualAuthData = authData?.map(
+          (ele) => {
+            return {
+              selectedWorkspace: ele?.selectedWorkspace,
+              userId: ele.userId,
+              email: ele.email,
+              type: "Gmail",
+              id: ele._id,
+            };
+          }
+        );
+        setAuthDataLocal(constructorEqualAuthData);
+      }
+    } else if (icon === "Outlook") {
+      if (authData) {
+        const constructorEqualAuthData = authData?.map(
+          (ele) => {
+            return {
+              selectedWorkspace: ele?.selectedWorkspace,
+              userId: ele.userId,
+              email: ele.account?.mail,
+              type: "Outlook",
+              id: ele._id,
+            };
+          }
+        );
+        setAuthOutlook(constructorEqualAuthData);
+      }
+    } else if (icon === "Google Drive") {
+      if (authData) {
+        const constructorEqualAuthData = authData?.map(
+          (ele) => {
+            return {
+              selectedWorkspace: ele?.selectedWorkspace,
+              userId: ele.userId,
+              email: ele.email,
+              type: "Google Drive",
+              id: ele._id,
+            };
+          }
+        );
+        setAuthDrive(constructorEqualAuthData);
+      }
+    } else if (icon === "WhatsApp") {
+      if (userDevicesFromStore?.devices) {
+        const devices = userDevicesFromStore?.devices?.map((ele) => {
           return {
-            email: ele.account?.mail,
+            selectedWorkspace: ele?.selectedWorkspace,
             userId: ele.userId,
-            type: "Outlook",
-            id: ele._id,
+            type: ele.type,
+            email: ele.name,
+            id: ele.id,
           };
-        }
-      );
-      setAuthOutlook(constructorEqualAuthData);
+        });
+        setUserDevices(devices);
+      }
+    } else if (icon === "One Drive") {
+      if (authData) {
+        const constructorEqualAuthDataOneDrive = authData?.map(
+          (ele) => {
+            return {
+              selectedWorkspace: ele?.selectedWorkspace,
+              userId: ele.userId,
+              type: "One Drive",
+              email: ele.account?.mail,
+              id: ele._id,
+            };
+          }
+        );
+        setAuthOneDrive(constructorEqualAuthDataOneDrive);
+      }
+    } else {
+      setUserDevices([]);
     }
-  }, [automates.userDevices, automates.authData, automates.authOutlook]);
+  }, [authData, userDevicesFromStore, icon]);
 
   useEffect(() => {
     if (
@@ -196,11 +261,12 @@ const EmailConfiguration = ({
             <button
               className={styles.newConnectionButton}
               onClick={() => {
-                fromWhatsApp
-                  ? setShowCategory(keyWordToSetShowCategory)
-                  : icon === "Outlook"
-                    ? setShowGmailModalAddConnection("Outlook")
-                    : setShowGmailModalAddConnection("Gmail");
+                showAddConnectionPopup(icon)
+                // fromWhatsApp
+                //   ? setShowCategory(keyWordToSetShowCategory)
+                //   : icon === "Outlook"
+                //     ? setShowGmailModalAddConnection("Outlook")
+                //     : setShowGmailModalAddConnection("Gmail");
               }}
             >
               {t("newConnection")}
@@ -222,10 +288,14 @@ const EmailConfiguration = ({
             <CustomDropdown
               options={
                 fromWhatsApp
-                  ? userDevices
+                  ? userDevices?.map(device => device.email)
                   : icon === "Outlook"
-                    ? authOutlook
-                    : authData
+                    ? authOutlook?.map(auth => auth.email)
+                    : icon === "Google Drive"
+                      ? authDrive?.map(auth => auth.email)
+                      : icon === "One Drive"
+                        ? authOneDrive?.map(auth => auth.email)
+                        : authDataLocal?.map(auth => auth.email)
               }
               height="27px"
               borderRadius="0px 8px 8px 0px"
@@ -240,22 +310,30 @@ const EmailConfiguration = ({
                     : selectedEmailConnection?.email
               }
               setSelectedOption={(value) => {
-                fromWhatsApp
-                  ? handleConfigurationChange(
-                      "selectedNumberCustomNotify",
-                      value
-                    )
-                  : handleConfigurationChange(
-                      icon === "Outlook"
-                        ? "selectedOutlookCustomNotify"
-                        : "selectedEmailCustomNotify",
-                      value
-                    );
-                fromWhatsApp
-                  ? setSelectedNumberConnection(value)
-                  : icon === "Outlook"
-                    ? setSelectedOutlookConnection(value)
-                    : setSelectedEmailConnection(value);
+                // Encontrar el objeto completo correspondiente al email seleccionado
+                let selectedObject = null;
+                
+                if (fromWhatsApp) {
+                  selectedObject = userDevices?.find(device => device.email === value);
+                  handleConfigurationChange("selectedNumberCustomNotify", selectedObject);
+                  setSelectedNumberConnection(selectedObject);
+                } else if (icon === "Outlook") {
+                  selectedObject = authOutlook?.find(auth => auth.email === value);
+                  handleConfigurationChange("selectedOutlookCustomNotify", selectedObject);
+                  setSelectedOutlookConnection(selectedObject);
+                } else if (icon === "Google Drive") {
+                  selectedObject = authDrive?.find(auth => auth.email === value);
+                  handleConfigurationChange("selectedEmailCustomNotify", selectedObject);
+                  setSelectedEmailConnection(selectedObject);
+                } else if (icon === "One Drive") {
+                  selectedObject = authOneDrive?.find(auth => auth.email === value);
+                  handleConfigurationChange("selectedEmailCustomNotify", selectedObject);
+                  setSelectedEmailConnection(selectedObject);
+                } else {
+                  selectedObject = authDataLocal?.find(auth => auth.email === value);
+                  handleConfigurationChange("selectedEmailCustomNotify", selectedObject);
+                  setSelectedEmailConnection(selectedObject);
+                }
               }}
               emailsDropdown={true}
               fromHeader={true}

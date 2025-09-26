@@ -23,11 +23,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--_10a37f-background);
+  background: var(--_0b745a-background);
   color: var(--white-color);
-  font-size: 60px;
-  padding-bottom: 8px;
-  font-weight: 600;
+  font-size: 50px;
+    padding-bottom: 10px;
+    font-weight: 400;
 }
 
 .profileModalTemplate {

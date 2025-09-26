@@ -366,9 +366,7 @@ const YourAccount = ({ setSelectedCategory, articles, removeIds = false, registe
           <div className={styles.containerFlags}>
             {languageFlags.map((flag) => (
               <div className={styles.contentFlags}>
-                <p>
                   {flag.flag}
-                </p>
                 <p>
                   {flag.label}
                 </p>

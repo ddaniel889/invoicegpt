@@ -1,4 +1,6 @@
 {
+  "noConversationsPermissions": "No tienes permisos para ver las conversaciones",
+  "contactAdminForAccess": "Contacta con el administrador para obtener acceso",
   "unpin": "Desfijar",
   "pin": "Fijar",
   "cancel": "Cancelar",
@@ -261,6 +263,9 @@
     "levelOfDetail": "Nivel de detalle (Respuesta)",
     "levelOfDetailDesc": "Ajusta si quieres respuestas muy breves y directas o explicaciones completas, desarrolladas y con contexto adicional.",
     "availabilityAndSuggestions": "Disponibilidad y sugerencias",
-    "availabilityAndSuggestionsDesc": "Controla si el bot debe limitarse a responder lo que se le pide o actuar de forma proactiva, sugiriendo ideas y próximos pasos."
+    "availabilityAndSuggestionsDesc": "Controla si el bot debe limitarse a responder lo que se le pide o actuar de forma proactiva, sugiriendo ideas y próximos pasos.",
+    "responseScheduledNotFound": "No se encontraron respuestas programadas",
+    "responseScheduledNotFoundText": "No hay respuestas programadas para este agente.",
+    "cancelSubs": "Cancelar suscripcion"
 }
 

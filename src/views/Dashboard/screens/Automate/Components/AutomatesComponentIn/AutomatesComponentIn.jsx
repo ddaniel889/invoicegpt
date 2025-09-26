@@ -37,7 +37,7 @@ const AutomatesComponentIn = ({
   const dispatch = useDispatch();
   
   const { user } = useSelector((state) => state.user);
-  const whatsappQr = useSelector((state) => state.automate.whatsappQr);
+  const {whatsappQr, loading:loadingWhatsappQr, error: whatsappError} = useSelector((state) => state.automate);
   const { canCreateWorkflows } = usePermissions();
 
 
@@ -48,6 +48,7 @@ const AutomatesComponentIn = ({
   const [showQrWhatsApp, setShowQrWhatsApp] = useState(false);
   const [qr, setQr] = useState("");
   const [showVariableModal, setShowVariableModal] = useState(false);
+  const [formError, setFormError] = useState("");
 
   const formRef = useRef(null);
 
@@ -67,19 +68,46 @@ const AutomatesComponentIn = ({
 
   const generateQR = async (e) => {
     e.preventDefault();
-    dispatch(getWhatssapQr({ deviceName }));
-    setDeviceName("");
-    setShowFormtoGetQr(false);
+    setFormError(""); // Limpiar errores previos
+    
+    if (!deviceName || deviceName.trim().length < 3) {
+      setFormError("El nombre del dispositivo debe tener al menos 3 caracteres");
+      return;
+    }
+    
+    try {
+      dispatch(getWhatssapQr({ deviceName }));
+      setDeviceName("");
+      setShowFormtoGetQr(false);
+    } catch (error) {
+      setFormError("Error al generar el código QR. Inténtalo de nuevo.");
+      console.error("Error generating QR:", error);
+    }
   };
 
 
 
+  console.log('whatsappQr', whatsappQr)
   useEffect(() => {
+    if(whatsappQr !== 'Error server'){
     setQr(whatsappQr);
-    return () => {
-      setQr("");
-    };
+      return () => {
+        setQr("");
+      }
+    }else{
+      setFormError("Error al generar el código QR. Inténtalo de nuevo.");
+      setShowFormtoGetQr(true); // Volver al formulario en caso de error
+
+    }
   }, [whatsappQr]);
+
+  // Manejar errores del estado global
+  useEffect(() => {
+    if (whatsappError) {
+      setFormError(whatsappError.message || "Error al generar el código QR. Inténtalo de nuevo.");
+      setShowFormtoGetQr(true); // Volver al formulario en caso de error
+    }
+  }, [whatsappError]);
 
   useEffect(() => {
     function clearObject(obj) {
@@ -155,7 +183,6 @@ const AutomatesComponentIn = ({
       formRef.current.focus();
     }
   }, [showFormtoGetQr, showQrWhatsApp]);
-
   return (
     <>
       <AutomateCreateIn
@@ -188,7 +215,10 @@ const AutomatesComponentIn = ({
 
       {showQrWhatsApp && (
         <AddConnectionModal
-          close={() => handlePopUps("qr")}
+          close={() => {
+            handlePopUps("qr");
+            setFormError(""); // Limpiar errores al cerrar
+          }}
           type="WhatsApp"
           icon={<WhatsAppIcon />}
           IconHeader={<WhatsAppIcon height={"30px"} width={"30px"} />}
@@ -214,6 +244,7 @@ const AutomatesComponentIn = ({
                 if (e.key === "Escape") {
                   setShowFormtoGetQr(false);
                   setShowQrWhatsApp(false);
+                  setFormError("");
                 }
               }}
               tabIndex="0"
@@ -225,24 +256,48 @@ const AutomatesComponentIn = ({
                     type="text"
                     id="deviceName"
                     value={deviceName}
-                    onChange={(e) => setDeviceName(e.target.value)}
+                    onChange={(e) => {
+                      setDeviceName(e.target.value);
+                      setFormError(""); // Limpiar error al escribir
+                    }}
                     placeholder={t("MyPhoneWorkPhone")}
                     required
                     className={styles.inputNameDevice}
                   />
                 </div>
+                {/* Mostrar error del formulario */}
+                {formError && (
+                  <div className={styles.errorMessage}>
+                    {formError}
+                  </div>
+                )}
               </div>
               <button
                 type="submit"
-                disabled={deviceName.length < 3}
+                disabled={deviceName.length < 3 || loadingWhatsappQr}
                 className={styles.buttonNameDevice}
               >
-                {t("generateQrCode")}
+                {loadingWhatsappQr ? "Generando QR..." : t("generateQrCode")}
               </button>
             </form>
           ) : (
             <div className={styles.qrContainer}>
-              <span className={styles.loader}></span>
+              {loadingWhatsappQr ? (
+                <div className={styles.loadingContainer}>
+                  <span className={styles.loader}></span>
+                  <p>Generando código QR...</p>
+                </div>
+              ) : (
+                <div className={styles.errorContainer}>
+                  <p>Error al generar el código QR</p>
+                  <button 
+                    onClick={() => setShowFormtoGetQr(true)}
+                    className={styles.retryButton}
+                  >
+                    Intentar de nuevo
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </AddConnectionModal>

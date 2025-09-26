@@ -9,6 +9,8 @@
 
   h3 {
     color: var(--_10a37f-background);
+    font-size: 20px;
+    margin: 10px 0px;
   }
 
   p {
@@ -60,7 +62,7 @@
   .leftSide {
     height: 100%;
     width: 100%;
-    max-width: 300px;
+    max-width: 240px;
 
     @media (width<=768px) {
       max-width: 80%;
@@ -148,12 +150,11 @@
 
 .newAgentSection {
   background-color: var(--white-color);
-  border-radius: 8px;
-  border: 1px solid var(--db-background);
+  border-radius: 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 20px;
+  padding: 10px 20px;
 
   textarea {
     border: none;
@@ -568,6 +569,8 @@
       svg{
         height: 40px;
         width: 40px;
+        color: #000000;
+        fill: #000000;
       }
     }
   }

@@ -7,7 +7,7 @@
   --font-size-xl: 1.0625rem;     
   --spacing-xs: 0.5rem;         
   --spacing-sm: 1rem;           
-  --spacing-md: 1.5rem;         
+  --spacing-md: 0.5rem;         
   --spacing-lg: 2rem;           
   --radius-sm: 8px;
   --radius-md: 10px;
@@ -25,14 +25,14 @@
 .SteepCategory h2 {
   font-size: 1.25rem;
   font-weight: 600;
-  margin: var(--spacing-md) 0 var(--spacing-sm);
+  margin: 0 0 var(--spacing-sm);
 }
 
 .SteepCategory h3 {
   font-size: var(--font-size-xl);
   font-weight: 600;
   color: #1f2937;
-  margin: var(--spacing-md) 0 var(--spacing-sm);
+  margin: 0 0 var(--spacing-sm);
 }
 
 .SteepCategory h4 {
@@ -66,7 +66,7 @@
 }
 
 .SteepCategory p {
-  margin: 0.75rem 0;
+  margin: 4px 0px;
 }
 
 .SteepCategory ul {
@@ -104,10 +104,11 @@
 }
 
 .SteepCategory svg {
-  fill: white !important;
+  color: var(--3cb077-background) !important;
 }
 
 .card {
+  margin-top: 10px;
   background-color: #ECFDF5;
   padding: var(--spacing-sm);
   border-radius: var(--radius-md);
@@ -116,6 +117,7 @@
   display: flex;
   align-items: center;
   gap: 1rem;
+  margin: 20px 0px;
   flex-wrap: wrap;
 }
 
@@ -166,7 +168,7 @@
 .SteepCategory .olstyle > li {
   counter-increment: item;
   position: relative;
-  padding-left: 2.5rem;
+  padding-left: 3.5rem;
   margin-bottom: 1.5rem;
   z-index: 1;
 }
@@ -175,7 +177,7 @@
   content: counter(item);
   position: absolute;
   left: 0;
-  top: 0;
+  top: -4px;
   width: 28px;
   height: 28px;
   background: #f5f5f5;
@@ -289,14 +291,16 @@
 }
 
 .containerFlags {
+  margin: 20px 0px;
   display: flex;
-  flex-wrap: wrap
+  flex-wrap: wrap;
+  gap: 6px 14px;
 }
 
-.containerFlags p svg {
-  width: 30px;
-  height: 30px;
-  border-radius: 15px;
+.containerFlags svg {
+  width: 25px;
+  height: 24px;
+  border-radius: 8px;
 }
 
 .contentFlags {
@@ -438,7 +442,7 @@
 
   .card {
     flex-direction: row;
-    gap: 1.5rem;
+    gap: 1rem;
   }
 
   .InLine {

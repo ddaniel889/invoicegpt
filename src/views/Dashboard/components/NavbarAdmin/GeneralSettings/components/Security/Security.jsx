@@ -428,8 +428,8 @@ const Security = () => {
         <div className={styles.title}>
           <p>{t("help")}</p>
           <Button
-            action={() => window.open(`/help`, '_blank', 'noopener,noreferrer')
-            }
+            // action={() =>  window.open(`/help`, '_blank', 'noopener,noreferrer')}
+            action={() =>  navigate(`/admin/help`)}
             type="white"
             headerStyle={{ borderRadius: "50px" }}
           >

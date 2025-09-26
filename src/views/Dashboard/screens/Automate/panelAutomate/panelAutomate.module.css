@@ -44,7 +44,7 @@
   margin: 0px 6px 6px 0px;
   >div{
     overflow-y: auto;
-    height: fit-content;
+    /* height: fit-content; */
   }
   select {
     padding: 0;
@@ -76,7 +76,7 @@
 
 .leftContainer {
   background: var(--f5-background);
-  padding: 0px 4px;
+  padding: 0px 10px;
   overflow-y: auto;
   height:100%;
 }

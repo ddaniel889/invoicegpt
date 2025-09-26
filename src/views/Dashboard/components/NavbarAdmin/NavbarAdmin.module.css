@@ -288,7 +288,7 @@
     }
 
     &::after {
-    
+
       background: linear-gradient(45deg, var(--_10a37f-background), var(--_16c0982e-background), var(--_16c0982e-background));
       animation: pulseExpandActive 1.5s ease-in-out;
     }
@@ -331,7 +331,7 @@
 
   }
 
-  50% {   
+  50% {
     box-shadow: 0 0 20px var(--_10a37f-background), 0 0 30px var(--_16c0982e-background);
   }
 }
@@ -394,12 +394,13 @@
   min-width: 40px;
   border-radius: 50%;
   display: flex;
-  align-items: center;
+  /* align-items: center; */
   justify-content: center;
   background: var(--_10a37f-background);
   color: var(--white-color);
-  font-size: 20px;
-  font-weight: 600;
+  font-size: 36px;
+  line-height: 34px;
+  font-weight: 400;
   pointer-events: none;
 }
 
@@ -804,7 +805,7 @@
     opacity: 0;
     visibility: hidden;
     transition: all 0.3s ease;
-    z-index: 9999;  
+    z-index: 9999;
   }
 
   &:hover::before,
@@ -873,18 +874,34 @@
     min-width: 32px;
     display: flex;
     align-items: center;
-    border-radius: 8px;
-    overflow: hidden;
+    position: relative;
 
     img {
       height: 100%;
       width: 100%;
       object-fit: cover;
+      border-radius: 8px;
     }
 
     svg {
-      width: 32px;
-      height: 32px;
+      width: 14px;
+      height: 14px;
+    }
+
+    label {
+      position: absolute;
+      bottom: -5px;
+      right: -5px;
+      background: var(--10b981-background);
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--white-color);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
     }
   }
 
@@ -943,6 +960,7 @@
 
 .NavarSearchExpand {
   position: relative;
+
   .NavarSearchExpandInput {
     display: flex;
     align-items: center;
@@ -981,7 +999,7 @@
       height: 20px;
       min-height: 20px;
       border-radius: 5px;
-      background: var(--f5-background);
+      background: var(--ed-background);
       color: #8f8686;
       font-size: 10px;
     }
@@ -994,7 +1012,7 @@
       svg {
         color: var(--white-color);
       }
-      
+
       input {
         color: var(--white-color);
       }
@@ -1084,7 +1102,7 @@
           }
         }
 
-     
+
 
         .darkColor {
           border-radius: 100%;
@@ -1117,6 +1135,7 @@
             0% {
               background-position: 200% 0;
             }
+
             100% {
               background-position: -200% 0;
             }
@@ -1135,16 +1154,18 @@
         .avarSearchExpandItemIcon {
           background: red;
         }
+
         .NavarSearchExpandItemIcon {
           width: 24px;
           height: 24px;
           min-width: 24px;
           min-height: 24px;
-          svg{
+
+          svg {
             width: 12px;
             height: 12px;
             color: red;
-            
+
           }
         }
       }
@@ -1239,6 +1260,7 @@
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
   z-index: 2;
   border-radius: 10px;
+
   .sectionTitle {
     margin: 0 0 6px 0;
     font-size: 12px;
@@ -1247,11 +1269,12 @@
     text-transform: uppercase;
     letter-spacing: 0.5px;
   }
-  
+
   .workspaceList {
     display: flex;
     flex-direction: column;
     gap: 4px;
+
     .workspaceItem {
       display: flex;
       align-items: center;
@@ -1261,12 +1284,15 @@
       cursor: pointer;
       transition: all 0.2s ease;
       position: relative;
+
       &:hover {
         background: var(--gray-100);
       }
+
       &.selected {
         background: var(--f5-background);
       }
+
       .workspaceIcon {
 
         img {
@@ -1276,32 +1302,35 @@
           object-fit: cover;
         }
       }
+
       .workspaceInfo {
         flex: 1;
         min-width: 0;
         display: flex;
         flex-direction: column;
         gap: 2px;
+
         .workspaceName {
           font-size: 14px;
           font-weight: 500;
           color: #000000;
           line-height: 1.2;
         }
-        
+
         .workspaceRole {
           font-size: 12px;
           color: var(--_10a37f-background);
           line-height: 1.2;
         }
-        
+
       }
+
       .checkmark {
         color: #000000;
         font-weight: 600;
         font-size: 14px;
       }
-      
+
     }
   }
 
@@ -1316,20 +1345,20 @@
     transition: all 0.2s ease;
     border: 1px dashed #d1d5db;
     margin-top: 4px;
+
     &:hover {
       background: var(--gray-50);
       border-color: var(--gray-300);
     }
-  
+
     .workspaceIcon {
       color: #6b7280;
       font-size: 18px;
       font-weight: 600;
     }
+
     .workspaceName {
       color: #6b7280;
     }
   }
 }
-
-

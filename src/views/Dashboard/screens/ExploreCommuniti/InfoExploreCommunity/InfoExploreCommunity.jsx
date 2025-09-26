@@ -8,6 +8,8 @@ import { ReactComponent as IconStar2 } from '../../../assets/GreenStar2Icon.svg'
 import { ReactComponent as IconStar3 } from '../../../assets/GreenStar3Icon.svg'
 import { ReactComponent as IconStar4 } from '../../../assets/GreenStar4Icon.svg'
 import { ReactComponent as IconStar5 } from '../../../assets/GreenStar5Icon.svg'
+import { ReactComponent as Star } from "../../../assets/starPlus.svg";
+
 import AgentHeader from './Headers/AgentHeader'
 import AgentInfo from './Info/AgentInfo'
 import AppHeader from './Headers/AppHeader'
@@ -20,23 +22,23 @@ import ModalBlackBgTemplate from '../../../components/ModalBlackBgTemplate/Modal
 import WorkspaceHeader from './Headers/WorkspaceHeader'
 import WorkspaceInfo from './Info/WorkspaceInfo'
 import { fetchRatingStar } from '../../../../../actions/agents'
+import { setShowModal } from '../../../../../slices/userSlices'
 
-const DynamicHeader = ({ type, data }) => {
+const DynamicHeader = ({ type, data, totalRatings, averageRating}) => {
   const [t] = useTranslation("ChatView");
-  
   const renderHeaderContent = () => {
     switch (type) {
-      case 'agent':
+      case 'agents':
         return (
-          <AgentHeader/>
+          <AgentHeader data={data} totalRatings={totalRatings} averageRating={averageRating}/>
         );
       case 'document':
         return (
        <Document data={data}/>
         );
-      case 'workspace':
+      case 'workspaces':
         return (
-            <WorkspaceHeader/>
+            <WorkspaceHeader data={data} totalRatings={totalRatings} averageRating={averageRating}/>
 
         );
       default:
@@ -58,7 +60,7 @@ const DynamicInfo = ({ type, data }) => {
   
   const renderInfoContent = () => {
     switch (type) {
-      case 'agent':
+      case 'agents':
         return (
          <AgentInfo data={data}/>
         );
@@ -66,9 +68,9 @@ const DynamicInfo = ({ type, data }) => {
         return (
        <DocumentInfo/>
         );
-      case 'workspace':
+      case 'workspaces':
         return (
-          <WorkspaceInfo/>
+          <WorkspaceInfo data={data}/>
         );
       default:
         return (
@@ -80,58 +82,95 @@ const DynamicInfo = ({ type, data }) => {
   return renderInfoContent();
 };
 
-const RatingSection = ({  starCounts, agentId }) => {
+const RatingSection = ({ 
+  type,
+  starCounts, 
+  agentId, 
+  onUpdateTotalRatings, 
+  totalRatings,
+  localStarCounts,
+  setLocalStarCounts,
+  userVote,
+  setUserVote,
+  isGlobal
+}) => {
   const [t] = useTranslation("ChatView");
   const dispatch = useDispatch();
-  
-  const totalReviews = Object.values(starCounts || {}).reduce((sum, count) => sum + count, 0);
-  
-  const getStarPercentage = (starCount) => {
-    if (totalReviews === 0) return 0;
-    return (starCount / totalReviews) * 100;
-  };
+
+
+  const localTotal = Object.values(localStarCounts).reduce((sum, count) => sum + count, 0);
+  const getPercentage = (key) => localTotal === 0 ? 0 : (localStarCounts[key] / localTotal) * 100;
 
   const stars = [
-    { value: 5, icon: IconStar5 },
-    { value: 4, icon: IconStar4 },
-    { value: 3, icon: IconStar3 },
-    { value: 2, icon: IconStar2 },
-    { value: 1, icon: IconStar1 }
+    { value: "5", icon: IconStar5 },
+    { value: "4", icon: IconStar4 },
+    { value: "3", icon: IconStar3 },
+    { value: "2", icon: IconStar2 },
+    { value: "1", icon: IconStar1 }
   ];
-  
+
+  const handleStarClick = async (value) => {
+    try {
+      const res = await dispatch(fetchRatingStar({type,agentId, isGlobal, stars: parseInt(value, 10) }));
+      if (res.payload?.success) {
+        setLocalStarCounts(prev => {
+          const updated = { ...prev };
+          if (userVote && updated[userVote] > 0) {
+            updated[userVote] -= 1;
+          }
+          updated[value] = (updated[value] || 0) + 1;
+          return updated;
+        });
+
+        setUserVote(value);
+
+        let newTotal = totalRatings;
+        if (!userVote) {
+          newTotal = totalRatings + 1;
+        }
+        onUpdateTotalRatings(newTotal);
+      }
+    } catch (error) {
+      setLocalStarCounts(prev => {
+        const reverted = { ...prev };
+        reverted[value] = Math.max(0, (reverted[value] || 0) - 1);
+        if (userVote) {
+          reverted[userVote] = (reverted[userVote] || 0) + 1;
+        }
+        return reverted;
+      });
+      setUserVote(null);
+    }
+  };
+
   return (
     <div className={styles.ratingSection}>
       <h4>Ratings</h4>
       <div className={styles.ratingContent}>
         {stars.map(({ value, icon: IconComponent }) => (
-          <div key={value} className={styles.ratingItem}
-            onClick={ async ()=>
-            {
-              await dispatch(fetchRatingStar({agentId:agentId}))
-            }
-            }
+          <div
+          style={{cursor:"pointer"}}
+            key={value}
+            className={`${styles.ratingItem} ${userVote === value ? styles.selected : ''}`}
+            onClick={() => handleStarClick(value)}
           >
             <div className={styles.starIcon}>
               <IconComponent />
             </div>
             <div className={styles.ratingBar}>
               <div className={styles.ratingBarBg}>
-                <div 
-                  className={styles.ratingBarFill} 
-                  style={{ width: `${getStarPercentage(starCounts?.[value] || 0)}%` }}
-                ></div>
+                <div
+                  className={styles.ratingBarFill}
+                  style={{ width: `${getPercentage(value)}%` }}
+                />
               </div>
             </div>
-          
           </div>
         ))}
       </div>
-      
-    
     </div>
   );
 };
-
 const RecommendationsSection = () => {
   const [t] = useTranslation("ChatView");
   const [isPaused, setIsPaused] = useState(false);
@@ -374,11 +413,39 @@ const RecommendationsSection = () => {
 };
 
 const InfoExploreCommunity = ({close}) => {
+  const [buyAgent, setBuyAgent] = useState(false)
+  const dispatch = useDispatch();
+
     const [t] = useTranslation("ChatView");
     const { paramModal } = useSelector(
           (state) => state.user,
           shallowEqual
         );
+  const [localTotalRatings, setLocalTotalRatings] = useState(
+    paramModal.selectedOptionCommunity?.ratingCount || 0
+  );
+    const [localStarCounts, setLocalStarCounts] = useState(() => {
+    const base = { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0 };
+    return { ...base, ...(paramModal.selectedOptionCommunity?.starRatings || {}) };
+  });
+
+  const [userVote, setUserVote] = useState(null);
+
+  const [averageRating, setAverageRating] = useState(paramModal.selectedOptionCommunity?.averageRating || 0);
+
+  useEffect(() => {
+    const totalSum = Object.entries(localStarCounts).reduce((sum, [stars, count]) => {
+      return sum + (parseInt(stars) * (count || 0));
+    }, 0);
+    const totalCount = Object.values(localStarCounts).reduce((sum, count) => sum + (count || 0), 0);
+    const avg = totalCount === 0 ? 0 : Number((totalSum / totalCount).toFixed(2));
+    setAverageRating(avg);
+  }, [localStarCounts]);
+  
+  const handleUpdateTotalRatings = (newTotal) => {
+    setLocalTotalRatings(newTotal);
+  };
+  const [showPayMethod,setShowPayMethod] = useState(false)
   return (
     <ModalBlackBgTemplate
     close={close}
@@ -397,19 +464,24 @@ const InfoExploreCommunity = ({close}) => {
     >
    <Button type="white">{t('cancel')}</Button>  
    <Button >{t('save')}</Button>  
-   <Button type="white" headerStyle={{borderRadius:"999px"}}>{t('buy')} {paramModal?.type} <span className={styles.price}>{paramModal.data?.price || t('price')}</span></Button>  
+   <Button type="white" headerStyle={{borderRadius:"999px"}}><span onClick={()=>{setShowPayMethod(true); dispatch(setShowModal('plus'))}} className={styles.price}>{false ? t('cancelSubs') : `${t('buy')} ${paramModal?.type} ${paramModal.data?.price || t('price')}`}</span></Button>  
     </HeaderCard>
     
     <div className={styles.contentContainer}>
-      <DynamicHeader type={paramModal?.type} data={paramModal?.data} />
+      <DynamicHeader type={paramModal?.type} data={paramModal?.selectedOptionCommunity} totalRatings={localTotalRatings} averageRating={averageRating}/>
       <DynamicInfo type={paramModal?.type} data={paramModal.selectedOptionCommunity} />
-      <RatingSection agentId={paramModal.selectedOptionCommunity._id}  starCounts={paramModal.selectedOptionCommunity?.data?.starCounts || {
-        5: 80,
-        4: 28,
-        3: 63,
-        2: 9,
-        1: 14
-      }} />
+      <RatingSection
+      type={paramModal?.type}
+       agentId={paramModal.selectedOptionCommunity?._id}  
+       isGlobal={paramModal.selectedOptionCommunity?.isGlobal}  
+        starCounts={paramModal.selectedOptionCommunity?.starRatings} 
+        totalRatings={localTotalRatings}
+        onUpdateTotalRatings={handleUpdateTotalRatings}
+        localStarCounts={localStarCounts}
+        setLocalStarCounts={setLocalStarCounts}
+        userVote={userVote}
+        setUserVote={setUserVote}
+       />
       <RecommendationsSection />
     </div>
     </ModalBlackBgTemplate>

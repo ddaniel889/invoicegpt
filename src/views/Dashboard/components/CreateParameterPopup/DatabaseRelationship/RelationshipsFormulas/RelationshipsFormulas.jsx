@@ -133,6 +133,8 @@ import Button from "../../../Button/Button";
 import OptionContent from "./OptionContent";
 import SortableRelationship from "./SortableRelationship";
 import Relationship from "./Relationship";
+import { useConvertRelationshipToJsonFormulas } from "../../../../../../hooks/useConvertRelationshipToJsonFormulas";
+
 
 const OptionsContext = createContext();
 const FormulaJSONContext = createContext();
@@ -735,147 +737,6 @@ const RelationshipsFormulas = ({
     return formula;
   };
 
-  const generateFormulaJSON = (data, level = 1) => {
-    if (!data) return null;
-
-    const createOperand = (comparasionData) => {
-      if (!comparasionData) return null;
-
-      if (comparasionData.type === "variable") {
-        return {
-          type: "column",
-          tableId: comparasionData.table?._id || comparasionData.tableId || `table_${Date.now()}`,
-          columnName: comparasionData.variableName || comparasionData.name,
-          tableAlias: comparasionData.tableName || comparasionData.table?.name,
-          columnAlias: comparasionData.variableName || comparasionData.name,
-          source: "local",
-          _id: comparasionData._id || `item-${Date.now()}-${Math.random()}`
-        };
-      } else if (comparasionData.type === "constant") {
-        return {
-          type: "constant",
-          value: comparasionData.name || comparasionData.displayName,
-          symbol: comparasionData.symbol || comparasionData.name,
-          description: comparasionData.description || `Constante: ${comparasionData.name}`,
-          valueResolved: parseFloat(comparasionData.value) || 0,
-          _id: comparasionData._id || `item-${Date.now()}-${Math.random()}`
-        };
-      } else if (comparasionData.type === "value") {
-        return {
-          type: "constant",
-          value: comparasionData.name || comparasionData.displayName,
-          symbol: comparasionData.symbol || comparasionData.name,
-          description: comparasionData.description || `Valor: ${comparasionData.name}`,
-          valueResolved: parseFloat(comparasionData.value) || 0,
-          _id: comparasionData._id || `item-${Date.now()}-${Math.random()}`
-        };
-      } else if (comparasionData.type === "logical") {
-        return {
-          type: "logical",
-          operator: comparasionData.name || comparasionData.displayName,
-          symbol: comparasionData.symbol || comparasionData.name,
-          description: comparasionData.description || `Operador lógico: ${comparasionData.name}`,
-          _id: comparasionData._id || `item-${Date.now()}-${Math.random()}`
-        };
-      } else if (comparasionData.type === "comparasion" || comparasionData.type === "action") {
-        return {
-          type: "operator",
-          operator: comparasionData.name || comparasionData.displayName,
-          symbol: comparasionData.symbol || comparasionData.name,
-          description: comparasionData.description || `Operador: ${comparasionData.name}`,
-          _id: comparasionData._id || `item-${Date.now()}-${Math.random()}`
-        };
-      } else {
-        return {
-          type: "unknown",
-          value: comparasionData.name || comparasionData.displayName,
-          description: `Elemento: ${comparasionData.name}`,
-          _id: comparasionData._id || `item-${Date.now()}-${Math.random()}`
-        };
-      }
-    };
-
-    // Si es un elemento simple (solo tiene comparasionData y no tiene children)
-    if (data.comparasionData && (!data.children || data.children.length === 0)) {
-      return createOperand(data.comparasionData);
-    }
-
-    // Si tiene children, es una operación compleja
-    if (data.children && data.children.length > 0) {
-      const operands = [];
-      let operator = "and"; // Operador por defecto
-
-      // Determinar el operador basado en los datos disponibles
-      if (data.rightLogicalData?.name) {
-        operator = data.rightLogicalData.name;
-      } else if (data.rightComparasionData?.name) {
-        operator = data.rightComparasionData.name;
-      } else if (data.comparasionData?.name) {
-        operator = data.comparasionData.name;
-      }
-
-      // Si tiene comparasionData Y children, el comparasionData es el operando principal
-      // y los children son operaciones anidadas
-      if (data.comparasionData) {
-        const mainOperand = createOperand(data.comparasionData);
-        if (mainOperand) {
-          // Si el operando principal tiene children, procesarlos recursivamente
-          if (data.children && data.children.length > 0) {
-            const nestedOperands = [];
-            data.children.forEach((child) => {
-              const childResult = generateFormulaJSON(child, level + 1);
-              if (childResult) {
-                nestedOperands.push(childResult);
-              }
-            });
-            
-            // Crear una estructura anidada
-            mainOperand.operands = nestedOperands;
-            mainOperand.operator = operator;
-            mainOperand.level = level;
-          }
-          operands.push(mainOperand);
-        }
-      } else {
-        // Si no tiene comparasionData pero tiene children, procesar los children directamente
-        data.children.forEach((child) => {
-          const childResult = generateFormulaJSON(child, level + 1);
-          if (childResult) {
-            operands.push(childResult);
-          }
-        });
-      }
-
-      // Agregar operadores adicionales si existen
-      if (data.rightComparasionData) {
-        const rightOperand = createOperand(data.rightComparasionData);
-        if (rightOperand) operands.push(rightOperand);
-      }
-
-      if (data.rightLogicalData) {
-        const logicalOperand = createOperand(data.rightLogicalData);
-        if (logicalOperand) operands.push(logicalOperand);
-      }
-
-      // Si solo hay un operando y no es una operación compleja, devolverlo directamente
-      if (operands.length === 1 && !operands[0].operator) {
-        return operands[0];
-      }
-
-      return {
-        operator: operator,
-        operands: operands,
-        level: level
-      };
-    }
-
-    // Si solo tiene comparasionData pero no children, es un operando simple
-    if (data.comparasionData) {
-      return createOperand(data.comparasionData);
-    }
-
-    return null;
-  };
 
   useEffect(() => {
     const relationshipType = parameterData?.databaseRelationship;
@@ -913,14 +774,13 @@ const RelationshipsFormulas = ({
     const formulaString = generateFormulaString(relationships);
 
     // Generar y actualizar el formulaJSON
-    const formulaJSON = generateFormulaJSON(relationships);
-
+    const formulaJSON = useConvertRelationshipToJsonFormulas(relationships);
+console.log('formulaJSON', formulaJSON);
     // Log temporal para mostrar el JSON generado
-    // console.log('Datos de relationships para procesar:', JSON.stringify(relationships, null, 2));
     if (formulaJSON && (formulaJSON.operands?.length > 0 || formulaJSON.operator)) {
-      console.log('FormulaJSON generado (estructura jerárquica):', JSON.stringify(formulaJSON, null, 2));
+      // console.log('FormulaJSON generado (estructura jerárquica):', JSON.stringify(formulaJSON, null, 2));
     } else {
-      console.log('No se pudo generar formulaJSON o está vacío');
+      // console.log('No se pudo generar formulaJSON o está vacío', JSON.stringify(formulaJSON, null, 2));
     }
 
     handleChange({

@@ -17,7 +17,7 @@
   flex-direction: column;
   background-color: var(--f5-background);
   border-radius: 8px;
-  width: 515px;
+  width: 440px;
   transform: scale(1);
   animation: scaleUp 300ms ease-out forwards;
   font-family: "Inter", sans-serif;
@@ -132,7 +132,7 @@
   flex-direction: column;
   gap: 20px;
   background-color: var(--f5-background);
-  padding: 0px 10px 10px;
+  padding: 8px 12px 12px;
   .content {
     margin: 0 auto;
     width: 90%;
