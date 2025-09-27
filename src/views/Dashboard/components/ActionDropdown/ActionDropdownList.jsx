@@ -3,6 +3,7 @@ import ActionDropdown from './ActionDropdown';
 import styles from './ActionDropdownList.module.css';
 import { ReactComponent as IconPlus } from "../../assets/addPlus.svg";
 import DeleteButton from '../DeleteButton/DeleteButton';
+import { FormulaJSONProvider } from '../CreateParameterPopup/DatabaseRelationship/RelationshipsFormulas/RelationshipsFormulas';
 
 const ActionDropdownList = ({ 
   initialItems = [], 
@@ -110,6 +111,7 @@ const ActionDropdownList = ({
       {items.map((item, index) => (
         <div key={item.id} className={styles.actionDropdownItem}>
           <div className={styles.actionDropdownWrapper}>
+          <FormulaJSONProvider>
             <ActionDropdown
               type={type}
               options={options}
@@ -119,7 +121,8 @@ const ActionDropdownList = ({
               handleOptionChange={(value) => handleItemChange(item.id, value)}
               showVariableModal={showVariableModal}
               onVariableSelect={(type, variableData) => handleVariableSelect(item.id, type, variableData)}
-            />
+              />
+              </FormulaJSONProvider>
           </div>
           
           <div className={styles.actionButtons}>

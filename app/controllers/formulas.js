@@ -1,3 +1,6 @@
+const { catchedAsync } = require("../utils/err");
+const { connectDB } = require("./utils");
+
 const constants = [
   {
     title: "Pi - π",
@@ -265,6 +268,283 @@ const processFormula = async (req, res) => {
   }
 };
 
+
+// Función para parsear la fórmula y extraer todas las variables
+const parseFormulaVariables = (formulaString) => {
+  const variables = [];
+  const tableVariables = [];
+  const globalVariables = [];
+  
+  // Regex para encontrar variables entre paréntesis
+  const variableRegex = /\(([^)]+)\)/g;
+  let match;
+  
+  while ((match = variableRegex.exec(formulaString)) !== null) {
+    const variable = match[1].trim();
+    variables.push(variable);
+    
+    // Determinar si es variable de tabla (contiene :) o variable global
+    if (variable.includes(':')) {
+      tableVariables.push(variable);
+    } else {
+      globalVariables.push(variable);
+    }
+  }
+  
+  return {
+    allVariables: variables,
+    tableVariables,
+    globalVariables
+  };
+};
+
+// Función para validar variables de tabla
+const validateTableVariables = async (tableVariables, selectedWorkspace) => {
+  const errors = [];
+  const warnings = [];
+  
+  try {
+    // Conectar a la base de datos de tablas
+    const dbTables = await connectDB(`db_${selectedWorkspace}_table`);
+    
+    // Obtener todos los _id de las tablas
+    const tablesResult = await dbTables.find({ selector: {}, fields: ['_id'] });
+    const tableIds = (tablesResult?.docs || []).map(doc => doc._id).filter(Boolean);
+    
+    // Para cada variable de tabla, validar
+    for (const tableVar of tableVariables) {
+      const [tableName, columnName] = tableVar.split(':');
+      console.log('tableName',tableName)
+      if (!tableName || !columnName) {
+        errors.push(`Variable de tabla mal formateada: ${tableVar}`);
+        continue;
+      }
+      
+      // Buscar tablas con el mismo nombre
+      const tablesWithSameName = [];
+      
+      for (const tableId of tableIds) {
+        try {
+          const dbTableData = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
+          const mainDocsQuery = await dbTableData.find({ selector: { main: true } });
+          const mainDocs = mainDocsQuery.docs || [];
+          
+          for (const mainDoc of mainDocs) {
+            if (mainDoc.name === tableName) {
+              console.log('mainDoc',mainDoc)
+              tablesWithSameName.push({
+                tableId,
+                tableName: mainDoc.name,
+                mainDoc
+              });
+            }
+          }
+        } catch (e) {
+          console.warn(`Error accediendo a tabla ${tableId}:`, e?.message || e);
+        }
+      }
+      
+      // Verificar si hay múltiples tablas con el mismo nombre
+      if (tablesWithSameName.length > 1) {
+        warnings.push(`Múltiples tablas encontradas con el nombre "${tableName}": ${tablesWithSameName.map(t => t.tableId).join(', ')}`);
+      } else if (tablesWithSameName.length === 0) {
+        errors.push(`No se encontró ninguna tabla con el nombre "${tableName}"`);
+      } else {
+        // Verificar si la columna existe en la tabla
+        const table = tablesWithSameName[0];
+        const headers = table.mainDoc.headers || [];
+        const columnExists = headers.some(header => 
+          header.key === columnName || 
+          header.label === columnName || 
+          header.title === columnName
+        );
+        
+        if (!columnExists) {
+          errors.push(`La columna "${columnName}" no existe en la tabla "${tableName}"`);
+        }
+      }
+    }
+    
+    return { errors, warnings };
+  } catch (error) {
+    console.error('Error validando variables de tabla:', error);
+    return { 
+      errors: [`Error validando variables de tabla: ${error.message}`], 
+      warnings: [] 
+    };
+  }
+};
+
+// Función para validar variables globales
+const validateGlobalVariables = async (globalVariables, selectedWorkspace) => {
+  const errors = [];
+  const warnings = [];
+  
+  try {
+    // Conectar a la base de datos de variables
+    const dbVariables = await connectDB(`db_${selectedWorkspace}_variables`);
+    
+    for (const globalVar of globalVariables) {
+      // Buscar en variables globales
+      const globalVarsQuery = await dbVariables.find({
+        selector: {
+          category: "global",
+          title: globalVar
+        }
+      });
+      
+      const globalVars = globalVarsQuery.docs || [];
+      
+      if (globalVars.length > 1) {
+        warnings.push(`Múltiples variables globales encontradas con el título "${globalVar}"`);
+      } else if (globalVars.length === 0) {
+        // Buscar en constantes
+        const constant = findConstant(globalVar);
+        if (!constant) {
+          errors.push(`Variable global "${globalVar}" no encontrada en variables ni en constantes`);
+        }
+      }
+    }
+    
+    return { errors, warnings };
+  } catch (error) {
+    console.error('Error validando variables globales:', error);
+    return { 
+      errors: [`Error validando variables globales: ${error.message}`], 
+      warnings: [] 
+    };
+  }
+};
+
+const validateFormulaBasic = async (req, res) => {
+  try {
+    const { variableData } = req.body;
+    const user = req.user;
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace';
+    
+    console.log('Validando formula en modo basic:', variableData);
+    
+    if (variableData.type === 'formula' && variableData.modeRelationship === 'basic') {
+      let formulaString = '';
+      let relationshipType = '';
+      
+      // Determinar qué fórmula usar según el databaseRelationship
+      switch (variableData.databaseRelationship) {
+        case 'oneToOne':
+          formulaString = variableData.oneToOneFormulaString || '';
+          relationshipType = 'oneToOne';
+          break;
+        case 'oneToMany':
+          formulaString = variableData.oneToManyFormulaString || '';
+          relationshipType = 'oneToMany';
+          break;
+        case 'manyToMany':
+          formulaString = variableData.manyToManyFormulaString || '';
+          relationshipType = 'manyToMany';
+          break;
+        default:
+          return res.status(400).json({
+            success: false,
+            error: "Tipo de relación de base de datos no válido"
+          });
+      }
+      console.log('formulaString', formulaString)
+      
+
+      // Validar que la fórmula específica esté presente
+      if (!formulaString || formulaString.trim() === '') {
+        return res.status(400).json({
+          success: false,
+          error: `Se requiere una fórmula para la relación ${relationshipType} en modo básico`
+        });
+      }
+      
+      console.log(`Validando fórmula ${relationshipType}:`, formulaString);
+      
+      // Parsear variables de la fórmula
+      const { allVariables, tableVariables, globalVariables } = parseFormulaVariables(formulaString);
+      
+      console.log('Variables encontradas:', {
+        allVariables,
+        tableVariables,
+        globalVariables
+      });
+      
+      // Validar variables de tabla
+      const tableValidation = await validateTableVariables(tableVariables, selectedWorkspace);
+      
+      // Validar variables globales
+      const globalValidation = await validateGlobalVariables(globalVariables, selectedWorkspace);
+      
+      // Combinar errores y advertencias
+      const allErrors = [...tableValidation.errors, ...globalValidation.errors];
+      const allWarnings = [...tableValidation.warnings, ...globalValidation.warnings];
+      console.log('allErrors',allErrors)
+      console.log('allWarnings',allWarnings)
+
+      // Si hay errores, devolver error
+      if (allErrors.length > 0) {
+        return res.status(400).json({
+          success: false,
+          error: "Errores de validación encontrados",
+          details: {
+            errors: allErrors,
+            warnings: allWarnings,
+            variables: {
+              all: allVariables,
+              table: tableVariables,
+              global: globalVariables
+            }
+          }
+        });
+      }
+      
+      // Si solo hay advertencias, devolver éxito con advertencias
+      if (allWarnings.length > 0) {
+        return res.status(200).json({
+          success: true,
+          message: `Validación de fórmula ${relationshipType} exitosa con advertencias`,
+          warnings: allWarnings,
+          formulaString: formulaString,
+          relationshipType: relationshipType,
+          variables: {
+            all: allVariables,
+            table: tableVariables,
+            global: globalVariables
+          }
+        });
+      }
+      
+      // Si no hay errores ni advertencias, devolver éxito
+      return res.status(200).json({
+        success: true,
+        message: `Validación de fórmula ${relationshipType} exitosa`,
+        formulaString: formulaString,
+        relationshipType: relationshipType,
+        variables: {
+          all: allVariables,
+          table: tableVariables,
+          global: globalVariables
+        }
+      });
+    }
+    
+    return res.status(200).json({
+      success: true,
+      message: "No se requiere validación especial"
+    });
+    
+  } catch (error) {
+    console.error("Error en validateFormulaBasic:", error);
+    return res.status(500).json({ 
+      success: false,
+      error: "Error interno en la validación de fórmula" 
+    });
+  }
+}
+
+
 module.exports = {
-  processFormula
+  processFormula,
+  validateFormulaBasic: catchedAsync(validateFormulaBasic)
 };

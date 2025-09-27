@@ -1,5 +1,5 @@
 export const useConvertRelationshipToJsonFormulas = (data, level = 1) => {
-  console.log('data',data)
+  
   if (!data) return { operands: [] };
 
   // Función auxiliar para detectar si un elemento es un operador lógico
@@ -36,10 +36,10 @@ export const useConvertRelationshipToJsonFormulas = (data, level = 1) => {
         const value = comparasionData.value !== undefined ? comparasionData.value : comparasionData.name;
         return {
           type: "constant",
-          value: comparasionData.name || comparasionData.displayName,
+          name: comparasionData.name || comparasionData.displayName,
           symbol: comparasionData.symbol || comparasionData.name,
           description: comparasionData.description || `${comparasionData.type === "constant" ? "Constante" : "Valor"}: ${comparasionData.name} = ${value}`,
-          valueResolved: parseFloat(value) || 0,
+          value: parseFloat(value) || 0,
           _id: baseId
         };
 
@@ -100,7 +100,7 @@ export const useConvertRelationshipToJsonFormulas = (data, level = 1) => {
 
   // Caso 1: Tiene comparasionData y no tiene children → operando simple
   if (data.comparasionData && (!data.children || data.children.length === 0)) {
-    console.log('data desde el otro', data)
+    
     const operand = createOperand(data.comparasionData);
     
     if (operand) {
@@ -128,7 +128,7 @@ export const useConvertRelationshipToJsonFormulas = (data, level = 1) => {
         operand.operator = operatorToUse;
       }
 
-      console.log('79899',operand)
+      
       return { operands: [operand] };
     }
     
@@ -141,20 +141,20 @@ export const useConvertRelationshipToJsonFormulas = (data, level = 1) => {
 
     // Si tiene comparasionData, es el operando raíz
     if (data.comparasionData) {
-      console.log('000')
+      
       const mainOperand = createOperand(data.comparasionData);
       if (mainOperand) {
-        console.log('111')
+        
         const nestedOperands = processChildren(data.children);
         if (nestedOperands.length > 0) {
-          console.log('222')
+          
           mainOperand.operands = nestedOperands;
         }
 
         // Asignar operador principal si existe
         let mainOperator = null;
         if (data.rightLogicalData?.name) {
-          console.log('333')
+          
           mainOperator = {
             type: "logical",
             operator: data.rightLogicalData.name,
@@ -163,7 +163,7 @@ export const useConvertRelationshipToJsonFormulas = (data, level = 1) => {
             _id: data.rightLogicalData._id || generateId()
           };
         } else if (data.rightComparasionData?.name) {
-          console.log('444')
+          
           mainOperator = {
             type: "operator",
             operator: data.rightComparasionData.name,
@@ -174,22 +174,22 @@ export const useConvertRelationshipToJsonFormulas = (data, level = 1) => {
         }
 
         if (mainOperator) {
-          console.log('555')
+          
           mainOperand.operator = mainOperator;
         }
 
-        console.log('666')
+        
         operands.push(mainOperand);
       }
     } else {
       // Sin comparasionData: procesar children directamente
       const processed = processChildren(data.children);
-      console.log('777')
+      
       operands.push(...processed);
     }
 
     // Ya no añadimos un operando separado para rightComparasionData aquí; el operador se asigna al mainOperand arriba
-console.log('operandsajlksdljasdk',operands)
+
     return { operands };
   }
 

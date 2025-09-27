@@ -155,7 +155,7 @@ const Relationship = React.memo(
         selectedOption,
         setSelectedOptionType,
         openOptionContent,
-      } = useButtonOptions(data.id, !!localData?.rightComparasionData || !!localData?.rightLogicalData, type, maxVariables, currentVariableCount);
+      } = useButtonOptions(data.id, !!localData?.rightComparasionData, !!localData?.rightLogicalData, type, maxVariables, currentVariableCount);
   
       const headerRef = useRef(null);
       useEffect(() => {

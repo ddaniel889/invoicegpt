@@ -55,6 +55,7 @@ import { formatAgoDate } from "../utils/agoDateUtil";
 import e from "cors";
 import { usePermissions } from "../utils/usePermissions";
 import { v4 as uuidv4 } from "uuid";
+import { validateFormulaBasic } from "../actions/formulas";
 
 export default function useTables({ id, styles }) {
   const dispatch = useDispatch();
@@ -1533,22 +1534,38 @@ export default function useTables({ id, styles }) {
   };
 
 
-  const saveParameter = async (parameter, tableId) => {
+  const saveParameter = async (parameter, tableId,setShowCreateParameter) => {
     let table = tableDataMap[tableId].filter(table => table?.hasOwnProperty("main"))[0]
-
+    console.log('parameter',parameter)
+    // Validación previa para fórmulas en modo básico
+    if(parameter.type === 'formula' && parameter.modeRelationship === 'basic'){
+      console.log('Ejecutando validación previa para fórmula en modo básico');
+      const validationResult = await dispatch(validateFormulaBasic({ variableData: parameter }));
+      console.log('validationResult',validationResult)
+      
+      // Verificar si la validación falló
+      if (validationResult.type === 'variables/validateFormulaBasic/rejected') {
+        console.error('Validación de fórmula falló:', validationResult.payload);
+        // Mostrar error al usuario y detener completamente la ejecución
+        return; // Detiene completamente la ejecución de saveParameter
+      }
+      
+      console.log('Validación de fórmula exitosa, continuando con saveParameter');
+    }
+    
     if (parameter.hasOwnProperty("code")) {
       if (table?.variables?.length > 0) {
-        await dispatch(createVariable(
-          {
-            variableData: {
-              category: "tableView", title: "tableView",
-              type: "tableView",
-              variables: [parameter, ...tableView.variables],
-            }
-          }))
+        // await dispatch(createVariable(
+        //   {
+        //     variableData: {
+        //       category: "tableView", title: "tableView",
+        //       type: "tableView",
+        //       variables: [parameter, ...tableView.variables],
+        //     }
+        //   }))
       }
       else {
-        await dispatch(createVariable({ variableData: { category: "tableView", title: "tableView", type: "tableView", variables: [parameter] } }))
+        // await dispatch(createVariable({ variableData: { category: "tableView", title: "tableView", type: "tableView", variables: [parameter] } }))
       }
     } else {
       const newParameter = {
@@ -1556,29 +1573,29 @@ export default function useTables({ id, styles }) {
         category: tableView?.variables?.length > 0 ? tableView?.variables[0]?.code : "",
       }
       if (tableView?.variables?.length > 0) {
-        await dispatch(createVariable(
-          {
-            variableData: {
-              category: "tableView", title: "tableView",
-              type: "tableView",
-              variables: [tableView.variables[0], newParameter, ...tableView.variables.slice(1)]
-            }
-          }))
+        // await dispatch(createVariable(
+        //   {
+        //     variableData: {
+        //       category: "tableView", title: "tableView",
+        //       type: "tableView",
+        //       variables: [tableView.variables[0], newParameter, ...tableView.variables.slice(1)]
+        //     }
+        //   }))
       }
       else {
-        await dispatch(createVariable
-          ({
-            variableData: {
-              category: "tableView", title: "tableView",
-              type: "tableView", variables: [newParameter]
-            }
-          }))
+        // await dispatch(createVariable
+        //   ({
+        //     variableData: {
+        //       category: "tableView", title: "tableView",
+        //       type: "tableView", variables: [newParameter]
+        //     }
+        //   }))
       }
     }
     await dispatch(createVariableTableData({ tableId, mainId: table._id, parameter: parameter, code: currentCode || "" }))
     await dispatch(getVariable({ type: 'tableView' }))
     await dispatch(getTableDataFiltered({ tableId }))
-
+    setShowCreateParameter(false)
   };
 
   const updateParameter = async (parameter, tableId ) => {

@@ -2667,16 +2667,17 @@ const sendEmailUser = async (req, res) => {
   }
 };
 
+
 const createVariable = async (req, res) => {
   try {
     const { variableData } = req.body;
     const user = req.user;
-
+    
     if (!variableData?.title || !variableData?.category) {
       return res.status(400).json({ error: "El título y el tipo son obligatorios." });
     }
     const id = user._id.split("_").pop();
-    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace';
 
     const dbVariables = await connectDB(`db_${selectedWorkspace}_variables`);
 
@@ -2690,34 +2691,24 @@ const createVariable = async (req, res) => {
       limit: 1,
     });
 
-
-
-
     let result;
 
     if (existing.docs.length > 0) {
-
-
       const existingDoc = existing.docs[0];
-
       const updatedVariable = {
         ...existingDoc,
         ...variableData,
       };
 
-
       result = await dbVariables.insert(updatedVariable);
-
       return res.status(200).json({ message: "Variable actualizada exitosamente", data: result });
     } else {
-
       const newVariable = {
         _id: uuidv4(),
         ...variableData,
         userId: user._id,
       };
       result = await dbVariables.insert(newVariable);
-
       return res.status(201).json({ message: "Variable creada exitosamente", data: result });
     }
 
@@ -5870,6 +5861,7 @@ module.exports = {
   deleteManyFilePDFController: catchedAsync(deleteManyFilePDFController),
   moveManyFileLocallyController: catchedAsync(moveManyFileLocallyController),
   createVariable: catchedAsync(createVariable),
+  // validateFormulaBasic: catchedAsync(validateFormulaBasic),
   getVariablesByType: catchedAsync(getVariablesByType),
   updateVariableSelected: catchedAsync(updateVariableSelected),
   deleteVariable: catchedAsync(deleteVariable),

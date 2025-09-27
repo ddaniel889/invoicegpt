@@ -18,6 +18,7 @@ import OptionsSwitchComponent from "../../../../components/OptionsSwichComponent
 import WrongAlert from "../WrongAlert/WrongAlert";
 import { getTableDataFiltered, getTables } from "../../../../../../actions/user";
 import ActionDropdownList from "../../../../components/ActionDropdown/ActionDropdownList";
+import { FormulaJSONProvider } from "../../../../components/CreateParameterPopup/DatabaseRelationship/RelationshipsFormulas/RelationshipsFormulas";
 
 const FilterInfoDateKeyComponent = ({
   configuration,
@@ -427,6 +428,8 @@ const FilterInfoDateKeyComponent = ({
        
 
         {type === "facturagpt" && (
+           <FormulaJSONProvider>
+
           <>
             <ActionDropdownList
               initialItems={transformSelectedTableToItems(configuration?.selectedTable)}
@@ -444,9 +447,10 @@ const FilterInfoDateKeyComponent = ({
               onVariableSelect={(itemId, type, variableData) => {
               }}
               maxItems={10}
-            />
+              />
            
           </>
+              </FormulaJSONProvider>
         )}
 
         {type !== "Google Drive" &&
