@@ -1339,21 +1339,27 @@ const getAgentsControllerByAccount = async (req, res) => {
 const getWorksSpacePublic = async (req, res) => {
   try {
     const dbWorkspaces = await connectDB("db_workspaces");
-    const { search, publicOrPublished } = req.body;
+    const { 
+      limit = 999999, 
+      skip = 0, 
+      search, 
+      sortDate, 
+      dateOrder, 
+      sortAlpha, 
+      publicOrPublished 
+    } = req.body;
+
     const workspacesMembers = req.user.workspacesMember || [];
 
+    // Sanitizar búsqueda
     const escapeRegex = (str) => str.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
 
-    let selector = {
-      type: "public"
-    };
-
+    // ✅ Mantener EXACTAMENTE tu lógica original de publicOrPublished
+    let selector = { type: "public" };
 
     if (search && typeof search === 'string' && search.trim() !== '') {
       const safeSearch = escapeRegex(search.trim());
-      selector.title = {
-        $regex: `(?i)${safeSearch}`
-      };
+      selector.title = { $regex: `(?i)${safeSearch}` };
     }
 
     if (publicOrPublished === "published") {
@@ -1364,18 +1370,56 @@ const getWorksSpacePublic = async (req, res) => {
           workspaces: []
         });
       }
-
       selector._id = { $in: workspacesMembers };
     }
 
-    await dbWorkspaces.createIndex({
-      index: { fields: ['type', 'title'] }
-    });
+    // 🔻 A PARTIR DE AQUÍ: NUEVOS FILTROS (igual que en getAgentsControllerByAccount)
 
+    // Filtro por rango de fechas (sortDate)
+    if (sortDate) {
+      const now = new Date();
+      let limitDate = new Date();
+      switch (sortDate) {
+        case "1month": limitDate.setMonth(now.getMonth() - 1); break;
+        case "3month": limitDate.setMonth(now.getMonth() - 3); break;
+        case "6month": limitDate.setMonth(now.getMonth() - 6); break;
+        case "1year": limitDate.setFullYear(now.getFullYear() - 1); break;
+        default: limitDate = null;
+      }
 
+      if (limitDate) {
+        selector.$or = [
+          { createdAt: { $gt: limitDate.toISOString() } },
+          { updatedAt: { $gt: limitDate.toISOString() } },
+        ];
+      }
+    }
+
+    // Configurar ordenamiento
+    let sort = [];
+    if (sortAlpha && sortAlpha !== "undefined") {
+      if (sortAlpha === "A-Z") {
+        sort.push({ title: "asc" });
+      } else if (sortAlpha === "Z-A") {
+        sort.push({ title: "desc" });
+      }
+    } else if (dateOrder) {
+      sort.push({ updatedAt: dateOrder === "ascendant" ? "asc" : "desc" });
+    }
+    // Si no hay sortAlpha ni dateOrder, no se aplica orden → CouchDB usa orden natural
+
+    // Crear índices necesarios para rendimiento
+    await dbWorkspaces.createIndex({ index: { fields: ['type'] } });
+    await dbWorkspaces.createIndex({ index: { fields: ['title'] } });
+    await dbWorkspaces.createIndex({ index: { fields: ['updatedAt'] } });
+    await dbWorkspaces.createIndex({ index: { fields: ['createdAt'] } });
+
+    // Ejecutar consulta con paginación y orden
     const result = await dbWorkspaces.find({
       selector,
-      limit: 1000,
+      sort: sort.length > 0 ? sort : undefined,
+      limit: parseInt(limit) || 999999,
+      skip: parseInt(skip) || 0
     });
 
     return res.status(200).json({
@@ -1575,6 +1619,75 @@ const fetchRatingStar = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Error al registrar la calificación",
+      error: error.message,
+    });
+  }
+};
+const fetchTablesByWorkspaceId = async (req, res) => {
+  try {
+    const user = req.user;
+    const { agentId } = req.body; // ← ahora necesitas agentId, no agentId
+    console.log(agentId,'agentId')
+    if (!agentId) {
+      return res.status(400).json({
+        success: false,
+        message: "agentId es requerido",
+      });
+    }
+
+    const dbMainTables = await connectDB(`db_${agentId}_table`);
+
+    const mainResult = await dbMainTables.find({
+      selector: {},
+      limit: 1000,
+    });
+
+    const mainTableDocs = mainResult.docs;
+    const allNestedTableData = [];
+
+    for (const doc of mainTableDocs) {
+      const aid = doc._id;
+      
+      if (!aid || typeof aid !== 'string') {
+        continue;
+      }
+
+      try {
+        const nestedDbName = `db_${agentId}_table_${aid}`;
+        const dbNested = await connectDB(nestedDbName);
+
+        const nestedResult = await dbNested.find({
+          selector: {
+            main: true
+          },
+          limit: 1000,
+        });
+
+        for (const nestedDoc of nestedResult.docs) {
+          allNestedTableData.push({
+            ...nestedDoc,
+            _sourceTable: aid,
+          });
+        }
+
+      } catch (err) {
+        if (err.statusCode !== 404) {
+          console.warn(`Error accediendo a tabla anidada ${aid}:`, err.message);
+        }
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Datos de tablas anidadas obtenidos exitosamente",
+      tables: allNestedTableData,
+    });
+
+  } catch (error) {
+    console.error("Error en fetchTablesByWorkspaceId:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Error al obtener las tablas anidadas",
       error: error.message,
     });
   }
@@ -2798,6 +2911,7 @@ module.exports = {
   getRecommendedAgentsController,
   getWorksSpacePublic,
   getAgentsControllerByAccount,
+  fetchTablesByWorkspaceId,
 };
 
 

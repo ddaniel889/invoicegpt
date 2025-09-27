@@ -1,5 +1,5 @@
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
-import { useDispatch, useSelector } from "react-redux";
+import { shallowEqual, useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./ExploreCommuniti.module.css";
@@ -18,7 +18,7 @@ import CardExplore from "./CardExplore/CardExplore";
 import DocumentCard from "./DocumentCard/DocumentCard";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import { getAllAgentsWithCreator } from "../../../../actions/chat";
-import { getAgentsControllerByAccount, getWorksSpacePublic } from "../../../../actions/agents";
+import { getAgentsControllerByAccount, getWorksSpacePublic, fetchTablesByWorkspaceId } from "../../../../actions/agents";
 
 const ExploreCommuniti = ({  }) => {
   const [t] = useTranslation("ChatView");
@@ -40,6 +40,8 @@ const ExploreCommuniti = ({  }) => {
   const dispatch = useDispatch();
   const { isAppleOS } = useSelector((state) => state.user);
   const { publicAgents } = useSelector((state) => state.chat);
+   const { paramModal } = useSelector((state) => state.user, shallowEqual);
+   
   const [selectedOption, setSelectedOption] = useState({
     [t("alphabeticOrder")]: "A-Z",
     "# Transacciones": "Mayor a menos",
@@ -144,6 +146,8 @@ const ExploreCommuniti = ({  }) => {
 
 const [agent, setAgent] = useState([]);
 const [workspace, setWorkspaces] = useState([]);
+const [workspaceTables, setWorkspacesTables] = useState([]);
+
 const fetchAgents = async () => {
   try {
     const res = await dispatch(
@@ -163,10 +167,30 @@ const fetchAgents = async () => {
     console.error("Error fetching agents:", error);
   }
 };
+const getTablesByWorkspaceId = async () => {
+  try {
+    const res = await dispatch(
+      fetchTablesByWorkspaceId({
+         agentId: paramModal.selectedOptionCommunity?._id,
+      })
+    );
+  console.log("probando", res)
+
+    if (res?.payload?.tables) {
+      setWorkspacesTables(res.payload.tables);
+    }
+  } catch (error) {
+    console.error("Error fetching agents:", error);
+  }
+};
 const fetchWorksSpacePublic = async () => {
   try {
     const res = await dispatch(
       getWorksSpacePublic({
+         sortAlpha: selectedOption["Orden Alfabético"],
+        sortDate: selectedOption[t("dateFilter")],
+        dateOrder: selectedOption[t("dateOrder")],
+        orderByType: selectedOption[t("orderByType")],
         search: searchTerm,
         publicOrPublished
       })
@@ -182,8 +206,11 @@ const fetchWorksSpacePublic = async () => {
 const[publicOrPublished,setPublicOrPublished] = useState('published')
 useEffect(() => {
   fetchAgents();
+  if (paramModal.type=="workspaces") { 
+    getTablesByWorkspaceId();
+  }
   fetchWorksSpacePublic();
-}, [searchTerm, selectedOption, publicOrPublished]);
+}, [searchTerm, selectedOption, publicOrPublished, paramModal.selectedOptionCommunity]);
   return (
     <>
       <div
@@ -389,7 +416,7 @@ useEffect(() => {
               key={item.id}
               style={{cursor:"pointer"}}
               className={`${styles.cardsContainer} ${botsOpen && styles.cardContainerOpen} ${animationBots && styles.animation}`}>
-              <CardExplore imageUrl={item.image} data={item} father={"workspaces"} review={item.averageRating}
+              <CardExplore imageUrl={item.image} data={item} father={"workspaces"} tablesWorkspaces={workspaceTables} review={item.averageRating}
               />            
             </div>
           ))}

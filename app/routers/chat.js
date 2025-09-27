@@ -37,6 +37,7 @@ const {
   templateSaveController,
   getDefaultAutomateAgentController,
   getRecommendedAgentsController,
+  fetchTablesByWorkspaceId,
 } = require("../controllers/chat");
 
 const chatByClientRouter = Router();
@@ -61,6 +62,7 @@ chatByClientRouter
   .post("/update-chats-agents", authenticateToken, updateChatsAgentsController)
   .post("/create-agent", authenticateToken, createAgentController)
   .post("/fetchRatingStar", authenticateToken, fetchRatingStar)
+  .post("/fetchTablesByWorkspaceId", authenticateToken, fetchTablesByWorkspaceId)
   .get("/get-agents", authenticateToken, getAgentsController)
   .get("/get-agentsAccount", authenticateToken, getAgentsControllerByAccount)
   .post("/get-workspacePublic", authenticateToken, getWorksSpacePublic)

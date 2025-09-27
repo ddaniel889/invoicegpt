@@ -204,7 +204,6 @@ const PopUpNews = ({ }) => {
 
 const debouncedAutocomplete = useCallback(
   debounce((value) => {
-    console.log("PROBANDOOO")
     handleAutocomplete(value);
   }, 300), 
   []
