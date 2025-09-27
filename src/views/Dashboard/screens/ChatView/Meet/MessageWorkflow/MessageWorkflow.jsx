@@ -5,7 +5,7 @@ import IconFacturagpt from "../../../../assets/icon/facturagpt.png";
 
 const MessageWorkflow = ({ message, messageContainerRef }) => {
     const automateData = AutomateDataComponent();
-    
+
     const [messages, setMessages] = useState([]);
     const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
     const [isTyping, setIsTyping] = useState(false);
@@ -15,7 +15,7 @@ const MessageWorkflow = ({ message, messageContainerRef }) => {
 
     const THRESHOLD_MS = 30 * 1000; // 30 seconds
 
-  
+
     const scriptData = message?.text?.data || message?.data?.data || message?.data;
     const allMessages = scriptData?.conversation || [];
     const interlocutors = scriptData?.interlocutors || [];
@@ -28,7 +28,7 @@ const MessageWorkflow = ({ message, messageContainerRef }) => {
             return {
                 color: automateData[index]?.color,
                 avatar: automateData[index]?.image
-            } 
+            }
         } else {
             return {
                 color: '#6c757d',
@@ -50,7 +50,7 @@ const MessageWorkflow = ({ message, messageContainerRef }) => {
     }, {});
 
 
-   
+
     const scrollToBottom = () => {
         if (messageContainerRef && messageContainerRef.current) {
             messageContainerRef.current.scrollTop = messageContainerRef.current.scrollHeight;
@@ -109,7 +109,6 @@ const MessageWorkflow = ({ message, messageContainerRef }) => {
             setIsTyping(false);
             setCurrentBot('');
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [message, allMessages]);
 
     useEffect(() => {
@@ -127,7 +126,7 @@ const MessageWorkflow = ({ message, messageContainerRef }) => {
 
         const typingTimer = setTimeout(() => {
             setIsTyping(false);
-            
+
             const newMessage = {
                 id: currentMessageIndex,
                 bot: speakerName,
@@ -151,7 +150,7 @@ const MessageWorkflow = ({ message, messageContainerRef }) => {
 
     function calculateMessageDelay(text) {
         const wordsCount = text.split(' ').length;
-        return Math.max(1000, wordsCount * 200); 
+        return Math.max(1000, wordsCount * 200);
     }
 
     function formatTimestamp(timestamp) {
@@ -160,9 +159,9 @@ const MessageWorkflow = ({ message, messageContainerRef }) => {
             const seconds = timestamp % 60;
             return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
         }
-        return new Date().toLocaleTimeString('es-ES', { 
-            hour: '2-digit', 
-            minute: '2-digit' 
+        return new Date().toLocaleTimeString('es-ES', {
+            hour: '2-digit',
+            minute: '2-digit'
         });
     }
 
@@ -172,10 +171,10 @@ const MessageWorkflow = ({ message, messageContainerRef }) => {
             color: '#6c757d',
             avatar: IconFacturagpt
         };
-        
+
         return (
             <div key={message.id} className={`${styles.message} ${styles.visible}`}>
-                <div 
+                <div
                     className={styles.avatar}
                     style={{ backgroundColor: bot.color }}
                 >
@@ -206,10 +205,10 @@ const MessageWorkflow = ({ message, messageContainerRef }) => {
             color: '#6c757d',
             avatar: IconFacturagpt
         };
-        
+
         return (
             <div className={styles.message}>
-                <div 
+                <div
                     className={styles.avatar}
                     style={{ backgroundColor: bot.color }}
                 >
@@ -228,35 +227,35 @@ const MessageWorkflow = ({ message, messageContainerRef }) => {
     };
 
     const progressPercentage = allMessages.length > 0 ? (currentMessageIndex / allMessages.length) * 100 : 0;
-    const currentStep = allMessages.length > 0 ? 
-        `` : 
+    const currentStep = allMessages.length > 0 ?
+        `` :
         scriptData ? 'Procesando conversación...' : 'Cargando script...';
 
     return (
         <div className={styles.messageApi}>
             <div className={styles.chatHeader}>
-            
+
                 {!scriptData && (
-                    <div style={{padding: '10px', background: '#f8f9fa', margin: '10px 0', fontSize: '12px'}}>
-                        <strong>Debug Info:</strong><br/>
-                        Message exists: {message ? 'Yes' : 'No'}<br/>
-                        Message.text exists: {message?.text ? 'Yes' : 'No'}<br/>
-                        Message.text.data exists: {message?.text?.data ? 'Yes' : 'No'}<br/>
-                        Message.data exists: {message?.data ? 'Yes' : 'No'}<br/>
-                        ScriptData: {scriptData ? 'Found' : 'Not found'}<br/>
+                    <div style={{ padding: '10px', background: '#f8f9fa', margin: '10px 0', fontSize: '12px' }}>
+                        <strong>Debug Info:</strong><br />
+                        Message exists: {message ? 'Yes' : 'No'}<br />
+                        Message.text exists: {message?.text ? 'Yes' : 'No'}<br />
+                        Message.text.data exists: {message?.text?.data ? 'Yes' : 'No'}<br />
+                        Message.data exists: {message?.data ? 'Yes' : 'No'}<br />
+                        ScriptData: {scriptData ? 'Found' : 'Not found'}<br />
                         AllMessages length: {allMessages.length}
                     </div>
                 )}
             </div>
-            
+
             <div className={styles.chatContainer} ref={chatContainerRef}>
                 {messages.map(renderMessage)}
                 {renderTypingIndicator()}
             </div>
-            
+
             <div className={styles.progressContainer}>
                 <div className={styles.progressBar}>
-                    <div 
+                    <div
                         className={styles.progressFill}
                         style={{ width: `${progressPercentage}%` }}
                     ></div>

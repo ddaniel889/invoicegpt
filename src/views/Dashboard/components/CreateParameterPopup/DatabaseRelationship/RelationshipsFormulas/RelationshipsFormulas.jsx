@@ -130,8 +130,8 @@ import { ReactComponent as IconVerificarExistencia } from '../../../../screens/C
 import DeleteButton from "../../../DeleteButton/DeleteButton";
 import Button from "../../../Button/Button";
 import OptionContent from "./OptionContent";
-import SortableRelationship from "./SortableRelationship";
-import Relationship from "./Relationship";
+// import SortableRelationship from "./SortableRelationship";
+// import Relationship from "./Relationship";
 
 const OptionsContext = createContext();
 

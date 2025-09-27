@@ -3,6 +3,7 @@ import styles from './MessageScript.module.css';
 import { AutomateDataComponent } from "../../../../components/Automate/utils/automatesJson.js";
 import IconFacturagpt from "../../../../assets/icon/facturagpt.png";
 
+
 const MessageScript = ({ message, messageContainerRef }) => {
     
     
@@ -111,7 +112,6 @@ const MessageScript = ({ message, messageContainerRef }) => {
             setIsTyping(false);
             setCurrentBot('');
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [message, allMessages]);
 
     useEffect(() => {
