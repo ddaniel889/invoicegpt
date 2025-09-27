@@ -1,6 +1,7 @@
 import { useDispatch } from 'react-redux';
 import { useTranslation } from "react-i18next";
 import styles from './CardExplore.module.css';
+import { v4 as uuidv4 } from 'uuid';
 import { ReactComponent as AssetsIconMarketplace } from "../../../assets/assetsIconMarketplace.svg"
 import { ReactComponent as AutomateIconMarketplace } from "../../../assets/automateIconMarketplace.svg"
 import { ReactComponent as ChatIconMarketplace } from "../../../assets/chatIconMarketplace.svg"
@@ -16,6 +17,7 @@ import Button from '../../../components/Button/Button';
 import { setShowModal } from '../../../../../slices/userSlices';
 import { useEffect, useState } from 'react';
 import { drawPage } from 'pdf-lib';
+import { useNavigate } from 'react-router-dom';
 
 const getRelativeTime = (dateString) => {
   if (!dateString) return 'fecha inválida';
@@ -25,26 +27,27 @@ const getRelativeTime = (dateString) => {
 
   if (isNaN(date.getTime())) return 'fecha inválida';
 
-  const seconds = Math.floor((now - date) / 1000);
-  const rtf = new Intl.RelativeTimeFormat('es', { numeric: 'auto' });
+  const diffMs = now - date;
+  if (diffMs < 0) return 'fecha futura';
 
-  const units = {
-    year: 31536000,
-    month: 2592000,
-    day: 86400,
-    hour: 3600,
-    minute: 60,
-    second: 1
-  };
+  const seconds = Math.floor(diffMs / 1000);
+  const minutes = Math.floor(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
 
-  for (const [unit, unitSeconds] of Object.entries(units)) {
-    if (seconds >= unitSeconds) {
-      const count = Math.floor(seconds / unitSeconds);
-      return rtf.format(-count, unit);
-    }
+  if (minutes < 1) {
+    return 'hace unos segundos';
   }
 
-  return 'ahora';
+  if (hours < 1) {
+    return `hace ${minutes} minuto${minutes === 1 ? '' : 's'}`;
+  }
+
+  if (days < 1) {
+    return `hace ${hours} hora${hours === 1 ? '' : 's'}`;
+  }
+
+  return `hace ${days} día${days === 1 ? '' : 's'}`;
 };
 export default function CardExplore({
   imageUrl,
@@ -54,18 +57,34 @@ export default function CardExplore({
   father,
   name,
   creator,
-  data
+  data,
+  tablesWorkspaces
 }) {
   const [t] = useTranslation("ChatView");
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   
+  const handleTryChat =(selectedAgent)=>{
+    navigate(`/admin/chat/${selectedAgent}/${uuidv4()}`, {
+        state: {
+          rowId: "",
+          useDefaultAgent: selectedAgent
+        },
+      });
+  }
+  console.log(data.workspaceInfo?.accountName,'superdata')
   return (
     <div className={styles.card}  onClick={() => {
+       let enrichedData = { ...data };
+        
+        if (father === 'workspaces' && Array.isArray(tablesWorkspaces)) {
+          enrichedData.tables = tablesWorkspaces;
+        }
       dispatch(
         setShowModal({
           modal: "infoExploreCommunity",
           type: father == 'workspaces' ? 'workspaces' : 'agents',
-          selectedOptionCommunity: data,
+          selectedOptionCommunity: enrichedData,
         })
       );
     }}>
@@ -79,15 +98,16 @@ export default function CardExplore({
           <div className={styles.texts}>
             <div className={styles.title}>{father == 'workspaces' ? data.title : data.name || t('agentName')}<StarExplore /></div>
             <div className={styles.subtitles}>
-              <div className={styles.description}>{father == 'workspaces' ? t('availableRoles') : data.description}</div>
+              <div className={styles.description}>{father == 'workspaces' ? t('availableRoles') : data.description || t('descriptionPlaceholder')}</div>
 
             </div>
           </div>
         </div>
         <div className={styles.right}>
-          <div className={styles.firstLine}>
+          <div className={styles.firstLine} style={{justifyContent:"right !important"}}>
+            <span>{data.workspaceInfo?.accountName}</span>
             <span>{creator?.nombre} <StarExplore width={10} height={10} /> {shield && <ShieldExplore width={11} height={11} />}</span>
-            <span className={styles.rightSubtitle}>{father == 'workspaces' ? t('workspaceName') : getRelativeTime(data.createdAt)} <PadlockMarketplace width={10} height={10} /> </span>
+            <span>{getRelativeTime(data.createdAt)} <PadlockMarketplace width={10} height={10} /></span>
           </div>
           <div className={styles.secondLine}>
             <button> {data.totalChats} {father == 'workspaces' ? <ContactsIconMarketplace width={11} height={11} /> : <ChatIconMarketplace width={11} height={11} />}  </button>
@@ -103,7 +123,9 @@ export default function CardExplore({
             {" "}
             {father == 'workspaces' ? t('saveWorkspace') : t('saveBot')}
           </Button>
-          {father != 'workspaces' && <Button headerStyle={{ borderRadius: "40px", fontSize: "12px" }} action={() => console.log()}>
+          {father != 'workspaces' && <Button headerStyle={{ borderRadius: "40px", fontSize: "12px" }} action={(e) => {
+            e.stopPropagation();
+            handleTryChat(data._id)}}>
             {" "}
             {t('tryChat')}
           </Button>}

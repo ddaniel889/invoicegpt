@@ -9,7 +9,11 @@ import { ReactComponent as IconStar3 } from '../../../assets/GreenStar3Icon.svg'
 import { ReactComponent as IconStar4 } from '../../../assets/GreenStar4Icon.svg'
 import { ReactComponent as IconStar5 } from '../../../assets/GreenStar5Icon.svg'
 import { ReactComponent as Star } from "../../../assets/starPlus.svg";
-
+import { ReactComponent as IconContact } from "../../../../Dashboard/components/PanelTemplate/HomeExplorer/assets/icon-contact.svg";
+import { ReactComponent as IconDocument } from "../../../../Dashboard/components/PanelTemplate/HomeExplorer/assets/icon-document.svg";
+import { ReactComponent as IconTables } from "../../../../Dashboard/components/PanelTemplate/HomeExplorer/assets/icon-tables.svg";
+import { ReactComponent as IconAsset } from "../../../../Dashboard/components/PanelTemplate/HomeExplorer/assets/icon-asset.svg";
+import { ReactComponent as IconFolder } from "../../../../Dashboard/assets/folderClosed.svg";
 import AgentHeader from './Headers/AgentHeader'
 import AgentInfo from './Info/AgentInfo'
 import AppHeader from './Headers/AppHeader'
@@ -23,7 +27,15 @@ import WorkspaceHeader from './Headers/WorkspaceHeader'
 import WorkspaceInfo from './Info/WorkspaceInfo'
 import { fetchRatingStar } from '../../../../../actions/agents'
 import { setShowModal } from '../../../../../slices/userSlices'
-
+import { getResumeAccount } from '../../../../../actions/user'
+const typeIcons = {
+    docs: <IconDocument />,
+    assets: <IconAsset />,
+    contacts: <IconContact />,
+    blank: <IconTables />,
+    folder: <IconFolder />,
+  };
+  
 const DynamicHeader = ({ type, data, totalRatings, averageRating}) => {
   const [t] = useTranslation("ChatView");
   const renderHeaderContent = () => {
@@ -70,7 +82,7 @@ const DynamicInfo = ({ type, data }) => {
         );
       case 'workspaces':
         return (
-          <WorkspaceInfo data={data}/>
+          <WorkspaceInfo typeIcons={typeIcons} data={data}/>
         );
       default:
         return (
@@ -96,8 +108,13 @@ const RatingSection = ({
 }) => {
   const [t] = useTranslation("ChatView");
   const dispatch = useDispatch();
+const { user } = useSelector((state) => state.user);
 
-
+  const f = async () =>{
+    const response = await dispatch(getResumeAccount({ userId: user?.id }));
+    console.log(response,'response')
+  }
+f();
   const localTotal = Object.values(localStarCounts).reduce((sum, count) => sum + count, 0);
   const getPercentage = (key) => localTotal === 0 ? 0 : (localStarCounts[key] / localTotal) * 100;
 

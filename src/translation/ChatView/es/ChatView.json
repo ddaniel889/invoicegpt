@@ -266,6 +266,18 @@
     "availabilityAndSuggestionsDesc": "Controla si el bot debe limitarse a responder lo que se le pide o actuar de forma proactiva, sugiriendo ideas y próximos pasos.",
     "responseScheduledNotFound": "No se encontraron respuestas programadas",
     "responseScheduledNotFoundText": "No hay respuestas programadas para este agente.",
-    "cancelSubs": "Cancelar suscripcion"
+    "cancelSubs": "Cancelar suscripcion",
+    "tables": "Tablas",
+    "by": "By",
+    "descriptionPlaceholder": "Descripcion no disponible",
+    "noWorkspaceTitle": "Sin titulo",
+    "noTablesInWorkspace": "No hay tablas en este Workspace",
+    "noTablesAssigned": "Este agente no tiene tablas asignadas",
+     "noTitle": "Sin título",
+    "noMembers": "Sin miembros",
+    "role": "Rol",
+    "noRole": "Sin rol",
+    "noTables": "No hay tablas",
+    "untitledTable": "Tabla sin nombre"
 }
 
