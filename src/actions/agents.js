@@ -83,6 +83,94 @@ export const getAgents = createAsyncThunk(
     }
   }
 );
+export const getAgentsControllerByAccount = createAsyncThunk(
+  "/chat/getAgentsAccount",
+  async ({ search, sortDate, dateOrder, orderByType, sortAlpha, workspaceId, publicOrPublished }, { rejectWithValue }) => {
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
+
+    try {
+      let url = `/chat/get-agentsAccount?search=${search || ''}&sortDate=${sortDate || ''}&dateOrder=${dateOrder || ''}&orderByType=${orderByType || ''}&sortAlpha=${sortAlpha || ''}&publicOrPublished=${publicOrPublished || ''}`;
+      
+      if (workspaceId) {
+        url += `&workspaceId=${workspaceId}`;
+      }
+
+      const res = await apiBackend.get(url, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return res.data; 
+    } catch (error) {
+      console.error("Error fetching agents:", error);
+      if (error.response?.status === 501 || error.response?.status === 502) logout();
+    }
+  }
+);
+export const getWorksSpacePublic = createAsyncThunk(
+  "/chat/workspacePublic",
+  async ({search, publicOrPublished}, { rejectWithValue }) => {
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
+
+    try {
+
+      const res = await apiBackend.post('/chat/get-workspacePublic', {search, publicOrPublished}, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      return res.data; 
+    } catch (error) {
+      console.error("Error fetching agents:", error);
+      if (error.response?.status === 501 || error.response?.status === 502) {
+        logout();
+      }
+      return rejectWithValue(error.response?.data || "Error desconocido");
+    }
+  }
+);
+export const fetchRatingStar = createAsyncThunk(
+  "/chat/fetchRatingStar",
+  async ({stars, agentId, type, isGlobal }, { rejectWithValue }) => {
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
+    console.log("frontend", isGlobal)
+   try {
+      const res = await apiBackend.post(
+        "/chat/fetchRatingStar", 
+        {
+          agentId,
+          stars,
+          type,
+          isGlobal
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      return res.data;
+    } catch (error) {
+      console.error("Error fetching rating star data:", error);
+
+      if (error.response?.status === 501 || error.response?.status === 502) {
+        logout(); // Asumiendo que `logout` está importado
+      }
+
+      return rejectWithValue(error.response?.data || "Unknown error");
+    }
+  }
+);
 
 export const duplicateAgent = createAsyncThunk(
   "/chat/duplicate-agent",

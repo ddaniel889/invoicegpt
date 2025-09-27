@@ -9,19 +9,16 @@ import { useSelector, useDispatch } from "react-redux";
 import React, { Suspense, lazy, useEffect, useState } from "react";
 import tinycolor from 'tinycolor2';
 import "./index.css";
-import { setIsAppleOS } from "./slices/userSlices.js";
-import AccountsDashboard from "./views/Dashboard/AccountsDashboard.jsx";
-import ArticlesTransactions from "./views/Dashboard/screens/ArticlesTransactions/ArticlesTransactions.jsx";
-import Assets from "./views/Dashboard/screens/Assets/Assets.jsx";
-import Automate from "./views/Dashboard/components/Automate/Automate.jsx";
+import AccountsDashboard from "./views/Dashboard/screens/AccountSettings/AccountsDashboard.jsx";
+import Automate from "./views/Dashboard/screens/Automate/Automate.jsx";
 import CalendarView from "./views/Dashboard/screens/CalendarView/CalendarView.jsx";
 import ChatView from "./views/Dashboard/screens/ChatView/ChatView.jsx";
-import ContactForm from "./views/Dashboard/components/ContactForm/ContactForm.jsx";
-import Contacts from "./views/Dashboard/screens/Contacts/Contacts.jsx";
-import Dashboard from "./views/Dashboard/Dashboard.jsx";
+import ChatViewInterface from "./views/Dashboard/screens/ChatViewInterface/ChatViewInterface.jsx";
+import ContactForm from "./views/Dashboard/screens/ContactForm/ContactForm.jsx";
+import Dashboard from "./views/Dashboard/screens/DashboardHome/Dashboard.jsx";
 import DashboardLogin from "./views/Dashboard/screens/DashboardLogin/DashboardLogin.jsx";
 import ErrorPage from "./views/Dashboard/screens/ErrorPage/ErrorPage.jsx";
-import ExploreCommuniti from "./views/Dashboard/screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx";
+import ExploreCommuniti from "./views/Dashboard/screens/ExploreCommuniti/ExploreCommuniti.jsx";
 import FreeTrial from "./views/Dashboard/screens/FreeTrial/FreeTrial.jsx";
 import HelpPage from "./views/Dashboard/screens/HelpPage/HelpPage.jsx";
 import i18n from "./i18.js";
@@ -31,25 +28,25 @@ import InvoicePDF from "./views/Dashboard/screens/InvoicePDF/InvoicePDF.jsx";
 import LandingPage from "./views/Dashboard/screens/Landing/Landing.jsx";
 import Loading from "./views/Dashboard/components/Loading/Loading.jsx";
 import NewAgentComponent from "./views/Dashboard/components/NewAgentComponent/NewAgentComponent.jsx";
-import NewAsset from "./views/Dashboard/components/NewAsset/NewAsset.jsx"
-import NewBIll from "./views/Dashboard/components/NewBIll/NewBIll.jsx";
-import NewContact from "./views/Dashboard/components/NewContact/NewContact.jsx";
 import NewsViewer from "./views/Dashboard/screens/News/NewsViewer.jsx";
-import NotificationsView from "./views/Dashboard/screens/NotificationsView/NotificationsView.jsx";
 import PanelTemplateWrapper from "./views/Dashboard/components/PanelTemplate/PanelTemplateWrapper.jsx";
 import Pricing from "./views/Dashboard/screens/Pricing/Pricing.jsx";
 import SharePDF from "./views/Dashboard/screens/SharePDF/SharePDF.jsx";
 import Tables from "./views/Dashboard/screens/Tables/Tables.jsx";
 import Terms from "./views/Dashboard/screens/Terms/TermsAndConditions.jsx";
-import Transactions from "./views/Dashboard/screens/Transactions/Transactions.jsx";
+// import Transactions from "./views/Dashboard/screens/Transactions/Transactions.jsx";
 import UpdatePage from "./views/Dashboard/screens/UpdatePage/UpdatePage.jsx";
-import UsersDashboard from "./views/Dashboard/UsersDashboard.jsx";
+import UsersDashboard from "./views/Dashboard/screens/AccountSettings/UsersDashboard.jsx";
 import { getAllNotificationsNotViewed } from "./actions/notifications";
 import { getAllUserAutomations } from "./actions/automate";
 import { getUserFiles } from "./actions/scaleway";
 import { loginToManager } from "./actions/user";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
 import store from "./utils/store";
+import { setIsAppleOS } from "./slices/userSlices.js";
+import NewContact from "./views/Dashboard/components/NewContact/NewContact.jsx";
+import NewAsset from "./views/Dashboard/components/NewAsset/NewAsset.jsx";
+import NewBIll from "./views/Dashboard/components/NewBIll/NewBIll.jsx";
 
 const Layout = () => {
 
@@ -62,7 +59,7 @@ const Layout = () => {
     const [isLoading, setIsLoading] = useState(true);
     const location = useLocation();
     const backgroundLocation = location.state?.backgroundLocation;
-    const {userFiles} =    useSelector((state) => state.scaleway);
+    const { userFiles } = useSelector((state) => state.scaleway);
     const { workspaceSelected } = useSelector((state) => state.workspace);
     const dispatch = useDispatch();
 
@@ -82,10 +79,10 @@ const Layout = () => {
 
       const baseDarken = base.clone().darken(10).toHexString();
       return {
-        '--_10a37f-background': base.toHexString(), 
+        '--_10a37f-background': base.toHexString(),
 
         '--10b981-background': base.toHexString(),
-        '--_0b745a-background': baseDarken, 
+        '--_0b745a-background': baseDarken,
 
         '--009f7a-color': color3,
 
@@ -97,8 +94,8 @@ const Layout = () => {
 
         '--_16c0982e-background': color6,
 
-        '--16C097-fill': color2, 
-        
+        '--16C097-fill': color2,
+
       };
     }
 
@@ -131,7 +128,7 @@ const Layout = () => {
 
       }, 666);
 
-     
+
 
       return () => clearTimeout(timer);
     }, [user]);
@@ -142,20 +139,19 @@ const Layout = () => {
         const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
         dispatch(
           getAllUserAutomations({
-            userId: user.id,
             token: parsedUser.accessToken,
           })
+
         );
         dispatch(
           getUserFiles({
-            userId: user.id,
             token: parsedUser.accessToken
           })
         );
 
         getNotificationsFnPending().then()
       }
-    }, [user, localStorage.getItem("user"),workspaceSelected]);
+    }, [user, localStorage.getItem("user"), workspaceSelected]);
 
     useEffect(() => {
       if (user?.language) {
@@ -168,6 +164,12 @@ const Layout = () => {
         const isApple = /Mac|iPhone|iPad|iPod/.test(navigator.platform);
         dispatch(setIsAppleOS(isApple))
       }
+
+
+      const isIncognite = localStorage.getItem('isIncognite');
+      if (isIncognite) {
+        document.documentElement.classList.add('isIncognite');
+      }
     }, []);
 
     useEffect(() => {
@@ -177,36 +179,52 @@ const Layout = () => {
 
 
       document.documentElement.setAttribute("data-theme", theme);
-      
+
     }, [theme, themeColor]);
 
     if (!init || isLoading || loading) {
       return component;
- 
+
     }
 
+
+    const PrivateComponent = () => {
+      return <ChatViewInterface />
+
+      
+      return (
+        <>
+          <Routes>
+            <Route path="/ide" element={<PanelTemplateWrapper isOpenChat={true}><ChatViewInterface /></PanelTemplateWrapper>} />
+            <Route path="/ide/:pluginId" element={<PanelTemplateWrapper isOpenChat={true}><ChatViewInterface /></PanelTemplateWrapper>} />
+          </Routes>
+        </>
+      )
+    }
 
     return (
       <>
         <Routes location={backgroundLocation || location}>
+
+          {/* <Route path="/ide" element={<PanelTemplateWrapper isOpenChat={true}><ChatViewInterface /></PanelTemplateWrapper>} />
+          <Route path="/ide/:pluginId" element={<PanelTemplateWrapper isOpenChat={true}><ChatViewInterface /></PanelTemplateWrapper>} /> */}
+          <Route path="/ide" element={<PanelTemplateWrapper isOpenChat={true}><PrivateComponent /></PanelTemplateWrapper>} />
+          <Route path="/ide/:pluginId" element={<PanelTemplateWrapper isOpenChat={true}><PrivateComponent /></PanelTemplateWrapper>} />
+
           <Route path="/tables/settings/*" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
           <Route path="/tables" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
           <Route path="/tables/:id/settings/*" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
           <Route path="/tables/:id" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
 
           <Route path="/instructions" element={<PanelTemplateWrapper isOpenChat={true}><Instructions /></PanelTemplateWrapper>} />
-   
-          <Route path="/help" element={<PanelTemplateWrapper><HelpPage appTheme={true}/></PanelTemplateWrapper>}></Route>
-          <Route path="/help/:categoryId" element={<PanelTemplateWrapper><HelpPage appTheme={true}/></PanelTemplateWrapper>}></Route>
+
+          <Route path="/help" element={<PanelTemplateWrapper><HelpPage appTheme={true} /></PanelTemplateWrapper>}></Route>
+          <Route path="/help/:categoryId" element={<PanelTemplateWrapper><HelpPage appTheme={true} /></PanelTemplateWrapper>}></Route>
           <Route path="/news" element={<PanelTemplateWrapper><NewsViewer /></PanelTemplateWrapper>}></Route>
           <Route path="/news/*" element={<PanelTemplateWrapper><NewsViewer /></PanelTemplateWrapper>}></Route>
           <Route path="/home/*" element={<PanelTemplateWrapper><Dashboard /></PanelTemplateWrapper>}></Route>
           <Route path="/home/accept-invite/:workspaceId/settings/workspace" element={<PanelTemplateWrapper><Dashboard /></PanelTemplateWrapper>}></Route>
-          <Route path="/contacts/*" element={<PanelTemplateWrapper><Contacts /></PanelTemplateWrapper>}></Route>
-          <Route path="/contacts/:contactId" element={<PanelTemplateWrapper><NewContact /></PanelTemplateWrapper>}></Route>
-          <Route path="/assets/*" element={<PanelTemplateWrapper><Assets /></PanelTemplateWrapper>}></Route>
-          <Route path="/assets/:assetId" element={<PanelTemplateWrapper><NewAsset /></PanelTemplateWrapper>}></Route>
-          <Route path="/notification/*" element={<PanelTemplateWrapper><NotificationsView /></PanelTemplateWrapper>}></Route>
+          {/* <Route path="/notification/*" element={<PanelTemplateWrapper><NotificationsView /></PanelTemplateWrapper>}></Route> */}
           <Route path="/accounts" element={<PanelTemplateWrapper><AccountsDashboard /></PanelTemplateWrapper>} />
           <Route path="/accounts/settings/*" element={<PanelTemplateWrapper><AccountsDashboard /></PanelTemplateWrapper>} />
           <Route path="/marketplace" element={<PanelTemplateWrapper><ExploreCommuniti /></PanelTemplateWrapper>} />
@@ -214,10 +232,12 @@ const Layout = () => {
           <Route path="/users/*" element={<PanelTemplateWrapper><UsersDashboard /></PanelTemplateWrapper>} />
           <Route path="/invoice/:id" element={<PanelTemplateWrapper><InvoicePDF /></PanelTemplateWrapper>} />
           <Route path="/invoice/:id/*" element={<PanelTemplateWrapper><InvoicePDF /></PanelTemplateWrapper>} />
-          <Route path="/docs" element={<PanelTemplateWrapper><Transactions /></PanelTemplateWrapper>} />
-          <Route path="/docs/:id/settings/*" element={<PanelTemplateWrapper><Transactions /></PanelTemplateWrapper>} />
-          <Route path="/docs/:id" element={<PanelTemplateWrapper><Transactions /></PanelTemplateWrapper>} />
+          {/* <Route path="/docs" element={<PanelTemplateWrapper><Transactions /></PanelTemplateWrapper>} /> */}
+          {/* <Route path="/docs/:içd/settings/*" element={<PanelTemplateWrapper><Transactions /></PanelTemplateWrapper>} /> */}
+          {/* <Route path="/docs/:id" element={<PanelTemplateWrapper><Transactions /></PanelTemplateWrapper>} /> */}
           <Route path="/docs/:contactId/:docsId/*" element={<PanelTemplateWrapper><NewBIll /></PanelTemplateWrapper>} />
+          <Route path="/contacts/:contactId" element={<PanelTemplateWrapper><NewContact /></PanelTemplateWrapper>}></Route>
+            <Route path="/assets/:assetId" element={<PanelTemplateWrapper><NewAsset /></PanelTemplateWrapper>}></Route>
           <Route path="/calendar" element={<PanelTemplateWrapper ><CalendarView /></PanelTemplateWrapper>} />
           <Route path="/calendar/:tag" element={<PanelTemplateWrapper ><CalendarView /></PanelTemplateWrapper>} />
           <Route path="/calendar/:tag/:kanbanId" element={<PanelTemplateWrapper ><CalendarView /></PanelTemplateWrapper>} />
@@ -227,7 +247,6 @@ const Layout = () => {
           <Route path="/chat/:agentId/:chatId/*" element={<PanelTemplateWrapper isOpenChat={true}><ChatView /></PanelTemplateWrapper>} />
           <Route path="/bot" element={<PanelTemplateWrapper isOpenChat={true}><NewAgentComponent /></PanelTemplateWrapper>} />
           <Route path="/bot/:id" element={<PanelTemplateWrapper isOpenChat={true}><NewAgentComponent /></PanelTemplateWrapper>} />
-          <Route path="/articlestransactions" element={<PanelTemplateWrapper><ArticlesTransactions /></PanelTemplateWrapper>} />
           <Route path="/panel/path/:path/settings/*" element={<PanelTemplateWrapper><InvoicePanel /></PanelTemplateWrapper>} />
           <Route path="/panel/path/:path" element={<PanelTemplateWrapper><InvoicePanel /></PanelTemplateWrapper>} />
           <Route path="/panel/:id/settings/*" element={<PanelTemplateWrapper><InvoicePanel /></PanelTemplateWrapper>} />

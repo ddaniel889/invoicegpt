@@ -4,10 +4,9 @@ import styles from "./Packs.module.css";
 import { ReactComponent as EntradaIcon } from "../../assets/entradaIcon.svg";
 import { ReactComponent as EstructuracionIcon } from "../../assets/estructuracionIcon.svg";
 import { ReactComponent as SalidaIcon } from "../../assets/salidaIcon.svg";
-import FlowSection from "../../components/FlowSection/FlowSection";
-import LinesLandingSection from "../../components/LinesLandingSection/LinesLandingSection";
-import Reviews from "../../components/Reviews/Reviews";
-import SubtitleTemplate from "../../components/SubtitleTemplate/SubtitleTemplate";
+import FlowSection from "./FlowSection/FlowSection";
+import LinesLandingSection from "./LinesLandingSection/LinesLandingSection";
+import Reviews from "./Reviews/Reviews";
 
 const wrapFirstWordInSpan = (text) => {
   if (!text) return "";
@@ -67,7 +66,10 @@ const Packs = ({primaryColor}) => {
 
                   <p className={styles.step} style={{color:primaryColor}}>{step.step}</p>
                   <h4 className={styles.title}>{wrapFirstWordInSpan(step.title)}</h4>
-                  <SubtitleTemplate text={step.description} />
+                  {/* <SubtitleTemplate text={step.description} /> */}
+                  <h4 className={styles.description}>
+                    {step.description}
+                  </h4>
                 </div>
               ))}
             </div>
@@ -86,12 +88,13 @@ const Packs = ({primaryColor}) => {
             <h2>{t("createConnectConsultData")}</h2>
           </div>
           <div>
-            <SubtitleTemplate
-              text={<>
+      
+            <h2
+            className={styles.subtitle}
+            style={{ padding: "0 20px"}}
+            >
               {t('we')} {' '} <span>{t('adapt')}</span>{' '} {t('toAnySituation')} {' '} <span>{t('sector')}</span> {t('thanksToOur')} {' '} <span>{t('synchronization')}</span> {' '} {t('withThirdPartyPlatforms')} {' '} <span>{t('weComplement')}</span> {' '} {t('yourCurrentInfrastructure')} {' '} <span>{t('efficient')}</span> {' '} {t('creatingA')} {' '} <span>{t('privateEnviroment')}</span> {' '} {t('forYourBusiness')}
-              </>}
-              stylesProp={{ padding: "0 20px"}}
-            />
+            </h2>
         </div>
           <FlowSection primaryColor={primaryColor}/>
         </div>

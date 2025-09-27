@@ -29,7 +29,8 @@ const NewTag = ({
   setShowAddTags,
   customStyleAssetLine,
   customoBg,
-  setSaveTime
+  setSaveTime,
+  customStyleNewTagContainer
 }) => {
   const { t } = useTranslation("navbarAdmin");
   const [selectedColor, setSelectedColor] = useState("");
@@ -39,12 +40,18 @@ const NewTag = ({
   const [presetColors, setPresetColors] = useState([]);
   const [localSelectedTags, setLocalSelectedTags] = useState(selectedTags)
 
+
+  useEffect(() => {
+    console.log('selectedTags', selectedTags)
+    console.log('tags', tags)
+    console.log('localSelectedTags', localSelectedTags)
+  }, [selectedTags, tags, localSelectedTags])
+
   useEffect(() => {
     if (localSelectedTags?.length === 0) {
       setLocalSelectedTags(selectedTags);
     }
   }, [selectedTags]);
-  
 
   const handleColorSelect = useCallback((color) => {
     setSelectedColor(color);
@@ -117,7 +124,7 @@ const NewTag = ({
           setShowNewTagModal(false)}}
       ></div>
 
-      <div className={styles.newTagContainer}>
+      <div className={styles.newTagContainer} style={customStyleNewTagContainer}>
         <HeaderCard title={t('newLabel')} setState={setShowNewTagModal}>
           <Button  action={()=> setShowNewTagModal(false) } type="white">{t('cancel')}</Button>
           <Button action={()=> handleSelectTag(localSelectedTags)}>{t('save')}</Button>
@@ -172,7 +179,7 @@ const NewTag = ({
               <div key={tag.id} className={styles.tagWrapper}>
                 <input
                   type="checkbox"
-                  checked={localSelectedTags.some(selected => selected.id === tag.id)}
+                  checked={localSelectedTags?.some(selected => selected.id === tag.id)}
 
                   onChange={() => handleLocalSelectTag(tag)}
                 />

@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import emptyImage from "../../../assets/ImageEmpty.svg"; 
 import DynamicTable from "../../DynamicTable/DynamicTable";
@@ -6,6 +6,8 @@ import ExcelDropZone from "./ExcelDropZone";
 import ExcelProcessor from "./ExcelProcessor";
 import TableSkeleton from "./TableSkeleton2";
 import { basicSkeletonConfig, advancedSkeletonConfig, financialSkeletonConfig, modernSkeletonConfig, mixedTablesSkeletonConfig } from "./skeletonConfigs";
+import { extractFormulaData, processFormula, mergeFormulaResults } from "../../../../../actions/formulas";
+import { useDispatch, useSelector } from "react-redux";
 
 export default function TypedTable ({ 
   table, 
@@ -30,14 +32,17 @@ export default function TypedTable ({
   onExcelDataImported = null
 }) {
   const { t } = useTranslation(["Contacts", "Assets"]);
-  
+  const { tableDataMapWithoutMain } = useSelector((state) => state.user);
   const [isDragOver, setIsDragOver] = useState(false);
   const [isProcessingExcel, setIsProcessingExcel] = useState(false);
   const [excelFile, setExcelFile] = useState(null);
   const [excelData, setExcelData] = useState(null);
+  const [formulaResults, setFormulaResults] = useState(null);
+  const [processedData, setProcessedData] = useState(null);
+  const [newData, setNewData] = useState([]);
   const dragCounterRef = useRef(0);
   const dropZoneRef = useRef(null);
-
+const dispatch = useDispatch();
 
   const handleDragEnter = useCallback((e) => {
     e.preventDefault();
@@ -103,14 +108,55 @@ export default function TypedTable ({
     setExcelData(null);
   }, []);
 
-  let newData = tableDataMap[table.tableId]
-  newData = newData.filter(tab => !(tab?.hasOwnProperty("main")) );
+  useEffect(() => {
+    // if(tableDataMapWithoutMain?.[table.tableId]?.length  !== newData?.length) {
+    setNewData(tableDataMapWithoutMain[table.tableId])
+  // }
+  }, [tableDataMapWithoutMain])
 
+  // Función para procesar las fórmulas
+  const processFormulas = useCallback(async () => {
+    try {
+      // Extraer datos de fórmulas de las columnas
+      const formulaData = extractFormulaData(table.headers, newData)
+      
+      // Solo procesar si hay fórmulas
+      if (formulaData.length > 0) {
+        console.log('🔍 Procesando fórmulas para tabla:', table.tableId);
+        console.log('Fórmulas encontradas:', formulaData);
+        
+        const results = await dispatch(processFormula({formulaData: formulaData}));
+        setFormulaResults(results.payload);
+        
+        // Emparejar resultados con datos originales
+        console.log('results', results)
+        console.log('newData', newData)
+        const mergedData = mergeFormulaResults(newData, results?.payload);
+        setProcessedData(mergedData);
+        
+        console.log('✅ Fórmulas procesadas exitosamente:', results);
+        console.log('📊 Datos emparejados:', mergedData);
+      } else {
+        console.log('ℹ️ No se encontraron columnas de tipo "formula" en esta tabla');
+        setProcessedData(newData);
+      }
+    } catch (error) {
+      console.error('❌ Error procesando fórmulas:', error);
+      setProcessedData(newData);
+    }
+  }, [table.headers, newData, table.tableId, dispatch]);
+
+  // Ejecutar procesamiento de fórmulas cuando cambien los datos o las columnas
+  useEffect(() => {
+    if (table.headers && newData && newData.length > 0) {
+      processFormulas();
+    }
+  }, []);
   
   const commonProps = {
     columns: table.headers,
     ref: dynamicTableRef,
-    data: [...newData] || [],
+    data: processedData || [...newData || []] || [],
     selectedIds: contactSelected?.[table?.tableId],
     onSelectAll: selectAllContacts,
     onSelect: toggleSelection,
@@ -122,7 +168,8 @@ export default function TypedTable ({
     tables: true,
     recient: recient,
     tableId: table.tableId,
-    tableType: table.type
+    tableType: table.type,
+    formulaResults: formulaResults // Agregar resultados de fórmulas
   };
 
   const renderRowMap = {
@@ -135,7 +182,6 @@ export default function TypedTable ({
 
   const renderRow = renderRowMap[table.type];
 
-
   const config = skeletonConfig || mixedTablesSkeletonConfig;
   if (!renderRow) {
     return (
@@ -144,8 +190,7 @@ export default function TypedTable ({
        </div>
     );
   }
-
-  return renderRow && tableDataMap[table.tableId] && newData.length > 0 ? (
+  return renderRow && tableDataMap[table.tableId] && newData?.length > 0 ? (
     <DynamicTable father={"tables"}
       {...commonProps}
       renderRow={renderRow}

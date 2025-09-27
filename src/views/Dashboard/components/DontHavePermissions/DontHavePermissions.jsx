@@ -1,6 +1,6 @@
 import React from 'react'
 import styles from './DontHavePermissions.module.css'
-import { ReactComponent as IconLock } from '../Automate/panelAutomate/assets/icon_lock.svg'
+import { ReactComponent as IconLock } from '../../screens/Automate/panelAutomate/assets/icon_lock.svg'
 
 const DontHavePermissions = ({text,description}) => {
   return (

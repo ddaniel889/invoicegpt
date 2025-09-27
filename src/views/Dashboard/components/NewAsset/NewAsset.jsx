@@ -2,9 +2,9 @@ import { useDispatch, useSelector } from "react-redux";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./NewAsset.module.css";
 import { ReactComponent as AcceptedIcon } from "../../assets/acceptedIcon.svg";
-import { ReactComponent as IconAsset } from "../HomeExplorer/assets/icon-asset.svg";
-import { ReactComponent as IconContact } from "../HomeExplorer/assets/icon-contact.svg";
-import { ReactComponent as IconDocument } from "../HomeExplorer/assets/icon-document.svg";
+import { ReactComponent as IconAsset } from "../PanelTemplate/HomeExplorer/assets/icon-asset.svg";
+import { ReactComponent as IconContact } from "../PanelTemplate/HomeExplorer/assets/icon-contact.svg";
+import { ReactComponent as IconDocument } from "../PanelTemplate/HomeExplorer/assets/icon-document.svg";
 import { ReactComponent as IconFolder } from "../../assets/folderClosed.svg";
 import { ReactComponent as IconTables } from "../../assets/tableDefaultIconGreen.svg";
 import { ReactComponent as Lupa } from "../../assets/searchGray.svg"
@@ -18,15 +18,12 @@ import AddDiscount from "../AddDiscount/AddDiscount";
 import AddTax from "../AddTax/AddTax";
 import Button from "../Button/Button";
 import ContactsPopup from "../ContactsPopup/ContactsPopup";
-import DynamicTable from "../../components/DynamicTable/DynamicTable";
-import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
+import DynamicTable from "../DynamicTable/DynamicTable";
+import EditableInput from "../EditableInput/EditableInput";
 import ModalTemplate from "../ModalTemplate/ModalTemplate";
 import NewTag from "../NewTag/NewTag";
 import { getOneContact } from "../../../../actions/contacts";
 import {
-
-  createAsset,
-  deleteAssets,
   updateAsset,
   getAsset,
 } from "../../../../actions/assets";
@@ -39,7 +36,6 @@ import VariableModal from "../VariableModal/VariableModal";
 import Location from "../CreateParameterPopup/types/Location";
 import { useNavigate, useParams } from "react-router-dom";
 import AddLocation from "../AddLocation/AddLocation";
-import SkeletonScreen from "../SkeletonScreen/SkeletonScreen";
 import NavigationPopups from "../NavigationPopups/NavigationPopups";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import NewAsset from "../NewAsset/NewAsset";
@@ -52,10 +48,10 @@ import {
   createTable, createTableData, createVariable,
   getTableDataById, getTableDataFiltered, getTables,
   getVariable, refreshTableInfo, updateTableData,
-  createVariableTableData, deleteRowTable, updateVariableTableData
+  createVariableTableData, deleteRowTable, updateVariableTableData, getTablesWithCounts
 } from "../../../../actions/user";
 import { setContactTableId } from "../../../../slices/contactsSlices";
-import { setShowModal } from "../../../../slices/userSlices";
+import { setShowModal, setGlobalSelectedTags, setGlobalTags, setCloseTableSidebar } from "../../../../slices/userSlices";
 import { getOneDocsById } from "../../../../actions/docs";
 
 
@@ -207,7 +203,8 @@ const NewProduct = ({
   father,
   canCreateTables = true,
   canDeleteTables = false,
-
+  setShowSelectAgentInTable,
+  setTalkToAIAssetInfoInTable,
 }) => {
   const [showVariableModal, setShowVariableModal] = useState(false);
   const [showCreateParameter, setShowCreateParameter] = useState(false)
@@ -217,7 +214,8 @@ const NewProduct = ({
   const [isAnimating, setIsAnimating] = useState(false);
   const [isAnimatingModal, setIsAnimatingModal] = useState(false);
   const { asset, fatherNewAsset, idFatherNewAsset } = useSelector((state) => state.assets);
-  const { category, user, tableDataMap, tables } = useSelector(state => state.user)
+  const { category, user, tableDataMap, tables, globalTags, globalSelectedTags, closeTableSidebar } = useSelector(state => state.user)
+  const showModal = useSelector((state) => state.user.showModal);
   const [billingDetails, setBillingDetails] = useState([]);
   const [assetState, setAssetState] = useState();
   const [typeLocation, setTypeLocation] = useState(null)
@@ -273,10 +271,10 @@ const NewProduct = ({
   const [initialParameterType, setInitialParameterType] = useState(null)
   const [showPopupNewTable, setShowPopupNewTable] = useState(false)
   const [docData, setDocData] = useState(null)
+  const { currentCode } = useSelector(state => state.variables)
   const customTableDataMap = Object.keys(tableDataMap).map(table => {
     let tableFiltered = tableDataMap[table]?.filter(tab => tab?.main)
-
-
+    
    return {
     name: tableFiltered[0]?.name, 
     id: tableFiltered[0]?.tableId,
@@ -292,12 +290,17 @@ const NewProduct = ({
     blank: "#000000",
   }
 
+
+
   const updateParameter = async (parameter, tableId) => {
 
 
-    await dispatch(updateVariableTableData({
+   const tableResponse =  await dispatch(getTableDataFiltered({ tableId: userData.tableId }))
+      const tables = tableResponse?.payload?.data
+
+await dispatch(updateVariableTableData({
       tableId: userData.tableId,
-      mainId: tableDataMap[userData.tableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+      mainId: tables?.filter(tab => tab?.hasOwnProperty("main"))[0]?._id,
       data: { editParameter: { name: parameter.name, id: parameter.id, parameter: parameter } }
     }))
     await dispatch(getTableDataFiltered({ tableId: userData.tableId }))
@@ -313,6 +316,8 @@ const NewProduct = ({
       }))
       await dispatch(getVariable({ type: "location" }));
     }
+    const response = await dispatch(getTableDataById({ tableId: userData.tableId, rowId: userData._id }))
+    setUserData(response.payload.data[0])
 
   }
 
@@ -323,7 +328,6 @@ const NewProduct = ({
   }, [currentLocalParameter])
 
   useEffect(() => {
-
     if (productsOrServicesRelatedTableBackup?.length < productsOrServicesRelatedTable?.length) {
       setProductsOrServicesRelatedTableBackup(productsOrServicesRelatedTable)
     }
@@ -494,7 +498,7 @@ const NewProduct = ({
   };
 
   useEffect(() => {
-    if (reloadVariable) {
+    if (reloadVariable == userData._id) {
       setUserData((prev) => ({
         ...prev,
         ...tableDataMap[tableId]?.find(tab => tab._id === userData._id)
@@ -543,20 +547,18 @@ const NewProduct = ({
   ];
 
   useEffect(() => {
-    if (fatherNewAsset === "docs" && idFatherNewAsset.id && idFatherNewAsset.tableId) {
+    if ((fatherNewAsset === "docs" && idFatherNewAsset?.id && idFatherNewAsset?.tableId) || (fatherNewAsset === "tables" &&  idFatherNewAsset?.type === "tables")) {
       const fn = async () => {
         let response =  await dispatch(getTableDataById({ tableId: idFatherNewAsset.tableId, rowId: idFatherNewAsset.id }))
-
         if(response?.payload?.data?.length > 0) {
-         const currentAsset = response.payload.data[0]?.localAssets.find(asset => asset.id === assetId)
+         const currentAsset = response?.payload?.data[0]?.localAssets?.find(asset => asset.id === assetId)
          setDocData(response.payload.data[0])
          setUserData(currentAsset)
         }
 
       }
       fn();
-    }
-    else if (!asset && assetId && father !== "productsOrServicesRelated") {
+    } else if (!asset && assetId && father !== "productsOrServicesRelated") {
 
       const fn = async () => {
         let response
@@ -587,15 +589,14 @@ const NewProduct = ({
             skip: 0,
           })
         );
-
-        setUserData(response.payload.data);
+        setUserData(response?.payload?.data);
         setUserData((prev) => ({
           ...prev,
           docs: responseDoc?.payload?.docs
         }))
-        response.payload.data &&
-          response.payload.data.selectedTags &&
-          setSelectedTags([...response.payload.data.selectedTags]);
+        response?.payload?.data &&
+          response?.payload?.data?.selectedTags &&
+          setSelectedTags([...response?.payload?.data?.selectedTags]);
       };
       setAssetState(true);
       fn();
@@ -852,8 +853,7 @@ const NewProduct = ({
   ]
 
   const handleCreateAsset = async () => {
-
-    if (fatherNewAsset === "docs" && idFatherNewAsset.id && idFatherNewAsset.tableId) {
+    if ((fatherNewAsset === "docs" && idFatherNewAsset?.id && idFatherNewAsset?.tableId) || (fatherNewAsset === "tables" && idFatherNewAsset?.type === "tables")) {
       let newDocData = { ...docData, localAssets: docData.localAssets.map((asset) => asset.id === userData.id ? userData : asset) }
       await dispatch(updateTableData({ tableId: idFatherNewAsset.tableId, data: newDocData }));
       await dispatch(getTableDataFiltered({ tableId: idFatherNewAsset.tableId }));
@@ -874,55 +874,13 @@ const NewProduct = ({
 
       } else {
         const fn = async () => {
-          let filteredTable
-          const res = await dispatch(getTables())
-          let tables = res?.payload?.tables
-
-          let oldestContactTable = null;
-
-          if (tables.length === 0) {
-            await dispatch(createTable({ headers: headerTable, name: "", type: "assets" }));
-            const res = await dispatch(getTables())
-            tables = res?.payload?.tables
-          }
-
-          for (let table of tables) {
-            if (table.type === "assets") {
-              if (
-                !oldestContactTable ||
-                new Date(table.createdAt) < new Date(oldestContactTable.createdAt)
-              ) {
-                oldestContactTable = table;
-                filteredTable = table
-              }
-            }
-          }
-
-
-          if (!filteredTable) {
-            await dispatch(createTable({ headers: headerTable, name: "", type: "assets" }));
-            const res = await dispatch(getTables())
-            tables = res?.payload?.tables
-
-            for (let table of tables) {
-              if (table.type === "assets") {
-                if (
-                  !oldestContactTable ||
-                  new Date(table.createdAt) < new Date(oldestContactTable.createdAt)
-                ) {
-                  oldestContactTable = table;
-                  filteredTable = table
-                }
-              }
-            }
-          }
           await dispatch(
-            createTableData({ tableId: filteredTable._id, headers: filteredTable.headers, data: userData, type: 'assets' })
-          ); await dispatch(refreshTableInfo({ tableId: filteredTable._id }))
-
-          await dispatch(getTableDataFiltered({
-            tableId: filteredTable._id,
-          }));
+            createTableData({ tableId: "", headers: [], data: userData, type: 'assets' })
+          ); 
+          const res = await dispatch(getTables())
+          let assetTable = res?.payload?.tables?.find((table) => table.type === "assets")
+          await dispatch(getTablesWithCounts())
+          await dispatch(getTableDataFiltered({tableId: assetTable._id, }));
         }
         fn()
       }
@@ -932,7 +890,15 @@ const NewProduct = ({
     handleCloseNewClient();
   };
   const handleDelete = async () => {
-    setShowDeleteAsset(true)
+    if(typeContainer == "popup"){
+      dispatch(setShowModal({modal: "deleteChats",
+          type: "assetForPopup",
+          variant: "simple",
+          selectedOption: {tableId: userData.tableId, rowId: userData._id},
+        }))
+    }else{
+      setShowDeleteAsset(true)
+    }
   };
   const [mockDocs, setMockDocs] = useState([
 
@@ -1009,7 +975,7 @@ const NewProduct = ({
   const renderRowInsumo = (row, index) => {
     const isEditing = selectedInsumo === row.id;
 
-
+ 
 
     return (
       <tr key={row.id} className={styles.insumoRow}>
@@ -1203,8 +1169,6 @@ const NewProduct = ({
 
   const renderRowdocumentsAssociated = (row, index, onSelect, orderedColumns, tableId, tableType, columns) => {
     const isEditing = selectedInsumo === row.id;
-
-
 
     return (
       <tr key={row.id} >
@@ -1620,12 +1584,15 @@ const NewProduct = ({
   }, [editingFileTitle]);
 
 
-  const handleBtnsActions = (type) => {
+  const handleBtnsActions = (type, individual) => {
     if (!userData) return;
 
-    const { companyPhoneNumber, webSite, companyEmail } = userData;
+    const { companyPhoneNumber, referenceUrl, companyEmail } = userData;
     switch (type) {
       case 'clipboard':
+        if(typeContainer == "popup") {
+          navigator.clipboard.writeText(window.location.href.replace("/tables", "/assets/" + userData._id))
+        }else{
         navigator.clipboard.writeText(window.location.href)
           .then(() => console.log('URL copiada al portapapeles'))
           .catch((err) => console.error('Error al copiar al portapapeles:', err));
@@ -1633,6 +1600,7 @@ const NewProduct = ({
         setTimeout(() => {
           setCopyclipboard(false)
         }, 5000);
+        }
         break;
 
       case 'callPhoneNumber':
@@ -1643,10 +1611,15 @@ const NewProduct = ({
         break;
 
       case 'website':
-        if (webSite) {
-          const formattedWebsite = webSite.startsWith('http://') || webSite.startsWith('https://')
-            ? webSite
-            : `https://${webSite}`;
+        if (typeof referenceUrl === "string" ) {
+          const formattedWebsite = referenceUrl.startsWith('http://') || referenceUrl.startsWith('https://')
+            ? referenceUrl
+            : `https://${referenceUrl}`;
+          window.open(formattedWebsite, '_blank');
+        } else if (referenceUrl && typeof referenceUrl === "object") {
+          const formattedWebsite = individual[0].startsWith('http://') || individual[0].startsWith('https://')
+            ? individual[0]
+            : `https://${individual[0]}`;
           window.open(formattedWebsite, '_blank');
         }
         break;
@@ -1767,7 +1740,8 @@ const NewProduct = ({
     await dispatch(createVariableTableData({
       tableId: userData.tableId,
       mainId: tableDataMap[userData.tableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
-      parameter: parameter
+      parameter: parameter,
+      code: currentCode || ""
     }))
     await dispatch(getVariable({ type: 'tableView' }))
     await dispatch(getTableDataFiltered({ tableId: userData.tableId }))
@@ -1795,6 +1769,29 @@ const NewProduct = ({
     setShowPopupNewTable(true)
   }
 
+  useEffect(() => {
+    if(showModal?.id == userData?._id) {
+      setUserData((prev) => ({
+        ...prev,
+        selectedtags: globalSelectedTags,
+        tags: globalTags,
+      }))
+
+      dispatch(updateTableData({ tableId: userData.tableId, data: userData }))
+      if(showModal?.type == '') {
+        dispatch(setShowModal({type: 'cleanTags'}))
+        dispatch(setGlobalSelectedTags([]))
+        dispatch(setGlobalTags([]))
+      }
+    }
+  }, [globalTags, globalSelectedTags])
+
+  useEffect(() => {
+    if(closeTableSidebar == userData._id) {
+      dispatch(setCloseTableSidebar(false))
+      handleCloseNewClient()
+    }
+  }, [closeTableSidebar])
 
   return (
     <div className={typeContainer !== "popup" && styles.overlay} style={{zIndex: showPopupNewTable && 2, ...customStyleOverlay}} >
@@ -1865,14 +1862,16 @@ const NewProduct = ({
                 setCurrentParameter={setCurrentParameter}
                 reloadVariable={reloadVariable}
                 setReloadVariable={setReloadVariable}
-                assetId={assetId}
+                assetId={assetId || userData._id}
                 setCurrentLocalParameter={setCurrentLocalParameter}
                 canEdit={canCreateTables}
                 canDelete={canDeleteTables}
-              />
+                setShowSelectAgentInTable={setShowSelectAgentInTable}
+                setTalkToAIAssetInfoInTable={setTalkToAIAssetInfoInTable}
+                />
             </div>
             <div style={{ pointerEvents: "auto" }}
-              className={`${styles.newClientContainer} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
+              className={`${styles.newClientContainer} ${isAnimating ? styles.scaleDown : styles.scaleUp} `}
             >
               <form className={styles.formNewProduct} id="scrollContainer" style={customStyleFormNewProduct}>
 
@@ -1886,16 +1885,16 @@ const NewProduct = ({
                         <EditableInput
                           label={t("name")}
                           nameInput={"name"}
-                          placeholderInput={userData?.name || t("enterANameAsset")}
+                          placeholder={userData?.name || t("enterANameAsset")}
                           placeholderSpan={userData?.name || t("name")}
                           isEditing={inputsEditing.name}
                           value={userData?.name}
                           showEditButton={canCreateTables}
                           inputVisible={true}
-                          onChange={(e) => {
+                          onSave={(e) => {
                             setUserData({
                               ...userData,
-                              name: e.target.value,
+                              name: e.newValue,
                             });
                           }}
                           onClick={() =>
@@ -1909,15 +1908,15 @@ const NewProduct = ({
                         <EditableInput
                           label={t("category")}
                           nameInput={"category"}
-                          placeholderInput={userData?.category || t("otherServiceProduct")}
+                          placeholder={userData?.category || t("otherServiceProduct")}
                           placeholderSpan={userData?.category || t("other")}
                           isEditing={inputsEditing.category}
                           value={userData?.category}
                           showEditButton={canCreateTables}
-                          onChange={(e) => {
+                          onSave={(e) => {
                             setUserData({
                               ...userData,
-                              category: e.target.value,
+                              category: e.newValue,
                             });
                           }}
                           onClick={() =>
@@ -1936,17 +1935,17 @@ const NewProduct = ({
                       <EditableInput
                         label={t("description")}
                         nameInput={"descripcion"}
-                        placeholderInput={t("specifiesCharacteristicsArticle")}
+                        placeholder={t("specifiesCharacteristicsArticle")}
                         type="textarea"
                         isEditing={inputsEditing.description}
                         value={userData?.description}
                         placeholderSpan={t("withoutDescription")}
                         inputVisible={true}
                         showEditButton={canCreateTables}
-                        onChange={(e) => {
+                        onSave={(e) => {
                           setUserData({
                             ...userData,
-                            description: e.target.value,
+                            description: e.newValue,
                           });
                         }}
                         onClick={() =>
@@ -1963,16 +1962,16 @@ const NewProduct = ({
                       <EditableInput
                         label={t("referenceCode")}
                         nameInput={"referenceCode"}
-                        placeholderInput={"#"}
+                        placeholder={"#"}
                         isEditing={inputsEditing.referenceCode}
                         value={userData?.referenceCode}
                         placeholderSpan={t("autogenerated")}
                         showEditButton={canCreateTables}
                         inputVisible={true}
-                        onChange={(e) => {
+                        onSave={(e) => {
                           setUserData({
                             ...userData,
-                            referenceCode: e.target.value,
+                            referenceCode: e.newValue,
                           });
                         }}
                         onClick={() =>
@@ -1990,15 +1989,15 @@ const NewProduct = ({
                         label={t("referenceUrl")}
                         nameInput={"referenceUrl"}
                         placeholderSpan={t("autogenerated")}
-                        placeholderInput={"#"}
+                        placeholder={"#"}
                         isEditing={inputsEditing.referenceUrl}
-                        value={userData?.referenceUrl}
+                        value={typeof userData?.referenceUrl === "string" ? userData?.referenceUrl : userData?.referenceUrl?.[0]}
                         showEditButton={canCreateTables}
                         inputVisible={true}
-                        onChange={(e) => {
+                        onSave={(e) => {
                           setUserData({
                             ...userData,
-                            referenceUrl: e.target.value,
+                            referenceUrl: e.newValue,
                           });
                         }}
                         onClick={() =>
@@ -2047,15 +2046,15 @@ const NewProduct = ({
                             <EditableInput
                               label={t("")}
                               nameInput={"location"}
-                              placeholderInput={t("location1")}
+                              placeholder={t("location1")}
                               isEditing={inputsEditing.location}
                               value={userData?.location}
                               showEditButton={canCreateTables}
                               pencilPetit={true}
-                              onChange={(e) => {
+                              onSave={(e) => {
                                 setUserData({
                                   ...userData,
-                                  location: e.target.value,
+                                  location: e.newValue,
                                 });
                               }}
                               onClick={() =>
@@ -2128,13 +2127,13 @@ const NewProduct = ({
                       <EditableInput
                         label={t("type")}
                         nameInput={"type"}
-                        placeholderInput={t("purchaseSale")}
+                        placeholder={t("purchaseAndSale")}
                         type="dropdown"
                         isEditing={inputsEditing.typeFinancialInformation}
                         value={userData?.typeFinancialInformation}
                         inputVisible={true}
                         showEditButton={canCreateTables}
-                        onChange={(option) => {
+                        onSave={(option) => {
                           setUserData({
                             ...userData,
                             typeFinancialInformation: option,
@@ -2147,23 +2146,26 @@ const NewProduct = ({
                               !prev.typeFinancialInformation,
                           }))
                         }
-                        optionsDropdown={[t("purchase"), t("sale")]}
+                        optionsDropdown={[t("unclassified"),t("purchaseAndExpense"), t("saleAndGenerated")]}
                         newFormat={true}
                       />
 
                       <EditableInput
-                        label={t("typeOfExpense2")}
-                        nameInput={"typeOfExpense2"}
-                        placeholderInput={t("sale")}
+                        label={t("purchaseAndSale")}
+                        nameInput={"purchaseAndSale"}
+                        placeholder={userData?.[userData?.typeFinancialInformation]?.title || t("unclassified")}
                         type="dropdown"
                         isEditing={inputsEditing.typeOfExpense}
-                        value={userData?.typeOfExpense}
+                        value={userData?.[userData?.typeFinancialInformation]?.title}
+                        customSelectedOption={userData?.[userData?.typeFinancialInformation]}
                         showEditButton={canCreateTables}
                         inputVisible={true}
-                        onChange={(option) => {
+                        father="purchaseAndSale"
+                        typeOfOptions={userData?.typeFinancialInformation === t("purchaseAndExpense") ? "expense" : userData?.typeFinancialInformation === t("saleAndGenerated") ? "income" : ""}
+                        onSave={(option) => {
                           setUserData({
                             ...userData,
-                            typeOfExpense: option,
+                            [userData?.typeFinancialInformation]: option,
                           });
                         }}
                         onClick={() =>
@@ -2181,7 +2183,7 @@ const NewProduct = ({
                       <EditableInput
                         label={t("baseImport")}
                         nameInput={"baseImport"}
-                        placeholderInput={"0.0"}
+                        placeholder={"0.0"}
                         isEditing={inputsEditing.baseImport}
                         rigthText={t("retailPriceWithoutVat")}
                         value={userData?.baseImport}
@@ -2189,10 +2191,10 @@ const NewProduct = ({
                         showEditButton={canCreateTables}
                         type="number"
                         inputVisible={true}
-                        onChange={(e) => {
+                        onSave={(e) => {
                           setUserData({
                             ...userData,
-                            baseImport: e.target.value,
+                              baseImport: e.newValue,
                           });
                         }}
                         onClick={() =>
@@ -2685,6 +2687,7 @@ const NewProduct = ({
           setInitialParameterType={setInitialParameterType}
           setCurrentParameter={setCurrentLocalParameter}
           currentParameter={currentLocalParameter}
+          data={userData}
         />
       )}
 

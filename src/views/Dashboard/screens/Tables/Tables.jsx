@@ -1,28 +1,28 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import styles from "./Tables.module.css";
-import { ReactComponent as IconLock } from "../../components/Automate/panelAutomate/assets/icon_lock.svg";
 import { TableStatsComponent } from "../../components/TablesComponents/TableStatsComponent/TableStatsComponent";
-import Button from "../../components/Button/Button";
-import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
 import CreateParameterPopup from "../../components/CreateParameterPopup/CreateParameterPopup";
 import DeleteChatAgents from "../../components/DeleteChatAgents/DeleteChatAgents";
 import DontHavePermissions from "../../components/DontHavePermissions/DontHavePermissions";
-import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import NewAsset from "../../components/NewAsset/NewAsset";
 import NewBIll from "../../components/NewBIll/NewBIll";
 import NewContact from "../../components/NewContact/NewContact";
-import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
 import TablesContainer from "../../components/TablesComponents/TablesContainer/TablesContainer";
 import { usePermissions } from "../../../../utils/usePermissions";
 import useTables from "../../../../hooks/useTables";
+import {ReactComponent as FacturaGPT} from "../../assets/facturaGPTBlackIcon.svg";
+import BeforeApprovingPopup from "../../components/BeforeApprovingPopup/BeforeApprovingPopup.jsx";
+import ModalStatesDoc from "../../components/modalStatesDoc/ModalStatesDoc.jsx";
+import NewTag from "../../components/NewTag/NewTag.jsx";
+import SendEmailModal from "../../components/SendEmailModal/SendEmailModal.jsx";
 
 import {
   setCurrentTableNew,
 } from "../../../../slices/userSlices";
-import { getVariable } from "../../../../actions/user";
+import { getTableDataMain, getVariable } from "../../../../actions/user";
 
 
 
@@ -164,7 +164,53 @@ const Tables = () => {
     typeOfAsset,
     feedBackIsOpen,
     setFeedBackIsOpen,
+    isLoadingTables,
+    showBeforeApproveDocumentInTable,
+    setShowBeforeApproveDocumentInTable,
+    showHistoryStatesNewBill,
+    setShowHistoryStatesNewBill,
+    showSecurityModal,
+    setShowSecurityModal,
+    disabledInfoBillInTable,
+    setDisabledInfoBillInTable,
+    handleFinalState,
+    handleSetDefaultState,
+    handleEditCutomDropdownOptionState,
+    handleAddState,
+    handleDeleteState,
+    tableHeaders,
+    renderRowHistoryStatesNewBill,
+    icons,
+    optionsName,
+    setSelectedOptionState,
+    selectedOptionState,
+    stateOptions,
+    selectedColor,
+    setSelectedColor,
+    infoBillInTable,
+    setInfoBillInTable,
+    showAddTagsInTable,
+    setShowAddTagsInTable,
+    selectedTagsInTable,
+    setSelectedTagsInTable,
+    tagsInTable,
+    setTagsInTable,
+    showSendEmailModalInTable,
+    setShowSendEmailModalInTable,
+    isAnimating,
+    setIsAnimating,
+    showSelectAgentInTable,
+    setShowSelectAgentInTable,
+    selectedAgentInTable,
+    setSelectedAgentInTable,
+    talkToAIAssetInfoInTable,
+    setTalkToAIAssetInfoInTable,
+    showDeleteBillInTable,
+    setShowDeleteBillInTable,
+    handleDeleteBillInTable,
+    tableDataMain,
   } = useTables({ id, styles });
+
 
   const { workspaceSelected } = useSelector((state) => state.workspace);
   const { user } = useSelector((state) => state.user);
@@ -178,6 +224,12 @@ const Tables = () => {
       }
       }
       fn()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (tableDataMain === undefined || tableDataMain.length === 0) {
+   dispatch(getTableDataMain())
     }
   }, [])
 
@@ -261,58 +313,9 @@ const Tables = () => {
   }, []);
 
 
-
-
-  const clientsHeaderObjectProps = {
-    customClientsHeaderStyles: {
-      flexDirection: "row-reverse",
-      alignItems: "center",
-      gap: "20px",
-    },
-    conditionalPaginationComponent: totalPaginationTables > 20 && (
-      <PaginationTables
-        totalData={totalPaginationTables}
-        limit={limit}
-        page={page}
-        setPage={setPage}
-        setLimit={setLimit}
-        father={"contact"} />
-    ),
-    localSearchParameters: {
-      ref: searchInputRef,
-      searchTerm: searchTerm,
-      setSearchTerm: setSearchTerm,
-    },
-    filterButtonAndDropdown: (<>
-      <Button
-        headerStyle={{
-          all: "unset",
-          background: "var(--f0-border)",
-          color: "var(--_6-color)",
-          padding: "1.5px 4.5px",
-          borderRadius: "4px",
-          fontWeight: 300,
-          cursor: "pointer",
-          fontSize: "12px",
-          marginRight: "4px",
-        }}
-        type="white"
-        action={() => searchInputRef.current.focus()}
-      >
-        K
-      </Button>
-
-      <FiltersDropdownContainer
-        setSelectedFilters={setSelectedOption}
-        selectedFilters={selectedOption}
-        options={options} />
-    </>)
-
-  };
-
   const [tablesFiltered, setTablesFiltered] = useState(tables);
   const [initialParameterType, setInitialParameterType] = useState(null);
-
+  const tablesContainerRef = useRef(null);
   useEffect(() => {
     setTablesFiltered(tables);
   }, [tables]);
@@ -329,16 +332,15 @@ const Tables = () => {
     <div
       className={`${styles.mainContainer} ${showPopupNewTransaction ? styles.sectionTableMoreBill : showPopup ? styles.sectionTableMore : ""}`}
     >
-      <div className={`${styles.tablesContainer}`}>
+      <div className={`${styles.tablesContainer}`} id="tablesContainer" ref={tablesContainerRef}>
         {!id && (
-          <div className={styles.headerInfoAccount}>
+          <div className={styles.headerInfoAccount} >
             <TableStatsComponent
               stats={stats}
               styles={styles}
               typeIcons={typeIcons}
               tables={tables}
               setTablesFiltered={setTablesFiltered}
-
               createNewTable={createNewTable}
             />
           </div>
@@ -347,10 +349,19 @@ const Tables = () => {
 
 
         <div className={styles.tablesContent}>
-          {tables.length == 0 && <div className={styles.defaultMessage}> <span style={{ fontWeight: "500" }}>{t("NoItemsAssociatedWithThisTableWereFound")}</span>
+          {isLoadingTables && (
+            <div className={styles.loadingMessage}>
+                    <FacturaGPT />
+                <div className={styles.hiddenMobile}>
+                Factura
+                <strong> GPT</strong>
+                </div>
+            </div>
+          )}
+          {tables.length == 0 && !isLoadingTables && <div className={styles.defaultMessage}> <span style={{ fontWeight: "500" }}>{t("NoItemsAssociatedWithThisTableWereFound")}</span>
             <span>{t("AllYouritemsRelatedToThisTableWillBeListedHere")}</span>
           </div>}
-          <TablesContainer
+          {!isLoadingTables && <TablesContainer
             tablesFiltered={tablesFiltered}
             tables={tables}
             styles={styles}
@@ -441,7 +452,9 @@ const Tables = () => {
             tablesSidebar={tablesSidebar}
             feedBackIsOpen={feedBackIsOpen}
             setFeedBackIsOpen={setFeedBackIsOpen}
-          />
+            tableDataMain={tableDataMain}
+            tablesContainerRef={tablesContainerRef}
+          />}
 
 
         </div>
@@ -504,7 +517,7 @@ const Tables = () => {
       <div style={{ position: "relative", }}>
         <div
           className={`${styles.popupContainer} ${showPopupNewContact ? styles.popupContainerVisible : ""}`}
-          style={{ height: "93vh" }}
+          style={{ height: "93vh", width: "300px" }}
         >
           <NewContact
             type="popup"
@@ -528,7 +541,7 @@ const Tables = () => {
               maxWidth: "96%",
               height: "min-content",
               width: "96%",
-              padding: "0px 20px",
+              padding: "0px 10px",
             }}
             customStyleContentContainer={{
               padding: "0px",
@@ -568,7 +581,7 @@ const Tables = () => {
 
         <div
           className={`${styles.popupContainer} ${showPopupNewAsset ? styles.popupContainerVisible : ""}`}
-          style={{ height: "93vh" }}
+          style={{ height: "93vh", width: "300px" }}
         >
           <NewAsset
             typeContainer="popup"
@@ -588,7 +601,7 @@ const Tables = () => {
             }}
             customStyleColumnRightContactInfo={{ alignItems: "center" }}
             customStyleModalTemplate={{ height: "100%" }}
-            customStyleModalTemplateHeader={{ padding: "2px 5px 0px" }}
+            customStyleModalTemplateHeader={{ padding: "2px 5px 0px", width: "291px", marginLeft: "1px" }}
             customStyleLeftSide={{ maxWidth: "96%", height: "min-content" }}
             customStyleContentContainer={{
               padding: "0px",
@@ -623,11 +636,13 @@ const Tables = () => {
             setReloadVariable={setReloadVariable}
             canCreateTables={canCreateTables}
             canDeleteTables={canDeleteTables}
+            setShowSelectAgentInTable={setShowSelectAgentInTable}
+            setTalkToAIAssetInfoInTable={setTalkToAIAssetInfoInTable}
           />
         </div>
         <div
           className={`${styles.popupContainer} ${showPopupNewTransaction ? styles.popupContainerVisible : ""}`}
-          style={{ height: "93vh" }}
+          style={{ height: "93vh", width: "300px" }}
         >
           <NewBIll
             typeContainer="popup"
@@ -645,7 +660,7 @@ const Tables = () => {
               alignItems: "center",
             }}
             customStyleModalTemplate={{ height: "100%" }}
-            customStyleModalTemplateHeader={{ padding: "15px 38px 15px 25px" }}
+            customStyleModalTemplateHeader={{ padding: "15px 33px 15px 20px" }}
             customStyleLeftSide={{
               width: "100%",
               height: "auto",
@@ -671,6 +686,21 @@ const Tables = () => {
             tableType={currentTableType}
             canCreateTables={canCreateTables}
             canDeleteTables={canDeleteTables}
+            setShowBeforeApproveDocumentInTable={setShowBeforeApproveDocumentInTable}
+            setInfoBillInTable={setInfoBillInTable}
+            currentDocument={docSelected}
+            disabledInfoBillInTable={disabledInfoBillInTable}
+            setShowAddTagsInTable={setShowAddTagsInTable}
+            setSelectedTagsInTable={setSelectedTagsInTable}
+            setShowSendEmailModalInTable={setShowSendEmailModalInTable}
+            setShowSelectAgentInTable={setShowSelectAgentInTable}
+            setTalkToAIAssetInfoInTable={setTalkToAIAssetInfoInTable}
+            setShowDeleteBillInTable={setShowDeleteBillInTable}
+            setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
+            setCurrentParameter={setCurrentParameter}
+            reloadVariable={reloadVariable}
+            setReloadVariable={setReloadVariable}
+            setShowDeleteTableModalParameterPopup={setShowDeleteTableModalParameter}
           />
         </div>
       </div>
@@ -711,6 +741,96 @@ const Tables = () => {
           setSelectedAgent={setSelectedAgent}
         />
       )}
+
+{showBeforeApproveDocumentInTable && (
+          <BeforeApprovingPopup
+            handleFinalState={handleFinalState}
+            user={user}
+            disabled={disabledInfoBillInTable}
+            stateOptions={stateOptions}
+            setSelectedOptionState={setSelectedOptionState}
+            selectedOptionState={selectedOptionState}
+            setBeforeApproveDocument={setShowBeforeApproveDocumentInTable}
+            icons={[]}
+            father={'newBillInTable'}
+            selectedOption={selectedOptionState}
+            selectedColor={selectedColor}
+            handleSetDefaultState={handleSetDefaultState}
+            handleEditCutomDropdownOptionState={handleEditCutomDropdownOptionState}
+            handleAddState={handleAddState}
+            handleDeleteState={handleDeleteState}
+            stateArrayOptions={infoBillInTable?.stateArray}
+            setShowHistoryStatesNewBill={setShowHistoryStatesNewBill}
+            state={infoBillInTable?.state}
+          />
+        )}
+
+        {showHistoryStatesNewBill && (
+          <ModalStatesDoc
+            disabled={disabledInfoBillInTable}
+            tableHeaders={tableHeaders}
+            statesStripe={infoBillInTable?.historyStateArray || []}
+            renderRow={renderRowHistoryStatesNewBill}
+            icons={icons}
+            setShowStatesStripes={setShowHistoryStatesNewBill}
+            optionsName={optionsName}
+            setShowSecurityModal={setShowSecurityModal}
+            father={'newBillInTable'}
+          />
+        )}
+        {showSecurityModal && (
+          <DeleteChatAgents
+            user={user}
+            variant={'confirm'}
+            type={showSecurityModal}
+            showDeleteTableModal={showSecurityModal}
+            setShowDeleteTableModal={setShowSecurityModal}
+            handleFinalState={handleFinalState}
+            father={'newBillInTable'}
+
+          />
+        )}
+
+            {showAddTagsInTable && ( 
+          <NewTag
+            setShowNewTagModal={setShowAddTagsInTable}
+            setSelectedTags={setSelectedTagsInTable}
+            selectedTags={selectedTagsInTable}
+            setTags={setTagsInTable}
+            tags={tagsInTable}
+            customStyleNewTagContainer={{ width: "50vw" }}
+          />
+        )}
+
+        {showSendEmailModalInTable && (
+        <SendEmailModal
+          setMailModal={setShowSendEmailModalInTable}
+          mailModal={showSendEmailModalInTable}
+          isAnimating={isAnimating}
+          setIsAnimating={setIsAnimating}
+          addressee={showSendEmailModalInTable}
+        />
+      )}
+
+        {showSelectAgentInTable && (
+        <SelectAgentModal
+          setState={setShowSelectAgentInTable}
+          setSelectedAgent={setSelectedAgentInTable}
+        />
+      )}
+
+          {showDeleteBillInTable &&
+          <DeleteChatAgents
+            user={user}
+            setDeleteChats={setShowDeleteBillInTable}
+            handleDeleteCategory={handleDeleteBillInTable}
+            deleteCategory={showDeleteBillInTable}
+            setShowDeleteTableModal={setShowDeleteBillInTable}
+            type={'bill'}
+            variant={'simple'}
+          />}
+
+          
     </div>
   );
 };

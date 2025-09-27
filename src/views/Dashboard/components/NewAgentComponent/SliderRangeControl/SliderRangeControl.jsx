@@ -5,7 +5,7 @@ import {ReactComponent as GrabIcon} from '../../../assets/grabIcon.svg'
 import {ReactComponent as PencilEdit} from '../../../assets/pencilEdit.svg'
 import Button from "../../Button/Button";
 import DeleteButton from "../../DeleteButton/DeleteButton";
-import VolumeSlider, { MinimalistVolumeSlider } from "../../VolumeSlider/VolumeSlider";
+import VolumeSlider, { MinimalistVolumeSlider } from "./VolumeSlider/VolumeSlider";
 import { CSS } from '@dnd-kit/utilities';
 import { useSortable } from '@dnd-kit/sortable';
 

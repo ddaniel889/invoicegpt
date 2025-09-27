@@ -67,10 +67,22 @@ const NavigationPopups = ({
   setCurrentLocalParameter,
   canEdit = true,
   canDelete = false,
+  identificationRef,
+  clientRef,
+  invoicesLinesRef,
+  detailsFinancialRef,
+  payMethodsRef,
+  newBillTableId,
+  setShowBeforeApproveDocument,
+  setShowAddTagsInTable,
+  setSelectedTagsInTable,
+  setShowSendEmailModalInTable,
+  setShowSelectAgentInTable,
+  setTalkToAIAssetInfoInTable,
 }) => {
   const components = [
     {
-      types: ["asset", "contact"],
+      types: ["asset", "contact","bill"],
       Component: () => (
         <ContactAssetNavigation
           type={type}
@@ -106,7 +118,7 @@ const NavigationPopups = ({
           setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
           tableType={tableType}
           contactTableId={contactTableId}
-          assetTableId={assetTableId}
+          assetTableId={assetTableId || newBillTableId}
           saveParameter={saveParameter} 
           showPopupNewAsset={showPopupNewAsset}
           setShowDeleteTableModalParameter={setShowDeleteTableModalParameter}
@@ -118,34 +130,51 @@ const NavigationPopups = ({
           setCurrentLocalParameter={setCurrentLocalParameter}
           canEdit={canEdit}
           canDelete={canDelete}
+          setSeeBill={setSeeBill}
+          infoBill={infoBill}
+          seeBill={seeBill}
+          fileInputRef={fileInputRef}
+          docsId={docsId}
+          setInfoBill={setInfoBill}
+          identificationRef={identificationRef}
+          clientRef={clientRef}
+          invoicesLinesRef={invoicesLinesRef}
+          detailsFinancialRef={detailsFinancialRef}
+          payMethodsRef={payMethodsRef}
+          setShowBeforeApproveDocument={setShowBeforeApproveDocument}
+          setShowAddTagsInTable={setShowAddTagsInTable}
+          setSelectedTagsInTable={setSelectedTagsInTable}
+          setShowSendEmailModalInTable={setShowSendEmailModalInTable}
+          setShowSelectAgentInTable={setShowSelectAgentInTable}
+          setTalkToAIAssetInfoInTable={setTalkToAIAssetInfoInTable}
         />
       ),
     },
     {
-      types: ["bill"],
-      Component: () => (
-        <BillNavigation
-          setInfoBill={setInfoBill}
-          infoBill={infoBill}
-          assets={infoBill?.assetLines}
-          addAssetsLine={addAssetsLine}
-          setShowNewBill={setShowNewBill}
-          setShowDiscountModalNavigation={setShowDiscountModalNavigation}
-          setShowTaxModalNavigation={setShowTaxModalNavigation}
-          docsId={docsId}
-          beforeApproveDocument={beforeApproveDocument}
-          setBeforeApproveDocument={setBeforeApproveDocument}
-          handleBtnsActions={handleBtnsActions}
-          setShowAddTags={setShowAddTags}
-          showAddTags={showAddTags}
-          setSelectedTags={setSelectedTags}
-          fileInputRef={fileInputRef}
-          typeContainer={typeContainer}
-          setSeeBill={setSeeBill}
-          seeBill={seeBill}
-          tableType={tableType}
-        />
-      ),
+      // types: ["bill"],
+      // Component: () => (
+      //   <BillNavigation
+      //     setInfoBill={setInfoBill}
+      //     infoBill={infoBill}
+      //     assets={infoBill?.assetLines}
+      //     addAssetsLine={addAssetsLine}
+      //     setShowNewBill={setShowNewBill}
+      //     setShowDiscountModalNavigation={setShowDiscountModalNavigation}
+      //     setShowTaxModalNavigation={setShowTaxModalNavigation}
+      //     docsId={docsId}
+      //     beforeApproveDocument={beforeApproveDocument}
+      //     setBeforeApproveDocument={setBeforeApproveDocument}
+      //     handleBtnsActions={handleBtnsActions}
+      //     setShowAddTags={setShowAddTags}
+      //     showAddTags={showAddTags}
+      //     setSelectedTags={setSelectedTags}
+      //     fileInputRef={fileInputRef}
+      //     typeContainer={typeContainer}
+      //     setSeeBill={setSeeBill}
+      //     seeBill={seeBill}
+      //     tableType={tableType}
+      //   />
+      // ),
     },
     {
       types: ["agent"], 
@@ -175,7 +204,7 @@ const NavigationPopups = ({
     },
   ];
 
-  const matched = components.find((item) => item.types.includes(type));
+  const matched = components.find((item) => item?.types?.includes(type));
 
   return (
     <div style={{maxWidth: typeContainer === "popup" && "100%"}} 

@@ -9,6 +9,8 @@
 
   h3 {
     color: var(--_10a37f-background);
+    font-size: 20px;
+    margin: 10px 0px;
   }
 
   p {
@@ -60,7 +62,7 @@
   .leftSide {
     height: 100%;
     width: 100%;
-    max-width: 300px;
+    max-width: 240px;
 
     @media (width<=768px) {
       max-width: 80%;
@@ -148,12 +150,11 @@
 
 .newAgentSection {
   background-color: var(--white-color);
-  border-radius: 8px;
-  border: 1px solid var(--db-background);
+  border-radius: 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 20px;
+  padding: 10px 20px;
 
   textarea {
     border: none;
@@ -537,4 +538,56 @@
   font-style: italic;
   margin-top: 2px;
   display: block;
+}
+
+.capabilitiesList{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 10px;
+
+  .capacityItem{
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    .capacityItemContent{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+
+      .capacityDescription{
+        color: #71717A;
+        font-size: 12px;
+      }
+    }
+
+    .capacityIcon{
+      display: flex;
+      svg{
+        height: 40px;
+        width: 40px;
+        color: #000000;
+        fill: #000000;
+      }
+    }
+  }
+}
+
+
+.toolsHeader{
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+}
+.toolsSearchContainer{
+  transition: height 0.2s;
+  interpolate-size: allow-keywords;
+}
+.toolsSearch{
+  height: 0px;
+  overflow: hidden;
 }

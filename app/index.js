@@ -468,7 +468,6 @@ wss.on("connection", (ws) => {
     const text = raw.toString();
     const data = safeJsonParse(text);
 
-    // console.log('data', data);
 
     if (!data || typeof data !== "object" || !data.type) {
       return;
@@ -551,26 +550,19 @@ wss.on("connection", (ws) => {
 });
 
 
-
-
 serverws.listen(3004, () => {
   console.log("WebSocket server is running on port 3004");
 });
 
 const PORT = 3006;
 server.listen(PORT, () => {
-  const isProduction = process.argv.includes('-pro');
-  if (true) {
-    
+  const isDevelopment = process.argv.includes('--dev');
+  
+  if (isDevelopment) {
+    validAutomate();
+    console.log('Monitoring started - Production mode');
   }
 });
-
-
-
-
-
-
-
 
 
 

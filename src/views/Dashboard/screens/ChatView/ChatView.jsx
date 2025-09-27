@@ -51,14 +51,15 @@ import ChatMenu from "./ChatMenu";
 import ChatTags from "./ChatTags/ChatTags";
 import ContactsPopup from "../../components/ContactsPopup/ContactsPopup";
 import CreateApiConnection from "./CreateApiConnection/CreateApiConnection";
+import CreateParameterPopup from "../../components/CreateParameterPopup/CreateParameterPopup";
 import DontHavePermissions from "../../components/DontHavePermissions/DontHavePermissions";
 import DonutTimer from "./DonutTimer/DonutTimer";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import FolderIndicator from "./Meet/FileExplorer/FolderIndicator";
-import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
+import HelpPopup from "../../components/HelpPopup/HelpPopup";
 import Meet from "./Meet/index";
 import MiniProfileModal from "./MiniProfileModal/MiniProfileModal";
-import ModalConnectionGoogle from "../../components/Automate/Components/GmailFormCreateAutomate/ModalAddConnectionGmail";
+import ModalConnectionGoogle from "../Automate/Components/GmailFormCreateAutomate/ModalAddConnectionGmail";
 import NewAgentComponent from "../../components/NewAgentComponent/NewAgentComponent";
 import ScrapingRightPanel from "./Meet/MeetScraping/ScrapingRightPanel";
 import Scroller from "./ChatTags/Scroller";
@@ -68,7 +69,7 @@ import { VoiceMessageBubble } from "./Meet/MessageAudio/MessageAudio";
 const { defaultAgents } = await import("../../../../utils/agentsModule.js");
 import Google from "../../../../translation/AutomatesComponent/ch/google.js";
 import textSpeakerScraping from "./Meet/MeetScraping/speaker.js";
-import AutomateDataComponent from "../../components/Automate/utils/automatesJson.js";
+import AutomateDataComponent from "../Automate/utils/automatesJson.js";
 import { getWorkflowsByIds, importData } from "../../../../actions/automate.js";
 import { languageFlags } from "../../../../utils/flags.js";
 import { formatAgoDate } from "../../../../utils/agoDateUtil.js";
@@ -114,15 +115,11 @@ import {
 
 import {
   setAppFiles,
-  setMessageDocsShow,
-  // setMessageDocsData,
-  // setMessageDocsDocId,
   setMessageDocsSelectedSection,
   createAppFile
 } from "../../../../slices/docsSlices";
 
 import {
-  // setChatList,
   setEmptyChat
 } from "../../../../slices/chatSlices";
 
@@ -131,13 +128,10 @@ import {
 
 export const ChatBody = ({
   typingUsers,
-  // setTypingUsers,
   emitTyping,
   configurationData,
 
   insertMessage,
-  // scrap,
-  // setScrap,
   itemsSelected,
   setItemsSelected,
   handleSendMessage,
@@ -150,7 +144,6 @@ export const ChatBody = ({
   messageContainerRef,
   inputValue,
   setInputValue,
-  // userData,
   isAgentPopup,
   hiddeCarousel,
   chatId,
@@ -184,8 +177,6 @@ export const ChatBody = ({
   chatAutomate,
   selectedAutomateChat,
   apiUrl,
-  // chatList,
-  // scrapingPanelActive,
   typeChat
 }) => {
   const [t] = useTranslation(["ChatView", "Preview"]);
@@ -232,7 +223,6 @@ export const ChatBody = ({
   const dragCounterRef = useRef(0);
   const dragContainerRef = useRef(null);
   const attachmentAreaRef = useRef(null);
-  // const dynamicTableRef = useRef(null)
 
   const [loadingStates, setLoadingStates] = useState([]);
 
@@ -273,6 +263,8 @@ export const ChatBody = ({
   const [voiceMessage, setVoiceMessage] = useState(null);
   const [editingVariableIndices, setEditingVariableIndices] = useState([]);
   const [editingVariableValues, setEditingVariableValues] = useState({});
+  const [showCreateParameter, setShowCreateParameter] = useState(false);
+  const [currentParameter, setCurrentParameter] = useState(null);
 
 
   let lastDateLabel = null;
@@ -455,24 +447,28 @@ export const ChatBody = ({
     return formattedText || '';
   };
 
-  const calculatePopupPosition = () => {
+  const [popupPosition, setPopupPosition] = useState({
+    left: "0",
+    right: "auto",
+    transform: "none"
+  });
+
+  const calculatePopupPosition = useCallback(() => {
     const containerWidth = 300;
     const popupWidth = 200;
     const windowWidth = window.innerWidth;
     const element = contactsRef.current;
-
 
     if (element) {
       const rect = element.getBoundingClientRect();
       const spaceToRight = windowWidth - rect.right;
       const spaceToLeft = rect.left;
 
-
       if (spaceToRight < popupWidth) {
         return {
-          left: "auto",
-          right: "0",
-          transform: "translateX(0%)"
+          left: "0",
+          right: "auto",
+          transform: "none"
         };
       }
 
@@ -490,7 +486,33 @@ export const ChatBody = ({
       right: "auto",
       transform: "none"
     };
-  };
+  }, []);
+
+  // Actualizar posición cuando cambie el inputValue, se haga focus o cambie el tamaño de ventana
+  useEffect(() => {
+    if (containsArroba && inputValue) {
+      // Pequeño delay para asegurar que el DOM se haya actualizado
+      const timeoutId = setTimeout(() => {
+        const newPosition = calculatePopupPosition();
+        setPopupPosition(newPosition);
+      }, 10);
+      
+      return () => clearTimeout(timeoutId);
+    }
+  }, [containsArroba, inputValue, calculatePopupPosition]);
+
+  // Actualizar posición cuando cambie el tamaño de la ventana
+  useEffect(() => {
+    const handleResize = () => {
+      if (containsArroba && inputValue) {
+        const newPosition = calculatePopupPosition();
+        setPopupPosition(newPosition);
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [containsArroba, inputValue, calculatePopupPosition]);
 
   const parseText = (text) => {
     const regex = /(?:^|\s)(@\w*)/g;
@@ -509,7 +531,9 @@ export const ChatBody = ({
               className={styles.arrobaText}
               onClick={() => {
                 if (part != "@not" && !containsArroba) {
-                  if ("substitute" in itemsSelected[((index + 1) / 2) - 1]) {
+                  if (itemsSelected[((index + 1) / 2) - 1]?.type === "global") {
+                    // para cuadno es variable global
+                  } else if ("substitute" in itemsSelected[((index + 1) / 2) - 1]) {
                     dispatch(setAsset(itemsSelected[((index + 1) / 2) - 1]));
                     dispatch(setFatherNewAsset(chatId ? 'chatId' : agentId ? 'agentId' : 'chat'))
                     dispatch(setIdFatherNewAsset(chatId ? { agentId, chatId } : agentId))
@@ -523,7 +547,7 @@ export const ChatBody = ({
                     dispatch(setFatherNewBill(chatId ? 'chatId' : agentId ? 'agentId' : 'chat'));
                     navigate(`/admin/docs/${undefined}/${itemsSelected[((index + 1) / 2) - 1]._id}`);
                   } else if ("accessPermitType" in itemsSelected[((index + 1) / 2) - 1]) {
-                    navigate(`/admin/tables/${itemsSelected[((index + 1) / 2) - 1]._id}`);
+                    navigate(`/admin/tables/${itemsSelected[((index + 1) / 2) - 1].tableId}`);
                   }
                 }
               }}
@@ -537,26 +561,28 @@ export const ChatBody = ({
                 showMiniProfileModal={showMiniProfileModal}
                 index={((index + 1) / 2) - 1}
                 name={itemsSelected[((index + 1) / 2) - 1] &&
-                  (itemsSelected[((index + 1) / 2) - 1]?.name ? itemsSelected[((index + 1) / 2) - 1].name :
-                    itemsSelected[((index + 1) / 2) - 1]?.contactName ? itemsSelected[((index + 1) / 2) - 1].contactName :
-                      itemsSelected[((index + 1) / 2) - 1]?.documentTitle ? itemsSelected[((index + 1) / 2) - 1].documentTitle :
-                        "stateStripe" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre del documento" :
-                          "accessPermitType" in itemsSelected[((index + 1) / 2) - 1] ? "Elemento" :
-                            "hidden" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre de variable" :
-                              "substitute" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre del Activo" :
-                                "contactName" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre de la Cuenta" :
-                                  "")}
-                email={itemsSelected[((index + 1) / 2) - 1] &&
-                  (itemsSelected[((index + 1) / 2) - 1]?.companyEmail ? itemsSelected[((index + 1) / 2) - 1].companyEmail :
-                    itemsSelected[((index + 1) / 2) - 1].description ? itemsSelected[((index + 1) / 2) - 1].description :
-                      "substitute" in itemsSelected[((index + 1) / 2) - 1] ? "Descripción" :
-                        itemsSelected[((index + 1) / 2) - 1].category ? itemsSelected[((index + 1) / 2) - 1].category :
-                          "stateStripe" in itemsSelected[((index + 1) / 2) - 1] ? "Categoria" :
-                            itemsSelected[((index + 1) / 2) - 1].headers?.length ? itemsSelected[((index + 1) / 2) - 1].headers?.length :
-                              "accessPermitType" in itemsSelected[((index + 1) / 2) - 1] ? "Numero de parámetros" :
-                                "hidden" in itemsSelected[((index + 1) / 2) - 1] ? "Descripción" :
-                                  "contactName" in itemsSelected[((index + 1) / 2) - 1] ? "Email address" :
+                  (itemsSelected[((index + 1) / 2) - 1]?.type === "global" ? itemsSelected[((index + 1) / 2) - 1].title :
+                    itemsSelected[((index + 1) / 2) - 1]?.name ? itemsSelected[((index + 1) / 2) - 1].name :
+                      itemsSelected[((index + 1) / 2) - 1]?.contactName ? itemsSelected[((index + 1) / 2) - 1].contactName :
+                        itemsSelected[((index + 1) / 2) - 1]?.documentTitle ? itemsSelected[((index + 1) / 2) - 1].documentTitle :
+                          "stateStripe" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre del documento" :
+                            "accessPermitType" in itemsSelected[((index + 1) / 2) - 1] ? "Elemento" :
+                              "hidden" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre de variable" :
+                                "substitute" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre del Activo" :
+                                  "contactName" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre de la Cuenta" :
                                     "")}
+                email={itemsSelected[((index + 1) / 2) - 1] &&
+                  (itemsSelected[((index + 1) / 2) - 1]?.type === "global" ? itemsSelected[((index + 1) / 2) - 1].description || "Variable global" :
+                    itemsSelected[((index + 1) / 2) - 1]?.companyEmail ? itemsSelected[((index + 1) / 2) - 1].companyEmail :
+                      itemsSelected[((index + 1) / 2) - 1].description ? itemsSelected[((index + 1) / 2) - 1].description :
+                        "substitute" in itemsSelected[((index + 1) / 2) - 1] ? "Descripción" :
+                          itemsSelected[((index + 1) / 2) - 1].category ? itemsSelected[((index + 1) / 2) - 1].category :
+                            "stateStripe" in itemsSelected[((index + 1) / 2) - 1] ? "Categoria" :
+                              itemsSelected[((index + 1) / 2) - 1].headers?.length ? itemsSelected[((index + 1) / 2) - 1].headers?.length :
+                                "accessPermitType" in itemsSelected[((index + 1) / 2) - 1] ? "Numero de parámetros" :
+                                  "hidden" in itemsSelected[((index + 1) / 2) - 1] ? "Descripción" :
+                                    "contactName" in itemsSelected[((index + 1) / 2) - 1] ? "Email address" :
+                                      "")}
                 imageUrl={itemsSelected[((index + 1) / 2) - 1]?.image ? itemsSelected[((index + 1) / 2) - 1].image : emptyImage}
               />
             )
@@ -572,14 +598,14 @@ export const ChatBody = ({
                   top: "initial",
                   bottom: "100%",
                   width: "auto",
-                  padding: "4px",
+                  padding: "10px",
                   maxWidth: "500px",
-                  background: "#fafafa",
+                  background: "#FFFFFF",
                   boxShadow: "0 2px 10px #0000001a",
                   gap: "0px",
                   pointerEvents: 'auto',
                   minWidth: "200px",
-                  ...calculatePopupPosition()
+                  ...popupPosition
                 }}
                 handleClickFocus={handleClickFocus}
               />
@@ -1383,7 +1409,6 @@ export const ChatBody = ({
 
 
   const handleFileUpdate = async (operation, path, content = null, appId) => {
-    console.log('🔄 handleFileUpdate called:', { operation, path, contentLength: content?.length, appId });
 
     try {
       const user = localStorage.getItem("user");
@@ -1403,7 +1428,6 @@ export const ChatBody = ({
         }
       };
 
-      console.log('📤 Sending payload to backend:', payload);
       const startTime = Date.now();
 
       await fetch(`${apiUrl}/api/chat/${selectedAgent._id}/${chatId}/messages`, {
@@ -1584,8 +1608,16 @@ export const ChatBody = ({
         data: {
           ...auths,
           auths: [...auths?.auths?.map(tok => {
-            if (tok.token === tokenText) return { token: tok.token, active: true, type: tok.type }
-            else return { token: tok.token, active: false, type: tok.type }
+            if (tok.token === tokenText) return { 
+              token: tok.token, 
+              active: true, 
+              type: tok.type 
+            }
+            else return { 
+              token: tok.token, 
+              active: false, 
+              type: tok.type 
+            }
           }).sort((a, b) => {
             if (a.active === b.active) return 0;
             return a.active ? -1 : 1;
@@ -1703,18 +1735,6 @@ export const ChatBody = ({
 
   const automateData = AutomateDataComponent()
 
-
-
-
-
-  // const openModalAutomate = () => {
-  //   setIsModalAutomate(true);
-  //   setIsOpen(false);
-  // };
-  // const closeModalAutomate = () => {
-  //   setTypeContentAutomate("");
-  //   setIsModalAutomate(false);
-  // };
 
 
   const buildChatGptPayload = (info) => {
@@ -2483,7 +2503,6 @@ export const ChatBody = ({
 
     setShowFolderIndicator(false);
 
-    console.log('🚀 ChatView abierto con mensaje inicial:', initialMessage);
   }, [isFolderPath, getFileExtension, setInputValue, setShowFolderIndicator]);
 
 
@@ -2649,7 +2668,6 @@ export const ChatBody = ({
                     <div className={styles.messageDragAgentItemHeaderIcon}>
                       <div>
                         <img src={workflow.image} alt="automation icon" />
-                        {/* <auto.image /> */}
                       </div>
 
                     </div>
@@ -3117,7 +3135,6 @@ export const ChatBody = ({
                                     type="token"
                                     message={message}
                                     setMessages={setMessages}
-                                    // insertMessage={insertMessage}
                                     conf={{
                                       agentId: selectedAgent?._id,
                                       chatId: chatId,
@@ -3600,7 +3617,7 @@ export const ChatBody = ({
                         </button>
 
                         {isOpen && (
-                          <ChatMenu setOpen={setIsOpen} />
+                          <ChatMenu setOpen={setIsOpen} handleButtonClick={handleButtonClick}/>
                         )}
 
                         {inputValue && !isAgentPopup && (
@@ -3892,10 +3909,10 @@ export const ChatBody = ({
                   ))}
                 </div>
                 <div className={styles.linksContainerFooterChat}>
-                  <a href="/terms">{t("cookies")}</a>
-                  <a href="/terms">{t("privacy")}</a>
-                  <a href="/home">{t("home")}</a>
-                  <a href="/contact">{t("more")}</a>
+                  <a onClick={() => {navigate('/terms')}}>{t("cookies")}</a>
+                  <a onClick={() => {navigate('/terms')}}>{t("privacy")}</a>
+                  <a onClick={() => {navigate('/home')}}>{t("home")}</a>
+                  <a onClick={() => {navigate('/admin/help')}}>{t("more")}</a>
                 </div>
               </div>
             </>
@@ -3977,9 +3994,10 @@ const ChatView = ({ typeChat = 'chat' }) => {
   const handleSelectItem = (item) => {
     setSelectedItemActive(true)
     setContainsArroba(false)
+    console.log('item',item)
     const prev = inputValue.split("@").slice(0, -1).join("@")
     setInputValue(`${prev}@${item.name ? item.name : item.contactName ? item.contactName :
-      item.documentTitle ? item.documentTitle : "not found"}`)
+      item.documentTitle ? item.documentTitle : item.title ? item.title : "not found"}`)
     setSelectItemCount(selectItemCount + 1)
     setItemsSelected([...itemsSelected, item])
 
@@ -4167,9 +4185,7 @@ const ChatView = ({ typeChat = 'chat' }) => {
     }
 
 
-    console.log('🎤 typeChat', typeChat)
     if ((agentName == "" || agentName == undefined) && typeChat == 'chat') {
-      console.log('🎤 agentName está vacío o undefined, mostrando modal de selección de agente');
       setPendingMessage({
         text,
         type,
@@ -4383,7 +4399,6 @@ const ChatView = ({ typeChat = 'chat' }) => {
                     } else if (type === "api") {
                       insertMessage({ text, isApi: true, apiId, timestamp });
                     } else if (type === "script") {
-                      console.log('🎤 scrapid', scrapId)
                       insertMessage({ text, isScript: true, threadId, scrapId, timestamp });
                     } else if (type == "voice") {
                       insertMessage({ text, isVoice: true, threadId, timestamp });
@@ -4521,7 +4536,6 @@ const ChatView = ({ typeChat = 'chat' }) => {
                     } else if (type == "helper") {
                       insertMessage({ text, isHelper: true, threadId, timestamp });
                     } else if (type == "me") {
-                      // insertMessage({ text, threadId, docId, appId, scrapId, timestamp });
                     } else if (type == "stream") {
                       insertMessage({ text: text.text, timestamp: text.timestamp });
                     } else {
@@ -4764,7 +4778,6 @@ const ChatView = ({ typeChat = 'chat' }) => {
     socket.onopen = () => {
       setWsConnected(true);
       setWsError(null);
-      console.log('🔴 WebSocket connection opened');
       try {
         if (chatId) {
           currentRoomIdRef.current = chatId;
@@ -4789,7 +4802,6 @@ const ChatView = ({ typeChat = 'chat' }) => {
 
     socket.onclose = () => {
       setWsConnected(false);
-      console.log('WebSocket connection closed');
     };
 
     return () => socket.close();
@@ -5005,12 +5017,9 @@ const ChatView = ({ typeChat = 'chat' }) => {
       const agentName = location?.state?.selectedAgentState?.name || selectedAgent?.name || 'Agente';
       let text = ''
       if (location.state.rowId && !location.state.auther) {
-        // if (!location.state.useDefaultAgent) {
-        //   text = location.state.rowId
-        // } else {
+
         text = `Quiero que hagas una explicación de: ${defaultAgents?.[location.state.rowId]?.overview} \n
 ${defaultAgents?.[location.state.rowId]?.helper.map(helper => `- ${helper}`).join('\n')} \n`
-        // }
       } else if (location.state.rowId && location.state.auther) {
         text = `Quiero que hagas una explicación para conectarte: \n
   ${defaultAgents?.[location.state.rowId]?.auther.map(auther => `- ${auther}`).join('\n')} \n`
@@ -5154,6 +5163,8 @@ ${defaultAgents?.[location.state.rowId]?.helper.map(helper => `- ${helper}`).joi
 
         />
       )}
+
+   
 
     </div>
   );

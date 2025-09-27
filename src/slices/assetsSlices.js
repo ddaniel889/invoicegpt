@@ -3,7 +3,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import {
     getAllAssets,
     getAssetsStatusViewed,
-    markAssetAsSeen
+    // markAssetAsSeen
 } from "../actions/assets";
 
 const assetsSlices = createSlice({
@@ -51,23 +51,23 @@ const assetsSlices = createSlice({
         state.loading = false;
       })
 
-      .addCase(markAssetAsSeen.pending, (state) => {
-        state.loading = true;
-      })
-      .addCase(markAssetAsSeen.fulfilled, (state, action) => {
-        state.loading = false;
+      // .addCase(markAssetAsSeen.pending, (state) => {
+      //   state.loading = true;
+      // })
+      // .addCase(markAssetAsSeen.fulfilled, (state, action) => {
+      //   state.loading = false;
       
-        const { alreadySeen } = action.payload;
+      //   const { alreadySeen } = action.payload;
       
-        if (!alreadySeen && typeof state.unseenCount === "number" && state.unseenCount > 0) {
-          state.unseenCount -= 1;
-        }
-      })
+      //   if (!alreadySeen && typeof state.unseenCount === "number" && state.unseenCount > 0) {
+      //     state.unseenCount -= 1;
+      //   }
+      // })
       
-      .addCase(markAssetAsSeen.rejected, (state, action) => {
-        state.error = action.payload;
-        state.loading = false;
-      })
+      // .addCase(markAssetAsSeen.rejected, (state, action) => {
+      //   state.error = action.payload;
+      //   state.loading = false;
+      // })
 
     },
 });

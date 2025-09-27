@@ -1,7 +1,7 @@
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
-import React, { useState,useEffect, useRef,forwardRef } from "react";
-import styles from "./DynamicTable.module.css"; 
+import React, { useState, useEffect, useRef, forwardRef } from "react";
+import styles from "./DynamicTable.module.css";
 import {
 
   DndContext,
@@ -17,11 +17,11 @@ import {
 } from "@dnd-kit/sortable";
 import ColumnHeader from "./ColumnHeader/columnHeader";
 import { useDispatch, useSelector } from "react-redux";
-import { createTable, createTableData, createTableWithInitialData, getTableData, getTables, getTablesWithCounts, getVariable, refreshTableInfo } from "../../../../actions/user";
+import { createTableWithInitialData, getTableData, getTables, getTablesWithCounts, refreshTableInfo } from "../../../../actions/user";
 import Button from "../Button/Button";
 import { useParams } from "react-router-dom";
 
-  const DynamicTable = forwardRef(({
+const DynamicTable = forwardRef(({
   columns,
   data,
   renderRow,
@@ -53,82 +53,82 @@ import { useParams } from "react-router-dom";
   const [sortConfig, setSortConfig] = useState({
     key: null,
     isAscending: true,
-    count:2
+    count: 2
   });
   const [localLimit, setLocalLimit] = useState(limit)
-  const {user, tableView, tableDataMap} = useSelector(state => state.user)
+  const { user, tableView, tableDataMap } = useSelector(state => state.user)
   const [columnSave, setColumnSave] = useState(false)
-  const [columnWidths, setColumnWidths] = useState( (tableView?.[fatherWidth] && typeof tableView?.[fatherWidth] === "object" && Object.keys(tableView?.[fatherWidth]).length > 0 )? tableView?.[fatherWidth] :
-  ( tableView?.widthTables?.[fatherWidth] && typeof tableView?.widthTables?.[fatherWidth] === "object" &&  Object.keys(tableView?.widthTables?.[fatherWidth]).length > 0) ?  tableView?.widthTables?.[fatherWidth] : {});
-  
+  const [columnWidths, setColumnWidths] = useState((tableView?.[fatherWidth] && typeof tableView?.[fatherWidth] === "object" && Object.keys(tableView?.[fatherWidth]).length > 0) ? tableView?.[fatherWidth] :
+    (tableView?.widthTables?.[fatherWidth] && typeof tableView?.widthTables?.[fatherWidth] === "object" && Object.keys(tableView?.widthTables?.[fatherWidth]).length > 0) ? tableView?.widthTables?.[fatherWidth] : {});
+
   const dispatch = useDispatch()
 
-    const initialOrder = tableDataMap?.[fatherOrder]?.filter(tab=> tab.main == true)[0]?.headers?.length
-  ? tableDataMap?.[fatherOrder]?.filter(tab=> tab.main == true)[0]?.headers.map((col) => col.key):
-     orderedColumnsInitial?.length
-  ? orderedColumnsInitial.map((col) => col.key)
-  : columns?.map((c) => c.key);
+  const initialOrder = tableDataMap?.[fatherOrder]?.filter(tab => tab.main == true)[0]?.headers?.length
+    ? tableDataMap?.[fatherOrder]?.filter(tab => tab.main == true)[0]?.headers.map((col) => col.key) :
+    orderedColumnsInitial?.length
+      ? orderedColumnsInitial.map((col) => col.key)
+      : columns?.map((c) => c.key);
 
 
-const [columnOrder, setColumnOrder] = useState(initialOrder);
-
-
-
-const sensors = useSensors(useSensor(PointerSensor));
-
-const { id } = useParams(); 
-
-useEffect(() => {
- setColumnOrder(initialOrder)
-}, [id]);
-
-const [activeId, setActiveId] = useState(null)
-const [overId, setOverId] = useState(null)
-
-const handleDragEnd = (event) => {
-    const { active, over } = event;
-
-  if (!active || !over) return;
-
-  const activeIndex = columnOrder.indexOf(active.id);
-  const overIndex = columnOrder.indexOf(over.id);
+  const [columnOrder, setColumnOrder] = useState(initialOrder);
 
 
 
+  const sensors = useSensors(useSensor(PointerSensor));
 
-  if (activeIndex === -1 || overIndex === -1) return;
-
-  if (active.id !== over.id) {
-    setActiveId(active.id)
-    setOverId(over.id)
-    setColumnOrder((items) => arrayMove(items, activeIndex, overIndex));
-  }
-};
-
-
-
-
-
-let orderedColumns = columnOrder.map((key) => {
-  const found = columns.find((col) => col.key === key);
-  let newColumn
- if (tableDataMap?.[fatherOrder]?.filter(tab=> tab.main == true)[0]?.headers?.length){
-  newColumn = tableDataMap?.[fatherOrder]?.filter(tab=> tab.main == true)[0]?.headers.find(col => col.key == key)
-   return newColumn || { key, label: key };
- } else  return found || { key, label: key };
-});
-
-
-
-  useEffect(() =>{
-    setLocalLimit(limit)
-  },[])
+  const { id } = useParams();
 
   useEffect(() => {
-    if(tableDataMap?.[fatherOrder]?.filter(tab=> tab.main == true)[0]?.headers?.length){
-      setColumnOrder(tableDataMap?.[fatherOrder]?.filter(tab=> tab.main == true)[0]?.headers.map((col) => col.key))
+    setColumnOrder(initialOrder)
+  }, [id]);
+
+  const [activeId, setActiveId] = useState(null)
+  const [overId, setOverId] = useState(null)
+
+  const handleDragEnd = (event) => {
+    const { active, over } = event;
+
+    if (!active || !over) return;
+
+    const activeIndex = columnOrder.indexOf(active.id);
+    const overIndex = columnOrder.indexOf(over.id);
+
+
+
+
+    if (activeIndex === -1 || overIndex === -1) return;
+
+    if (active.id !== over.id) {
+      setActiveId(active.id)
+      setOverId(over.id)
+      setColumnOrder((items) => arrayMove(items, activeIndex, overIndex));
     }
-  },[tableDataMap])
+  };
+
+
+
+
+
+  let orderedColumns = columnOrder?.map((key) => {
+    const found = columns.find((col) => col.key === key);
+    let newColumn
+    if (tableDataMap?.[fatherOrder]?.filter(tab => tab.main == true)[0]?.headers?.length) {
+      newColumn = tableDataMap?.[fatherOrder]?.filter(tab => tab.main == true)[0]?.headers.find(col => col.key == key)
+      return newColumn || { key, label: key };
+    } else return found || { key, label: key };
+  });
+
+
+
+  useEffect(() => {
+    setLocalLimit(limit)
+  }, [])
+
+  useEffect(() => {
+    if (tableDataMap?.[fatherOrder]?.filter(tab => tab.main == true)[0]?.headers?.length) {
+      setColumnOrder(tableDataMap?.[fatherOrder]?.filter(tab => tab.main == true)[0]?.headers.map((col) => col.key))
+    }
+  }, [tableDataMap])
 
 
 
@@ -137,8 +137,8 @@ let orderedColumns = columnOrder.map((key) => {
   const getValue = (item, key) => {
     if (!key) return "";
 
-    if (key === "id") return item.id; 
-    if (key === "state") return item.state?.[0] || ""; 
+    if (key === "id") return item.id;
+    if (key === "state") return item.state?.[0] || "";
 
 
     return key.split(".").reduce((acc, part) => acc?.[part], item) || "";
@@ -149,16 +149,16 @@ let orderedColumns = columnOrder.map((key) => {
 
 
   const toggleSortOrder = (key) => {
-      setSortConfig((prev) => ({
-        key,
-        isAscending: prev.key === key ? !prev.isAscending : prev.count === 2 ? true: true , 
-        count: prev.key === key ? prev.count === 2 ? -1 : prev.count +1 :0
-      }));
-    }
+    setSortConfig((prev) => ({
+      key,
+      isAscending: prev.key === key ? !prev.isAscending : prev.count === 2 ? true : true,
+      count: prev.key === key ? prev.count === 2 ? -1 : prev.count + 1 : 0
+    }));
+  }
 
 
   const sortedData = [...data].sort((a, b) => {
-    if (!sortConfig.key) return 0; 
+    if (!sortConfig.key) return 0;
 
     let valueA = getValue(a, sortConfig.key);
     let valueB = getValue(b, sortConfig.key);
@@ -175,7 +175,7 @@ let orderedColumns = columnOrder.map((key) => {
       ? valueA.toString().localeCompare(valueB.toString())
       : valueB.toString().localeCompare(valueA.toString());
   });
-  
+
   const inputRef = useRef(null);
 
   const handleDivClick = () => {
@@ -184,7 +184,7 @@ let orderedColumns = columnOrder.map((key) => {
     }
   };
 
- const internalRef = useRef(null);
+  const internalRef = useRef(null);
   const [containerWidth, setContainerWidth] = useState(0);
 
   const combinedRef = (node) => {
@@ -341,11 +341,11 @@ let orderedColumns = columnOrder.map((key) => {
     let res;
     let tables = [];
 
-  
-      res = await dispatch(getTables());
-      if (res.payload?.tables) {
-        tables = res.payload.tables;
-      }
+
+    res = await dispatch(getTables());
+    if (res.payload?.tables) {
+      tables = res.payload.tables;
+    }
 
     if (tables.length > 0) {
       for (let table of tables) {
@@ -362,113 +362,115 @@ let orderedColumns = columnOrder.map((key) => {
 
 
   const createTableByData = async () => {
-    const response = await dispatch(createTableWithInitialData({headers:columns, name:'', type:typeTable, initialData:data}))
+    const response = await dispatch(createTableWithInitialData({ headers: columns, name: '', type: typeTable, initialData: data }))
 
     getAllTables();
-    if(response?.meta?.requestStatus == "fulfilled"){
+    if (response?.meta?.requestStatus == "fulfilled") {
       const res = await dispatch(getTablesWithCounts())
     }
-  } 
+  }
 
   return (
     <div ref={combinedRef} className={styles.clientsTable}
-    style={{
-            maxWidth: containerWidth,
-            width: 'max-content',
-            minWidth: '100%',
-            maxHeight:father == 'pricing' ? 'fit-content': father == 'tables' ? 'fit-content' : '',
-            overflow: 'hidden',
-            border: hideBorder && 'none'
+      style={{
+        maxWidth: containerWidth,
+        width: 'max-content',
+        minWidth: '100%',
+        maxHeight: father == 'pricing' ? 'fit-content' : father == 'tables' ? 'fit-content' : '',
+        overflow: 'hidden',
+        border: hideBorder && 'none'
 
 
-          }}>
-        <div className={styles.scrollWrapper} style={{overflow: 'auto'}}>
+      }}>
+      <div className={styles.scrollWrapper} style={{ overflow: 'auto' }}>
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-  <SortableContext items={columnOrder} strategy={horizontalListSortingStrategy}>
-      <table className={styles.table} style={{minWidth: fatherWidth == "panelWidth" && 0, tableLayout: father == "pricing" && "auto"
-           
-          }}>
-        <thead className={showThead ? styles.theadShowThead : styles.theadHideThead} style={{position: feedBackIsOpen && "initial", }}>
-          <tr style={{ background: hideBorder && '#fafafa',
-            }}>
-            {!hideCheckbox && (
-              <th style={{ 
-                minWidth: orderedColumns.length <= 2 ? "30px" : "1px", 
-                minWidth: "40px",
-                padding: documentAssociated ? "4px 0px 4px 0px" : "4px 0px 4px 18px", 
-                width: orderedColumns.length <= 2 ? "30px" : "1px", 
-                width: "40px",
-                position: feedBackIsOpen && "initial", 
+          <SortableContext items={columnOrder} strategy={horizontalListSortingStrategy}>
+            <table className={styles.table} style={{
+              minWidth: fatherWidth == "panelWidth" && 0, tableLayout: father == "pricing" && "auto"
 
-              }}>
-                <div className={styles.inputWrapperHover} style={{position: feedBackIsOpen && "initial", }}>
-                  <input
-                    ref={inputRef}
-                    type="checkbox"
-                    checked={selectedIds && selectedIds.length === data.length}
-                    onChange={tables ? () => onSelectAll(data, tableId) : onSelectAll}
-                  />
-              <div className={styles.inputContainer} onClick={(e) => {
-              e.stopPropagation();
-              handleDivClick()
-            }}></div>
-                </div>
-              </th>
-            )}
-        {orderedColumns.filter(col => !col.hidden).map((col, index) => (
-          <ColumnHeader
-          documentAssociated={documentAssociated}
-          recient={recient}
-          columnWidths={columnWidths}
-          setColumnWidths={setColumnWidths}
-          setWidthColumn={setWidthColumn}
-          setOrderedTable={setOrderedTable}
-          orderedColumns={orderedColumns}
-            sortConfig={sortConfig}
-            column={col}
-            label={col.label}
-            index={index}
-            path={path}
-            fatherOrder={fatherOrder}
-            tableId={tableId}
-            tableType={tableType}
-            hideBorder={hideBorder}
-            feedBackIsOpen={feedBackIsOpen}
-            onClick={() => {
-              const sortKey =
-                col.key === "id" || col.key === "state"
-                  ? col.key
-                  : `${path || ""}${col.key}`;
-                   col.label !== t('articles') &&
-                      col.label !== t('transactions') &&
-                      col.key != undefined && toggleSortOrder(sortKey);
-            }}
-            isSorted={sortConfig.key === col.key}
-            sortDirection={sortConfig.isAscending ? "asc" : "desc"}
-          />
-        ))}
-          </tr>
-        </thead>
-        <tbody>
-          {localLimit ? sortedData.slice(0,localLimit).map((item, index) => renderRow(item, index, onSelect,orderedColumns, tableId,tableType,columns, feedBackIsOpen)) :
-          sortedData.map((item, index) => renderRow(item, index, onSelect,orderedColumns,tableId,tableType,columns, feedBackIsOpen))}
-        </tbody>
-      </table>
+            }}>
+              <thead className={showThead ? styles.theadShowThead : styles.theadHideThead} style={{ position: feedBackIsOpen && "initial", }}>
+                <tr style={{
+                  background: hideBorder && '#fafafa',
+                }}>
+                  {!hideCheckbox && (
+                    <th style={{
+                      minWidth: orderedColumns.length <= 2 ? "30px" : "1px",
+                      minWidth: "40px",
+                      padding: documentAssociated ? "4px 0px 4px 0px" : "4px 0px 4px 18px",
+                      width: orderedColumns.length <= 2 ? "30px" : "1px",
+                      width: "40px",
+                      position: feedBackIsOpen && "initial",
+
+                    }}>
+                      <div className={styles.inputWrapperHover} style={{ position: feedBackIsOpen && "initial", }}>
+                        <input
+                          ref={inputRef}
+                          type="checkbox"
+                          checked={selectedIds && selectedIds.length === data.length}
+                          onChange={tables ? () => onSelectAll(data, tableId) : onSelectAll}
+                        />
+                        <div className={styles.inputContainer} onClick={(e) => {
+                          e.stopPropagation();
+                          handleDivClick()
+                        }}></div>
+                      </div>
+                    </th>
+                  )}
+                  {orderedColumns.filter(col => !col.hidden).map((col, index) => (
+                    <ColumnHeader
+                      documentAssociated={documentAssociated}
+                      recient={recient}
+                      columnWidths={columnWidths}
+                      setColumnWidths={setColumnWidths}
+                      setWidthColumn={setWidthColumn}
+                      setOrderedTable={setOrderedTable}
+                      orderedColumns={orderedColumns}
+                      sortConfig={sortConfig}
+                      column={col}
+                      label={col.label}
+                      index={index}
+                      path={path}
+                      fatherOrder={fatherOrder}
+                      tableId={tableId}
+                      tableType={tableType}
+                      hideBorder={hideBorder}
+                      feedBackIsOpen={feedBackIsOpen}
+                      onClick={() => {
+                        const sortKey =
+                          col.key === "id" || col.key === "state"
+                            ? col.key
+                            : `${path || ""}${col.key}`;
+                        col.label !== t('articles') &&
+                          col.label !== t('transactions') &&
+                          col.key != undefined && toggleSortOrder(sortKey);
+                      }}
+                      isSorted={sortConfig.key === col.key}
+                      sortDirection={sortConfig.isAscending ? "asc" : "desc"}
+                    />
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {localLimit ? sortedData.slice(0, localLimit).map((item, index) => renderRow(item, index, onSelect, orderedColumns, tableId, tableType, columns, feedBackIsOpen)) :
+                  sortedData.map((item, index) => renderRow(item, index, onSelect, orderedColumns, tableId, tableType, columns, feedBackIsOpen))}
+              </tbody>
+            </table>
           </SortableContext>
-                  </DndContext>
+        </DndContext>
       </div>
-          {localLimit === 2 && <div className={styles.seeMoreContainer}>
-            <span onClick={() => setLocalLimit(5)}>{t('seeMore')}</span>
-            </div>}
-            {localLimit === 5 && <div className={styles.seeMoreContainer}>
-            <span onClick={() => setLocalLimit(2)}>{t('seeLess')}</span>
-            </div>}
-             {localLimit === 5 && <div className={styles.seeMoreContainer}>
-            <span onClick={() => setShowStatesStripes(true)}>{t('seeMore')}</span>
-            </div>}
-            {saveTable && (
-              <Button action={createTableByData}>{t('saveTable')}</Button>
-            )}
+      {localLimit === 2 && <div className={styles.seeMoreContainer}>
+        <span onClick={() => setLocalLimit(5)}>{t('seeMore')}</span>
+      </div>}
+      {localLimit === 5 && <div className={styles.seeMoreContainer}>
+        <span onClick={() => setLocalLimit(2)}>{t('seeLess')}</span>
+      </div>}
+      {localLimit === 5 && <div className={styles.seeMoreContainer}>
+        <span onClick={() => setShowStatesStripes(true)}>{t('seeMore')}</span>
+      </div>}
+      {saveTable && (
+        <Button action={createTableByData}>{t('saveTable')}</Button>
+      )}
     </div>
   );
 });

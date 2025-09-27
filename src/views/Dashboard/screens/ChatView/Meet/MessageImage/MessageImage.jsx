@@ -1,23 +1,28 @@
 import { useState, useEffect, useRef } from "react";
 import styles from "./MessageImage.module.css";
-import { ReactComponent as ArrowDown } from "./assets/arrowDown.svg";
-import { ReactComponent as ArrowUp } from "./assets/arrowUp.svg";
+import { ReactComponent as Sparck } from "./assets/sparck.svg";
+import { ReactComponent as SaveIcon } from "./assets/saveIcon.svg";
+import { ReactComponent as OpenIcon } from "./assets/openIcon.svg";
 import { ReactComponent as DownloadIcon } from "./assets/downloadIcon.svg";
 import { ReactComponent as Edit } from "./assets/editor.svg";
-import { ReactComponent as OpenIcon } from "./assets/openIcon.svg";
-import { ReactComponent as SaveIcon } from "./assets/saveIcon.svg";
-import { ReactComponent as Sparck } from "./assets/sparck.svg";
-import { downloadImage, formatSimpleDate } from "./util.js";
+import { ReactComponent as ArrowUp } from "./assets/arrowUp.svg";
+import { ReactComponent as ArrowDown } from "./assets/arrowDown.svg";
 import MessageImageImprove from "./MessageImageImprove.jsx";
-import useImageChat from "./hooks/useImageChat.js";
 import ViewImage from "./ViewImage.jsx";
+import { downloadImage, formatSimpleDate } from "./util.js";
+import useImageChat from "./hooks/useImageChat.js";
+import MessageVideo from "./MessageVideo.jsx";
+import MessageImageAIEstudio from "./MessageImageAIEstudio.jsx";
+import useTableMedia from "./hooks/useTableMedia.js";
+import { useParams } from "react-router-dom";
 
 const MessageImage = ({ message, insertMessage }) => {
 	const [imageId, setImageId] = useState();
-	const { sendMessage, isLoading } = useImageChat(
-		insertMessage,
-		imageId,
-	);
+	const [model, setModel] = useState("dall-e-2");
+	const [prompt, setPrompt] = useState("");
+	const { sendMessage, isLoading } = useImageChat(insertMessage, imageId);
+	const { chatId } = useParams();
+	const { insertMediaRow } = useTableMedia({ id: chatId ?? "table-images" });
 
 	const [isOpenImageView, setIsOpenImageView] = useState(false);
 	const [messageType, setMessageType] = useState("");
@@ -28,42 +33,131 @@ const MessageImage = ({ message, insertMessage }) => {
 	const [url, setUrl] = useState(null);
 	const [size, setSize] = useState("");
 	const [imageFileName, setImageFileName] = useState("");
+	const [isImageLoading, setIsImageLoading] = useState(false);
+	const [isImageError, setIsImageError] = useState(false);
 
 	useEffect(() => {
-		if (message?.text) {
-			const { type, data } = message.text;
+		try {
+			if (message?.text) {
 
-			if (type === "image") {
-				const { imageUrl, imageId, action } = data;
-				if (imageUrl.startsWith("http")) {
-					setUrl(imageUrl);
-				} else {
-					setUrl(imageUrl);
+				let type = "";
+				let data = {};
+
+				const parseMessageText = (txt) => {
+					if (typeof txt !== "string") return null;
+					try {
+						return JSON.parse(txt);
+					} catch (_) {
+						try {
+							const parts = txt.replace(/}\s*\{/g, '}|{').split('|');
+							let lastValid = null;
+							for (const p of parts) {
+								try {
+									lastValid = JSON.parse(p);
+								} catch (e) {
+								}
+							}
+							return lastValid;
+						} catch (e2) {
+							return null;
+						}
+					}
+				};
+
+				if (typeof message.text === "string") {
+					const parsed = parseMessageText(message.text);
+					if (parsed && typeof parsed === "object") {
+						type = parsed.type;
+						data = parsed.data;
+					}
+				} else if (typeof message.text === "object") {
+					type = message.text.type;
+					data = message.text.data;
 				}
-				setMessageType("image");
-				setImageId(imageId);
-			} else if (type === "image-improve") {
-				const { context } = data;
-				setImageContext(context);
-				setMessageType("image-improve");
+
+				setMessageType(type);
+
+
+
+
+				if (type === "image") {
+					const { imageUrl, imageId, model, prompt } = data;
+
+					setModel(model || "dall-e-2");
+					setPrompt(prompt || "");
+					setImageId(imageId || null);
+
+					if (imageUrl.startsWith("http")) {
+						setUrl(imageUrl);
+					} else {
+						setUrl(imageUrl);
+					}
+
+					setIsImageLoading(true);
+					setIsImageError(false);
+
+					setImageId(imageId);
+
+
+					const newRow = {
+						imageId,
+						prompt,
+						model,
+						fecha: new Date().toISOString(),
+						costo: data.cost || "0",
+					};
+
+
+					(async () => {
+						await insertMediaRow({
+							imageId,
+							prompt,
+							model,
+							fecha: new Date().toISOString(),
+							costo: data.cost || "0",
+						});
+					})();
+				} else if (type === "image-improve") {
+					const { imageId, model, prompt } = message.text;
+
+					setModel(model || "dall-e-2");
+					setPrompt(prompt || "");
+					const { context } = data;
+					setImageContext(context);
+
+					setImageId(imageId);
+				} else if (type === "video") {
+					const { videoUrl } = data;
+
+					if (videoUrl.startsWith("http")) {
+						setUrl(videoUrl);
+					} else {
+						setUrl(videoUrl);
+					}
+
+					setImageId(null);
+				}else if (type === "image-ai-studio") {
+
+					setType("image-ai-studio");
+
+					setImageId("image-ai-studio");
+				}
 			}
+		} catch (error) {
+			console.error("Error parsing message text:", error);
+		} finally {
 		}
 	}, [message]);
 
 	const handleImproveClick = () => {
-		sendMessage("dame opciones de mejora para esta imagen", null);
+		sendMessage(
+			{ action: "improve-image", prompt: prompt, model: model },
+			null,
+		);
 	};
 
 	const handleDownload = () => {
 		downloadImage(url, imageFileName);
-	};
-
-	const handleEdit = (mask, option) => {
-		setIsPanelOpen(!isPanelOpen)
-		sendMessage(
-			`[edit-image] edita esta imagen creando una mascara de: ${mask}, modificando por ${option}`,
-			null,
-		);
 	};
 
 	const handleSave = () => {
@@ -104,27 +198,47 @@ const MessageImage = ({ message, insertMessage }) => {
 				</div>
 
 				<div className={styles.imageContainer}>
-					{url && (
+					{url ? (
 						<>
-							<img
-								ref={imgRef}
-								src={url}
-								alt="Imagen generada"
-								className={styles.mainImage}
-								onLoad={(e) => {
-									setSize(`${e.target.naturalWidth}x${e.target.naturalHeight}`);
-								}}
-							/>
-							<div className={styles.imageOverlayButtons}>
-								<button
-									type="button"
-									className={styles.downloadButton}
-									onClick={handleDownload}
-								>
-									<DownloadIcon className={styles.downloadIcon} />
-								</button>
-							</div>
+							{!isImageError && (
+								<img
+									ref={imgRef}
+									src={url}
+									alt="Imagen generada"
+									className={styles.mainImage}
+									onLoad={(e) => {
+										setSize(`${e.target.naturalWidth}x${e.target.naturalHeight}`);
+										setIsImageLoading(false);
+									}}
+									onError={() => {
+										setIsImageLoading(false);
+										setIsImageError(true);
+									}}
+								/>
+							)}
+							{isImageLoading && (
+								<div style={{ width: "100%", aspectRatio: "1 / 1", background: "#f3f4f6", borderRadius: 8 }} />
+							)}
+							{isImageError && (
+								<div style={{ width: "100%", aspectRatio: "1 / 1", background: "#fef2f2", border: "1px dashed #ef4444", borderRadius: 8 }}>
+									Error al cargar la imagen {url}
+								</div>
+							)}
+
+							{!isImageLoading && !isImageError && (
+								<div className={styles.imageOverlayButtons}>
+									<button
+										type="button"
+										className={styles.downloadButton}
+										onClick={handleDownload}
+									>
+										<DownloadIcon className={styles.downloadIcon} />
+									</button>
+								</div>
+							)}
 						</>
+					) : (
+						<div style={{ width: "100%", aspectRatio: "1 / 1", background: "#f3f4f6", borderRadius: 8 }} />
 					)}
 				</div>
 
@@ -168,15 +282,35 @@ const MessageImage = ({ message, insertMessage }) => {
 				url={url}
 				isOpen={isOpenImageView}
 				onClose={() => setIsOpenImageView(false)}
+				sendMessage={sendMessage}
+				originPrompt={prompt}
+				currentModel={model}
 			/>
 		</div>
 	) : messageType === "image-improve" ? (
 		<MessageImageImprove
-			imageContext={imageContext}
-			onOptionClick={handleEdit}
+			imageData={{
+				imageContext,
+				imageId,
+				prompt,
+				model,
+			}}
+			sendMessage={sendMessage}
+		/>
+	) : messageType === "video" ? (
+		<MessageVideo videoUrl={url} />
+	) : messageType === "image-ai-studio" ? (
+		<MessageImageAIEstudio
+			insertMessage={insertMessage}
+			onClose={() => {
+				// Opcional: función para cerrar el componente si es necesario
+			}}
 		/>
 	) : (
-		<>{/*No se reconoce el tipo de mensaje*/}</>
+		<div>
+			No se reconoce el tipo de mensaje, por favor, contacta al soporte, revice la herramientas de desarrollo para ver el mensaje.
+			{console.log(message)}
+		</div>
 	);
 };
 

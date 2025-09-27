@@ -4,6 +4,20 @@ const { connectDB } = require('../controllers/utils');
 const { v4: uuidv4 } = require("uuid");
 const tiktoken = require('tiktoken');
 
+// Robust stream writer with backpressure handling
+const writeStreamLine = async (res, line) => {
+  try {
+    if (!res || typeof res.write !== 'function') return;
+    if (res.writableEnded || res.destroyed) return;
+    const ok = res.write(line);
+    if (!ok) {
+      await new Promise((resolve) => res.once('drain', resolve));
+    }
+  } catch (e) {
+    // socket may be closed; swallow
+  }
+};
+
 const sendTextData = async ({
   res,
   type,
@@ -64,7 +78,6 @@ const sendTextData = async ({
         if (err.statusCode === 404) {
           chat = {
             _id: selectedAutomate ? selectedAutomate._id : chatId,
-            // ...(selectedAutomate && { selectedAutomate: selectedAutomate }),
             agent: agentId || 'default',
             name: "Nuevo Chat",
             messages: [],
@@ -82,12 +95,9 @@ const sendTextData = async ({
       }
 
 
-      // console.log('🎤 chat', chat)
-      // console.log('🎤 type', type)
 
       if (type == "me" && chat?.autoClear) chat.messages = []
 
-      // console.log('🎤 data chatttt', chat)
       const message = {
         type: type == "me" ? "me" : "bot",
         userId: "1234",
@@ -100,7 +110,6 @@ const sendTextData = async ({
         ...(scrapId ? { scrapId: scrapId } : null),
         ...(replyId ? { replyId: replyId } : null),
         ...(record ? { isRecord: record } : null),
-        // ...(selectedAutomate ? { isScript: true } : null),
         ...((type == "script" && typeof data == "object") ? { isScript: true } : {}),
         ...((type == "table" && typeof data == "object") ? { isTable: true } : {}),
         ...((type == "graph" && typeof data == "object") ? { isGraph: true } : {}),
@@ -116,6 +125,14 @@ const sendTextData = async ({
         ...((type == "location") ? { isLocation: true } : {}),
         ...((type == "token") ? { isToken: true } : {}),
       };
+
+
+      if(message.isImage){
+        
+        data = JSON.stringify(data)
+        message.text = data;
+
+      }
 
 
       if(!chat.messages){
@@ -144,12 +161,11 @@ const sendTextData = async ({
 
       let n = 1
 
-      // console.log('🎤 data type', type)
-      if (
-        data || type == 'automate' || type == 'script' || type == 'text' || type == 'exit-agent' || type == 'stream'
-      ) {
-        n = 2
-      }
+      // if (
+      //   data || type == 'automate' || type == 'script' || type == 'text' || type == 'exit-agent' || type == 'stream'
+      // ) {
+      //   n = 2
+      // }
 
       const sendData = {
         type: 'info',
@@ -183,9 +199,7 @@ const sendTextData = async ({
       }
 
       for (let i = 0; i < n; i++) {
-        res.write(
-          JSON.stringify(sendData) + '\n'
-        );
+        await writeStreamLine(res, JSON.stringify(sendData) + '\n');
       }
     }
 
@@ -211,6 +225,32 @@ const sendRealTime = async ({
   imageId = null,
 }) => {
   return new Promise(async (resolve, reject) => {
+    try {
+      // If chat manager is initialized, enqueue task to worker-based streaming
+      if (global.chatManager && typeof global.chatManager.addTask === 'function') {
+        const { v4: uuidv4 } = require('uuid');
+        const taskId = uuidv4();
+
+        global.chatManager.addTask({
+          type: 'CHAT',
+          id: taskId,
+          name: `chat-${chatId || 'nochat'}`,
+          data: {
+            res,
+            stream: {
+              token,
+              systemPrompt,
+              meta: { threadId, docId, appId, scrapId, imageId },
+            },
+            conf: { userId, agentId, chatId, selectedWorkspace, selectedAutomate },
+            resolve
+          }
+        });
+        return; // manager will resolve
+      }
+    } catch (err) {
+      // fallback to local streaming
+    }
 
     try {
 
@@ -242,22 +282,7 @@ const sendRealTime = async ({
           if (line.startsWith('data: ')) {
             const jsonStr = line.replace('data: ', '');
             if (jsonStr === '[DONE]') {
-              // if (buffer.length > 0) {
-              //   await sendTextData({
-              //     res,
-              //     text: buffer,
-              //     type: 'text',
-              //     conf: {
-              //       threadId: threadId,
-              //       docId: docId,
-              //       appId: appId,
-              //       scrapId: scrapId,
-              //       imageId: imageId
-              //     }
-              //   })
-              //   text += buffer
-              //   buffer = ''
-              // }
+        
             }
 
             try {
@@ -339,16 +364,7 @@ const sendRealTime = async ({
 
 
 
-// const getUserById = async (id) => {
-//   const db = await connectDB("db_accounts");
-//   const result = await db.find({
-//     selector: {
-//       _id: { $regex: `${id}$` }
-//     },
-//     limit: 1,
-//   });
-//   return result.docs[0];
-// }
+
 
 const updateAccount = async ({ data }) => {
   const db = await connectDB("db_accounts");
@@ -399,8 +415,5 @@ module.exports = {
   sendTextData,
   sendRealTime,
   updateAuth,
-  // getTokensById,
-  // getUserById,
   updateAccount,
-  // updsateTokens
 }

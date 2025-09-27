@@ -12,7 +12,6 @@ import { ReactComponent as IconOpenAI } from './assets/icon-openai.svg';
 import { ReactComponent as IconPerplexity } from './assets/icon-perplexity.svg';
 import { ReactComponent as IconSuccess } from './assets/icon-success.svg';
 import { ReactComponent as IconClose } from './assets/icon-close.svg';
-// import svgPaths from './imports/svg-le9x65twvt.ts';
 import { ReactComponent as IconAlertSuccess } from './assets/icon-alert-success.svg';
 import { ReactComponent as IconAlertInfo } from './assets/icon-alert-info.svg';
 import { apiUrl } from '../../../../../../apiBackend';
@@ -41,10 +40,8 @@ const ProviderCard = ({
 }) => (
   <div
     className={`${styles.providerCard} ${enabled ? styles.enabled : styles.disabled}`}
-    // style={{ opacity: enabled ? 1 : 0.5 }}
     onClick={onClick}
   >
-    {/* <div className={styles.providerCardBorder} aria-hidden="true" /> */}
     <div className={styles.providerCardInner}>
       <div className={styles.providerName}>
         <div className={styles.providerIcon}>
@@ -133,11 +130,6 @@ const MessageToken = ({ message, setMessages, insertMessage, conf }) => {
                   const { text, type } = chunk.data;
 
                   if (type === 'token') {
-                    // const index = messages.findIndex(message => message.timestamp === timestamp);
-
-                    // if(index !== 1) {
-
-                    // if (text.status == 202) {
                     if (text.status) {
                       setMessages(prev => {
                         let updatedMessages = [...prev];

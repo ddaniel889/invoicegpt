@@ -1,6 +1,6 @@
 
 import { useDispatch, useSelector } from 'react-redux';
-import { useEffect, useState, useRef,  } from 'react';
+import { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import styles from './index.module.css'
 import { ReactComponent as AssetIconColor } from "../../../../../assets/assetIconColor.svg";
@@ -45,8 +45,56 @@ import { ReactComponent as UnitOfMeasurementIcon } from "../../../../../assets/U
 import { ReactComponent as UrlIcon } from "../../../../../assets/UrlIcon.svg";
 import { ReactComponent as VoiceRecorderIcon } from "../../../../../assets/VoiceRecorderIcon.svg";
 
+// Mover los objetos de iconos fuera del componente para evitar re-renders
+const TYPE_ICONS = {
+    contacts: <ContactIconColor />,
+    docs: <DocIconColor />,
+    assets: <AssetIconColor />,
+    blank: <TableIconColor />,
+};
+
+const TYPE_VARIABLE = {
+    textBox: <TextBoxIcon />,
+    number: <NumberIcon />,
+    unitOfMeasurement: <UnitOfMeasurementIcon />,
+    amount: <AmountIcon />,
+    percentage: <PercentageIcon />,
+    email: <EmailIcon />,
+    url: <UrlIcon />,
+    phone: <PhoneIcon />,
+    date: <DateIcon />,
+    hour: <DateIcon />,
+    dateAndHour: <DateIcon />,
+    chronometer: <ChronometerIcon />,
+    richTextEditor: <ChronometerIcon />,
+    tag: <TagIcon />,
+    html: <TagIcon />,
+    array: <TagIcon />,
+    object: <TagIcon />,
+    filesMedia: <FilesMediaIcon />,
+    voiceRecorder: <VoiceRecorderIcon />,
+    checklist: <ChecklistIcon />,
+    json: <ChecklistIcon />,
+    xml: <ChecklistIcon />,
+    currency: <ChecklistIcon />,
+    uuid: <ChecklistIcon />,
+    qr: <ChecklistIcon />,
+    barCode: <ChecklistIcon />,
+    digitalSignature: <ChecklistIcon />,
+    coordinates: <ChecklistIcon />,
+    location: <LocationIcon />,
+    colorList: <ContactIdentification />,
+    status: <StatusIcon />,
+    contact: <ContactIcon />,
+    asset: <AssetIcon />,
+    language: <LanguageIcon />,
+    audio: <LanguageIcon />,
+    formula: <FormulaIcon />,
+    assessment: <AssessmentIcon />,
+};
+
 const ValueView = ({
-    onOperatorSelect,
+    onComparasionSelect,
     onClose,
 }) => {
     const [t] = useTranslation("AutomatesComponent");
@@ -70,102 +118,61 @@ const ValueView = ({
 
                     tableType: selectedTable.type,
                     variableType: selectedTable.type,
-                    // icon: typeIcons[selectedTable.type],
 
-                    tableIcon: typeIcons[selectedTable.type],
+                    tableIcon: TYPE_ICONS[selectedTable.type],
                     color: selectedTable.color,
                 };
 
-                if (onOperatorSelect) {
-                    onOperatorSelect('variable', tableData);
+                if (onComparasionSelect) {
+                    onComparasionSelect('variable', tableData);
                 }
             }
         };
-    }, [selectedTable, onOperatorSelect]);
+    }, [selectedTable, onComparasionSelect]);
 
   
     
-  const selectedTableIds = selectedTable?.tableId
+  const selectedTableIds = selectedTable?.tableId;
   
   const { mainTables, currentVariables } = useVariableTablesSelector(selectedTableIds);
   
-  const filteredMainTables = mainTables.filter(table => {
-    if (!searchFilter.trim()) return true;
-    
-    const searchTerm = searchFilter.toLowerCase();
-    const tableName = (table.name || table.title || '').toLowerCase();
-    const tableDescription = (table.description || '').toLowerCase();
-    
-    return tableName.includes(searchTerm) || tableDescription.includes(searchTerm);
-  });
+  const filteredMainTables = useMemo(() => {
+    return mainTables.filter(table => {
+      if (!searchFilter.trim()) return true;
+      
+      const searchTerm = searchFilter.toLowerCase();
+      const tableName = (table.name || table.title || '').toLowerCase();
+      const tableDescription = (table.description || '').toLowerCase();
+      
+      return tableName.includes(searchTerm) || tableDescription.includes(searchTerm);
+    });
+  }, [mainTables, searchFilter]);
 
-
-  const filteredVariables = currentVariables?.filter(variable => {
-    if (!searchFilter.trim()) return true;
-    
-    const searchTerm = searchFilter.toLowerCase();
-    const variableName = (variable.name || variable.key || '').toLowerCase();
-    const variableDescription = (variable.description || variable.type || '').toLowerCase();
-    
-    return variableName.includes(searchTerm) || variableDescription.includes(searchTerm);
-  }) || [];
+  const filteredVariables = useMemo(() => {
+    return currentVariables?.filter(variable => {
+      if (!searchFilter.trim()) return true;
+      
+      const searchTerm = searchFilter.toLowerCase();
+      const variableName = (variable.name || variable.key || '').toLowerCase();
+      const variableDescription = (variable.description || variable.type || '').toLowerCase();
+      
+      return variableName.includes(searchTerm) || variableDescription.includes(searchTerm);
+    }) || [];
+  }, [currentVariables, searchFilter]);
   
 
     const {tables} = useSelector((state) => state.user);
 
-    const filteredTables = tables.filter(table => 
-        table.name.toLowerCase().includes(searchFilter.toLowerCase())
-    );
+    const filteredTables = useMemo(() => {
+        return tables.filter(table => 
+            table.name.toLowerCase().includes(searchFilter.toLowerCase())
+        );
+    }, [tables, searchFilter]);
 
-    const typeVariable = {
-        textBox: <TextBoxIcon />,
-        number: <NumberIcon />,
-        unitOfMeasurement: <UnitOfMeasurementIcon />,
-        amount: <AmountIcon />,
-        percentage: <PercentageIcon />,
-        email: <EmailIcon />,
-        url: <UrlIcon />,
-        phone: <PhoneIcon />,
-        date: <DateIcon />,
-        hour: <DateIcon />,
-        dateAndHour: <DateIcon />,
-        chronometer: <ChronometerIcon />,
-        richTextEditor: <ChronometerIcon />,
-        tag: <TagIcon />,
-        html: <TagIcon />,
-        array: <TagIcon />,
-        object: <TagIcon />,
-        filesMedia: <FilesMediaIcon />,
-        voiceRecorder: <VoiceRecorderIcon />,
-        checklist: <ChecklistIcon />,
-        json: <ChecklistIcon />,
-        xml: <ChecklistIcon />,
-        currency: <ChecklistIcon />,
-        uuid: <ChecklistIcon />,
-        qr: <ChecklistIcon />,
-        barCode: <ChecklistIcon />,
-        digitalSignature: <ChecklistIcon />,
-        coordinates: <ChecklistIcon />,
-        location: <LocationIcon />,
-        colorList: <ContactIdentification />,
-        status: <StatusIcon />,
-        contact: <ContactIcon />,
-        asset: <AssetIcon />,
-        language: <LanguageIcon />,
-        audio: <LanguageIcon />,
-        formula: <FormulaIcon />,
-        assessment: <AssessmentIcon />,
-      };
       
 
-    const typeIcons = {
-        contacts: <ContactIconColor />,
-        docs: <DocIconColor />,
-        assets: <AssetIconColor />,
-        blank: <TableIconColor />,
-    };
 
-    const handleTableClick = (table) => {
+    const handleTableClick = useCallback((table) => {
         if (table === null) {
             setSelectedTable(null);
             setShowBreadcrumbs(false);
@@ -173,9 +180,9 @@ const ValueView = ({
             setSelectedTable(table);
             setShowBreadcrumbs(true);
         }
-    };
+    }, []);
 
-    const handleVariableSelect = (variable, table) => {
+    const handleVariableSelect = useCallback((variable, table) => {
         hasSelectedVariableRef.current = true;
         const variableData = {
             type: 'variable',
@@ -186,19 +193,18 @@ const ValueView = ({
             variable: variable,
             tableType: table.type,
             variableType: variable.type,
-            // icon: typeIcons[table.type],
-            tableIcon: typeIcons[table.type],
+            tableIcon: TYPE_ICONS[table.type],
             color: table.color,
         };
 
-        if (onOperatorSelect) {
-            onOperatorSelect('variable', variableData);
+        if (onComparasionSelect) {
+            onComparasionSelect('variable', variableData);
         }
         
         if (onClose) {
             onClose();
         }
-    };
+    }, [onComparasionSelect, onClose]);
 
     const inputRef = useRef(null);
 
@@ -207,7 +213,7 @@ const ValueView = ({
         inputRef.current.focus();
       }
     }, []);
-  
+  console.log('filteredMainTables',filteredMainTables)
     return (
         <div className={styles.container}>
             <div className={styles.search}>
@@ -229,23 +235,12 @@ const ValueView = ({
                 <div className={styles.breadcrumbs}>
                     <div onClick={() => handleTableClick(null)} className={styles.breadcrumbsItem} style={{ cursor: 'pointer' }}>
                         <div className={styles.icon}  style={{ color: selectedTable?.color }}>
-                            {typeIcons[selectedTable?.type]}
+                            {TYPE_ICONS[selectedTable?.type]}
                         </div>
                         <b>
                             {selectedTable?.name || selectedTable?.title}
                         </b>
-                        {/* <div className={styles.arrow}>
-                            &gt;
-                        </div> */}
                     </div>
-                    {/* <div className={styles.breadcrumbsItem}>
-                        <div className={styles.icon}>
-                            <TableIconColor />
-                        </div>
-                        <b>
-                            Variables
-                        </b>
-                    </div> */}
                 </div>
             )}
 
@@ -261,14 +256,14 @@ const ValueView = ({
                                     style={{ cursor: 'pointer',}}
                                 >
                                     <div className={styles.icon} style={{ color: tableInfo.color }}>
-                                        {typeIcons[tableInfo.type]}
+                                        {TYPE_ICONS[tableInfo.type]}
                                     </div>
                                     <div className={styles.info}>
                                         <b>
-                                            {tableInfo.name || tableInfo.title}
+                                            {tableInfo.name || tableInfo.title || 'No tiene nombre'}
                                         </b>
                                         <p>
-                                            {tableInfo.description}
+                                            {tableInfo.description || 'Sin descripción'}
                                         </p>
                                     </div>
                                 </div>
@@ -293,10 +288,10 @@ const ValueView = ({
                                 >
                                     <div className={styles.variableInfo}>
                                         <div className={styles.variableIcon}>
-                                            {typeVariable[variable.type]}
+                                            {TYPE_VARIABLE[variable.type]}
                                         </div>
                                       <div>
-                                      <b>{variable.name || variable.key}</b>
+                                      <b>{variable.name || variable.key || 'No tiene nombre'}</b>
                                       <p>{variable.description || variable.type || 'Sin descripción'}</p>
                                       </div>
                                     </div>

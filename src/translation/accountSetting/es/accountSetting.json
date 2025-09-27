@@ -1,4 +1,6 @@
 {
+  "lastSignIn": "Último acceso",
+  "totalActiveSessions": "Sesiones activas",
   "changeAccount": "Cambiar cuenta",
   "currentPlan": "Plan Actual",
   "taxes": "Impuestos no incluidos",
@@ -44,15 +46,16 @@
   "8CharacterAtLeast": "Al menos 8 caracteres, que contengan una letra y un número.",
   "countryOfResidence": "País de residencia",
   "corporativeWebsite": "Web o dominio corporativo",
-  "setting": "Settings",
+  "setting": "Ajustes",
   "service": "Servicio",
   "product": "Producto",
   "general": "General",
   "account": "Cuenta",
   "team": "Equipo",
-  "dataControls": "Data controls",
-  "connectedApps": "Connected apps",
-  "security": "Security",
+  "dataControls": "Control de datos",
+  "connectedApps": "Apps conectadas",
+  "security": "Seguridad",
+  "devices": "Dispositivos",
   "selectAnOption": "Seleccione una opción",
   "color": "Color",
   "language": "Idioma",
@@ -204,5 +207,7 @@
   "editWorkspace": "Editar",
   "inviteToTeam": "Invitar",
   "editRating": "Editar",
-  "leaveWorkspace": "Salir"
+  "leaveWorkspace": "Salir",
+  "membersNotFound": "No se encontraron miembros",
+  "membersListedHere": "Los miembros se listan aquí"
 }

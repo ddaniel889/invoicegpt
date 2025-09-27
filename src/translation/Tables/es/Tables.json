@@ -1,4 +1,6 @@
 {
+  "noTablesPermissions": "No tienes permisos para ver las tablas",
+  "contactAdminForAccess": "Contacta con el administrador para obtener acceso",
   "DropExcelFileHere": "Suelta el archivo Excel aquí",
   "ProcessingExcelFile": "Procesando archivo Excel...",
   "PleaseWaitWhileWeProcessYourFile": "Por favor espera mientras procesamos tu archivo",

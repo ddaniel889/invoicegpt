@@ -1,11 +1,9 @@
 const googleSheetAgent = {
-  // descripción clara de por qué usar Google Sheets en FacturaGPT
   overview: `Google Sheets API v4 encaja con FacturaGPT para leer/escribir datos operativos,
   crear reportes automáticos y orquestar validaciones/formatos desde hojas compartidas.
   Ideal para registrar facturas, KPIs, conciliaciones y configuraciones de workflows
   con control de permisos y trazabilidad.`,
 
-  // settings de automate de FacturaGPT — mismo esquema estándar
   data: {
     "title": {
       "description": "cadena de texto describiendo el nombre de la automatización",
@@ -47,7 +45,6 @@ const googleSheetAgent = {
     }
   },
 
-  // pasos a seguir para obtener y preparar las claves de Google Sheets (y Drive si aplica)
   auther: [
     "Crea un proyecto en Google Cloud y habilita Google Sheets API y, si necesitas crear/descubrir archivos, Google Drive API.",
     "Elige autenticación: OAuth 2.0 (usuario final) o Cuenta de servicio (servidor/automatización).",
@@ -59,7 +56,6 @@ const googleSheetAgent = {
     "Buenas prácticas: encabezados fijos en fila 1, claves únicas para upsert (ID/email/ref), control de concurrencia, backoff ante 429 y logging de cambios."
   ],
 
-  // ayudas/FAQ que el chat del agente puede resolver
   helper: [
     "Cómo mapear columnas de la hoja con campos internos (headers → propiedades).",
     "Diferencias entre RAW y USER_ENTERED (mantener números/fechas/formulas).",
@@ -73,7 +69,6 @@ const googleSheetAgent = {
     "Buenas prácticas de cuotas y paginación de datos grandes."
   ],
 
-  // ideas listas para activar como automatizaciones (id, title, description)
   suggestions: [
     {
       id: "invoices-journal",

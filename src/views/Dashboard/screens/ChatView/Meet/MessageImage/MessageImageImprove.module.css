@@ -1,0 +1,264 @@
+.mainContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.improvePanelContainer {
+	margin-top: 12px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: flex-start;
+}
+
+.improveTitlecontainer {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-top: 16px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid #e9ecef;
+}
+
+.improveTitle {
+	font-size: 13px;
+	color: #495057;
+	font-weight: 500;
+}
+
+.buttonGroup {
+	display: flex;
+	flex-direction: column; 
+}
+
+.secondaryImageButton {
+	height: 32px;
+	display: inline-block;
+	align-items: center;
+	gap: 8px;
+	background: rgba(255, 255, 255, 0.95);
+	text-overflow: ellipsis;
+	color: #121212;
+	border: 1px solid #dee2e6;
+	border-radius: 6px;
+	padding: 8px 16px;
+	font-size: 12px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: background-color 0.2s;
+	overflow: hidden;
+	white-space: nowrap;
+	box-sizing: border-box;
+	text-align: left;
+	font-family:
+		-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.buttonGroupContent {
+	width: 100%;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+}
+
+.optionsContainer {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	gap: 8px;
+	margin-top: 10px;
+}
+
+.actionButton {
+	width: 100%;
+	height: 32px;
+	background-color: #10a37f;
+	color: white;
+	border: none;
+	border-radius: 8px;
+	padding: 10px 15px;
+	cursor: pointer;
+	font-weight: 500;
+	transition: background-color 0.2s;
+	font-size: 11px;
+	display: flex;
+	align-items: center;
+	justify-content: left;
+	gap: 8px;
+	line-clamp: 1;
+	text-overflow: ellipsis;
+	overflow: hidden;
+	white-space: nowrap;
+	box-sizing: border-box;
+	text-align: left;
+	font-family:
+		-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.actionButton:hover {
+	background-color: #0f8b6c;
+}
+
+
+.secondaryImageButton {
+	height: 32px;
+	display: inline-block;
+	align-items: center;
+	gap: 8px;
+	background: rgba(255, 255, 255, 0.95);
+	text-overflow: ellipsis;
+	color: #121212;
+	border: 1px solid #dee2e6;
+	border-radius: 6px;
+	padding: 8px 16px;
+	font-size: 12px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: background-color 0.2s;
+	overflow: hidden;
+	white-space: nowrap;
+	box-sizing: border-box;
+	text-align: left;
+	font-family:
+		-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+
+.analyzingWrapper {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	padding: 20px;
+	gap: 5px;
+}
+
+.analyzingText {
+	color: #6c757d;
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.analyzingDots span {
+	animation: blink 1.4s infinite both;
+}
+
+.analyzingDots .dot1 {
+	animation-delay: 0s;
+}
+
+.analyzingDots .dot2 {
+	animation-delay: 0.2s;
+}
+
+.analyzingDots .dot3 {
+	animation-delay: 0.4s;
+}
+
+@keyframes blink {
+	0% {
+		opacity: 0.2;
+	}
+	20% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0.2;
+	}
+}
+
+
+.replicateButtonsContainer {
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 10px;
+}
+
+.replicateButton {
+	height: 28px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	background: #f8f9fa;
+	text-overflow: ellipsis;
+	color: #343a40;
+	border: 1px solid #dee2e6;
+	border-radius: 6px;
+	padding: 0 12px;
+	font-size: 11px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: all 0.2s;
+	overflow: hidden;
+	white-space: nowrap;
+	box-sizing: border-box;
+	text-align: left;
+	font-family:
+		-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.replicateButton:hover {
+	background-color: #f1f3f5;
+}
+
+.replicateIcon {
+	width: 20px;
+	height: 20px;
+	object-fit: contain;
+}
+
+.replicateButtonChip {
+	border-radius: 4px;
+	background: #e9ecef;
+	padding: 2px 6px;
+	color: #495057;
+	font-size: 10px;
+	font-weight: 600;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.modelSelectorContainer {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 8px;
+  width: 100%;
+}
+
+.modelLabel {
+  color: #374151;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.modelSelect {
+  background: #ffffff;
+  color: #343a40;
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+  min-width: 120px;
+  transition: all 0.2s;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.modelSelect:hover {
+  border-color: #4e4e4e;
+  background: #3e3e3e;
+}
+
+.modelSelect:focus {
+  outline: none;
+  border-color: #10A37F;
+  box-shadow: 0 0 0 2px rgba(16, 163, 127, 0.1);
+}

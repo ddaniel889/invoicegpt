@@ -68,29 +68,24 @@ export const getStatsPolling = createAsyncThunk(
 
 export const createAutomation = createAsyncThunk(
   "automate/createAutomation",
-  async ({ userId, email, automationData: _automationData }) => {
+  async ({ email, automationData: _automationData }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      
-      
-      
       const {image, ...automationData} = _automationData
-      // const automationData = {image: null, ..._automationData}
-      console.log('🎤 repsone createAutomation', automationData)
 
       const res = await apiBackend.post(
         `/automate/createAutomation`,
-        { userId, email, automationData },
+        { email, automationData },
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         }
       );
-      console.log('🎤 respon res', res)
+
       return res.data;
     } catch (error) {
       console.error("Error creating automation:", error);
@@ -128,10 +123,10 @@ export const getSelectedAutomationsAction = createAsyncThunk(
 
 export const getAllUserAutomations = createAsyncThunk(
   "automate/getAllUserAutomations",
-  async ({ userId, token }) => {
+  async ({ token }) => {
     try {
       const res = await apiBackend.get(
-        `/automate/getAllUserAutomations/${userId}`,
+        `/automate/getAllUserAutomations`,
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -158,7 +153,6 @@ export const getAllUserAutomationsWithFilter = createAsyncThunk(
     sortAlpha,
     statusFilter,
     sortQuantity,
-    userId,
   }) => {
     try {
       const user = localStorage.getItem("user");
@@ -166,7 +160,7 @@ export const getAllUserAutomationsWithFilter = createAsyncThunk(
       const token = userJson.accessToken;
 
       const res = await apiBackend.post(
-        `/automate/getAllUserAutomationsWithFilter/${userId}?search=${search}&limit=${limit}&skip=${skip}`,
+        `/automate/getAllUserAutomationsWithFilter?search=${search}&limit=${limit}&skip=${skip}`,
         { sortAlpha, statusFilter, sortQuantity },
         {
           headers: { Authorization: `Bearer ${token}` },
@@ -185,7 +179,7 @@ export const getAllUserAutomationsWithFilter = createAsyncThunk(
 
 export const updateAutomation = createAsyncThunk(
   "automate/updateAutomation",
-  async ({ automationId, toUpdate, userId }) => {
+  async ({ automationId, toUpdate }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -193,7 +187,7 @@ export const updateAutomation = createAsyncThunk(
 
       const res = await apiBackend.put(
         `/automate/updateAutomation/${automationId}`,
-        { ...toUpdate, userId },
+        { ...toUpdate },
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -212,7 +206,7 @@ export const updateAutomation = createAsyncThunk(
 
 export const deleteAutomation = createAsyncThunk(
   "automate/deleteAutomation",
-  async ({ automationId, userId }) => {
+  async ({ automationId }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -224,7 +218,7 @@ export const deleteAutomation = createAsyncThunk(
           headers: {
             Authorization: `Bearer ${token}`,
           },
-          data: { userId },
+          data: {  },
         }
       );
       return res.data;
@@ -318,7 +312,8 @@ export const updateAuth = createAsyncThunk(
       const res = await apiBackend.put(
         `/automate/updateAuth`,
         {
-          data, id
+          id,
+          data, 
         },
         {
           headers: {
@@ -396,13 +391,13 @@ export const getWorkflowsByIds = createAsyncThunk(
 
 export const getUserAutomatiosByInputSearch = createAsyncThunk(
   "automate/getUserAutomatiosByInputSearch",
-  async ({ userId, inputValue }) => {
+  async ({ inputValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const userIdAndInputValue = { userId, inputValue, token };
+      const userIdAndInputValue = { inputValue, token };
 
       const res = await apiBackend.post(
         "/automate/getAllUserAutomations/",
@@ -427,13 +422,13 @@ export const getUserAutomatiosByInputSearch = createAsyncThunk(
 
 export const addConnectionAutomationsByGmail = createAsyncThunk(
   "automate/addConnectionAutomationsByGmail",
-  async ({ userId, password, email }) => {
+  async ({ password, email }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const userIdAndInputValue = { userId, password, token, email };
+      const userIdAndInputValue = { password, token, email };
 
       const res = await apiBackend.post(
         "/emailManager/addConnectionByGmail",
@@ -461,8 +456,7 @@ export const addConnectionAutomationsByGmail = createAsyncThunk(
 
 export const getWhatssapQr = createAsyncThunk(
   "automate/getWhatssapQr",
-  async ({ userId, deviceName }) => {
-    const id = userId.split("@")[0];
+  async ({ deviceName }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -470,19 +464,19 @@ export const getWhatssapQr = createAsyncThunk(
 
       const res = await apiBackend.post(
         "/whatsappToken/createWhatsappToken",
-        { userId: id, deviceId: deviceName },
+        { deviceId: deviceName },
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         }
       );
-
+console.log('res', res)
       const data = res.data;
 
       return data.qr;
     } catch (error) {
-      console.error("error al obener qr", error.response.data.message);
+      console.log("error al obener qr", error);
       if (error.response.data.message) {
         return error.response.data.message;
       } else {
@@ -494,14 +488,14 @@ export const getWhatssapQr = createAsyncThunk(
 
 export const getUserDevices = createAsyncThunk(
   "automate/getUserDevices",
-  async (userId) => {
+  async () => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
       const res = await apiBackend.get(
-        `/whatsappToken/user/devices/${userId}`,
+        `/whatsappToken/user/devices`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -676,31 +670,31 @@ export const importConnectionAttachment = createAsyncThunk(
 );
 
 
-export const outlookIsAuthenticated = createAsyncThunk(
-  "automate/outlookIsAuthenticated",
-  async () => {
-    try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
+// export const outlookIsAuthenticated = createAsyncThunk(
+//   "automate/outlookIsAuthenticated",
+//   async () => {
+//     try {
+//       const user = localStorage.getItem("user");
+//       const userJson = JSON.parse(user);
+//       const token = userJson.accessToken;
 
-      const res = await apiBackend.get("/automate/outlookIsAuthenticated", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+//       const res = await apiBackend.get("/automate/outlookIsAuthenticated", {
+//         headers: {
+//           Authorization: `Bearer ${token}`,
+//         },
+//       });
 
 
-      return res.data;
-    } catch (error) {
-      if (error.response.data) {
-        return [error.response.data];
-      }
-      if (error.response.status === 501) logout();
-      return ["Error on addAuthOutlookController"];
-    }
-  }
-);
+//       return res.data;
+//     } catch (error) {
+//       if (error.response.data) {
+//         return [error.response.data];
+//       }
+//       if (error.response.status === 501) logout();
+//       return ["Error on addAuthOutlookController"];
+//     }
+//   }
+// );
 
 export const outlookEmails = createAsyncThunk(
   "automate/outlookEmails",
@@ -734,32 +728,32 @@ export const outlookEmails = createAsyncThunk(
   }
 );
 
-export const driveIsAuthenticated = createAsyncThunk(
-  "automate/driveIsAuthenticated",
-  async () => {
-    try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
+// export const driveIsAuthenticated = createAsyncThunk(
+//   "automate/driveIsAuthenticated",
+//   async () => {
+//     try {
+//       const user = localStorage.getItem("user");
+//       const userJson = JSON.parse(user);
+//       const token = userJson.accessToken;
 
-      const res = await apiBackend.get("/automate/driveIsAuthenticated", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+//       const res = await apiBackend.get("/automate/driveIsAuthenticated", {
+//         headers: {
+//           Authorization: `Bearer ${token}`,
+//         },
+//       });
 
-      return res.data;
-    } catch (error) {
-      console.error("Error driveIsAuthenticated:", error);
+//       return res.data;
+//     } catch (error) {
+//       console.error("Error driveIsAuthenticated:", error);
 
-      if (error.response.data) {
-        return [error.response.data];
-      }
-      if (error.response.status === 501) logout();
-      return ["Error on driveIsAuthenticated"];
-    }
-  }
-);
+//       if (error.response.data) {
+//         return [error.response.data];
+//       }
+//       if (error.response.status === 501) logout();
+//       return ["Error on driveIsAuthenticated"];
+//     }
+//   }
+// );
 
 export const driveFiles = createAsyncThunk(
   "automate/driveFiles",
@@ -792,33 +786,33 @@ export const driveFiles = createAsyncThunk(
   }
 );
 
-export const oneDriveIsAuthenticated = createAsyncThunk(
-  "automate/oneDriveIsAuthenticated",
-  async () => {
-    try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
+// export const oneDriveIsAuthenticated = createAsyncThunk(
+//   "automate/oneDriveIsAuthenticated",
+//   async () => {
+//     try {
+//       const user = localStorage.getItem("user");
+//       const userJson = JSON.parse(user);
+//       const token = userJson.accessToken;
 
-      const res = await apiBackend.get("/automate/oneDriveIsAuthenticated", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+//       const res = await apiBackend.get("/automate/oneDriveIsAuthenticated", {
+//         headers: {
+//           Authorization: `Bearer ${token}`,
+//         },
+//       });
 
 
-      return res.data;
-    } catch (error) {
-      console.error("Error addAuthOneDriveController.response", error?.response);
+//       return res.data;
+//     } catch (error) {
+//       console.error("Error addAuthOneDriveController.response", error?.response);
 
-      if (error.response.data) {
-        return [error.response.data];
-      }
-      if (error.response.status === 501) logout();
-      return ["Error on addAuthOneDriveController"];
-    }
-  }
-);
+//       if (error.response.data) {
+//         return [error.response.data];
+//       }
+//       if (error.response.status === 501) logout();
+//       return ["Error on addAuthOneDriveController"];
+//     }
+//   }
+// );
 
 export const oneDriveFiles = createAsyncThunk(
   "automate/oneDriveFiles",
@@ -934,33 +928,33 @@ export const getTelematelToken = createAsyncThunk(
   }
 );
 
-export const telematelIsAuthenticated = createAsyncThunk(
-  "automate/telematelIsAuthenticated",
-  async () => {
-    try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
+// export const telematelIsAuthenticated = createAsyncThunk(
+//   "automate/telematelIsAuthenticated",
+//   async () => {
+//     try {
+//       const user = localStorage.getItem("user");
+//       const userJson = JSON.parse(user);
+//       const token = userJson.accessToken;
 
-      const res = await apiBackend.get("/automate/telematelIsAuthenticated", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+//       const res = await apiBackend.get("/automate/telematelIsAuthenticated", {
+//         headers: {
+//           Authorization: `Bearer ${token}`,
+//         },
+//       });
 
 
-      return res.data;
-    } catch (error) {
-      console.error("Error telematelIsAuthenticated:", error);
+//       return res.data;
+//     } catch (error) {
+//       console.error("Error telematelIsAuthenticated:", error);
 
-      if (error.response.data) {
-        return [error.response.data];
-      }
-      if (error.response.status === 501) logout();
-      return ["Error on telematelIsAuthenticated"];
-    }
-  }
-);
+//       if (error.response.data) {
+//         return [error.response.data];
+//       }
+//       if (error.response.status === 501) logout();
+//       return ["Error on telematelIsAuthenticated"];
+//     }
+//   }
+// );
 
 export const telematelFiles = createAsyncThunk("automate/telematelFiles", async ({ ids }) => {
   try {
@@ -988,35 +982,34 @@ export const telematelFiles = createAsyncThunk("automate/telematelFiles", async 
 });
 
 
-export const scrapApi = 
-createAsyncThunk("automate/scrapApi", async (data, { rejectWithValue }) => {
-  try {
-    const user = localStorage.getItem("user");
-    const userJson = JSON.parse(user);
-    const token = userJson.accessToken;
+// export const scrapApi = 
+// createAsyncThunk("automate/scrapApi", async (data, { rejectWithValue }) => {
+//   try {
+//     const user = localStorage.getItem("user");
+//     const userJson = JSON.parse(user);
+//     const token = userJson.accessToken;
 
-    const res = await apiBackend.post("/automate/api/scrap", 
-    data,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+//     const res = await apiBackend.post("/automate/api/scrap", 
+//     data,
+//     {
+//       headers: {
+//         Authorization: `Bearer ${token}`,
+//       },
+//     });
 
 
-    return res.data;
-  } catch (error) {
-    console.error("Error telematelFiles:", error);
+//     return res.data;
+//   } catch (error) {
+//     console.error("Error telematelFiles:", error);
 
-    if (error.response.data) {
-      return [error.response.data];
-    }
-    if (error.response.status === 501) logout();
-    return ["Error on telematelFiles"];
-  }
-});
+//     if (error.response.data) {
+//       return [error.response.data];
+//     }
+//     if (error.response.status === 501) logout();
+//     return ["Error on telematelFiles"];
+//   }
+// });
 
-// Upload a .js/.json file containing auths
 export const uploadAuths = createAsyncThunk(
   "automate/uploadAuths",
   async ({ file }, { rejectWithValue }) => {
@@ -1041,7 +1034,6 @@ export const uploadAuths = createAsyncThunk(
   }
 );
 
-// Download auths as a JS file
 export const downloadAuths = createAsyncThunk(
   "automate/downloadAuths",
   async (_, { rejectWithValue }) => {
@@ -1054,7 +1046,7 @@ export const downloadAuths = createAsyncThunk(
         headers: { Authorization: `Bearer ${token}` },
         responseType: "blob",
       });
-      return res.data; // Blob
+      return res.data; 
     } catch (error) {
       return rejectWithValue(error.response?.data || "Error downloading auths");
     }

@@ -12,7 +12,7 @@ import CustomDropdown from '../../../CustomDropdown/CustomDropdown';
 import DeleteButton from '../../../DeleteButton/DeleteButton';
 import NewTag from '../../../NewTag/NewTag';
 import OptionsSwitchComponent from '../../../OptionsSwichComponent/OptionsSwitchComponent';
-import { createTableData, refreshTableInfo, getTableDataFiltered, updateTableData } from '../../../../../../actions/user';
+import { createTableData, refreshTableInfo, getTableDataFiltered, updateTableData, getTableDataMain } from '../../../../../../actions/user';
 
 export default function HeaderSecondPart({ table,
   handleTableAccessPermitTypeUpdate,
@@ -86,7 +86,7 @@ export default function HeaderSecondPart({ table,
     "#F6851b",
     "#000000",
     "#d4af37",
-    "#FF6B6B",  
+    "#FF6B6B",
     "#4ECDC4",
     "#45B7D1",
     "#96CEB4",
@@ -98,7 +98,7 @@ export default function HeaderSecondPart({ table,
     "#85C1E9"
   ]
 
-)
+  )
 
 
   return (
@@ -132,7 +132,7 @@ export default function HeaderSecondPart({ table,
               setFeedBackIsOpen={setFeedBackIsOpen}
               doubleScroll={true}
               initialTablesColorMapArray={initialTablesColorMapArray} />
-              
+
           </div>
 
           <div className={styles.tableNameEditContainer}>
@@ -167,6 +167,27 @@ export default function HeaderSecondPart({ table,
             value={category}
           />
         </div>
+
+      </div>
+
+      <div className={styles.rightContainer}>
+        <div style={{ justifyContent: 'end', gap: '10px' }} className={styles.row}> <Button
+          action={async () => {
+            const { color, type } = colorAndType
+            await dispatch(updateTableData({
+              tableId: table.tableId, data: {
+                tags: tags.length > 0 ? tags : table.tags, selectedTags: selectedTags.length > 0 ? selectedTags : [],
+                color: color ? color : table.color, type: type ? type : table.type, name: name ? name : table.name, accessPermitType: accessPermitType ? accessPermitType : table.accessPermitType,
+                category: category ? category : table.category, _id: table._id
+              }
+            }))
+            // await dispatch(getTableDataFiltered({ tableId: table.tableId }))
+            await dispatch(getTableDataMain())
+            setEditTable(null)
+          }
+          }>
+          <SaveIcon /> Guardar</Button> <DeleteButton action={() => setShowDeleteTableModal(index)} /> </div>
+
         <div className={styles.row}>
           <div className={styles.privatePublicButton}>
             <div>
@@ -183,28 +204,9 @@ export default function HeaderSecondPart({ table,
                   }
                 }} />
             </div>
-      
+
           </div>
         </div>
-      </div>
-
-      <div className={styles.rightContainer}>
-        <div style={{ justifyContent: 'end', gap: '10px' }} className={styles.row}> <Button
-          action={async () => {
-            const { color, type } = colorAndType
-            await dispatch(updateTableData({
-              tableId: table.tableId, data: {
-                tags: tags.length > 0 ? tags : table.tags, selectedTags: selectedTags.length > 0 ? selectedTags : [],
-                color: color ? color : table.color, type: type ? type : table.type, name: name ? name : table.name, accessPermitType: accessPermitType ? accessPermitType : table.accessPermitType,
-                category: category ? category : table.category, _id: table._id
-              }
-            }))
-            await dispatch(getTableDataFiltered({ tableId: table.tableId }))
-            setEditTable(null)
-          }
-          }>
-          <SaveIcon /> Guardar</Button> <DeleteButton action={() => setShowDeleteTableModal(index)} /> </div>
-    
       </div>
 
 

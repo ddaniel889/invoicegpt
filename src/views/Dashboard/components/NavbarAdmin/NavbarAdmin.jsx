@@ -25,21 +25,21 @@ import { ReactComponent as Star } from "../../assets/starPlus.svg";
 import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
 import { ReactComponent as ImageEmpty } from "../../assets/ImageEmpty.svg";
 import IconWorkspace from "../../assets/icon-workspace.svg";
+import { ReactComponent as IconOpenWorkspace } from "../../assets/icon-open-workspace.svg";
 import { menuOptions } from "./menuOptions.js";
-import AddPaymethodPopup from "../AddPaymethodPopup/AddPaymethodPopup";
+import AddPaymethodPopup from "./AddPaymethodPopup/AddPaymethodPopup";
 import AudioWaves from "../AudioWaves/AudioWaves";
-import Automate from "../Automate/Automate";
 import ColorPicker from "../ColorPicker/ColorPicker";
-import ConfirmationPopup from "../ConfirmationPopup/ConfirmationPopup";
-import ConfirmationWithPasswordPopup from "../ConfirmationWithPasswordPopup/ConfirmationWithPasswordPopup";
+import ConfirmationPopup from "./ConfirmationPopup/ConfirmationPopup";
+import ConfirmationWithPasswordPopup from "./ConfirmationWithPasswordPopup/ConfirmationWithPasswordPopup";
 import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
 import CreateFolderModal from "../CreateFolderModal/CreateFolderModal";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
-import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCommuniti";
-import FloatingMenu from "../FloatingMenu/FloatingMenu";
-import GeneralSettings from "../GeneralSettings/GeneralSettings";
-import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
-import InfoExploreCommunity from "../../screens/ChatView/ExploreCommuniti/InfoExploreCommunity/InfoExploreCommunity";
+import ExploreCommuniti from "../../screens/ExploreCommuniti/ExploreCommuniti";
+import FloatingMenu from "./FloatingMenu/FloatingMenu";
+import GeneralSettings from "./GeneralSettings/GeneralSettings";
+import HelpPopup from "../HelpPopup/HelpPopup";
+import InfoExploreCommunity from "../../screens/ExploreCommuniti/InfoExploreCommunity/InfoExploreCommunity";
 import InviteToWorkspace from "../NewWorkspace/InviteToWorkspace/InviteToWorkspace";
 import MessageDoc from "../MessageDoc/MessageDoc";
 import MobileAsidebarNavigation from "./MobileAsidebarNavigation/MobileAsidebarNavigation";
@@ -48,13 +48,12 @@ import NavbarNews from "./NavbarNews";
 import NewAsset from "../NewAsset/NewAsset";
 import NewBIll from "../NewBIll/NewBIll";
 import NewContact from "../NewContact/NewContact";
-import NewDocument from "../NewDocument/NewDocument";
-import NewTable from "../NewTable/NewTable";
+import NewDocument from "./NewDocument/NewDocument";
+import NewTable from "./NewTable/NewTable";
 import NewTag from "../NewTag/NewTag";
-import NewUserInformation from "../NewUserInformation/NewUserInformation";
-import NewWorkspace from "../NewWorkspace/NewWorkspace";
-import Notification from "../Notification/Notification";
-import PanelAutomate from "../Automate/panelAutomate/PanelAutomate";
+import NewUserInformation from "./NewUserInformation/NewUserInformation";
+import Notification from "./Notification/Notification";
+import PanelAutomate from "../../screens/Automate/panelAutomate/PanelAutomate";
 import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
 import SeeBill from "../Preview/SeeBill/SeeBill";
 import SeeHistory from "../SeeHistory/SeeHistory";
@@ -65,14 +64,13 @@ import SkeletonScreen from '../SkeletonScreen/SkeletonScreen';
 import TableSkeletonContainer from "../TablesComponents/TypedTable/TableSkeletonContainer";
 import UpgradePlanWrapper from "../../screens/UpgradePlan/UpgradePlan";
 import UserProfileMenuV2 from "./UserProfileMenuV2";
-import VariableModal from "../VariableModal/VariableModal";
-import TokenModal from "../GeneralSettings/components/ConnectedApps/tokenModal/tokenModal";
-
+import TokenModal from "./GeneralSettings/components/ConnectedApps/tokenModal/tokenModal";
+import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
+import AddDiscount from "../AddDiscount/AddDiscount";
+import AddTax from "../AddTax/AddTax";
 import {
-  createWorkspacesAction,
   getSelectedWorkspace,
   getWorkspacesByIdAction,
-  updateWorkspaceAction,
   getUserInfoInWorkspaceAction
 } from "../../../../actions/workspaces.js";
 
@@ -85,23 +83,19 @@ import {
   setFatherNewBill,
   setGlobalSearch,
   setRoleAutomateSlice,
+  setIsEditingAutomation,
   setSelectedAutomationDataSlice,
   setShowModal,
-  setTypeContentAutomateSlice
+  setTypeContentAutomateSlice,
 } from "../../../../slices/userSlices";
 
 import {
   createVariable,
   getTableDataFiltered,
   getTables,
-  getVariable,
-  selectedWorkspaceUserId,
   updateAccount,
-  createTable,
   saveSearchHistory,
-  getSearchHistory,
   SearchHistoryInput,
-  getTablesWithCounts,
   checkBillingStatus
 } from "../../../../actions/user";
 
@@ -116,14 +110,14 @@ import { getAssetsStatusViewed } from "../../../../actions/assets";
 import { getAgentById } from "../../../../actions/chat";
 import { getContactsStatusViewed } from "../../../../actions/contacts";
 import { setTheme, setThemeColor } from "../../../../slices/themeSlices";
-import { setAsset, setFatherNewAsset } from "../../../../slices/assetsSlices.js";
+import { setFatherNewAsset } from "../../../../slices/assetsSlices.js";
 import { setFatherNewContact } from "../../../../slices/contactsSlices.js";
 import { usePermissions } from "../../../../utils/usePermissions.js";
 
-import {
-  setConfigurationData
-} from "../../../../slices/automateSlices.js";
-import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup.jsx";
+import { setConfigurationData } from "../../../../slices/automateSlices.js";
+import { setGlobalInfoBill, setIsLoadingLocationNewBill } from "../../../../slices/docsSlices.js";
+
+import { setGlobalTags, setGlobalSelectedTags } from "../../../../slices/userSlices.js";
 
 
 
@@ -144,7 +138,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   const {
     selectedAgent, searchTerm: searchTermState
   } = useSelector((state) => state.chat);
-
+  const { globalInfoBill, isLoadingLocationNewBill, existCreateFolderNewBill } = useSelector((state) => state.docs);
   const [showSelectAgent, setShowSelectAgent] = useState(false);
   const [searchAutomate, setSearchAutomate] = useState();
   const [editingCurrency, setEditingCurrency] = useState(false);
@@ -152,6 +146,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   const [showWorkspace, setShowWorkspace] = useState(false);
   const [newWorkspace, setNewWorkspace] = useState(true)
   const [modalOpen, setModalOpen] = useState(false)
+
   const [workspaceData, setWorkspaceData] = useState({
     type: "private",
     typePay: "free",
@@ -402,9 +397,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
       dispatch(setShowModal('settings'))
 
     }
-
-
-
   }, [location.pathname]);
 
   useEffect(() => {
@@ -440,8 +432,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     contactsTable,
     docsTable,
     tablesFiltered,
-    billingStatus
+    billingStatus,
+    globalTags,
+    globalSelectedTags
   } = useSelector((state) => state.user, shallowEqual);
+
+  const [selectedTags, setSelectedTags] = useState( [])
+  const [tags, setTags] = useState( [])
 
 
   const {
@@ -558,7 +555,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     }
   }, [showAutomation])
   useEffect(() => {
-    // typeContentAutomateSlice == "" && closeModalAutomate()
     typeContentAutomateSlice && setTypeContentAutomate(typeContentAutomateSlice)
     selectedAutomationDataSlice && setSelectedAutomationData(selectedAutomationDataSlice)
   }, [typeContentAutomateSlice, selectedAutomationDataSlice,])
@@ -663,19 +659,27 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     }
   };
 
-useEffect(() => {
-  const checkBillingStatusFn = async () => {
-    const billingResponse = await dispatch(checkBillingStatus({ email:user?.email,sendEmail:false }));
-    dispatch(setBillingStatus(billingResponse.payload.billingStatus))
- 
-  }
-  checkBillingStatusFn();
-}, [])
+  useEffect(() => {
+    const checkBillingStatusFn = async () => {
+      const billingResponse = await dispatch(checkBillingStatus({ email: user?.email, sendEmail: false }));
+      dispatch(setBillingStatus(billingResponse.payload.billingStatus))
+
+    }
+    checkBillingStatusFn();
+  }, [])
 
 
   const openModalAutomate = () => {
     const uuid = uuidv4();
-    navigate(`/admin/workflow?automation=${uuid}`)
+    const params = new URLSearchParams(location.search);
+    uuid ? params.set("automation", uuid) : params.delete("automation");
+
+    navigate({
+      pathname: location.pathname,
+      search: params.toString() ? `?${params.toString()}` : "",
+    });
+
+
     dispatch(setShowModal('automate'))
     handleShowContentAutomate("workflow", {
       labels: [
@@ -708,6 +712,7 @@ useEffect(() => {
 
     })
     dispatch(setRoleAutomateSlice("workflow"))
+    dispatch(setIsEditingAutomation('setting'))
   };
 
   const closeModalAutomate = () => {
@@ -866,6 +871,35 @@ useEffect(() => {
   const finalTranscriptRef = useRef("");
   const countdownNumberRef = useRef(5);
 
+  // Toggle html classes for thinking/incognite depending on voice chat state
+  useEffect(() => {
+    const html = document.documentElement;
+
+    if (voiceChat) {
+      html.classList.add('isThinking');
+      html.classList.remove('isIncognite');
+    } else {
+      html.classList.remove('isThinking');
+      const isIncognite = localStorage.getItem('isIncognite') === 'true';
+      if (isIncognite) {
+        html.classList.add('isIncognite');
+      } else {
+        html.classList.remove('isIncognite');
+      }
+    }
+
+    return () => {
+      // Ensure cleanup on unmount or before next update
+      html.classList.remove('isThinking');
+      const isIncognite = localStorage.getItem('isIncognite') === 'true';
+      if (isIncognite) {
+        html.classList.add('isIncognite');
+      } else {
+        html.classList.remove('isIncognite');
+      }
+    };
+  }, [voiceChat]);
+
   const { agentId, chatId } = useParams();
 
 
@@ -1020,7 +1054,6 @@ useEffect(() => {
     const res = await dispatch(
       deleteAutomation({
         automationId: selectedAutomateToDelete._id,
-        userId: selectedAutomateToDelete.userId,
       })
     );
     return res;
@@ -1449,6 +1482,42 @@ useEffect(() => {
     await dispatch(createVariable({ variableData: { category: "global", title: parameter.name, type: "global", variables: [parameter] } }))
   }
 
+  const handleInputChange = (id, field, value) => {
+      dispatch(setGlobalInfoBill((prev) => ({
+        ...prev,
+      localAssets: prev?.localAssets?.map((article) =>
+        article.id === id ? { ...article, [field]: value } : article
+      ),
+    })));
+  };
+
+  useEffect(() => {
+    if (showModal?.status == "open") {
+    setSelectedTags(showModal?.selectedTags)
+    setTags(showModal?.tags)
+    dispatch(setGlobalSelectedTags(showModal?.selectedTags))
+    dispatch(setGlobalTags(showModal?.tags))
+    dispatch(setShowModal({...showModal, status: "close"}))
+
+  }
+
+  }, [showModal?.status])
+
+  useEffect(() => {
+    if(showModal?.type == 'cleanTags'){
+    dispatch(setGlobalSelectedTags([]))
+    dispatch(setGlobalTags([]))
+    setSelectedTags([])
+    setTags([])
+    dispatch(setShowModal(false))
+  }
+  }, [showModal?.type])
+
+  useEffect(() => {
+      dispatch(setGlobalSelectedTags(selectedTags))
+      dispatch(setGlobalTags(tags))
+  }, [tags, selectedTags])
+
   return (
     <>
       {isOpenNews && (
@@ -1496,6 +1565,9 @@ useEffect(() => {
                   }}
                 >
                   <img src={workspaceSelected?.image || IconWorkspace} alt="" />
+                  <label>
+                    <IconOpenWorkspace />
+                  </label>
                 </div>
                 <b>
                   {workspaceSelected?.title || (
@@ -1521,48 +1593,71 @@ useEffect(() => {
                     <h4 className={styles.sectionTitle}>Switch Workspace</h4>
                     <div className={styles.workspaceList}>
 
-                    {workspaces && workspaces.length > 0 ? [...workspaces]
-                      .sort((a, b) =>
-                        a._id === selectedWorkspaceId
-                          ? -1
-                          : b._id === selectedWorkspaceId
-                            ? 1
-                            : 0
-                      ).map((workspace) => (
-                        <div
-                          className={`${styles.workspaceItem} ${selectedWorkspaceId === workspace._id ? styles.selected : ''}`}
-                          onClick={() => workspace?.currentMember?.status !== "pending" &&
-                            handleSaveUpgrade(workspace, workspace._id)}
-                        >
-                          <div className={styles.workspaceIcon}>
-                            <img src={workspace?.image || ImageEmpty} alt="" />
-                          </div>
-                          <div className={styles.workspaceInfo}>
-                            <span className={styles.workspaceName}>{workspace.title || t('workspaceName')}</span>
-                            <span className={styles.workspaceRole}>{workspace?.currentMember?.role?.title || workspace?.currentMember?.role?.type}</span>
-                          </div>
-                          {selectedWorkspaceId === workspace._id && (
-                            <div className={styles.checkmark}>
-                              <IconVerify />
+                      {workspaces && workspaces.length > 0 ? [...workspaces]
+                        .sort((a, b) =>
+                          a._id === selectedWorkspaceId
+                            ? -1
+                            : b._id === selectedWorkspaceId
+                              ? 1
+                              : 0
+                        ).map((workspace) => (
+                          <div
+                            className={`${styles.workspaceItem} ${selectedWorkspaceId === workspace._id ? styles.selected : ''}`}
+                            onClick={(e) => {
+                              e.preventDefault()
+                              e.stopPropagation()
+                              if (workspace?.currentMember?.status !== "pending") {
+                                alert(2)
+                                handleSaveUpgrade(workspace, workspace._id)
+                              }
+                            }
+                              // workspace?.currentMember?.status !== "pending" &&
+                            }
+                          >
+                            {/* {JSON.stringify(workspace.image)} */}
+                            <div className={styles.workspaceIcon}>
+                              <img src={workspace?.image || IconWorkspace} alt="" />
                             </div>
-                          )}
-                        </div>
-                      )) : (
-                      <div className={styles.SkeletonScreenContainer}>
-                        <SkeletonScreen
-                          labelText={t("workspacesNotFound")}
-                          helperText={t("workspacesListedHere")}
-                          showInput={true}
-                          enableLabelClick={false}
-                        />
-                      </div>)}
-                    {billingStatus !== 'failed' && (
-                      <div className={styles.newWorkspaceItem} onClick={newWorkspace}>
+                            <div className={styles.workspaceInfo}>
+                              <span className={styles.workspaceName}>{workspace.title || t('workspaceName')}</span>
+                              <span className={styles.workspaceRole}>{workspace?.currentMember?.role?.title || workspace?.currentMember?.role?.type}</span>
+                            </div>
+                            {selectedWorkspaceId === workspace._id && (
+                              <div className={styles.checkmark}>
+                                <IconVerify />
+                              </div>
+                            )}
+                          </div>
+                        )) : (
+                        <div className={styles.SkeletonScreenContainer}>
+                          <SkeletonScreen
+                            labelText={t("workspacesNotFound")}
+                            helperText={t("workspacesListedHere")}
+                            showInput={true}
+                            enableLabelClick={false}
+                          />
+                        </div>)}
+                      {billingStatus !== 'failed' && (
+                        <div
+                          className={styles.newWorkspaceItem}
+                          // onClick={newWorkspace}
+                          onClick={(e) => {
+                            e.preventDefault()
+                            e.stopPropagation()
+                            const pathname = location.pathname.replace(/\/settings\/[^\/]+/, '') + '/settings/newWorkspace'
+                            navigate(pathname)
+                          }}
+                        >
 
-                        <div className={styles.workspaceIcon}>+</div>
-                        <span className={styles.workspaceName}>{t('newWorkspace')}</span>
-                      </div>
-                    )}
+                          <div className={styles.workspaceIcon}>+</div>
+                          <span
+                            className={styles.workspaceName}
+
+                          >
+                            {t('newWorkspace')}
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
@@ -2191,7 +2286,6 @@ useEffect(() => {
           user={user}
           variant={paramModal.variant}
           type={paramModal.type}
-          paramModal={paramModal}
           currentChat={paramModal.currentChat}
           agent={paramModal.agent}
           selectedOption={paramModal.selectedOption}
@@ -2296,16 +2390,6 @@ useEffect(() => {
             dispatch(setShowModal(false))
           }}
           openModalAutomate={openModalAutomate}
-          showCreateFolder={showCreateFolder}
-          setShowCreateFolder={setShowCreateFolder}
-          showNewTagModal={showNewTagModal}
-          setShowNewTagModal={setShowNewTagModal}
-          showNewContact={showNewContact}
-          setShowNewContact={setShowNewContact}
-          showNewProduct={showNewProduct}
-          setShowNewProduct={setShowNewProduct}
-          setShowNewBill={setShowNewBill}
-          setShowLocationModal={setShowLocationModal}
           setExistCreateFolder={setExistCreateFolder}
         />
       )}
@@ -2318,7 +2402,7 @@ useEffect(() => {
           titleMessage={t("deleteAutomation")}
           handleAccept={handleDelete}
           customStyles={{
-            minHeight: "200px",
+            // minHeight: "200px",
           }}
           customStylesMessage={{
             textAlign: "center",
@@ -2332,13 +2416,20 @@ useEffect(() => {
         <NewTag setShowNewTagModal={setShowNewTagModal} />
       )}
 
+        {showModal?.type == 'newTag' && (
+        <NewTag setShowNewTagModal={() => dispatch(setShowModal({...showModal, type:""}))}
+                 setSelectedTags={setSelectedTags}
+        selectedTags={showModal?.status == "open" ? showModal?.selectedTags : selectedTags || []}
+        setTags={setTags}
+        tags={showModal?.status == "open" ? showModal?.tags : tags || []} />
+          )}
+
       {showModal == 'createFolder' && (
         <CreateFolderModal
           onClose={() => dispatch(setShowModal(false))}
           location={selectedLocationNew}
           setShowLocationModal={setShowLocationModal}
           setSelectedLocationNew={setSelectedLocationNew}
-          existCreateFolder={existCreateFolder}
           setFatherLocationModal={setFatherLocationModal}
         />
       )}
@@ -2432,19 +2523,29 @@ useEffect(() => {
       )}
 
       {showVariableModal && (
-            <CreateParameterPopup
-            saveParameter={saveParameter}
-            setShowCreateParameter={setShowVariableModal}
-            setState={() => {}}
-            setInitialParameterType={() => {}}
-          />
-        // <VariableModal
-        //   setShowVariableModal={setShowVariableModal}
-        //   VariableModal={showVariableModal}
-        //   type={typeVariableModal}
-        //   fromAutomateOut={"SelectCategoryAndConcept"}
-        // />
+        <CreateParameterPopup
+          saveParameter={saveParameter}
+          setShowCreateParameter={setShowVariableModal}
+          setState={() => { }}
+          setInitialParameterType={() => { }}
+        />
+
       )}
+      {showModal == 'locationNewBill' && (
+                  <SelectLocation
+                    onClose={() => dispatch(setShowModal(false))}
+                    setSelectedLocationNew={(option) => {
+                      dispatch(setGlobalInfoBill({
+                        ...globalInfoBill,
+                        location: option,
+                      }));
+                    }}
+                    selectedLocationNew={globalInfoBill?.location}
+                    showNewFolder={false}
+                    setIsLoading={setIsLoadingLocationNewBill}
+                    existCreateFolder={existCreateFolderNewBill}
+                  />
+                )}
 
 
       {true && (
@@ -2462,6 +2563,33 @@ useEffect(() => {
           close={() => dispatch(setShowModal(false))}
         />
       )}
+
+{showModal?.type == 'discountQuantity' && (
+          <AddDiscount
+            setShowDiscountModal={() => dispatch(setShowModal(false))}
+            isAnimating={isAnimating}
+            setIsAnimating={setIsAnimating}
+            // setEditingDiscount={setEditingDiscount}
+            setDiscountQuantity={(value) => {
+              handleInputChange(showModal?.selectedAssetLine, showModal?.type, value);
+            }}
+            fatherSelectedDiscount={globalInfoBill?.localAssets?.find(asset => asset.id === showModal?.selectedAssetLine)?.discountQuantity}
+          />
+        )}
+
+{showModal?.type == 'taxQuantity' && (
+          <AddTax
+            setShowTaxModal={() => dispatch(setShowModal(false))}
+            isAnimating={isAnimating}
+            setIsAnimating={setIsAnimating}
+            setTaxQuantity={(value) => {
+              handleInputChange(showModal?.selectedAssetLine, showModal?.type, value);
+            }}
+            fatherSelectedTax={globalInfoBill?.localAssets?.find(asset => asset.id === showModal?.selectedAssetLine)?.taxQuantity}
+            // setEditingTax={setEditingTax}
+
+          />
+        )}
     </>
   );
 };

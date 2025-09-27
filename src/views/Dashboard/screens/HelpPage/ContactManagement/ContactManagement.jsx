@@ -14,7 +14,12 @@ import { ReactComponent as UpAndDowmVolume } from "../../../assets/UpAndDowmVolu
 import RedirectionCategoryHelp from "../RedirectionCategoryHelp";
 import TemplateArticleHelp from "../TemplateArticleHelp/TemplateArticleHelp";
 
-const ContactManagement = ({ setSelectedCategory, articles, removeIds = false, registerSectionRef }) => {
+const ContactManagement = ({ 
+  setSelectedCategory, 
+  articles, 
+  removeIds = false, 
+  registerSectionRef 
+}) => {
   const { t } = useTranslation("helpPage");
 
   return (

@@ -9,6 +9,7 @@
 .tablesContainer {
   width: 100%;
   padding: 15px;  
+  padding-top: 0px;
   overflow-y: scroll;
 
   scrollbar-width: none;
@@ -16,6 +17,7 @@
   flex-direction: column;
   box-sizing: border-box;
   position: relative;
+
 
 }
 
@@ -28,15 +30,29 @@
 }
 
 .sectionTableMoreBill {
-  grid-template-columns: 3fr 400px;
+  grid-template-columns: 3fr 300px;
 }
 
+.tableWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-bottom: 1px solid var(--ed-background);
+  padding-bottom: 12px;
+  &:last-child {
+    border-bottom: none;
+  }
+}
 .tableHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
   flex-wrap: wrap;
+  position: sticky;
+    top: 0;
+    background: white;
+    z-index: 3;
 }
 
 .editContainer {
@@ -91,7 +107,7 @@
   height: auto;
   justify-content: space-between;
   box-sizing: border-box;
-  padding: 0px 0px 10px;
+  padding: 10px 0px;
 
   .infoAccount {
     display: flex;
@@ -217,7 +233,7 @@
 .tablesContent {
   display: flex;
   flex-direction: column;
-  gap: 30px;
+  gap: 4px;
 }
 
 .optionsTd {
@@ -399,6 +415,20 @@
   align-items: center;
 }
 
+.loadingMessage {
+  padding: 10%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 80px;
+  gap: 10px;
+
+  svg {
+    height: 80px;
+    width: 80px;
+  }
+}
+
 .iconContainerWhite {
   display: flex;
   align-items: center;
@@ -471,3 +501,41 @@
     transform: translateY(0);
   }
 }
+
+.quadrateStateTextContainer{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 4px;
+  height: 20px;
+
+  .quadrateStateContainer{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+    border-radius: 1.5px;
+
+    .quadrateState{
+      padding: 4px;
+      border-radius: 1.5px;
+    }
+    
+    
+  }
+  .dotsButtonContainer{
+    rotate: 90deg;
+    -webkit-rotate: 90deg;
+    -moz-rotate: 90deg;
+    -ms-rotate: 90deg;
+    -o-rotate: 90deg;
+    cursor: pointer;
+  }
+}
+
+/* .tableWrapper {
+  height: auto;
+  max-height: 500px;
+  min-height:   auto;
+  overflow-y: auto;
+} */

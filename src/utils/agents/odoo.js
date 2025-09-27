@@ -1,11 +1,9 @@
 const odooAgent = {
-  // descripción clara de por qué usar Odoo en FacturaGPT
   overview: `Odoo ofrece APIs XML-RPC y JSON-RPC para operar con cualquier modelo (leer, crear,
   escribir y ejecutar acciones) de forma segura y trazable. En FacturaGPT permite automatizar
   contabilidad (account.move), ventas/compras (sale.order/purchase.order), contactos, productos,
   pagos y conciliaciones, conectando con correo, Drive/FTP y otros ERPs/BI.`,
 
-  // settings de automate de FacturaGPT — mismo esquema estándar
   data: {
     "title": {
       "description": "cadena de texto describiendo el nombre de la automatización",
@@ -47,7 +45,6 @@ const odooAgent = {
     }
   },
 
-  // pasos/variables para autenticación, conexión y robustez con Odoo
   auther: [
     "Elegir método y generar credenciales: API Key personal (recomendado) o contraseña de usuario. Variables: ODOO_BASE_URL, ODOO_DB, ODOO_USER (email/login), ODOO_API_KEY.",
     "Configurar endpoints y cliente RPC: XML-RPC (/xmlrpc/2/common, /xmlrpc/2/object) o JSON-RPC (/jsonrpc). Librerías sugeridas: xmlrpc (Python/Node) o clientes JSON-RPC.",
@@ -62,7 +59,6 @@ const odooAgent = {
     "Pruebas y sandbox: usar una DB de pruebas o duplicado de instancia; establecer plan de rollback si la acción falla en producción."
   ],
 
-  // ayudas/FAQ que el chat del agente puede resolver
   helper: [
     "Define mapeos de impuestos (account.tax), diarios y cuentas antes de crear facturas.",
     "Usa paginación con limit/offset en search_read; para conteo usa search_count.",
@@ -76,7 +72,6 @@ const odooAgent = {
     "Maneja errores de validación (UserError, AccessError) y reintenta solo ante 5xx/timeout."
   ],
 
-  // ideas listas para activar como automatizaciones (id, title, description)
   suggestions: [
     {
       id: "vendor-bills-from-email",

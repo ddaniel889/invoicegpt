@@ -3,7 +3,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
+
 import styles from "./CustomDropdown.module.css";
+
 import { ReactComponent as AmountIcon } from "../../assets/AmountIcon.svg";
 import { ReactComponent as AssessmentIcon } from "../../assets/AssessmentIcon.svg";
 import { ReactComponent as AssetIcon } from "../../assets/AssetIcon.svg";
@@ -46,15 +48,19 @@ import { ReactComponent as TextBoxIcon } from "../../assets/TextBoxIcon.svg";
 import { ReactComponent as UnitOfMeasurementIcon } from "../../assets/UnitOfMeasurementIcon.svg";
 import { ReactComponent as UrlIcon } from "../../assets/UrlIcon.svg";
 import { ReactComponent as VoiceRecorderIcon } from "../../assets/VoiceRecorderIcon.svg";
+import { ReactComponent as PencilIcon } from "../../assets/pencilEdit.svg";
 import english_flag from "../../assets/english_flag.svg";
 import spanish_flag from "../../assets/spain_flag.svg";
-import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
+
+import CardAutomate from "../../screens/Automate/Components/CardAutomate/CardAutomate";
 import Deletebutton from "../DeleteButton/DeleteButton";
-import { deleteAuth, deleteAutomation, getUserDevices } from "../../../../actions/automate";
-import { setShowModal } from "../../../../slices/userSlices";
-import { AutomateDataComponent } from "../../../Dashboard/components/Automate/utils/automatesJson";
+import { AutomateDataComponent } from "../../screens/Automate/utils/automatesJson";
+
 import { usePermissions } from "../../../../utils/usePermissions";
 
+import { deleteAuth, deleteAutomation, getUserDevices } from "../../../../actions/automate";
+
+import { setShowModal } from "../../../../slices/userSlices";
 import {
   setDeleteAuthData,
   setDeleteAuthDrive,
@@ -120,7 +126,11 @@ const CustomDropdown = ({
   secondOptions,
   colorForTypes,
   tableSelected,
-  handleOptionClickCreateTable
+  handleOptionClickCreateTable,
+  handleEditOption,
+  addOption,
+  handleDeleteOption,
+  disabled
 }) => {
   const [t] = useTranslation(["Preview", "AutomatesComponent"]);
   const data = AutomateDataComponent();
@@ -134,7 +144,10 @@ const CustomDropdown = ({
   const [selectedAutomations, setSelectedAutomations] = useState([]);
   const [pagination, setPagination] = useState(false)
   const dispatch = useDispatch();
+
   const userId = useSelector((state) => state.user?.user?.id);
+  const [editOption, setEditOption] = useState(null);
+  const stateInputRef = useRef(null);
 
 
   useEffect(() => {
@@ -199,8 +212,8 @@ const CustomDropdown = ({
     }
   }
   const { canDeleteWorkflows } = usePermissions();
-  if (father != "tables") {
-    useEffect(() => {
+  useEffect(() => {
+      if (father != "tables") {
       if (location.search) {
         let path = location.search.slice(1,)
         if (path.includes("&")) {
@@ -228,8 +241,8 @@ const CustomDropdown = ({
           }
         }
       }
-    }, [location.search])
-  }
+    }
+    }, [location?.search])
 
   const handleToggle = (e) => {
     if (editable) {
@@ -423,7 +436,7 @@ const CustomDropdown = ({
         onClick={(e) => {
           e.stopPropagation();
           if (options.length === 0) return;
-          handleToggle(e);
+          if (!disabled) handleToggle(e);
         }}
         ref={selectorRef}
         onBlur={() => setIsOpen(false)}
@@ -470,58 +483,82 @@ const CustomDropdown = ({
               })) ||
 
             (translate ? t(selectedOption) : father == "docHome" ? <span style={{ color: initialColor }}> {selectedOption}</span> :
-              father == 'tablesType' ? <div className={styles.iconContainerWhite} style={{ backgroundColor: currentColor }} >
+              father == 'tablesType' ? <div className={styles.iconContainerWhite} style={{ backgroundColor: currentColor || "#000000" }} >
                 {typeIcons[selectedOption]}
               </div>
                 :
                 father == "columns" ? <span style={customSelectedOption} >
                   {selectedOption?.type ? t(selectedOption.type) : placeholder}
                 </span>
+                :
+                father == "newTable" ? <span style={customSelectedOption} >
+                  <div className={styles.rowFlex} >
+                  <div className={styles.iconContainerBlack} >
+                  { typeIcons[selectedOption.key]}
+                  </div>
+                 {selectedOption?.value ? t(selectedOption.value) : placeholder}
+                  </div>
+                </span>
                   :
                   father == "operators" ? <span style={customSelectedOption} >
                     {selectedOption?.title ? t(selectedOption.title) : placeholder}
                   </span>
-                  :
-                  father == "typeIncome" ? <span style={customSelectedOption} >
-                    {selectedOption?.title ? t(selectedOption.title) : placeholder}
-                  </span>
+
                     :
-                    father == "dateNewBill" ? <span style={customSelectedOption} >
-                      <div className={styles.dateNewBillContainer}>
-                        <CalendarIcon /> {selectedOption ? t(selectedOption) : t(placeholder)} </div>
+                    father == "documentTypeNewBill" ? <span style={customSelectedOption} >
+                      {selectedOption?.title ? t(selectedOption.title) : placeholder}
                     </span>
                       :
-                      father == "stateNewBill" ? <span style={customSelectedOption} >
-                        <div className={styles.quadrateStateContainer} style={{ backgroundColor:  selectedOption !== t("empty")  && selectedOption !== undefined ? "#C92D4520" : "#4F566020" }}>
-                          <div className={styles.quadrateState} style={{ backgroundColor:  selectedOption !== t("empty")  && selectedOption !== undefined ? "#C92D45" : "#4F5660" }}></div> </div>
-                        <span className={styles.quadrateStateText} style={{ color:  selectedOption !== t("empty")  && selectedOption !== undefined ? "#C92D45" : "#4F5660" }}>{selectedOption ? t(selectedOption) : t(placeholder)}</span>
+                      father == "typeIncome" ? <span style={customSelectedOption} >
+                        {selectedOption?.title ? t(selectedOption.title) : t(placeholder)}
                       </span>
+
                         :
-                        father == "phoneCountryCode" ? <span style={customSelectedOption} >
-                          {selectedOption?.value ? `${t(selectedOption.country)}, (${t(selectedOption.value)})` : placeholder}
+                        father == "typeIncome" ? <span style={customSelectedOption} >
+                          {selectedOption?.title ? t(selectedOption.title) : placeholder}
                         </span>
                           :
-                          father == "nameAndId" ? <span style={customSelectedOption} >
-                            {selectedOption}
+
+                          father == "stateNewBill" ? <span style={customSelectedOption} >
+                            <div className={styles.quadrateStateContainer} style={{ backgroundColor: selectedOption?.color ? `${selectedOption?.color}20` : "#4F566020" }}>
+                              <div className={styles.quadrateState} style={{ backgroundColor: selectedOption?.color ? selectedOption?.color : "#4F5660" }}></div> </div>
+                            <span className={styles.quadrateStateText} >{selectedOption ? t(selectedOption?.title) : t(placeholder)}</span>
 
                           </span>
                             :
-                            father == "operators" ? <span style={customSelectedOption} >
-                              {selectedOption?.title ? t(selectedOption.title) : placeholder}
+                            father == "stateNewBill" ? <span style={customSelectedOption} >
+                              <div className={styles.quadrateStateContainer} style={{ backgroundColor: selectedOption !== t("empty") && selectedOption !== undefined ? "#C92D4520" : "#4F566020" }}>
+                                <div className={styles.quadrateState} style={{ backgroundColor: selectedOption !== t("empty") && selectedOption !== undefined ? "#C92D45" : "#4F5660" }}></div> </div>
+                              <span className={styles.quadrateStateText} style={{ color: selectedOption !== t("empty") && selectedOption !== undefined ? "#C92D45" : "#4F5660" }}>{selectedOption ? t(selectedOption) : t(placeholder)}</span>
                             </span>
                               :
-                              father == "nameAndId" ? <span style={customSelectedOption} >
-                                {selectedOption}
+                              father == "phoneCountryCode" ? <span style={customSelectedOption} >
+                                {selectedOption?.value ? `${t(selectedOption.country)}, (${t(selectedOption.value)})` : placeholder}
                               </span>
                                 :
-                                hasObject && selectedOption && typeof selectedOption === 'object' ? (
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    {selectedOption.icon && (React.isValidElement(selectedOption.icon) ? selectedOption.icon : React.createElement(selectedOption.icon))}
-                                    <span>{selectedOption.label}</span>
-                                  </div>
-                                )
+                                father == "nameAndId" ? <span style={customSelectedOption} >
+                                  {selectedOption}
 
-                                  : selectedOption) ||
+                                </span>
+
+                                  :
+                                  father == "operators" ? <span style={customSelectedOption} >
+                                    {selectedOption?.title ? t(selectedOption.title) : placeholder}
+                                  </span>
+
+                                    :
+                                    father == "nameAndId" ? <span style={customSelectedOption} >
+                                      {selectedOption}
+                                    </span>
+                                      :
+                                      hasObject && selectedOption && typeof selectedOption === 'object' ? (
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                          {selectedOption.icon && (React.isValidElement(selectedOption.icon) ? selectedOption.icon : React.createElement(selectedOption.icon))}
+                                          <span>{selectedOption.label}</span>
+                                        </div>
+                                      )
+
+                                        : selectedOption) ||
             (content.length <= 0 && customOptions && t("noAutomations")) ||
             (emailsDropdown && options.length <= 0 && t("notAddedYet")) ||
             (father == "tableStats" ?
@@ -723,7 +760,6 @@ const CustomDropdown = ({
                             dispatch(
                               deleteAutomation({
                                 automationId: options[index].id,
-                                userId: userId,
                               })
                             )
                           }
@@ -746,7 +782,9 @@ const CustomDropdown = ({
                         backgroundColor: pagination && option == selectedOption ? "var(--e4fff9-background)" : "",
                         width: pagination && "auto",
                         padding: currentColor && currentColor == tablesColorMapArray[index] ? "6px" : "8px",
-                        paddingLeft: currentColor && currentColor == tablesColorMapArray[index] ? "6px" : father == "tablesType" ? "10px" : "8px"
+                        paddingLeft: currentColor && currentColor == tablesColorMapArray[index] ? "6px" : father == "tablesType" ? "10px" : "8px",
+                        ...CustomDropdownOptionStyles
+
                       }}
                       className={`${styles.dropdownOption} ${CustomDropdownOptionStyles} 
                         `}
@@ -804,7 +842,7 @@ const CustomDropdown = ({
                           <img src={english_flag} />
                           Inglés
                         </>
-                      ) : option.email && fromHeader ? (
+                      ) : option?.email && fromHeader ? (
                         option.email
                       ) : father == "ChatToken" ? (
                         <>
@@ -814,20 +852,21 @@ const CustomDropdown = ({
                       ) : (
                         <>
                           {translate ? t(option) :
-                            father == "tablesType" ? <div style={{
-                              display: "flex", gap: "5px", alignItems: "center",
-                              background: currentColor == tablesColorMapArray[index] ? "white" : "transparent",
-                              borderRadius: "4px", padding: "2px 8px",
-                            }}>
-
-                              <div className={(option == "docs" || option == "assets" || option == "contacts") && styles.iconContainer}>
-                                {typeIcons[option]}
+                              father == "tablesType" ? <div style={{
+                                display: "flex", gap: "5px", alignItems: "center",
+                                background: currentColor == tablesColorMapArray[index] ? "white" : "transparent",
+                                borderRadius: "4px", padding: "2px 8px",
+                              }}>
+                                <div className={(option == "docs" || option == "assets" || option == "contacts") && styles.iconContainer}>
+                                  {typeIcons[option]}
+                                </div>
                               </div>
-
-                            </div>
-
-
-
+                              : father == "newTable" ? <div className={styles.rowFlex} >
+                                <div className={ styles.iconContainerBlack}>
+                                  {typeIcons[option.key]}
+                                </div>
+                                  {option.value}
+                              </div>
                               : father == "columns" ? <div className={styles.columnOption}>
                                 <div className={styles.columnOptionIcon}>
                                   {agentItems[option.type]?.Icon ? React.createElement(agentItems[option.type].Icon) : null}
@@ -842,34 +881,83 @@ const CustomDropdown = ({
                                     <span> {t(option.description)}</span>
                                   </div>
                                 </div>
-                                : father == "typeIncome" ? <div className={styles.typeIncomeOption}>
-                                <div className={styles.typeIncomeOptionText}> <p>{option.title}</p>
-                                  <span> {t(option.description)}</span>
-                                </div>
-                                <div className={styles.typeIncomeOptionIcon}>
-                                     {selectedOption.title == option.title ? <CheckCircleBlack /> : null}
-                                  </div>
-                              </div>
-                                  : tableSelectedColor ? <div style={{ display: "flex", gap: "5px" }}>
-                                    <div style={{
-                                      background: tablesColorMap[option],
-                                      padding: '5px',
-                                      height: '5px',
-                                      width: '5px',
-                                      borderRadius: "100%"
-                                    }}></div>
-                                    <span style={{ color: "71717a" }}> {option}</span>  </div>
 
-                                    : father == "nameAndId" ? <div className={styles.optionsNameAndIdContainer}>
-                                      <input type="checkbox" checked={tableSelected.includes(option.id)} />
-                                      <div className={styles.optionsNameAndIdIcon} style={{ background: colorForTypes[option.type] }}>
-                                        {typeIcons[option.type]}
+                                  :
+                                  father == "stateNewBill" ? <span className={styles.stateNewBillOption} style={{ ...customSelectedOption, padding: editOption === index && "8px 0px" }} >
+                                    <div className={styles.stateNewBillOptionContent}>
+                                      <div className={styles.quadrateStateContainer} style={{ backgroundColor: option.color ? `${option.color}20` : "#10A37F20", padding: editOption === index && "5px" }}>
+                                        <div className={styles.quadrateState} style={{ backgroundColor: option.color ? option.color : "#10A37F", padding: editOption === index && "8px" }}></div> </div>
+                                      {editOption !== index && <div className={styles.titleAndPencilContainer}>
+                                        <span className={styles.quadrateStateText}>{option.title || t("status")}</span>
+                                        {option.canDelete && <div className={styles.pencilIconContainer}> <PencilIcon onClick={(e) => {
+                                          e.stopPropagation()
+                                          setEditOption(index === editOption ? null : index)
+                                          stateInputRef.current?.focus()
+                                        }} /></div>}
+                                      </div>}
+                                      {editOption === index && (
+                                        <input ref={stateInputRef} onClick={(e) => e.stopPropagation()} placeholder={t("status")} type="text" value={option.title} onChange={(e) => {
+                                          handleEditOption(e.target.value, index)
+                                        }} />
+                                      )}
+                                    </div>
+                                    <div className={styles.stateNewBillOptionIcon}>
+                                     {selectedOption?.title == option.title ? <CheckCircleBlack /> : null}
+                                  </div>
+                                    {option.canDelete && editOption === index && <div className={styles.buttonsContainer}>
+                                      <Deletebutton customStyleAssetLine={{ width: "18px", height: "18px" }} type="grey" action={(e) => {
+                                        e.stopPropagation()
+                                        handleDeleteOption(index)
+                                      }} />
+                                    </div>}
+                                  </span>
+                                    : father == "documentTypeNewBill" ? <div className={styles.documentTypeNewBillOption}>
+                                      {editOption !== index && <p>{option.title || t("customized")}</p>}
+                                      {editOption === index && (
+                                        <input onClick={(e) => e.stopPropagation()} placeholder={t("customized")} type="text" value={option.title} onChange={(e) => {
+                                          handleEditOption(e.target.value, index)
+                                        }} />
+                                      )}
+                                      <div className={styles.buttonsContainer}>
+                                        <PencilIcon onClick={(e) => {
+                                          e.stopPropagation()
+                                          setEditOption(index === editOption ? null : index)
+                                        }} />
+                                        {option.canDelete && <Deletebutton action={(e) => {
+                                          e.stopPropagation()
+                                          handleDeleteOption(index)
+                                        }} />}
                                       </div>
-                                      <div>
-                                        <p> {option.name}</p>
-                                        <span> {t(option.privacity)}</span>
+                                    </div>
+                                      : father == "typeIncome" ? <div className={styles.typeIncomeOption}>
+                                        <div className={styles.typeIncomeOptionText}> <p>{t(option.title)}</p>
+                                          <span> {t(option.description)}</span>
+                                        </div>
+                                        <div className={styles.typeIncomeOptionIcon}>
+                                          {selectedOption?.title == option.title ? <CheckCircleBlack /> : null}
+                                        </div>
                                       </div>
-                                    </div> : option}
+                                        : tableSelectedColor ? <div style={{ display: "flex", gap: "5px" }}>
+                                          <div style={{
+                                            background: tablesColorMap[option],
+                                            padding: '5px',
+                                            height: '5px',
+                                            width: '5px',
+                                            borderRadius: "100%"
+                                          }}></div>
+                                          <span style={{ color: "71717a" }}> {option}</span>  </div>
+
+                                          : father == "nameAndId" ? <div className={styles.optionsNameAndIdContainer}>
+                                            <input type="checkbox" checked={tableSelected.includes(option.id)} readOnly />
+                                            <div className={styles.optionsNameAndIdIcon} style={{ background: colorForTypes[option.type] }}>
+                                              {typeIcons[option.type]}
+                                            </div>
+                                            <div>
+                                              <p> {option.name}</p>
+                                              <span> {t(option.privacity)}</span>
+                                            </div>
+                                          </div> : option}
+
 
                         </>
                       )}
@@ -891,7 +979,7 @@ const CustomDropdown = ({
                                 await handleConfigurationChange(deleteSelectedEmail || "selectedEmailConnection", null);
                                 setIsOpen(false);
                                 type === "WhatsApp" &&
-                                  await dispatch(getUserDevices(userId));
+                                  await dispatch(getUserDevices());
 
                               }
                             }))
@@ -901,6 +989,15 @@ const CustomDropdown = ({
                     </div>
                   );
                 })}
+
+          {((father == "documentTypeNewBill") || (father == "stateNewBill")) && (
+            <div className={styles.documentTypeNewBillAddOption} onClick={(e) => {
+              e.stopPropagation()
+              addOption()
+            }}>
+              <p>+ {t("customized")}</p>
+            </div>
+          )}
 
           {father == "nameAndId" && (
             <div className={styles.createTableOption} onClick={() => {
@@ -957,10 +1054,7 @@ const CustomDropdown = ({
                 }}>
 
                 <div className={styles.colorContainer} style={{ backgroundColor: currentColor == tablesColorMapArray[index] ? "#f4f4f4" : "transparent" }} >
-
-
                   <div className={styles.pointColor} style={{ background: tablesColorMapArray[index] }}></div>
-
                   <input type="text" value={tablesColorMapArray[index]}
                     onChange={(e) => setTablesColorMapArray(prev => {
                       const newArray = [...prev]

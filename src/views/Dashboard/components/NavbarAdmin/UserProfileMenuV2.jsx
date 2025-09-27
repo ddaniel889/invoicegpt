@@ -1,4 +1,3 @@
-import { MdLightMode } from 'react-icons/md'
 import { shallowEqual, useDispatch, useSelector } from 'react-redux'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -6,16 +5,14 @@ import React, { useState, useRef, useEffect } from 'react'
 import styles from './UserProfileMenuV2.module.css'
 import { ReactComponent as IconBotss } from "../../assets/iconBotss.svg";
 import { ReactComponent as IconCommunity } from "../../assets/iconCommunity.svg";
-// import { ReactComponent as IconDashboard } from "../../assets/iconDashboard.svg";
+import { ReactComponent as IconDashboard } from "../../assets/iconDashboard.svg";
 import { ReactComponent as IconHelp } from "../../assets/IconHelp.svg";
 import { ReactComponent as IconSettings } from "../../assets/IconSettings.svg";
 import { ReactComponent as IconWorkspace } from "../../assets/iconWorkspace.svg";
-import { ReactComponent as LunaDarkMode } from "../../assets/lunaDarkMode.svg";
 import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
-import ImageEmpty from "../../assets/ImageEmpty.svg";
-import HelpPopup from '../../../../components/HelpPopup/HelpPopup'
+import HelpPopup from '../HelpPopup/HelpPopup'
 import ProfileModalTemplate from '../ProfileModalTemplate/ProfileModalTemplate'
-import { getSelectedWorkspace, getWorkspacesByIdAction } from '../../../../actions/workspaces';
+import { getSelectedWorkspace } from '../../../../actions/workspaces';
 import { setSelectedWorkspaceId } from '../../../../slices/workspacesSlices';
 import { setShowModal } from '../../../../slices/userSlices'
 import { setTheme } from '../../../../slices/themeSlices'
@@ -82,16 +79,6 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
 
   const allMenuOptions = [
     {
-      id: 'bots',
-      icon: (
-        <IconBotss />
-      ),
-      text: 'Tus Agentes',
-      action: () => {
-        dispatch(setShowModal('selectAgent'));
-      }
-    },
-    {
       id: 'community',
       icon: (
         <IconCommunity />
@@ -104,7 +91,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
     {
       id: 'dashboard',
       icon: (
-        <IconCommunity />
+        <IconDashboard />
       ),
       text: 'Dashboard',
       shortcut: 'Alt + H',
@@ -160,6 +147,27 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
         dispatch(setShowModal('plus'))
       },
       highlight: true
+    },
+    {
+      id: 'privacity',
+      icon: (
+        <svg xmlns="http://www.w3.org/2000/svg" width="800px" height="800px" viewBox="0 0 24 24" fill="none"><path d="M3 11H5M21.5 11H19M19 11V6C19 4.89543 18.1046 4 17 4H7C5.89543 4 5 4.89543 5 6V11M19 11H5" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" /><circle cx="7" cy="17" r="3" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" /><circle cx="17" cy="17" r="3" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" /><path d="M10 16H14" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" /></svg>
+      ),
+      text: 'Privacity',
+      action: () => {
+        const html = document.documentElement;
+        const isIncogniteActive = html.classList.contains('isIncognite');
+
+        if (isIncogniteActive) {
+          html.classList.remove('isIncognite');
+          localStorage.setItem('isIncognite', 'false');
+        } else {
+          html.classList.add('isIncognite');
+          localStorage.setItem('isIncognite', 'true');
+        }
+
+        onClose()
+      }
     },
     {
       id: 'logout',
@@ -308,7 +316,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
               ) : option.shortcut ? (
                 <button className={styles.shortcut}>{option.shortcut}</button>
               ) : null}
-              
+
             </button>
           ))}
         </div>

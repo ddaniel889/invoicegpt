@@ -1,4 +1,5 @@
 import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import styles from "./DeleteChatAgents.module.css";
@@ -22,13 +23,14 @@ import { deleteAllAssets, getAllAssets } from "../../../../actions/assets";
 import {
   deleteAllTables,
   logicalDeletedAccount,
+  deleteRowTable,
+  getTableDataFiltered,
 } from "../../../../actions/user";
 import { deleteNotification } from "../../../../actions/notifications";
 
-import { useNavigate } from "react-router-dom";
 
 import { setChatList, setEmptyChat } from "../../../../slices/chatSlices";
-import { setShowModal } from "../../../../slices/userSlices";
+import { setShowModal, setCloseTableSidebar } from "../../../../slices/userSlices";
 import { deleteWorkspace, getWorkspacesByIdAction } from "../../../../actions/workspaces";
 
 const DeleteChatAgents = ({
@@ -53,7 +55,9 @@ const DeleteChatAgents = ({
   deleteParameterDB,
   showDeleteTableModal,
   action,
-  closeModal
+  closeModal,
+  father,
+  handleFinalState
 }) => {
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch();
@@ -124,6 +128,12 @@ const DeleteChatAgents = ({
         navigate("/login");
       } else if (type == "notifications") {
         await dispatch(deleteNotification({ type: "all" }));
+      } else if (type == "cancelDocument") {
+        await handleFinalState("cancelDocument");
+      } else if (type == "noApproveDocument") {
+        await handleFinalState("noApproveDocument");
+      } else if (type == "approveDocument") {
+        await handleFinalState("approveDocument");
       } else if (type == "allUserInformation") {
         await dispatch(deleteAllChatsAgent({ type: "all" }));
         await dispatch(getAgents({}));
@@ -134,7 +144,15 @@ const DeleteChatAgents = ({
         handleDeleteCategory(deleteCategory);
       } else if (type == "asset") {
         handleDeleteCategory(deleteCategory);
+      } else if (type == "assetForPopup") {
+        await dispatch(deleteRowTable({ tableId: selectedOption.tableId, rowId: selectedOption.rowId }))
+        await dispatch(getTableDataFiltered({
+          tableId: selectedOption.tableId,
+        }));
+        dispatch(setCloseTableSidebar(selectedOption.rowId));
       } else if (type == "contact") {
+        handleDeleteCategory(deleteCategory);
+      } else if (type == "bill") {
         handleDeleteCategory(deleteCategory);
       } else if (type == "accounts") {
         handleDeleteCategory();
@@ -188,9 +206,7 @@ const DeleteChatAgents = ({
 
     dispatch(setShowModal(false));
    closeModal && closeModal()
-    if (type == "folder" || type == "fileS3" || type == "asset" || type == "contact") setDeleteChats(false);
-
-
+    if (type == "folder" || type == "fileS3" || type == "asset" || type == "contact" || type == "bill") setDeleteChats(false);
   };
 
   const textsByType = {
@@ -279,6 +295,26 @@ const DeleteChatAgents = ({
       title: t("deleteAssetTitle"),
       description: t("deleteOneAssetDescription"),
     },
+    assetForPopup: {
+      title: t("deleteAssetTitle"),
+      description: t("deleteOneAssetDescription"),
+    },
+    bill: {
+      title: t("deleteBillTitle"),
+      description: t("deleteBillDescription"),
+    },
+    cancelDocument: {
+      title: t("deleteCancelDocumentTitle"),
+      description: t("deleteCancelDocumentDescription"),
+    },
+    noApproveDocument: {
+      title: t("deleteNoApproveDocumentTitle"),
+      description: t("deleteNoApproveDocumentDescription"),
+    },
+    approveDocument: {
+      title: t("deleteApproveDocumentTitle"),
+      description: t("deleteApproveDocumentDescription"),
+    },
   };
   const texts = textsByType[type];
 
@@ -310,6 +346,11 @@ const DeleteChatAgents = ({
         width: "50vw",
         maxHeight: "700px",
         maxWidth: "400px",
+        minWidth: father === 'NewBIll' && "400px" ,
+      }}
+      customStyleBg={{
+        top: father === 'NewBIll' && "-50vh" ,
+        left: father === 'NewBIll' && "-50vw"
       }}
       customZIndex={99}
     >
@@ -317,7 +358,11 @@ const DeleteChatAgents = ({
         title={texts.title}
         setState={() => {
           dispatch(setShowModal(false))
-          if (type == "table" || type == "parameterGlobal" || type == "asset" || type == "contact") setShowDeleteTableModal(null)
+          if (type == "table"
+             || type == "parameterGlobal" 
+             || type == "asset" || type == "contact" 
+             || type == "cancelDocument" || type == "noApproveDocument" 
+             || type == "approveDocument" || type == "bill") setShowDeleteTableModal(null)
 
         }}
         titleStyle={{ fontSize: " clamp(9px, 1.5vw, 18px)" }}
@@ -326,7 +371,8 @@ const DeleteChatAgents = ({
           <Button type="discard" action={verifyPassword}>
             <WhiteLock />
 
-            {type === "accounts" ? t("charge") : t("delete")}
+            {type === "accounts" ? t("charge") : type === "cancelDocument" 
+            || type === "noApproveDocument" || type === "approveDocument" ? t("confirm") : t("delete")}
           </Button>
         )}
       </HeaderCard>

@@ -293,13 +293,14 @@
     flex-direction: column;
     gap: 10px;
     width: calc(100% / 4);
+position: relative; 
 
     .video {
         display: flex;
         align-items: center;
         gap: 10px;
         flex-direction: column;
-
+    position: relative;
         .videoPlay {
             display: flex;
             align-items: center;
@@ -364,13 +365,28 @@
     }
 
     .info {
-        display: none;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        padding: 20px;
+        background: white;
+        color: #333;
+        border-radius: 10px;
+        display: flex;
         flex-direction: column;
-        gap: 10px;
+        justify-content: space-between;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(10px);
+        transition: all 0.3s ease;
+        z-index: 1;
 
         b {
-            font-size: 18px;
+            font-size: 16px;
             font-weight: 600;
+            margin-bottom: 10px;
         }
 
         ul {
@@ -385,141 +401,14 @@
                 font-size: 12px;
                 font-weight: 500;
                 margin: 0px;
-                background: var(--_16c0982e-background);
-                color: var(--_10a37f-background);
+                background: rgba(255, 255, 255, 0.2);
+                color: white;
                 padding: 2px 6px 3px;
                 border-radius: 6px;
             }
         }
 
         .footer {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-
-            span {
-                font-size: 14px;
-                font-weight: 400;
-                margin: 0px;
-            }
-
-            div {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                padding: 2px 4px;
-                background: var(--f5-background);
-                border-radius: 6px;
-                font-size: 14px;
-                font-weight: 400;
-
-                svg {
-                    width: 16px;
-                    height: 16px;
-                }
-            }
-        }
-    }
-
-    &:hover {
-        .video {
-            display: none;
-        }
-
-        .info {
-            display: flex;
-        }
-    }
-}
-
-
-.opportunityContainer {
-    display: flex;
-    gap: 10px;
-    flex-direction: row !important;
-
-    .opportunityLeft {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-
-        .opportunityLeftTitle {
-            display: flex;
-            align-items: center;
-            font-size: 25px;
-            gap: 10px;
-            font-weight: 600;
-
-            svg {
-                width: 20px;
-                height: 20px;
-            }
-        }
-
-        p {
-            font-size: 30px;
-            font-weight: 400;
-            margin: 0px;
-            width: 100%;
-        }
-
-        ul {
-            display: flex;
-            flex-direction: column;
-            padding: 0px;
-            margin: 0px;
-            border: 1px solid var(--_10a37f-background);
-            border-radius: 10px;
-            overflow: hidden;
-
-            li {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                padding: 10px;
-                background: var(--_16c0982e-background);
-                border-bottom: 1px solid var(--_10a37f-background);
-
-                &:last-child {
-                    border-bottom: none;
-                }
-
-                div {
-                    display: flex;
-                    min-width: 30px;
-                    min-height: 30px;
-                    width: 30px;
-                    height: 30px;
-                    background: var(--_10a37f-background);
-                    border-radius: 4px;
-                    display: inline-flex;
-                    align-items: center;
-                    justify-content: center;
-
-                    svg {
-                        width: 16px;
-                        height: 16px;
-                    }
-                }
-
-                span {
-                    font-size: 18px;
-                    font-weight: 400;
-                    margin: 0px;
-                    color: var(--_10a37f-background);
-                }
-
-                button {
-                    background: transparent;
-                    border: none;
-                    cursor: pointer;
-                    margin-left: auto;
-                    transform: rotate(180deg);
-                }
-            }
-        }
-
-        .opportunityLeftFooter {
             display: flex;
             align-items: center;
             gap: 10px;
@@ -535,177 +424,325 @@
                 display: flex;
                 align-items: center;
                 gap: 10px;
-                margin-left: auto;
+                padding: 2px 4px;
+                background: rgba(255, 255, 255, 0.2);
+                border-radius: 6px;
+                font-size: 14px;
+                font-weight: 400;
 
-                button {
-                    background: transparent;
-                    border: none;
-                    cursor: pointer;
-                    min-width: 30px;
-                    min-height: 30px;
-                    background: var(--f5-background);
-                    border-radius: 4px;
-                    display: inline-flex;
-                    align-items: center;
-                    justify-content: center;
-
-                    svg {
-                        width: 20px;
-                        height: 20px;
-                    }
+                svg {
+                    width: 16px;
+                    height: 16px;
                 }
             }
         }
     }
 
-    .opportunityRight {
+
+    &:hover {
+        .info {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+    }
+}
+
+
+.opportunityContainer {
+  display: flex;
+  gap: 10px;
+  flex-direction: row;
+  width: 100%; 
+  /* height: 600px; */
+
+  .opportunityLeft {
+    flex: 1; 
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+
+    .opportunityLeftTitle {
+      display: flex;
+      align-items: center;
+      font-size: 25px;
+      gap: 10px;
+      font-weight: 600;
+
+      svg {
+        width: 20px;
+        height: 20px;
+      }
+    }
+
+    p {
+      font-size: 30px;
+      font-weight: 400;
+      margin: 0px;
+      width: 100%;
+    }
+
+    ul {
+      display: flex;
+      flex-direction: column;
+      padding: 0px;
+      margin: 0px;
+      border: 1px solid var(--_10a37f-background);
+      border-radius: 10px;
+      overflow: hidden;
+
+      li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        background: var(--_16c0982e-background);
+        border-bottom: 1px solid var(--_10a37f-background);
+
+        &:last-child {
+          border-bottom: none;
+        }
+
+        div {
+          display: flex;
+          min-width: 30px;
+          min-height: 30px;
+          width: 30px;
+          height: 30px;
+          background: var(--_10a37f-background);
+          border-radius: 4px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+
+          svg {
+            width: 16px;
+            height: 16px;
+          }
+        }
+
+        span {
+          font-size: 18px;
+          font-weight: 400;
+          margin: 0px;
+          color: var(--_10a37f-background);
+        }
+
+        button {
+          background: transparent;
+          border: none;
+          cursor: pointer;
+          margin-left: auto;
+          transform: rotate(180deg);
+        }
+      }
+    }
+
+    .opportunityLeftFooter {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: auto;
+
+      span {
+        font-size: 14px;
+        font-weight: 400;
+        margin: 0px;
+      }
+
+      div {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-left: auto;
+
+        button {
+          background: transparent;
+          border: none;
+          cursor: pointer;
+          min-width: 30px;
+          min-height: 30px;
+          background: var(--f5-background);
+          border-radius: 4px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+
+          svg {
+            width: 20px;
+            height: 20px;
+          }
+        }
+      }
+    }
+  }
+
+  .opportunityRight {
+    flex: 1; 
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    overflow: auto;
+    > ul {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 0;
+      margin: 0;
+      background: var(--f5-background);
+      border-radius: 8px;
+
+      li {
         display: flex;
         flex-direction: column;
-        gap: 10px;
-        min-width: 180px;
+        gap: 8px;
+        padding: 8px;
 
-        >ul {
+        .opportunityInfoContainer {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          padding: 12px;
+          background-color: #ffffff;
+           border-radius: 15px;
+           .opInfoContent{
+            display: flex;
+            gap: 5px;
+            .linkStyle{
+                background-color: #F3F4F6;
+                padding: 5px;
+                border-radius: 8px;
+                 color: #6A7282;
+                font-size: 14px;
+            }
+             button {
+                width: 24px;
+                height: 24px;
+                min-width: 24px;
+                min-height: 24px;
+                border: none;
+                background: var(--f5-background);
+                border-radius: 4px;
+                cursor: pointer;
+                align-items: center;
+                justify-content: center;
+                padding: 0;
+               
+
+                &:first-child {
+                  background: var(--AAA-color);
+                }
+
+                svg {
+                  width: 16px;
+                  height: 16px;
+                }
+              }
+           }
+          .opportunityInfo {
             display: flex;
             flex-direction: column;
-            gap: 10px;
-            padding: 0px;
-            margin: 0px;
-            background: var(--f5-background);
-            border-radius: 10px;
+            gap: 6px;
+            padding: 0;
+            margin: 0;
+            width: 100%;
 
-            li {
-                display: flex;
-                align-items: flex-start;
-                flex-direction: column;
-                gap: 10px;
-                padding: 10px;
-
-                .opportunityInfoContainer {
-                    display: flex;
-                    flex-direction: column;
-                    gap: 10px;
-
-                    .opportunityInfo {
-                        display: inline-flex;
-                        flex-direction: column;
-                        gap: 10px;
-                        padding: 0px;
-                        margin: 0px;
-                        width: 100%;
-
-
-
-                        b {
-                            font-size: 18px;
-                            font-weight: 600;
-                        }
-
-                        p {
-                            font-size: 14px;
-                            font-weight: 400;
-                            margin: 0px;
-                        }
-
-
-                    }
-
-                    .opportunityImage {
-                        display: flex;
-                        align-items: center;
-                        gap: 10px;
-                        background-color: var(--white-color);
-                        width: 100%;
-                        height: 100px;
-                        border-radius: 10px;
-                        font-size: 12px;
-                        font-weight: 400;
-                        justify-content: center;
-                    }
-                }
-
-                .opportunityInfoFooter {
-                    display: flex;
-                    align-items: center;
-                    gap: 10px;
-                    flex-direction: column;
-                    align-items: flex-start;
-                    width: 100%;
-
-                    label {
-                        display: flex;
-                        align-items: center;
-                        gap: 10px;
-                    }
-
-                    .opportunityInfoFooterButtons {
-                        display: flex;
-                        align-items: center;
-                        gap: 6px;
-                        width: 100%;
-
-                        span {
-                            font-size: 12px;
-                            font-weight: 400;
-                            margin: 0px;
-                        }
-
-                        div {
-                            display: flex;
-                            align-items: center;
-                            gap: 10px;
-                            margin-left: auto;
-
-                            button {
-                                border: none;
-                                cursor: pointer;
-                                min-width: 30px;
-                                min-height: 30px;
-                                width: 30px;
-                                height: 30px;
-                                background: var(--f5-background);
-                                border-radius: 4px;
-                                display: inline-flex;
-                                align-items: center;
-                                justify-content: center;
-
-                                &:first-child {
-                                    background: var(--AAA-color);
-                                }
-
-                                svg {
-                                    width: 20px;
-                                    height: 20px;
-                                }
-                            }
-                        }
-                    }
-                }
-
-                ul {
-                    display: flex;
-                    gap: 10px;
-                    padding: 0px;
-                    margin: 0px;
-                    flex-wrap: wrap;
-                    width: 100%;
-
-                    li {
-                        padding: 10px;
-                        font-size: 14px;
-                        font-weight: 500;
-                        margin: 0px;
-                        background: var(--_16c0982e-background);
-                        color: var(--_10a37f-background);
-                        padding: 2px 6px 3px;
-                        border-radius: 6px;
-
-                    }
-                }
-
-
+            b {
+              font-size: 14px;
+              font-weight: 600;
+              line-height: 1.3;
             }
+
+            p {
+              font-size: 12px;
+              font-weight: 400;
+              margin: 0;
+              color: var(--text-secondary);
+              line-height: 1.4;
+            }
+          }
+
+          .opportunityImage {
+            width: 100%;
+            border-radius: 6px;
+            background-color: var(--white-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            font-size: 11px;
+            font-weight: 400;
+            color: var(--text-placeholder);
+          }
+
+          .opportunityImage img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 6px;
+          }
         }
+
+        .opportunityInfoFooter {
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+          width: 100%;
+
+          label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--text-secondary);
+          }
+
+          .opportunityInfoFooterButtons {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+
+            span {
+              font-size: 11px;
+              font-weight: 400;
+              color: var(--text-placeholder);
+            }
+
+            div {
+              display: flex;
+              align-items: center;
+              gap: 6px;
+              margin-left: auto;
+
+             
+            }
+          }
+        }
+
+        ul.tagList {
+          display: flex;
+          gap: 6px;
+          padding: 0;
+          margin: 0;
+          flex-wrap: wrap;
+          width: 100%;
+
+          li {
+            padding: 2px 6px;
+            font-size: 11px;
+            font-weight: 500;
+            background: var(--_16c0982e-background);
+            color: var(--_10a37f-background);
+            border-radius: 4px;
+            line-height: 1;
+          }
+        }
+      }
     }
+  }
 }
 .newsItem{
     .image {
@@ -855,4 +892,49 @@
 }
 .hideNew{
     display: none;
+}
+.youtubeLink{
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    text-decoration: none;
+    color: inherit;            
+    background-color: transparent; 
+    border: none;
+    outline: none;       
+    cursor: pointer;        
+    font: inherit;          
+}
+/* Contenedor del video con fondo */
+.videoBackground {
+  position: relative;
+  width: 100%;
+  height: 200px; /* 👈 Altura fija, como el iframe */
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* Overlay con ícono de YouTube */
+.youtubeOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.3); /* Oscurece un poco para destacar el ícono */
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* Estilo del ícono de YouTube */
+.youtubeIcon {
+  width: 48px;
+  height: 48px;
+  fill: #fff; /* Color blanco para que se vea sobre el overlay oscuro */
 }

@@ -7,7 +7,7 @@ const newsSlice = createSlice({
         news: []
     },
     reducers: {
-        setNews: (state, action) => {
+        setNewsGlobal: (state, action) => {
             state.news = action.payload;
         },
     },
@@ -18,6 +18,6 @@ const newsSlice = createSlice({
     }
 });
 
-export const { setNews } = newsSlice.actions;
+export const { setNewsGlobal } = newsSlice.actions;
 
 export default newsSlice.reducer;

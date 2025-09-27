@@ -842,7 +842,10 @@ const getGPTData = async ({
 
     let [sheetName, items] = await documentTypeGPT(imageBuffers[0].toString("base64"), token);
 
-    return { sheetName, items }
+    console.log("sheetName", sheetName);
+    console.log("items", items);
+
+    // return { sheetName, items }
     if (sheetName === "404") {
       return {
         status: 404,
@@ -910,7 +913,7 @@ const getGPTData = async ({
 
 
 const getDocumentTypes = () => {
-  const filterDocs = require('../../../src/views/Dashboard/components/Automate/Components/FileInput/selectInfoToProcces/filterDocs.json');
+  const filterDocs = require('../../../src/views/Dashboard/screens/Automate/Components/FileInput/selectInfoToProcces/filterDocs.json');
   const categories = [];
 
   Object.entries(filterDocs).forEach(([docKey, docValue]) => {
@@ -925,6 +928,7 @@ const getDocumentTypes = () => {
 const documentTypeGPT = async (image, token) => {
   const documentTypes = getDocumentTypes();
 
+  
   const systemPrompt = `**INSTRUCCIONES**
   Tu tarea es analizar la imagen proporcionada para determinar qué tipo de documento es. 
   Debes seleccionar UNA SOLA opción de la siguiente lista de documentos disponibles:
@@ -937,6 +941,8 @@ const documentTypeGPT = async (image, token) => {
   4. Los names disponibles son: ${documentTypes.map(([, value]) => value).join(', ')}
   `;
 
+
+  console.log("systemPrompt", systemPrompt);
   try {
     const body = {
       model: "gpt-4o-mini",

@@ -9,3 +9,14 @@
   border-radius: 10px;
   max-height: 50vh;
 }
+
+.approveDocumentIcon {
+  svg{
+    fill:white
+  }
+}
+.cancelDocumentIcon {
+  svg{
+    fill:var(--black-color)
+  }
+}

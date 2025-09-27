@@ -254,30 +254,30 @@ export const getAssetsStatusViewed = createAsyncThunk(
     }
   }
 );
-export const markAssetAsSeen = createAsyncThunk(
-  "/markAssetAsSeen/assets",
-  async ({id}) => {
-    try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
+// export const markAssetAsSeen = createAsyncThunk(
+//   "/markAssetAsSeen/assets",
+//   async ({id}) => {
+//     try {
+//       const user = localStorage.getItem("user");
+//       const userJson = JSON.parse(user);
+//       const token = userJson.accessToken;
 
 
-      const res = await apiBackend.get(
-        `/assets/mark-asset-as-seen/${id}`,
+//       const res = await apiBackend.get(
+//         `/assets/mark-asset-as-seen/${id}`,
 
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-      return res.data;
-    } catch (error) {
-      console.error("Error get client:", error);
+//         {
+//           headers: {
+//             Authorization: `Bearer ${token}`,
+//           },
+//         }
+//       );
+//       return res.data;
+//     } catch (error) {
+//       console.error("Error get client:", error);
 
-      if (error.response?.status === 501) logout();
-      throw error;
-    }
-  }
-);
+//       if (error.response?.status === 501) logout();
+//       throw error;
+//     }
+//   }
+// );

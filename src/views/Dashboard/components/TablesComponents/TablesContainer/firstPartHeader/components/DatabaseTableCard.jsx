@@ -2,14 +2,13 @@ import { useState, useEffect } from 'react';
 import styles from './DatabaseTableCard.module.css';
 import { ReactComponent as AddContentIcon } from '../assets/addContentIcon.svg';
 import { ReactComponent as AddFilterIcon } from '../../../../../assets/addFilterIcon.svg';
-import { ReactComponent as EqualIcon } from "../../../../../assets/equalIcon.svg";
 import { ReactComponent as HeaderTableIcon1 } from '../assets/headerTableIcon1.svg';
 import { ReactComponent as ManyCoinIcon } from '../assets/manyCoinIcon.svg';
 import { ReactComponent as TableLockClose } from '../../../../../assets/tableLockClose.svg';
 import { ReactComponent as TableLockOpen } from '../../../../../assets/tableLockOpen.svg';
 import CustomDropdown from '../../../../CustomDropdown/CustomDropdown';
-import HelpPopup from "../../../../../../../components/HelpPopup/HelpPopup";
-import { createTableData, refreshTableInfo, exportTable, updateTableData, getTableDataFiltered } from '../../../../../../../actions/user';
+import HelpPopup from "../../../../HelpPopup/HelpPopup";
+import { createTableData, refreshTableInfo, exportTable, updateTableData, getTableDataMain, getTableDataFiltered } from '../../../../../../../actions/user';
 import { formatAgoDate } from '../../../../../../../utils/agoDateUtil';
 import { usePermissions } from '../../../../../../../utils/usePermissions';
 import useExcelFile from "../../../../../../../hooks/useExcelFile";
@@ -50,6 +49,7 @@ export default function DatabaseTableCard({
   setTagsChanges,
   setWaitingForTags,
   setFeedBackIsOpen,
+  typeIcons,
 }) {
   const [currentTags, setCurrentTags] = useState(table?.tagsSection?.length > 0 ? table.tagsSection.map(tag => tag.name) : tags);
 
@@ -141,9 +141,8 @@ export default function DatabaseTableCard({
       createTableData({ tableId: table.tableId })
     ); await dispatch(refreshTableInfo({ tableId: table.tableId }))
 
-    await dispatch(getTableDataFiltered({
-      tableId: table.tableId,
-    }));
+    await dispatch(getTableDataMain())
+    await dispatch(getTableDataFiltered({ tableId: table.tableId }))
   }
 
   const cleanInputs = () => {
@@ -161,7 +160,7 @@ export default function DatabaseTableCard({
             _id: table._id
           }
         }))
-        await dispatch(getTableDataFiltered({ tableId: table.tableId }))
+        await dispatch(getTableDataMain())
         setTagsChanges(false)
       }
       fn()
@@ -178,7 +177,7 @@ export default function DatabaseTableCard({
         _id: table._id
       }
     }))
-    await dispatch(getTableDataFiltered({ tableId: table.tableId }))
+    await dispatch(getTableDataMain())
 
 
   };
@@ -239,9 +238,7 @@ export default function DatabaseTableCard({
         await allPromise;
 
         dispatch(refreshTableInfo({ tableId: table.tableId }));
-        dispatch(getTableDataFiltered({
-          tableId: table.tableId,
-        }));
+        await dispatch(getTableDataMain())
 
       } catch (err) {
         console.error('Error processing Excel:', err);
@@ -259,8 +256,8 @@ export default function DatabaseTableCard({
         <div className={styles.mainContent}>
           <div className={styles.flexContainer}>
             <div className={styles.flexContainerHeader}>
-              <div className={styles.iconContainer}>
-                <ManyCoinIcon />
+              <div className={styles.iconContainer} style={{ backgroundColor: table.color }}>
+                {typeIcons[table.type]}
               </div>
 
               <div className={styles.infoSection}>
@@ -392,23 +389,20 @@ export default function DatabaseTableCard({
                       </div>
                     )}
                     <div
-
                       onClick={() => {
                         setFeedBackIsOpen(false)
                         handleExportTable()
                       }
                       }>
-                      {t("exportar")}
+                      {t("export")}
                     </div>
                     <div
-
-
                       onClick={() => {
                         handleImportClick()
 
                       }
                       }>
-                      {t("importar")}
+                      {t("import")}
                     </div>
                   </div>
                 )}
@@ -420,9 +414,13 @@ export default function DatabaseTableCard({
         </div>
         <div className={styles.flexContainer}>
           <div className={styles.leftSide}>
-            <button onClick={() => {
+            <button 
+            onClick={() => {
               setShowFilterLine(!showFilterLine);
-            }} className={styles.addTagButton}>
+            }} 
+            className={styles.addTagButton}
+            
+            >
               {t("addFilter")} <AddFilterIcon />
             </button>
             <div className={styles.row} style={{ justifyContent: 'end', gap: '10px' }}>
@@ -455,7 +453,12 @@ export default function DatabaseTableCard({
             </div>
           </div>
           <div className={styles.rightSide}>
-            <button onClick={() => addContent()} className={styles.addTagButton} style={{ marginRight: '10px' }}>
+            <button 
+            onClick={() => addContent()} 
+            className={styles.addTagButton} 
+            style={{ marginRight: '10px' }}
+            data-tooltip="Añadir"
+            >
               <AddContentIcon />
             </button>
 

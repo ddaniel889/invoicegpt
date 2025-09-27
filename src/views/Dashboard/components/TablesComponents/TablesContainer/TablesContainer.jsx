@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { ReactComponent as HorizontalDots } from "../../../assets/S3/horizontalDots.svg";
 import { ReactComponent as PencilEdit } from "../../../assets/pencilEdit.svg";
@@ -9,7 +9,7 @@ import Button from "../../Button/Button";
 import CustomDropdown from "../../CustomDropdown/CustomDropdown";
 import DeleteChatAgents from "../../DeleteChatAgents/DeleteChatAgents";
 import NewTag from "../../NewTag/NewTag";
-import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
+// import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
 import PaginationTables from "../../PaginationTables/PaginationTables";
 import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
 import TypedTable from "../TypedTable/TypedTable";
@@ -67,8 +67,9 @@ export default function TablesContainer({
   tablesSidebar,
   feedBackIsOpen,
   setFeedBackIsOpen,
+  tableDataMain,
+  tablesContainerRef,
 }) {
-  if (!tables || tables.length === 0) return null;
   const dropdownOptions = [
     { value: "", label: "Seleccione categoría" },
     { value: "contacts", label: "contacts" },
@@ -76,6 +77,8 @@ export default function TablesContainer({
     { value: "docs", label: "docs" },
     { value: "blank", label: "undefined" },
   ]
+
+  console.log(`\n tables ${JSON.stringify(tableDataMap)}`);
 
   const { user } = useSelector((state) => state.user);
   const { editingTableId, setEditingTableId } = toggleEditTableProps;
@@ -89,14 +92,15 @@ export default function TablesContainer({
   const [tags, setTags] = useState([]);
   const [tagsChanges, setTagsChanges] = useState(false);
 
+  const tableHeaderRef = useRef(null);
+  let tableDataMapArray = tableDataMain;
+  //  Object.values(tableDataMap);
+  // tableDataMapArray = tableDataMapArray.map(table => {
+  //   return (table?.filter(tab => (tab?.hasOwnProperty("main"))))[0]
+  // }).filter(table => table?.main === true);
 
 
-  let tableDataMapArray = Object.values(tableDataMap);
-  tableDataMapArray = tableDataMapArray.map(table => {
-    return (table?.filter(tab => (tab?.hasOwnProperty("main"))))[0]
-  }).filter(table => table?.main === true);
 
-  
 
   if (id) {
     tableDataMapArray = tableDataMapArray.filter(table => table?.tableId === id)
@@ -114,19 +118,19 @@ export default function TablesContainer({
     if (Number.isNaN(bo)) return 1;
     return ao - bo;
   })
-  
+
   useEffect(() => {
-    if(showAddTags !== null){
+    if (showAddTags !== null) {
       setBackupShowAddTags(showAddTags)
-    setSelectedTags(tableDataMapArray[showAddTags]?.selectedTags?.length > 0 ? tableDataMapArray[showAddTags].selectedTags : []);
-    setTags(tableDataMapArray[showAddTags]?.tags?.length > 0 ? tableDataMapArray[showAddTags].tags : []);
-    setWaitingForTags(false)
+      setSelectedTags(tableDataMapArray[showAddTags]?.selectedTags?.length > 0 ? tableDataMapArray[showAddTags].selectedTags : []);
+      setTags(tableDataMapArray[showAddTags]?.tags?.length > 0 ? tableDataMapArray[showAddTags].tags : []);
+      setWaitingForTags(false)
     }
   }, [showAddTags])
 
   useEffect(() => {
-    if(!waitingForTags){
-      if(showAddTags !== null){
+    if (!waitingForTags) {
+      if (showAddTags !== null) {
         setTagsChanges(showAddTags)
       } else {
         setTagsChanges(backupShowAddTags)
@@ -134,7 +138,7 @@ export default function TablesContainer({
       }
     }
   }, [selectedTags, tags])
-  
+
 
   useEffect(() => {
     if (editTable !== null) {
@@ -143,10 +147,15 @@ export default function TablesContainer({
     }
   }, [editTable])
 
+  // Verificar si no hay tablas después de declarar todos los hooks
+  if (!tables || tables.length === 0) return null;
+
+
+  console.log(`\n tableDataMapArray ${JSON.stringify(tableDataMapArray)}`);
 
   return tableDataMapArray.map((table, index) => (
-    <div key={index} className={styles.tableWrapper}>
-      <div className={styles.tableHeader}>
+    <div key={index} className={styles.tableWrapper} ref={tableHeaderRef} >
+      <div className={styles.tableHeader} >
         {editTable != index &&
           <div className={styles.fadeInUp} style={{ width: '100%' }}>
             <App table={table}
@@ -168,14 +177,15 @@ export default function TablesContainer({
               setInitialParameterType={setInitialParameterType}
               userName={user.nombre}
               selectedTags={selectedTags}
-            setSelectedTags={setSelectedTags}
-            tags={tags}
-            setTags={setTags}
-            setShowAddTags={setShowAddTags}
-            setTagsChanges={setTagsChanges}
-            tagsChanges={tagsChanges}
-            setWaitingForTags={setWaitingForTags}
-            setFeedBackIsOpen={setFeedBackIsOpen}
+              setSelectedTags={setSelectedTags}
+              tags={tags}
+              setTags={setTags}
+              setShowAddTags={setShowAddTags}
+              setTagsChanges={setTagsChanges}
+              tagsChanges={tagsChanges}
+              setWaitingForTags={setWaitingForTags}
+              setFeedBackIsOpen={setFeedBackIsOpen}
+              typeIcons={typeIcons}
             />
           </div>}
         {editTable == index &&
@@ -215,6 +225,7 @@ export default function TablesContainer({
         <HeaderThirdPart options={options} getTableWithFilter={getTableWithFilter} table={table}
           readOnly={showDeleteTableModal !== null}
           feedBackIsOpen={feedBackIsOpen}
+          scrollTargetRef={tableHeaderRef}
           {...typedTableProps} />
 
 
@@ -240,7 +251,7 @@ export default function TablesContainer({
         <NewTag
           setShowNewTagModal={() => setShowAddTags(null)}
           setSelectedTags={setSelectedTags}
-          selectedTags={ waitingForTags ? table.selectedTags : selectedTags || []}
+          selectedTags={waitingForTags ? table.selectedTags : selectedTags || []}
           setTags={setTags}
           tags={waitingForTags ? table.tags : tags || []}
         />

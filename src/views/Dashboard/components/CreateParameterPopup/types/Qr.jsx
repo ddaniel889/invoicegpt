@@ -5,21 +5,21 @@ import styles from '../CreateParameterPopup.module.css';
 import BasicAdvancedSelector from '../components/BasicAdvancedSelector';
 import EditableField from '../components/EditableField';
 
-const Qr = ({parameterData, handleChange}) => {
-    const { t } = useTranslation("Contacts");
-    const handleModeChange = (mode) => {
-        handleChange({ target: { name: 'mode', value: mode } });
-      };
+const Qr = ({ parameterData, handleChange }) => {
+  const { t } = useTranslation("Contacts");
+  const handleModeChange = (mode) => {
+    handleChange({ target: { name: 'mode', value: mode } });
+  };
   return (
     <div>
-         <BasicAdvancedSelector
-      selectedMode={parameterData.mode}
-      onModeChange={handleModeChange}
-    />
+      <BasicAdvancedSelector
+        selectedMode={parameterData.mode}
+        onModeChange={handleModeChange}
+      />
 
- 
-        <div>
-             <EditableField
+
+      <div>
+        <EditableField
           title={t("informationToBeEncoded")}
           type="text"
           name="qrUrl"
@@ -27,19 +27,19 @@ const Qr = ({parameterData, handleChange}) => {
           onChange={(e) => handleChange({ target: { name: 'qrUrl', value: e.target.value } })}
           placeholder="000000000"
         />
-          <div className={styles.qrCodeContainer}>
+        <div className={styles.qrCodeContainer}>
           <ReactQRCode
             value={parameterData.qrUrl || 'www.facturagpt.com'}
             size={'100%'}
             style={{ width: '100%', height: 'auto' }}
           />
-          </div>
-            </div>
-            {parameterData.mode !== "basic" && (
-        <div>
-          
         </div>
-    )}
+      </div>
+      {parameterData.mode !== "basic" && (
+        <div>
+
+        </div>
+      )}
     </div>
   )
 }

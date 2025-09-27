@@ -19,7 +19,6 @@ const meetExitAgent = async ({
         
         if (chatId) {
           try {
-            // const dbChat = await connectDB(`db_${userId}_chat`)
             const dbChat = await connectDB(`db_${selectedWorkspace}_chat`)
 
             let chat = await dbChat.find({
@@ -69,10 +68,7 @@ const meetExitAgent = async ({
 
         await sendTextData({
           res,
-          // data: {
-          
-            // type: 'text'
-          // },
+
           text: randomMessage,
           type: 'exit-agent',
           conf: {

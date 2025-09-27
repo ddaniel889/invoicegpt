@@ -18,12 +18,14 @@ import {
   updateTableName,
   updateTableType,
   createVariableTableData,
-  updateVariableTableData
+  updateVariableTableData,
+  getTableDataById,
+  getTableDataMain
 } from "../actions/user";
 import optionDots from "../views/Dashboard/assets/optionDots.svg";
 import emptyImage from "../views/Dashboard/assets/ImageEmpty.svg";
 import { useRef, useState, useEffect } from "react";
-import AmountTransaction from "../views/Dashboard/components/AmountTransaction/AmountTransaction";
+// import AmountTransaction from "../views/Dashboard/components/AmountTransaction/AmountTransaction";
 import {
   setContact,
   setContactTableId,
@@ -34,24 +36,34 @@ import { setAsset, setFatherNewAsset } from "../slices/assetsSlices";
 import { setFatherNewBill, setShowModal } from "../slices/userSlices";
 import { useLocation, useNavigate } from "react-router-dom";
 import OptionsPopup from "../views/Dashboard/components/OptionsPopup/OptionsPopup";
-import { ReactComponent as IconContact } from "../views/Dashboard/components/HomeExplorer/assets/icon-contact.svg";
-import { ReactComponent as IconDocument } from "../views/Dashboard/components/HomeExplorer/assets/icon-document.svg";
-import { ReactComponent as IconTables } from "../views/Dashboard/components/HomeExplorer/assets/icon-tables.svg";
-import { ReactComponent as IconAsset } from "../views/Dashboard/components/HomeExplorer/assets/icon-asset.svg";
+import { ReactComponent as IconContact } from "../views/Dashboard/components/PanelTemplate/HomeExplorer/assets/icon-contact.svg";
+import { ReactComponent as IconDocument } from "../views/Dashboard/components/PanelTemplate/HomeExplorer/assets/icon-document.svg";
+import { ReactComponent as IconTables } from "../views/Dashboard/components/PanelTemplate/HomeExplorer/assets/icon-tables.svg";
+import { ReactComponent as IconAsset } from "../views/Dashboard/components/PanelTemplate/HomeExplorer/assets/icon-asset.svg";
 import { ReactComponent as StarPlus } from "../views/Dashboard/assets/starPlus.svg";
 import { ReactComponent as IconFolder } from "../views/Dashboard/assets/folderClosed.svg";
 import { ReactComponent as TableIconColor } from "../views/Dashboard/assets/tableIconColor.svg";
+import { ReactComponent as LittleIconStateStripeDefaulted2 } from "../views/Dashboard/assets/littleIconStateStripeDefaulted2.svg";
+import { ReactComponent as LittleIconStateStripeDue } from "../views/Dashboard/assets/littleIconStateStripeDue.svg";
+import { ReactComponent as LittleIconStateStripePaid2 } from "../views/Dashboard/assets/littleIconStateStripePaid2.svg";
+import { ReactComponent as LittleIconStateStripePending } from "../views/Dashboard/assets/littleIconStateStripePending.svg";
+import { ReactComponent as LittleIconStateStripeVoided2 } from "../views/Dashboard/assets/littleIconStateStripeVoided2.svg";
+import { ReactComponent as ApproveDocument } from "../views/Dashboard/assets/approveDocument.svg";
+import { ReactComponent as CancelDocument } from "../views/Dashboard/assets/canceledDocument.svg"
 import { getAllContacts } from "../actions/contacts";
 import { formatAgoDate } from "../utils/agoDateUtil";
 import e from "cors";
 import { usePermissions } from "../utils/usePermissions";
+import { v4 as uuidv4 } from "uuid";
 
 export default function useTables({ id, styles }) {
   const dispatch = useDispatch();
   const { user, tableView, typeOfAsset } = useSelector((state) => state.user);
-  const { variables } = useSelector((state) => state.variables);
+
+  const { variables, currentCode } = useSelector((state) => state.variables);
   const { t } = useTranslation(["Contacts", "Assets"]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [isLoadingTables, setIsLoadingTables] = useState(false);
   const [limit, setLimit] = useState(20);
   const [page, setPage] = useState(0);
   const [selectedOption, setSelectedOption] = useState({
@@ -76,8 +88,11 @@ export default function useTables({ id, styles }) {
 
   const [newAsset, setShowNewAsset] = useState(false);
   const [showAddTags, setShowAddTags] = useState(false);
+  const [showAddTagsInTable, setShowAddTagsInTable] = useState(null);
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
+  const [selectedTagsInTable, setSelectedTagsInTable] = useState([]);
+  const [tagsInTable, setTagsInTable] = useState([]);
   const [showNewBill, setShowNewBill] = useState(false);
 
   const [currentTableId, setCurrentTableId] = useState(null);
@@ -93,6 +108,20 @@ export default function useTables({ id, styles }) {
   const [isChecked, setIsChecked] = useState(false);
   const [isChecked2, setIsChecked2] = useState(true);
   const [feedBackIsOpen, setFeedBackIsOpen] = useState(false);
+  const [showBeforeApproveDocumentInTable, setShowBeforeApproveDocumentInTable] = useState(false);
+  const [showHistoryStatesNewBill, setShowHistoryStatesNewBill] = useState(false);
+  const [showSecurityModal, setShowSecurityModal] = useState(false);
+  const [disabledInfoBillInTable, setDisabledInfoBillInTable] = useState(false);
+  const [copyClipboard, setCopyclipboard] = useState(false)
+  const [selectedOptionState, setSelectedOptionState] = useState(null);
+  const [selectedColor, setSelectedColor] = useState(null);
+  const [infoBillInTable, setInfoBillInTable] = useState(null);
+  const [showSendEmailModalInTable, setShowSendEmailModalInTable] = useState(false);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const [showSelectAgentInTable, setShowSelectAgentInTable] = useState(false);
+  const [selectedAgentInTable, setSelectedAgentInTable] = useState(false);
+  const [talkToAIAssetInfoInTable, setTalkToAIAssetInfoInTable] = useState("");
+  const [showDeleteBillInTable, setShowDeleteBillInTable] = useState(false);
   const [state, setState] = useState({
     parameters: [],
   })
@@ -167,12 +196,15 @@ export default function useTables({ id, styles }) {
   const inputRefs = useRef({});
   const [showDeleteTableModalParameter, setShowDeleteTableModalParameter] = useState(null)
 
-  const { tables, tableDataMap, totalPaginationTables, currentTableNew, tablesSidebar } =
+  const { tables, tableDataMap, totalPaginationTables,
+     currentTableNew, tablesSidebar, tableDataMain } =
     useSelector((state) => state.user);
   const navigate = useNavigate();
   const [selectedElements, setSelectedElements] = useState({
 
   });
+
+  // console.log(`\n tables ${JSON.stringify(tableDataMap)}`);
 
   const deleteParameterDB = async (parameter) => {
 
@@ -263,8 +295,8 @@ export default function useTables({ id, styles }) {
     );
   };
 
-
   const getAllTables = async () => {
+    setIsLoadingTables(true);
     let res;
     let tables = [];
 
@@ -279,12 +311,18 @@ export default function useTables({ id, styles }) {
         tables = res.payload.tables;
       }
     }
-
     if (tables.length > 0) {
-      for (let table of tables) {
-        await fetchTableData(table._id);
+      for (let i = 0; i < tables.length; i++) {
+        await fetchTableData(tables[i]._id);
+        // Si es la última tabla, cambiar el estado a false
+        if (i === tables.length - 1) {
+          setIsLoadingTables(false);
+        }
       }
+    } else {
+      setIsLoadingTables(false);
     }
+  
   };
 
 
@@ -393,6 +431,7 @@ export default function useTables({ id, styles }) {
   ) => {
     await dispatch(deleteTable({ tableId: table.tableId }));
     await dispatch(getTablesWithCounts())
+    await dispatch(getTableDataMain())
 
     setActiveSelectIndex(null);
     if (id) {
@@ -493,7 +532,8 @@ export default function useTables({ id, styles }) {
 
   const handleDelete = async (tableId, rowId) => {
     await dispatch(deleteRowTable({ tableId, rowId }));
-    dispatch(getTableData(tableId));
+    await dispatch(getTableDataFiltered({ tableId}));
+    await dispatch(getTablesWithCounts());
   };
 
 
@@ -730,7 +770,10 @@ export default function useTables({ id, styles }) {
                 >
                   {t("see")}
                 </a>
-                <AmountTransaction row={row} />
+                <div>
+                  {row?.totalDocs ? <span>{row?.totalDocs}</span> : <span>0</span>}
+                </div>
+                {/* <AmountTransaction row={row} /> */}
               </div>
             ) : (
               key.split(".").reduce((acc, part) => acc?.[part], row) || ""
@@ -989,6 +1032,7 @@ export default function useTables({ id, styles }) {
                     : "transparent",
               }}
             >
+              {/* j */}
               {(row[key] && typeof row[key] === "string") || !(row[key]) ? value : "ver variable"}
             </td>
           );
@@ -1258,7 +1302,7 @@ export default function useTables({ id, styles }) {
                   : "transparent",
             }}
           >
-             {(row[key] && typeof row[key] === "string") || !(row[key]) ? value : "ver variable"}
+            {(row[key] && typeof row[key] === "string") || !(row[key]) ? value : "ver variable"}
           </td>
         );
       })}
@@ -1490,10 +1534,7 @@ export default function useTables({ id, styles }) {
 
 
   const saveParameter = async (parameter, tableId) => {
-console.log("parameter", parameter)
-console.log("tableId", tableId)
     let table = tableDataMap[tableId].filter(table => table?.hasOwnProperty("main"))[0]
-
 
     if (parameter.hasOwnProperty("code")) {
       if (table?.variables?.length > 0) {
@@ -1534,23 +1575,22 @@ console.log("tableId", tableId)
           }))
       }
     }
-
-    await dispatch(createVariableTableData({ tableId, mainId: table._id, parameter: parameter }))
+    await dispatch(createVariableTableData({ tableId, mainId: table._id, parameter: parameter, code: currentCode || "" }))
     await dispatch(getVariable({ type: 'tableView' }))
     await dispatch(getTableDataFiltered({ tableId }))
 
   };
 
-  const updateParameter = async (parameter, tableId) => {
+  const updateParameter = async (parameter, tableId ) => {
 
-
+    console.log('parameter', parameter)
     await dispatch(updateVariableTableData({
       tableId: tableId,
       mainId: tableDataMap[tableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
       data: { editParameter: { name: parameter.name, id: parameter.id, parameter: parameter } }
     }))
     await dispatch(getTableDataFiltered({ tableId: tableId }))
-    setReloadVariable(true)
+    setReloadVariable(parameter.rowId)
   }
 
 
@@ -1579,124 +1619,242 @@ console.log("tableId", tableId)
           title: "tableView",
           type: "tableView",
 
-        variables:
-                [
-                  { name: "Identificación del activo", code: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36)},
+          variables:
+            [
+              { name: "Identificación del activo", code: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
 
-                  { name: "name",subName:"Nombre", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
-                  { name: "category",subName:"Categoría", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
-                  { name: "description",subName:"Descripción", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
-                { name: "referenceCode",subName:"#Código de referencia", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
-                 {name:"referenceUrl",subName:"URL", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox"},
-                { name: "provider",subName:"Provedor", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-                  { name: "locations",subName:"Ubicación", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
-                  { name: "tablesSelected",subName:"Tabla", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "unitOfMeasurement" },
-
-
-                  { name: "Información financiera", code: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-
-                  { name: "typeFinancialInformation", subName: "Tipo", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-                 { name: "typeOfExpense", subName: "Tipo de gasto/ingreso", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-                 { name: "baseImport", subName: "Base de importe", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-                  { name: "taxQuantity", subName: "Impuesto", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
-                  { name: "retentionQuantity", subName: "Retención", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
-                  { name: "costProduction", subName: "Costo de producción/adquisición", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-                  { name: "retail_price", subName: "Recomended retail price (RRP)", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-                  { name: "supplement", subName: "Suplemento", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-
-                  { name: "Insumo", code: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), },
-                  { name: "Texto", subName: "Valor", category: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
-                  { name: "Texto", subName: "valor", category: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+              { name: "name", subName: "Nombre", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "category", subName: "Categoría", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "description", subName: "Descripción", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "referenceCode", subName: "#Código de referencia", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "referenceUrl", subName: "URL", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "provider", subName: "Provedor", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+              { name: "locations", subName: "Ubicación", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
+              { name: "tablesSelected", subName: "Tabla", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "unitOfMeasurement" },
 
 
-                  { name: "Suplentes y sustitutos", code: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36)},
-                  { name: "Texto", subName: "Valor", category: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
-                  { name: "Texto", subName: "valor", category: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+              { name: "Información financiera", code: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
 
-                  { name: "Variantes", code: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                  { name: "Texto", subName: "Valor", category: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
-                  { name: "Texto", subName: "valor", category: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
-
-                  { name: "Nueva categoría", code: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                  { name: "Texto", subName: "Valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "phone" },
-                  { name: "Texto", subName: "valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "url" },
-                  { name: "Texto", subName: "Valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "chronometer" },
-                  { name: "Texto", subName: "valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
-                ],
-                assetVariablesDefault:
-                [
-                  { name: "Identificación del activo", code: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36)},
-
-                  { name: "name",subName:"Nombre", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
-                  { name: "category",subName:"Categoría", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
-                  { name: "description",subName:"Descripción", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
-                { name: "referenceCode",subName:"#Código de referencia", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
-                 {name:"referenceUrl",subName:"URL", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox"},
-                { name: "provider",subName:"Provedor", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-                  { name: "locations",subName:"Ubicación", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
-                  { name: "tablesSelected",subName:"Tabla", category: "assetIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "unitOfMeasurement" },
+              { name: "typeFinancialInformation", subName: "Tipo", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+              { name: "typeOfExpense", subName: "Tipo de gasto/ingreso", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+              { name: "baseImport", subName: "Base de importe", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+              { name: "taxQuantity", subName: "Impuesto", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
+              { name: "retentionQuantity", subName: "Retención", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
+              { name: "costProduction", subName: "Costo de producción/adquisición", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+              { name: "retail_price", subName: "Recomended retail price (RRP)", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+              { name: "supplement", subName: "Suplemento", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
 
 
-                  { name: "Información financiera", code: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-
-                  { name: "typeFinancialInformation", subName: "Tipo", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-                 { name: "typeOfExpense", subName: "Tipo de gasto/ingreso", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-                 { name: "baseImport", subName: "Base de importe", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-                  { name: "taxQuantity", subName: "Impuesto", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
-                  { name: "retentionQuantity", subName: "Retención", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
-                  { name: "costProduction", subName: "Costo de producción/adquisición", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-                  { name: "retail_price", subName: "Recomended retail price (RRP)", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
-                  { name: "supplement", subName: "Suplemento", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+              { name: "Insumo", code: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), },
+              { name: "Texto", subName: "Valor", category: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+              { name: "Texto", subName: "valor", category: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
 
 
-                  { name: "Insumo", code: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), },
-                  { name: "Texto", subName: "Valor", category: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
-                  { name: "Texto", subName: "valor", category: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+              { name: "Suplentes y sustitutos", code: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+              { name: "Texto", subName: "Valor", category: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+              { name: "Texto", subName: "valor", category: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+
+              { name: "Variantes", code: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+              { name: "Texto", subName: "Valor", category: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+              { name: "Texto", subName: "valor", category: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+
+              { name: "Nueva categoría", code: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+              { name: "Texto", subName: "Valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "phone" },
+              { name: "Texto", subName: "valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "url" },
+              { name: "Texto", subName: "Valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "chronometer" },
+              { name: "Texto", subName: "valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
+
+              { name: "Identificación del contacto", code: "contactIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+
+              { name: "name", subName: "name", category: "contactIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "category", subName: "category", category: "contactIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "companyEmail", subName: "email", category: "contactIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "email" },
+              { name: "companyPhoneNumber", subName: "phone", category: "contactIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "phone" },
+              { name: "webSite", subName: "webSite", category: "contactIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "url" },
+              { name: "dni", subName: "dni", category: "contactIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "taxNumber", subName: "taxNumber", category: "contactIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "tablesSelected", subName: "Tabla", category: "contactIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "unitOfMeasurement" },
 
 
-                  { name: "Suplentes y sustitutos", code: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36)},
-                  { name: "Texto", subName: "Valor", category: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
-                  { name: "Texto", subName: "valor", category: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+              { name: "Detalles de facturación", code: "billingDetails", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
 
-                  { name: "Variantes", code: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                  { name: "Texto", subName: "Valor", category: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
-                  { name: "Texto", subName: "valor", category: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+              { name: "infoBill", subName: "Dirección", category: "billingDetails", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
+              { name: "paymethod", subName: "Metodo de pago", category: "billingDetails", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
 
-                  { name: "Nueva categoría", code: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                  { name: "Texto", subName: "Valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "phone" },
-                  { name: "Texto", subName: "valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "url" },
-                  { name: "Texto", subName: "Valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "chronometer" },
-                  { name: "Texto", subName: "valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
-                ],
+              { name: "Categoría Variables", code: "variablesCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
 
-                contactVariablesDefault:
-                [
-                  { name: "Identificación del contacto", code: "contactIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36)},
+              { name: "Texto", subName: "Valor", category: "variablesCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "phone" },
+              { name: "Texto", subName: "valor", category: "variablesCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "url" },
+              { name: "Texto", subName: "Valor", category: "variablesCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "email" },
+              { name: "Texto", subName: "valor", category: "variablesCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
 
-                  { name: "name",subName:"name", category: "contactIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
-                  { name: "category",subName:"category", category: "contactIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
-                  { name: "companyEmail",subName:"email", category: "contactIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "email" },
-                { name: "companyPhoneNumber",subName:"phone", category: "contactIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "phone" },
-                 {name:"webSite",subName:"webSite", category: "contactIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "url"},
-                { name: "dni",subName:"dni", category: "contactIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
-                  { name: "taxNumber",subName:"taxNumber", category: "contactIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
-                  { name: "tablesSelected",subName:"Tabla", category: "contactIdentificate",hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "unitOfMeasurement" },
+              { name: "Identificación", code: "documentIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+
+              { name: "documentTitle", subName: "value", category: "documentIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "documentType", subName: "documentType", category: "documentIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "location", subName: "localLocation", category: "documentIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "email" },
+              { name: "state", subName: "state", category: "documentIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "phone" },
+              { name: "issueDate", subName: "issueDate", category: "documentIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "url" },
+              { name: "expirationDate", subName: "expirationDate", category: "documentIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "invoiceNumber", subName: "invoiceNumber", category: "documentIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "corporativeLogos", subName: "corporativeLogos", category: "documentIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "unitOfMeasurement" },
+              { name: "signatureImages", subName: "signatureImages", category: "documentIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "unitOfMeasurement" },
+              { name: "qr", subName: "QR", category: "documentIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "unitOfMeasurement" },
 
 
-                  { name: "Detalles de facturación", code: "billingDetails", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+              { name: "client", code: "clientData", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
 
-                  { name: "infoBill", subName: "Dirección", category: "billingDetails", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
-                 { name: "paymethod", subName: "Metodo de pago", category: "billingDetails", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+              { name: "contacts", subName: "name", category: "clientData", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
+              { name: "contacts", subName: "billingAddress", category: "clientData", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+              { name: "language", subName: "language", category: "clientData", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+              { name: "currency", subName: "currency", category: "clientData", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
 
-                  { name: "Categoría Variables", code: "variablesCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+              { name: "lines", code: "lines", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
 
-                  { name: "Texto", subName: "Valor", category: "variablesCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "phone" },
-                  { name: "Texto", subName: "valor", category: "variablesCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "url" },
-                  { name: "Texto", subName: "Valor", category: "variablesCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "email" },
-                  { name: "Texto", subName: "valor", category: "variablesCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
-                ]
-              
+              { name: "localAssets", subName: "assetName", category: "lines", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
+              { name: "localAssets", subName: "assetName", category: "lines", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+
+              { name: "detailsFinancial", code: "detailsFinancial", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+
+              { name: "incomeType", subName: "withoutClassifying", category: "detailsFinancial", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
+              { name: "totalBaseImport", subName: "00,00EUR", category: "detailsFinancial", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
+              { name: "totalTaxes", subName: "0%", category: "detailsFinancial", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+              { name: "retention", subName: "0%", category: "detailsFinancial", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+              // { name: "equivalenceSurcharge", subName: "assetName", category: "detailsFinancial", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
+              { name: "totalExpensesCovered", subName: "00,00EUR", category: "detailsFinancial", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
+              { name: "subtotal", subName: "00,00EUR", category: "detailsFinancial", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+              { name: "discountGlobal", subName: "0,00%", category: "detailsFinancial", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
+              { name: "amountAlreadyPaid", subName: "-00,00EUR", category: "detailsFinancial", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+              { name: "totalToPay", subName: "00,00EUR", category: "detailsFinancial", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
+
+              { name: "paymentMethods", code: "paymentMethods", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+
+              { name: "conditionsPaymethod", subName: "conditions", category: "paymentMethods", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
+              { name: "paymethod", subName: "paymentMethods", category: "paymentMethods", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+              { name: "paymethod", subName: "paymentMethods", category: "paymentMethods", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
             
+            ],
+          assetVariablesDefault:
+            [
+              { name: "Identificación del activo", code: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+
+              { name: "name", subName: "Nombre", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "category", subName: "Categoría", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "description", subName: "Descripción", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "referenceCode", subName: "#Código de referencia", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "referenceUrl", subName: "URL", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "provider", subName: "Provedor", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+              { name: "locations", subName: "Ubicación", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
+              { name: "tablesSelected", subName: "Tabla", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "unitOfMeasurement" },
+
+
+              { name: "Información financiera", code: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+
+              { name: "typeFinancialInformation", subName: "Tipo", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+              { name: "typeOfExpense", subName: "Tipo de gasto/ingreso", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+              { name: "baseImport", subName: "Base de importe", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+              { name: "taxQuantity", subName: "Impuesto", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
+              { name: "retentionQuantity", subName: "Retención", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
+              { name: "costProduction", subName: "Costo de producción/adquisición", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+              { name: "retail_price", subName: "Recomended retail price (RRP)", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+              { name: "supplement", subName: "Suplemento", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+
+
+              { name: "Insumo", code: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), },
+              { name: "Texto", subName: "Valor", category: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+              { name: "Texto", subName: "valor", category: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+
+
+              { name: "Suplentes y sustitutos", code: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+              { name: "Texto", subName: "Valor", category: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+              { name: "Texto", subName: "valor", category: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+
+              { name: "Variantes", code: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+              { name: "Texto", subName: "Valor", category: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+              { name: "Texto", subName: "valor", category: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+
+              { name: "Nueva categoría", code: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+              { name: "Texto", subName: "Valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "phone" },
+              { name: "Texto", subName: "valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "url" },
+              { name: "Texto", subName: "Valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "chronometer" },
+              { name: "Texto", subName: "valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
+            ],
+
+          contactVariablesDefault:
+            [
+              { name: "Identificación del contacto", code: "contactIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+
+              { name: "name", subName: "name", category: "contactIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "category", subName: "category", category: "contactIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "companyEmail", subName: "email", category: "contactIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "email" },
+              { name: "companyPhoneNumber", subName: "phone", category: "contactIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "phone" },
+              { name: "webSite", subName: "webSite", category: "contactIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "url" },
+              { name: "dni", subName: "dni", category: "contactIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "taxNumber", subName: "taxNumber", category: "contactIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "tablesSelected", subName: "Tabla", category: "contactIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "unitOfMeasurement" },
+
+
+              { name: "Detalles de facturación", code: "billingDetails", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+
+              { name: "infoBill", subName: "Dirección", category: "billingDetails", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
+              { name: "paymethod", subName: "Metodo de pago", category: "billingDetails", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+
+              { name: "Categoría Variables", code: "variablesCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+
+              { name: "Texto", subName: "Valor", category: "variablesCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "phone" },
+              { name: "Texto", subName: "valor", category: "variablesCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "url" },
+              { name: "Texto", subName: "Valor", category: "variablesCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "email" },
+              { name: "Texto", subName: "valor", category: "variablesCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
+            ],
+            docVariablesDefault:
+            [
+              { name: "Identificación", code: "documentIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+
+              { name: "documentTitle", subName: "value", category: "documentIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "documentType", subName: "documentType", category: "documentIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "location", subName: "localLocation", category: "documentIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "state", subName: "state", category: "documentIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "issueDate", subName: "issueDate", category: "documentIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "date" },
+              { name: "expirationDate", subName: "expirationDate", category: "documentIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "date" },
+              { name: "invoiceNumber", subName: "invoiceNumber", category: "documentIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "corporativeLogos", subName: "corporativeLogos", category: "documentIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "image" },
+              { name: "signatureImages", subName: "signatureImages", category: "documentIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "digitalSignature" },
+              { name: "qr", subName: "QR", category: "documentIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "qr" },
+
+
+              { name: "client", code: "clientData", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+
+              { name: "contacts", subName: "name", category: "clientData", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "contact" },
+              { name: "contacts", subName: "billingAddress", category: "clientData", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "language", subName: "language", category: "clientData", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "language" },
+              { name: "currency", subName: "currency", category: "clientData", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "currency" },
+
+              { name: "lines", code: "lines", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+
+              { name: "localAssets", subName: "assetName", category: "lines", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+              { name: "localAssets", subName: "assetName", category: "lines", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+
+              { name: "detailsFinancial", code: "detailsFinancial", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+
+              { name: "incomeType", subName: "withoutClassifying", category: "detailsFinancial", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "totalBaseImport", subName: "00,00EUR", category: "detailsFinancial", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+              { name: "totalTaxes", subName: "0%", category: "detailsFinancial", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
+              { name: "retention", subName: "0%", category: "detailsFinancial", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
+              // { name: "equivalenceSurcharge", subName: "assetName", category: "detailsFinancial", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
+              { name: "totalExpensesCovered", subName: "00,00EUR", category: "detailsFinancial", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+              { name: "subtotal", subName: "00,00EUR", category: "detailsFinancial", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+              { name: "discountGlobal", subName: "0,00%", category: "detailsFinancial", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
+              { name: "amountAlreadyPaid", subName: "-00,00EUR", category: "detailsFinancial", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+              { name: "totalToPay", subName: "00,00EUR", category: "detailsFinancial", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+
+              { name: "paymentMethods", code: "paymentMethods", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+
+              { name: "conditionsPaymethod", subName: "conditions", category: "paymentMethods", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "paymethod", subName: "paymentMethods", category: "paymentMethods", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+              { name: "paymethod", subName: "paymentMethods", category: "paymentMethods", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+            ]
+
+
         },
       })
     );
@@ -2069,6 +2227,315 @@ console.log("tableId", tableId)
     folder: <IconFolder />,
   };
 
+  const handleFinalState = (type) => {
+    setShowSecurityModal(false);
+    setInfoBillInTable((prev) => ({
+      ...prev,
+      historyStateArray: [
+        {
+          icon: type === "cancelDocument" ? 1 : type === "noApproveDocument" ? 1 : 0,
+          title: type, id: uuidv4(), createdAt: new Date().toISOString()
+        },
+        ...(prev.historyStateArray || [])],
+      finalState: type,
+    }));
+
+    const data = {
+      ...infoBillInTable,
+      historyStateArray: [
+        {
+          icon: type === "cancelDocument" ? 1 : type === "noApproveDocument" ? 1 : 0,
+          title: type, id: uuidv4(), createdAt: new Date().toISOString()
+        },
+        ...(infoBillInTable?.historyStateArray || [])],
+      finalState: type,
+    }
+    setInfoBillInTable(data);
+    const fn = async () => {
+      await dispatch(
+        updateTableData({ tableId: data.tableId, data: data })
+      );
+    }
+    fn()
+    setDocSelected(data);
+
+  }
+
+  const stateOptions = [
+    {
+      title: t("invalid"),
+      id: "invalid",
+      color: "#C92D45"
+    },
+    {
+      title: t("error"),
+      id: "error",
+      color: "#F93e3e"
+    },
+    {
+      title: t("empty"),
+      id: "empty",
+      color: "#d1d5db"
+    },
+    {
+      title: t("draft"),
+      id: "draft",
+      color: "#DE6313"
+    },
+    {
+      title: t("processing2"),
+      id: "processing",
+      color: "#F6851B"
+    },
+    {
+      title: t("registered"),
+      id: "registered",
+      color: "#24C9A0"
+    },
+    {
+      title: t("sent"),
+      id: "sent",
+      color: "#0000FF"
+    },
+    {
+      title: t("paid"),
+      id: "paid",
+      color: "#10A37F"
+    },
+  ];
+
+  const handleSetDefaultState = () => {
+      if (!infoBillInTable?.stateArray) {
+
+    const data = {
+      ...infoBillInTable,
+      stateArray: stateOptions,
+    }
+
+    setInfoBillInTable(data);
+    const fn = async () => {
+      await dispatch(
+        updateTableData({ tableId: data.tableId, data: data })
+      );
+    }
+    fn()
+    setDocSelected(data);
+    }
+  }
+
+  const handleEditCutomDropdownOptionState = (value, index) => {
+    let data = null;
+    if (infoBillInTable?.stateArray?.length === 0 || !infoBillInTable?.stateArray) {
+      const newStateArray = stateOptions.map((item, i) => i === index ? { ...item, title: value } : item)
+      data = {
+        ...infoBillInTable,
+        stateArray: newStateArray,
+      }
+    } else {
+      data = {
+        ...infoBillInTable,
+        stateArray: infoBillInTable.stateArray.map((item, i) => i === index ? { ...item, title: value } : item),
+      }
+    }
+
+    setInfoBillInTable(data);
+    const fn = async () => {
+      await dispatch(
+        updateTableData({ tableId: data.tableId, data: data })
+      );
+    }
+    fn()
+    setDocSelected(data);
+    }
+  
+
+
+  const handleAddState = () => {
+
+    const data = {
+      ...infoBillInTable,
+      stateArray: [...(infoBillInTable.stateArray || []), { title: "", id: Date.now(), canDelete: true, color: "#10A37F" }],
+    }
+    setInfoBillInTable(data);
+    const fn = async () => {
+      await dispatch(
+        updateTableData({ tableId: data.tableId, data: data })
+      );
+    }
+    fn()
+    setDocSelected(data);
+    }
+
+
+  const handleDeleteState = (index) => {
+
+    const data = {
+      ...infoBillInTable,
+      stateArray: infoBillInTable.stateArray.filter((_, i) => i !== index),
+    }
+    setInfoBillInTable(data);
+    const fn = async () => {
+      await dispatch(
+        updateTableData({ tableId: data.tableId, data: data })
+      );
+    }
+    fn()
+    setDocSelected(data);
+    
+  }
+
+  const tableHeaders = [
+    { label: t('state'), key: 'state' },
+    { label: t('date'), key: 'date' },
+  ];
+  const icons = [
+    <ApproveDocument />,
+    <CancelDocument />,
+    <LittleIconStateStripePaid2 />,
+    <LittleIconStateStripePending />,
+    <LittleIconStateStripeDefaulted2 />,
+    <LittleIconStateStripeDue />,
+    <LittleIconStateStripeVoided2 />,
+  ];
+
+  const renderRowHistoryStatesNewBill = (row, index) => (
+    <tr key={index}>
+      <td> <div className={styles.quadrateStateTextContainer}>
+        {row.icon !== undefined ? icons[row.icon] : <div className={styles.quadrateStateContainer} style={{ backgroundColor: row?.color ? `${row?.color}20` : "#4F566020" }}>
+          <div className={styles.quadrateState} style={{ backgroundColor: row?.color ? row?.color : "#4F5660" }}></div> </div>}
+        {t(row.title)} </div></td>
+      <td>{row.createdAt ? formatAgoDate({ dateString: row.createdAt, t }) : ""}
+      </td>
+    </tr>
+  );
+
+ 
+
+  const optionsName = [
+    t('Paid'),
+    t('pending'),
+    t('defaulted'),
+    t('due'),
+    t('voided'),
+  ];
+
+
+useEffect(() => {
+  if (!selectedOptionState?.title) return;
+  if (infoBillInTable?.state?.title === selectedOptionState.title) return;
+  
+
+    const data = {
+      ...infoBillInTable,
+      historyStateArray: [{ ...selectedOptionState, createdAt: new Date().toISOString() }, ...(infoBillInTable?.historyStateArray || []),],
+      state: selectedOptionState,
+    }
+    setInfoBillInTable(data);
+
+    const fn = async () => {
+    await dispatch(
+      updateTableData({ tableId: data.tableId, data: data })
+    );
+  }
+  fn()
+    setDocSelected(data);
+  
+
+}, [selectedOptionState]);
+
+
+useEffect(() => {
+  if (infoBillInTable?.finalState === "cancelDocument" || infoBillInTable?.finalState === "approveDocument") {
+    setDisabledInfoBillInTable(true);
+  } else {
+    setDisabledInfoBillInTable(false);
+  }
+}, [infoBillInTable]);
+
+
+useEffect(() => {
+  const sameTags =
+  Array.isArray(infoBillInTable?.tags) &&
+  Array.isArray(tagsInTable) &&
+  infoBillInTable.tags.length === tagsInTable.length &&
+  infoBillInTable.tags.every((v, i) => v === tagsInTable[i]);
+
+const sameSelected =
+  Array.isArray(infoBillInTable?.selectedtags) &&
+  Array.isArray(selectedTagsInTable) &&
+  infoBillInTable.selectedtags.length === selectedTagsInTable.length &&
+  infoBillInTable.selectedtags.every((v, i) => v === selectedTagsInTable[i]);
+
+if (sameTags && sameSelected) return;
+  const data = {
+    ...infoBillInTable,
+    selectedtags: selectedTagsInTable,
+    tags: tagsInTable,
+  }
+
+  if(showAddTagsInTable) {
+
+  setInfoBillInTable(data);
+
+  const fn = async () => {
+  await dispatch(
+    updateTableData({ tableId: data.tableId, data: data })
+  );
+}
+fn()
+  setDocSelected(data);
+}
+  
+}, [selectedTagsInTable, tagsInTable ]);
+
+
+useEffect(() => {
+  if(showAddTagsInTable == false) {
+    const data = {
+      ...infoBillInTable,
+      selectedtags: selectedTagsInTable,
+      tags: tagsInTable,
+    }
+    setInfoBillInTable(data);
+    const fn = async () => {
+      await dispatch(
+        updateTableData({ tableId: data.tableId, data: data })
+      );
+    }
+    fn()
+    setDocSelected(data);
+  }
+
+  if (showAddTagsInTable) {
+    if(tagsInTable?.length === 0){
+    const fn = async () => {
+      const response = await dispatch(getTableDataById({ tableId: showAddTagsInTable.tableId, rowId: showAddTagsInTable.rowId }))
+      if(response?.payload?.data?.length > 0) {
+        setTagsInTable(response?.payload?.data[0]?.tags)
+        setSelectedTagsInTable(response?.payload?.data[0]?.selectedtags)
+      }
+     await dispatch(getTableDataFiltered({tableId: showAddTagsInTable.tableId}))
+    }
+    fn()
+  }
+  }
+}, [showAddTagsInTable])
+
+const handleDeleteBillInTable = async () => {
+  setShowDeleteBillInTable(false)
+  setShowPopupNewTransaction(false)
+  setShowPopup(false)
+  try {
+    await dispatch(deleteRowTable({ tableId: infoBillInTable.tableId, rowId: infoBillInTable._id }))
+    await dispatch(getTableDataFiltered({
+      tableId: infoBillInTable.tableId,
+    }));
+  } catch (error) {
+    console.error("Error eliminando assets:", error);
+  }
+}
+
+
   return {
     options,
     headersTable,
@@ -2205,5 +2672,50 @@ console.log("tableId", tableId)
     createTypeOfAssetVariables,
     feedBackIsOpen,
     setFeedBackIsOpen,
+    isLoadingTables,
+    showBeforeApproveDocumentInTable,
+    setShowBeforeApproveDocumentInTable,
+    showHistoryStatesNewBill,
+    setShowHistoryStatesNewBill,
+    showSecurityModal,
+    setShowSecurityModal,
+    disabledInfoBillInTable,
+    setDisabledInfoBillInTable,
+    setSelectedOptionState,
+    selectedOptionState,
+    stateOptions,
+    selectedColor,
+    setSelectedColor,
+    infoBillInTable,
+    setInfoBillInTable,
+    tableHeaders,
+    renderRowHistoryStatesNewBill,
+    icons,
+    optionsName,
+    handleFinalState,
+    handleSetDefaultState,
+    handleEditCutomDropdownOptionState,
+    handleAddState,
+    handleDeleteState,
+    showAddTagsInTable,
+    setShowAddTagsInTable,
+    selectedTagsInTable,
+    setSelectedTagsInTable,
+    tagsInTable,
+    setTagsInTable,
+    showSendEmailModalInTable,
+    setShowSendEmailModalInTable,
+    isAnimating,
+    setIsAnimating,
+    showSelectAgentInTable,
+    setShowSelectAgentInTable,
+    selectedAgentInTable,
+    setSelectedAgentInTable,
+    talkToAIAssetInfoInTable,
+    setTalkToAIAssetInfoInTable,
+    handleDeleteBillInTable,
+    showDeleteBillInTable,
+    setShowDeleteBillInTable,
+    tableDataMain,
   };
 }

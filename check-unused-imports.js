@@ -38,7 +38,7 @@ function checkFile(filePath) {
 
   traverse(ast, {
     ImportDeclaration({ node }) {
-      if (node.specifiers.length === 0) return; // imports solo de side-effect
+      if (node.specifiers.length === 0) return; 
       node.specifiers.forEach((specifier) => {
         imports.push({
           name: specifier.local.name,
@@ -71,6 +71,5 @@ function checkFile(filePath) {
   }
 }
 
-// Ejecutar
 const allFiles = getAllFiles(ROOT_DIR);
 allFiles.forEach(checkFile);

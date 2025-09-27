@@ -1192,14 +1192,7 @@ input[type="checkbox"] {
 
 
 .identifierContainer {
-  display: flex;
-  align-items: end;
-  gap: 10px;
-  width: 100%;
-
-  >div {
-    width: 100%;
-  }
+position: relative;
 }
 
 .databaseRelationshipContainer {
@@ -1513,4 +1506,60 @@ input[type="checkbox"] {
   .labelContainer {
     display: none;
   }
+}
+
+.parameterTypeButton {
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--black);
+  fill: var(--black);
+  height: 35px;
+  width: fit-content;
+  background: var(--f5-background);
+  padding: 0px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  gap: 10px;
+  text-transform: capitalize;
+  height: 31px;
+  border-radius: 4px;
+  padding: 0px 12px;
+  margin-bottom: 10px;
+}
+
+.parameterTypeButton:hover {
+  background-color: #e9e9e9;
+  border-color: #ccc;
+}
+
+.parameterTypeButton span:first-child {
+  font-weight: 500;
+  color: #333;
+  svg{
+    fill: #333;
+    color: #333;
+  }
+}
+
+.dropdownArrow {
+
+  transition: transform 0.2s ease;
+}
+
+.parameterPopup {
+  position: absolute;
+  top: 45px;
+  left: 0;
+  right: 0;
+  background-color: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  max-height: 200px;
+  overflow-y: auto;
+  overflow-x: hidden;
 }

@@ -7,7 +7,7 @@ const ManyToManyRelationship = ({parameterData, handleChange}) => {
     const [t] = useTranslation("Contacts");
   return (
     <div>
-        <p className={styles.textContent}>{t("manyToMany")}</p>
+        <p className={styles.textContent}>{t("manyToMany")} (N:20)</p>
         <RelationshipsFormulas 
           parameterData={{
             ...parameterData, 
@@ -16,6 +16,8 @@ const ManyToManyRelationship = ({parameterData, handleChange}) => {
           }} 
           handleChange={handleChange} 
           maxLevels={99} 
+          blockScrollClasses={['contentParameter']}
+          maxVariables={20}
         />
     </div>
   )

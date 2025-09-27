@@ -77,7 +77,7 @@
   padding: 16px;
   border-radius: 6px;
   align-items: center;
-  background: var( --f5-background );
+  background: var(--_16c09821-background);
   gap: 10px;
   cursor: pointer;
   width: 240px;
@@ -96,5 +96,5 @@
 }
 
 .tagList li:hover {
-  background: var(--_00000033-background);
+  background: var(--_16c0982e-background);
 }

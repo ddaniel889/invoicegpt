@@ -1,4 +1,4 @@
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import React, { useEffect, useRef, useState } from 'react'
 import styles from './headerThirdPart.module.css'
 import Button from '../../../Button/Button'
@@ -23,15 +23,31 @@ export default function HeaderThirdPart({options, table,
     onSkeletonCellClick = null,
     onSkeletonFormulaApply = null,
     readOnly = false,
-    feedBackIsOpen = false
+    feedBackIsOpen = false,
+    scrollTargetRef = null
 }) {
     const dispatch = useDispatch();
+    const {totalDataTables} = useSelector((state) => state.user);
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedOption, setSelectedOption] = useState({});
     const [limit, setLimit] = useState(20);
     const [page, setPage] = useState(0);
     const searchInputRef = useRef(null);
     const [totalData, setTotalData] = useState(0);
+
+  const getScrollableAncestor = (element) => {
+    if (!element) return null;
+    let node = element.parentElement;
+    while (node && node !== document.body && node !== document.documentElement) {
+      const style = window.getComputedStyle(node);
+      const overflowY = style.overflowY;
+      const canScrollY = (overflowY === 'auto' || overflowY === 'scroll');
+      const hasScrollY = node.scrollHeight > node.clientHeight;
+      if (canScrollY && hasScrollY) return node;
+      node = node.parentElement;
+    }
+    return null;
+  };
 
     const getTableWithFilter = async (tableId) => {
      const response = await dispatch(
@@ -48,15 +64,26 @@ export default function HeaderThirdPart({options, table,
           })
         );
 
-        setTotalData(response?.payload?.total || 0)
+        setTotalData(response?.payload?.total -1 || 0)
       };
 
-    useEffect(() => {
+    useEffect(() => {  
         const fn = async () => {
         getTableWithFilter(table.tableId);
         };
-        fn(table);
+          fn(table);
       }, [limit, page, searchTerm, selectedOption]);
+
+      useEffect(() => {
+        page !== 0 && setPage(0)
+      }, [limit])
+
+      useEffect(() => {
+        if(totalDataTables.find(item => item.tableId === table.tableId)?.total -1 !== totalData) {
+          setTotalData(totalDataTables.find(item => item.tableId === table.tableId)?.total -1 || 0)
+          setPage(0)
+        }
+      }, [ totalDataTables])
 
       
   return (
@@ -82,7 +109,46 @@ export default function HeaderThirdPart({options, table,
             marginRight: "4px",
           }}
           type="white"
-          action={() => searchInputRef.current.focus()}
+          action={() => {
+            if (scrollTargetRef && scrollTargetRef.current) {
+              // Espera un frame por si los filtros cambian alturas
+              requestAnimationFrame(() => {
+                const provided = scrollTargetRef.current;
+          
+                // 1) Si el ref ya es el contenedor que scrollea, úsalo directamente
+                if (provided.scrollHeight > provided.clientHeight) {
+                  provided.scrollTo({ top: 0, behavior: 'smooth' });
+                  return;
+                }
+          
+                // 2) Si no scrollea, busca el ancestro scrollable más cercano
+                const getScrollableAncestor = (el) => {
+                  let node = el.parentElement;
+                  while (node && node !== document.body && node !== document.documentElement) {
+                    const style = window.getComputedStyle(node);
+                    if ((style.overflowY === 'auto' || style.overflowY === 'scroll') && node.scrollHeight > node.clientHeight) {
+                      return node;
+                    }
+                    node = node.parentElement;
+                  }
+                  return null;
+                };
+          
+                const target = provided.parentElement || provided; // wrapper de la tabla
+                const scroller = getScrollableAncestor(target);
+          
+                if (scroller) {
+                  const scrollerRect = scroller.getBoundingClientRect();
+                  const targetRect = target.getBoundingClientRect();
+                  scroller.scrollTo({ top: targetRect.top - scrollerRect.top + scroller.scrollTop, behavior: 'smooth' });
+                } else {
+                  const top = target.getBoundingClientRect().top + (document.scrollingElement?.scrollTop || window.pageYOffset);
+                  window.scrollTo({ top, behavior: 'smooth' });
+                }
+              });
+            }
+            searchInputRef.current && searchInputRef.current.focus();
+          }}
         >
           K
         </Button>
@@ -92,14 +158,13 @@ export default function HeaderThirdPart({options, table,
           selectedFilters={selectedOption}
           options={options}
           father={"tables"}
-          feedBackIsOpen={feedBackIsOpen}
           customDropdownContainer={{position: feedBackIsOpen && "initial"}}
           />
       </>
         </SearchIconWithIcon>
 
-       {(totalData > 20 || tableDataMap[table._id]?.length > 20 ) && <PaginationTables
-        totalData={totalData || tableDataMap[table._id]?.length ||  0}
+       {(totalData > 20 ) && <PaginationTables
+        totalData={totalData||  0}
         limit={limit}
         page={page}
         setPage={setPage}

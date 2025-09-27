@@ -1,4 +1,3 @@
-// New.jsx - Versión optimizada (solo notifica, no renderiza modal)
 import React from 'react';
 import { useDispatch } from "react-redux";
 import styles from './new.module.css';
@@ -23,16 +22,6 @@ const New = ({
   iconModal,
   formatDate
 }) => {
-
-  if (loading) {
-    return (
-      <div className={styles.newContainer}>
-        <div className={styles.loadingMessage}>
-          Cargando noticias...
-        </div>
-      </div>
-    );
-  }
 
   if (!news || (!news.title && !news._id)) {
     return (

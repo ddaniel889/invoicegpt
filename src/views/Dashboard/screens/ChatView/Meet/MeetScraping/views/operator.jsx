@@ -56,7 +56,7 @@ import { ReactComponent as IconTexto } from './assets/icon-text.svg'
 import { ReactComponent as IconTruncadoIgualA } from './assets/icon-truncado-igual-a.svg'
 import { ReactComponent as IconVerificarExistencia } from './assets/icon-verificar-existencia.svg'
 
-const OperatorView = ({ onOperatorSelect, onClose }) => {
+const OperatorView = ({ onComparasionSelect, onClose }) => {
 
     const [searchTerm, setSearchTerm] = useState('')
     const inputRef = useRef(null);
@@ -373,8 +373,8 @@ const OperatorView = ({ onOperatorSelect, onClose }) => {
     }, [searchTerm, operators])
 
     const handleOperatorSelect = (operator) => {
-        if (onOperatorSelect) {
-            onOperatorSelect('operator', operator);
+        if (onComparasionSelect) {
+            onComparasionSelect('comparasion', operator);
         }
     };
 

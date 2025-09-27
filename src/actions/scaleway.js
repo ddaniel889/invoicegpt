@@ -2,38 +2,16 @@ import { logout } from "./user.js";
 import apiBackend from "@src/apiBackend.js";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
-export const checkOrCreateUserBucket = createAsyncThunk(
-  "scaleway/checkOrCreateUserBucket",
-  async ({ userId }) => {
+export const getUserFiles = createAsyncThunk(
+  "scaleway/getUserFiles",
+  async ({ filters, currentPath }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const res = await apiBackend.get(
-        `/scaleway/check-user-bucket/${userId}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-      return res.data;
-    } catch (error) {
-      console.error("Error checking or creating user bucket:", error);
-    }
-  }
-);
-
-export const getUserFiles = createAsyncThunk(
-  "scaleway/getUserFiles",
-  async ({ userId,token,filters,currentPath }) => {
-    try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-
-      const res = await apiBackend.post(`/scaleway/get-user-files/${userId}`,{
-        filters,currentPath
+      const res = await apiBackend.post(`/scaleway/get-user-files`, {
+        filters, currentPath
       }, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -131,14 +109,14 @@ export const changeLocation = createAsyncThunk(
 
 export const updateNameFolderS3 = createAsyncThunk(
   "scaleway/updatenamefile",
-  async ({ userId,oldFolder, newFolder}, { rejectWithValue }) => {
+  async ({ oldFolder, newFolder }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
       const res = await apiBackend.put(
-        `/scaleway/update-name-folder/${userId}`,
-        { oldFolder, newFolder},
+        `/scaleway/update-name-folder`,
+        { oldFolder, newFolder },
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -154,14 +132,14 @@ export const updateNameFolderS3 = createAsyncThunk(
 );
 export const updateNameFileS3 = createAsyncThunk(
   "scaleway/updatenamefile",
-  async ({ newName, path, oldKey  }, { rejectWithValue }) => {
+  async ({ newName, path, oldKey }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
       const res = await apiBackend.put(
         "/scaleway/update-name-file",
-        { newName, path, oldKey  },
+        { newName, path, oldKey },
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -253,14 +231,14 @@ export const deleteObject = createAsyncThunk(
 
 export const duplicateFolderFiles = createAsyncThunk(
   "scaleway/duplicateFolderFiles",
-  async ({userId,sourceFolder, destinationFolder, files,newText }, { rejectWithValue }) => {
+  async ({ sourceFolder, destinationFolder, files, newText }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
       const res = await apiBackend.post(
-        `/scaleway/duplicate-folder-files/${userId}`,
-        {sourceFolder, destinationFolder, files,newText },
+        `/scaleway/duplicate-folder-files`,
+        { sourceFolder, destinationFolder, files, newText },
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -277,14 +255,14 @@ export const duplicateFolderFiles = createAsyncThunk(
 
 export const duplicateFiles = createAsyncThunk(
   "scaleway/duplicateFiles",
-  async ({sourceKey,location,docId }, { rejectWithValue }) => {
+  async ({ sourceKey, location, docId }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
       const res = await apiBackend.post(
         `/scaleway/duplicate-file`,
-        {sourceKey,location,docId },
+        { sourceKey, location, docId },
         {
           headers: {
             Authorization: `Bearer ${token}`,

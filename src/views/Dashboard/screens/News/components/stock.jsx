@@ -74,7 +74,6 @@ if (hiddenNewsIds.has(data._id)) {
           </span>
           <div>
             <IconPeriodico />
-            {/* {tableId ? tableId.substring(0, 8) + '...' : 'Fuente desconocida'} */}
             autocasion.com
           </div>
         </div>

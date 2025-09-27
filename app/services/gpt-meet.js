@@ -89,8 +89,6 @@ const meetGPT = async ({
           : tokenObject = { token: prompt, type: "claudeAnthropic" }
         let text
 
-        // const tokens = await getTokensById(id)
-
         const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
         const auths = await dbAuth.find({ selector: { userId: id } });
 
@@ -103,9 +101,6 @@ const meetGPT = async ({
             },
             id: selectedWorkspace
           })
-
-
-          // const userData = await getUserById(id)
 
           const db = await connectDB("db_accounts");
           const result = await db.find({
@@ -149,8 +144,6 @@ const meetGPT = async ({
         return false
       }
 
-
-      console.log('🎤 prompt', prompt)
 
       if (typeof prompt === 'string' && prompt?.startsWith('fn-')) {
         await fnPrompt({
@@ -214,7 +207,7 @@ const meetGPT = async ({
       Eres un agente que tiene que devolverme un JSON con el siguiente formato:
 
       {
-        "type": "table" | "automate" | "action" | "graph" | "api" | "other" | "audio" | "image" | "online" | "edit-image" | "edit-docs" | "edit-assets" | "edit-contacts" | "edit-agents" | "add-docs" | "add-assets" | "add-contacts" | "add-agents" | "delete-agents" | "search-docs" | "search-assets" | "search-contacts" | "search-agents" | "exit-agent",
+        "type": "table" | "automate" | "action" | "graph" | "api" | "other" | "audio" | "image" | "media" | "online" | "edit-image" | "edit-docs" | "edit-assets" | "edit-contacts" | "edit-agents" | "add-docs" | "add-assets" | "add-contacts" | "add-agents" | "delete-agents" | "search-docs" | "search-assets" | "search-contacts" | "search-agents" | "exit-agent",
       
         "data": {
           "key": "value"
@@ -235,6 +228,7 @@ const meetGPT = async ({
       - api: Si el usuario te pide una conexión api..
       - audio: Si el usuario te pide un audio o voz
       - image: Si el usuario te pide una imagen
+      - media: Si te pide generar un video o crear un video o editar la imagen sin una orden especifica, si especifica que quiere editar devolver edit-image
       - scraping: Si el usuario te pide un scraping de una página web o catalogo
       - token: Si el usuario te pide configurar o añadir un token o quiere cambiarlo
       - other: Si no está buscando nada en especifico o no se puede determinar el tipo
@@ -280,8 +274,6 @@ const meetGPT = async ({
       - analyze-image: Si el usuario te pide analizar una imagen
       - improve-image: Si el usuario te pide opciones de mejora para la una imagen o pregunta como puede mejorar una imagen
       - image-variation: Si el usuario te pide una variacion de la imagen
-      - image-save: Si el usuario te pide que guardes una imagen o encuentras la orden explicitamente
-      - image-generate: Si el usuario te pide que generes una imagen de alta calidad o encuentras la orden explicitamente
       
       - coming-soon: Cuando el usuario te hable sobre DEPORTEGPT, EDUGPT, EVENTOSGPT, LEGALGPT, TALENTO GPT, TURISMO GPT, GRÁFICAS
       - coming-soon: Cuando el usuario te hable sobre APPS, MAPA, CRONOMETRO y TEMPORIZADOR, BLUETOOTH, TAREAS, GENERAR DOCUMENTOS, TAREAS, CALENDAR CHAT
@@ -624,9 +616,9 @@ const meetGPT = async ({
         json_response?.type === 'image' ||
         json_response?.type === 'edit-image' ||
         json_response?.type === 'improve-image' ||
-        json_response?.type === 'image-variation' ||
-        json_response?.type === 'image-save' ||
-        json_response?.type === 'image-generate' ||
+        json_response?.type === 'image-variation' || 
+        json_response?.type === 'image-save' || 
+        json_response?.type === 'media' || 
         json_response?.type === 'analyze-image') {
 
         await meetImage({
@@ -872,10 +864,6 @@ const fnPrompt = async ({
 
     }
 
-    // resolve({
-    //   success: true,
-    //   text: 'fn-' + fn
-    // })
 
     return false
   } catch (error) {

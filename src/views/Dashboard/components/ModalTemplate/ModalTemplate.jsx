@@ -14,9 +14,9 @@ import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import { deleteAssets } from "../../../../actions/assets";
 import { deleteContacts } from "@src/actions/contacts";
-import { deleteRowTable, getTableData } from "../../../../actions/user";
+import { deleteRowTable, getTableData, getTableDataFiltered, getTablesWithCounts } from "../../../../actions/user";
 import { setFatherNewAsset } from "../../../../slices/assetsSlices";
-import { setFatherNewContact, sliceSetShowNewBill } from "../../../../slices/contactsSlices";
+import { setFatherNewContact } from "../../../../slices/contactsSlices";
 
 const ModalTemplate = ({
   children,
@@ -48,7 +48,16 @@ const ModalTemplate = ({
   setSeeBill, tableId, docId,
   stateOptions,
   selectedOptionState,
-  setSelectedOptionState
+  setSelectedOptionState,
+  setShowBeforeApproveDocument,
+  handleSetDefaultState,
+  handleEditCutomDropdownOptionState,
+  handleAddState,
+  handleDeleteState,
+  stateArrayOptions,
+  state,
+  disabled,
+  saveOrUpdate
 }) => {
   const [t] = useTranslation("Contacts");
   const navigate = useNavigate();
@@ -75,11 +84,9 @@ const ModalTemplate = ({
   }, []);
 
   const handleCloseNewClient = (e) => {
-    onClick()
     e.stopPropagation()
-
-
-  };
+    onClick()
+   };
 
   const handleActionSave = (e) => {
     actionSave(e)
@@ -87,11 +94,16 @@ const ModalTemplate = ({
   };
 
   const handleDelete = async (clientSelected) => {
+
+    console.log('clientSelected', clientSelected)
+    console.log('tableId', tableId)
     try {
       if (tableId) {
 
         await dispatch(deleteRowTable({ tableId, rowId: clientSelected }))
-        dispatch(getTableData(tableId))
+        await dispatch(getTableDataFiltered({ tableId}));
+    await dispatch(getTablesWithCounts());
+        // dispatch(getTableData(tableId))
       } else if (father == "contact") {
         await dispatch(
           deleteContacts({ contactsSelected: clientSelected })
@@ -114,7 +126,7 @@ const ModalTemplate = ({
     <>
       <div className={type !== "popup" && styles.bg} onClick={() => onClick()}></div>
       <div style={customStyleModalTemplate}
-        className={`${type !== "popup" && styles.modalTemplate}  ${type !== "popup" && isAnimating ? styles.scaleDown : styles.scaleUp}`}
+        className={`${type !== "popup" && styles.modalTemplate}  ${type !== "popup" && isAnimating ? styles.scaleDown : styles.scaleUp} ${type === "popup" && styles.modalTemplatePopup}`}
       >
         <div className={styles.modalTemplateHeader} style={{ ...customStyleModalTemplateHeader, position: type === "popup" && currentScroll >= 160 ? "sticky" : "static", }} >
           <div className={styles.modalTemplateInfo}>
@@ -139,30 +151,32 @@ const ModalTemplate = ({
               <>
                 <div className={styles.customDropdownContainer}>
                 <CustomDropdown
-                  options={stateOptions}
+                  disabled={disabled}
+                  options={stateArrayOptions || stateOptions}
                   placeholder={'onlyState'}
                   setSelectedOption={setSelectedOptionState}
-                  selectedOption={selectedOptionState}
+                  selectedOption={state || selectedOptionState}
                   father={"stateNewBill"}
+                  setFeedBackIsOpen={handleSetDefaultState}
+                  handleEditOption={handleEditCutomDropdownOptionState}
+                  handleDeleteOption={handleDeleteState}
                   customSelectedOption={{display: 'flex', alignItems: 'center', gap: '10px'}}
                   generalStyleFilterSort={{background:"white", border: "1px solid #00000010", 
-                    borderRadius:"8px", minWidth:"40px", maxWidth:"100px", width:"fit-content"}}
+                    borderRadius:"8px", minWidth:"110px", maxWidth:"140px", width:"fit-content"}}
                   arrowColorCustom={"#757575"}
+                  customStylesOptions={{ background: "white" }}
                 />
                 </div>
                 <Button type="white" headerStyle={{padding: "2px 8px", borderRadius:"10px"}} action={() => setSeeBill(true)}>
                   <OpenEyeNewBill />
                   {t('preview')}
                 </Button>
-                {/* <Button type="white" headerStyle={{padding: "2px 8px", borderRadius:"10px"}} >
-                  <input type="checkbox" />
-                  {t('recurrentDocument')}
-                </Button> */}
-                <Button headerStyle={{padding: "2px 8px", borderRadius:"10px"}} action={() => saveDocument('pending')}>
+       
+                <Button headerStyle={{padding: "2px 8px", borderRadius:"10px"}} action={() => saveDocument()}>
                   <SaveIcon />
-                  {t('save')}
+                  {  saveOrUpdate ? t('update') : t('save')}
                 </Button>
-                <Button headerStyle={{padding: "2px 8px", borderRadius:"10px"}} >
+                <Button headerStyle={{padding: "2px 8px", borderRadius:"10px"}} action={() => setShowBeforeApproveDocument(true)}>
                   <div className={styles.approveDocumentIcon}>
                     <PadlockIcon />
                   </div>
@@ -171,7 +185,7 @@ const ModalTemplate = ({
               </>
             ) : (
               type !== "popup" &&
-              <Button action={() => handleCloseNewClient()} type="white">
+              <Button action={(e) => handleCloseNewClient(e)} type="white">
                 {t('cancel')}
               </Button>
             )}
@@ -179,20 +193,43 @@ const ModalTemplate = ({
             {!bill && (
 
               type !== "popup" && <Button headerStyle={customStyleButtonHeader} action={(e) => handleActionSave(e)}>
-                {newContact ? <div className={styles.saveIconContainer}> <SaveIcon /> {t('save')}</div> : <div className={styles.saveIconContainer}> <SaveIcon /> {t('update')}</div>}
+                { <div className={styles.saveIconContainer}> <SaveIcon /> { contactId || assetId ? t('update') : t('save')}</div>}
               </Button>
             )}
 
             {type === "popup" &&
+            <div className={ bill && styles.rightContainer}>
+           {bill && 
+           <div className={styles.customDropdownContainer}>
+                <CustomDropdown
+                  disabled={disabled}
+                  options={stateArrayOptions || stateOptions}
+                  placeholder={'onlyState'}
+                  setSelectedOption={setSelectedOptionState}
+                  selectedOption={state || selectedOptionState}
+                  father={"stateNewBill"}
+                  setFeedBackIsOpen={handleSetDefaultState}
+                  handleEditOption={handleEditCutomDropdownOptionState}
+                  handleDeleteOption={handleDeleteState}
+                  customSelectedOption={{display: 'flex', alignItems: 'center', gap: '10px'}}
+                  generalStyleFilterSort={{background:"white", border: "1px solid #00000010", 
+                    borderRadius:"8px", minWidth:"120px", maxWidth:"140px", width:"fit-content"}}
+                  arrowColorCustom={"#757575"}
+                  customStylesOptions={{ background: "white" }}
+                />
+                </div>
+                
+                }
               <div ref={popupButtonRef} className={styles.dotsContainer} onClick={() => setShowOptionsPopup(!showOptionsPopup)}>
                 <HorizontalDots />
+              </div>
               </div>
             }
 
             {showOptionsPopup && type === "popup" &&
 
               <OptionsPopup
-                style={{ position: "fixed", width: "fit-content" }}
+                style={{ position: "fixed", width: "fit-content", top: bill ? "50px" : "30px", left: bill ? "130px" : "150px" }}
                 close={() => setShowOptionsPopup(false)}
                 father={type}
                 options={[

@@ -1,12 +1,10 @@
 const xmlAgent = {
-  // descripción clara de por qué usar XML en FacturaGPT
   overview: `El XML es el “idioma común” entre ERPs, bancos, Hacienda y e-commerce.
   En FacturaGPT permite normalizar datos (facturas, pedidos, clientes, stock) en un
   formato validable (XSD), trazable y firmable. Con un único flujo puedes transformar
   documentos heterogéneos (PDF/CSV/JSON) a XML canónico, validarlo y enviarlo a
   destinos (AEAT/ERP/SFTP/HTTP) con control de errores.`,
 
-  // settings de automate de FacturaGPT — mismo esquema estándar
   data: {
     "title": {
       "description": "cadena de texto describiendo el nombre de la automatización",
@@ -48,7 +46,6 @@ const xmlAgent = {
     }
   },
 
-  // pasos/variables para activar el flujo XML único (generar→validar→enviar)
   auther: [
     "Definir el esquema objetivo: XSD/DTD y namespaces (ej.: facturae, UBL, custom ERP). Guardar versión y ubicación.",
     "Mapping de datos: especificar correspondencias campo_origen → xpath_destino. Opcional: transformaciones (XSLT/plantillas).",
@@ -62,8 +59,6 @@ const xmlAgent = {
     "Observabilidad: logs con correlación, métricas (procesados/errores), y cola de reintentos.",
     "Retención y archivo: política de conservación (ruta YYYY/MM), compresión ZIP y control de acceso."
   ],
-
-  // ayudas/FAQ que el chat del agente puede resolver
   helper: [
     "Cómo diseñar el mapping de datos: del JSON interno a los nodos XML (xpath) y cuándo usar XSLT.",
     "Buenas prácticas de validación XSD y mensajes de error legibles para usuarios.",
@@ -74,8 +69,6 @@ const xmlAgent = {
     "Cómo versionar esquemas y mantener compatibilidad hacia atrás.",
     "Organización de carpeta de archivo y trazabilidad por empresa/periodo/documento."
   ],
-
-  // ideas listas para activar como automatizaciones (id, title, description)
   suggestions: [
     {
       id: "xml-invoice-facturae",

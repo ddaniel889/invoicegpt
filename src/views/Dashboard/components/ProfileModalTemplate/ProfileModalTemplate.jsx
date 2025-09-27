@@ -15,7 +15,8 @@ const ProfileModalTemplate = ({
   camStyles = {},
   sticky,
   type,
-  farher
+  farher,
+  disabled
 }) => {
   const fileInputRef = useRef(null);
   const dispatch = useDispatch();
@@ -113,7 +114,7 @@ const ProfileModalTemplate = ({
           />
         )}
         {type !== "navbarAdmin" &&
-          <div className={styles.camContainer} style={camStyles} onClick={triggerFileInput}>
+          <div className={styles.camContainer} style={camStyles} onClick={!disabled ? triggerFileInput : undefined}>
             <CameraIcon className={styles.icon} />
           </div>}
 

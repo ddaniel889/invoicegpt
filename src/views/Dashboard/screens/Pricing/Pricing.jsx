@@ -12,10 +12,9 @@ import bottomTrustpilotStar from "../../assets/bottomTrustpilotStar.svg";
 import diagonalArrow from "../../assets/diagonalArrow.svg";
 import googleLogo from "../../assets/googleLogo.svg";
 import googleStar from "../../assets/googleStar.svg";
-import star from "../../assets/star.svg";
 import topTrustpilotStar from "../../assets/topTrustpilotStar.svg";
-import { PricingCard } from "../../components/PricingCard/PricingCard";
-import BillingSlider from "../../components/BillingSlider/BillingSlider";
+import { PricingCard } from "./PricingCard/PricingCard";
+import BillingSlider from "./BillingSlider/BillingSlider";
 import Button from "../../components/Button/Button";
 import CookiePopup from "../../components/CookiePopup/CookiePopup";
 import DynamicTable from "../../components/DynamicTable/DynamicTable";
@@ -23,13 +22,13 @@ import FAQ from "../../components/Faqs/Faqs";
 import FooterLanding from "../../components/FooterLanding/FooterLanding";
 import Navbar from "../../components/Navbar/Navbar";
 import PlanSelector from "./PlanSelector/PlanSelector";
-import PricingPlanCard from "../../components/PricingPlanCard/PricingPlanCard";
-import SubtitleTemplate from "../../components/SubtitleTemplate/SubtitleTemplate";
 
 const Pricing = () => {
   const navigate = useNavigate();
   const { t } = useTranslation(["pricingCard", "Landing"]);
   const [sliderValue, setSliderValue] = useState(10);
+  const [numTotal, setNumTotal] = useState(0);
+ 
   const [selectedCard, setSelectedCard] = useState(0);
   const [currentPlan, setCurrentPlan] = useState({
     documents: "+100.000 Documentos",
@@ -999,29 +998,31 @@ const Pricing = () => {
       <div className={styles.containerP}>
         <div className={styles.plansHeader}>
           <h1 className={styles.plansTitle} style={{ width: "100%" }}>{t("plansTitle")}</h1>
-          <SubtitleTemplate
-            text={
-              <>
-                <p>{t("subtitle1")}</p>
-                <p>{t("subtitle2")}</p>
-              </>
-            }
 
-          />
+          <h2
+            style={{ padding: "0 20px" }}
+            className={styles.subtitle}
+          >
+            <p>
+              {t("subtitle1")}
+            </p>
+            <p>
+              {t("subtitle2")}
+            </p>
+          </h2>
           <PlanSelector />
           <div className={styles.cardsPlansContainer}>
             <div className={styles.cardsContainer}>
 
             </div>
             <div>
-              <SubtitleTemplate
-                text={
-                  <>
-                    <p>{t("taxNotIncluded")}</p>
 
-                  </>
-                }
-              />
+              <h2
+                style={{ padding: "0 20px" }}
+                className={styles.subtitle}
+              >
+                <p>{t("taxNotIncluded")}</p>
+              </h2>
             </div>
             <div className={styles.cardsContainer}>
               {cardsAutomatePricing.map((card) => (
@@ -1070,7 +1071,6 @@ const Pricing = () => {
           {cardsData.map((card, index) => (
             <div className={styles.pricingCardContainer}>
               <PricingCard
-                key={index}
                 index={index}
                 title={card.title || t("title1")}
                 price={card.price || t("price1")}
@@ -1089,6 +1089,8 @@ const Pricing = () => {
         <BillingSlider
           setSliderValue={setSliderValue}
           sliderValue={sliderValue}
+          numTotal={numTotal}
+          setNumTotal={setNumTotal}
           setDisplayValue={setDisplayValue}
           displayValue={displayValue}
           additionalInfo={additionalInfo}
@@ -1097,23 +1099,47 @@ const Pricing = () => {
       </div>
 
       <div className={styles.tableBenefitsContainer}>
-        <SubtitleTemplate
-          stylesProp={{ maxWidth: "800px" }}
-          text={
-            <>
-              <p>“{t("companiesLost8minutes")}</p>
-            </>
-          }
-        />
-        <h2 className={styles.plansTitle}>{t('with')} {' '} <strong>FacturaGPT</strong> {' '} <strong className={styles.green}>{t('youSave')}</strong>  {' '} {t('moreThan')} <strong>[xxx€] {t('perYear')}</strong> {' '} — <strong className={styles.green}>{t('equivalentToRecovering')}</strong> <strong>[YYY€] {t('perHour')}</strong>”</h2>
-        <SubtitleTemplate
-          text={
-            <>
-              <p className={styles.whatInclude}><span>{t("whatInclude")}</span> {' '} {t('everyPlan')}</p>
-              <p>{t("easilyViewFeaturesLevel")}</p>
-            </>
-          }
-        />
+
+        <h2
+          className={styles.subtitle}
+          style={{ maxWidth: "800px" }}
+        >
+          <p>“{t("companiesLost8minutes")}</p>
+        </h2>
+        sliderValue
+        numTotal
+        {JSON.stringify(numTotal)}
+        <h2 className={styles.plansTitle}>
+          {t('with')}
+          <strong>FacturaGPT</strong>
+          <strong className={styles.green}>
+            {t('youSave')}
+          </strong>
+          {t('moreThan')} {' '}
+          <strong>
+            {/* {(parseFloat(numTotal*((60/8)*40*12)*40000)).toFixed(2)} */}
+            {(parseFloat(numTotal*12*(8/60)*20)).toFixed(2)} {' '}
+            {/* [xxx€]  */}
+            {t('perYear')}
+          </strong>  —
+          <strong className={styles.green}>
+            {t('equivalentToRecovering')}
+          </strong>
+          <strong>
+            {' '}
+            {parseFloat( (((numTotal*12*(8/60)*20) - (numTotal*12*parseFloat(additionalInfo.replaceAll(',', '.').replaceAll('€', '')))) / 2080 ).toFixed(2))}   
+            {' '}
+             {t('perHour')}
+          </strong>
+          ”
+        </h2>
+
+        <h2
+          style={{ maxWidth: "800px" }}
+        >
+          <p className={styles.whatInclude}><span>{t("whatInclude")}</span> {' '} {t('everyPlan')}</p>
+          <p>{t("easilyViewFeaturesLevel")}</p>
+        </h2>
         <div className={styles.benefitsTable}>
           <h3 className={styles.tablesTitle}>{t('accesTeamCommunity')}</h3>
           <DynamicTable
@@ -1160,10 +1186,13 @@ const Pricing = () => {
       <FAQ father={'pricing'} showContactButton={true} />
 
       <h1 className={styles.reviewsTitle}>{t("JoinUsToday")}</h1>
-      <SubtitleTemplate
-        stylesProp={{ maxWidth: "800px" }}
-        text={t("oneStepCloser")}
-      />
+
+      <h2
+        style={{ maxWidth: "800px" }}
+        className={styles.subtitle}
+      >
+        {t("oneStepCloser")}
+      </h2>
 
       <div className={styles.trustContainer}>
         <div className={styles.googleCard}>

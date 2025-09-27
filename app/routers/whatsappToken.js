@@ -12,7 +12,7 @@ const {
 
 whatsappTokenRouter
   .post("/createWhatsappToken", authenticateToken, createWhatsappTokenController)
-  .get("/user/devices/:userId", authenticateToken, getUserDevicesController)
+  .get("/user/devices", authenticateToken, getUserDevicesController)
   .post('/users/chats', authenticateToken, getChatDetailsController)
   .post("/disconnectDevice", authenticateToken, disconnectDeviceController)
   .post("/sendWhatsappMessage", authenticateToken, sendWhatsappMessageController)

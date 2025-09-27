@@ -11,21 +11,21 @@ import FolderClosed from "../../assets/folderClosed.svg";
 import folderIcon from "../../assets/S3/folderIcon.svg";
 import Button from "../Button/Button";
 import CreateFolderModal from "../CreateFolderModal/CreateFolderModal";
-import CustomCheckboxWithLabel from "../CustomCheckboxWithLabel/CustomCheckboxWithLabel";
+import CustomCheckboxWithLabel from "./CustomCheckboxWithLabel/CustomCheckboxWithLabel";
 import HeaderCard from "../HeaderCard/HeaderCard";
+
 import { getUserFiles } from "../../../../actions/scaleway";
 import { setFromHome } from "../../../../slices/scalewaySlices";
 import { setNotification } from "@src/slices/notificationsSlices";
 import { setShowModal } from "../../../../slices/userSlices";
 import { handleFileUpload } from "../../../../utils/pdfUtils";
 import useCloseOnEsc from "../../../../utils/useClose";
+import { filterImageGpt } from "../../../../actions/automate";
 
 const SelectLocation = ({
   onClose,
   pickLocation = () => { },
-  state,
   setSelectedLocationNew,
-  selectedLocationNew,
   showNewFolder = true,
   emailListColab,
   configuration,
@@ -33,15 +33,14 @@ const SelectLocation = ({
   existCreateFolder,
   setFatherLocationModal,
   fatherLocationModal,
-  uploadFile=true,
-  
+  uploadFile = true,
+
 }) => {
   const dispatch = useDispatch();
   const [t] = useTranslation("InvoiceForm");
 
-  const { user } = useSelector((state) => state.user);
   const { userFiles } = useSelector((state) => state.scaleway);
-  
+
   const [isClosing, setIsClosing] = useState(false);
   const [expandedPaths, setExpandedPaths] = useState(new Set());
   const [showCreateFolderModal, setShowCreateFolderModal] = useState(false);
@@ -72,7 +71,7 @@ const SelectLocation = ({
   );
 
   const handleClose = () => {
-     setFatherLocationModal && setFatherLocationModal(false)
+    setFatherLocationModal && setFatherLocationModal(false)
     setIsClosing(true);
     setTimeout(() => {
       onClose();
@@ -93,7 +92,7 @@ const SelectLocation = ({
 
 
 
-  
+
   const renderFolders = (folders, path = "", depth = 0) => {
     if (!folderStructure || Object.keys(folderStructure).length === 0 && !showNewFolder) {
       return (<div
@@ -108,7 +107,7 @@ const SelectLocation = ({
     }
 
     const renderFolderName = (folderName) => {
-      if(folderName == "S3"){
+      if (folderName == "S3") {
         return "S3"
       }
       return folderName
@@ -182,7 +181,7 @@ const SelectLocation = ({
               )}
 
               <span>
-                 {folderName === `${workspaceSelected?._id}` ? "/Inicio" : `/${currentPath?.split("/")?.slice(1,2)?.join("") || "Not found"}`}
+                {folderName === `${workspaceSelected?._id}` ? "/Inicio" : `/${currentPath?.split("/")?.slice(1, 2)?.join("") || "Not found"}`}
               </span>
             </div>
           </div>
@@ -233,26 +232,38 @@ const SelectLocation = ({
 
         const objectUrl = URL.createObjectURL(file);
 
-   
+
         const userLocalStorage = localStorage.getItem("user");
         const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
 
+
+        if(true) {
+          const response = await dispatch(
+            filterImageGpt({
+              file: file,
+            })
+          );
+
        
-        await handleFileUpload(file, location,"","","","",selectedLocation);
-        await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken }));
-        dispatch(setFromHome(true))
-          await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+        }else {
+
+          await handleFileUpload(file, location, "", "", "", "", selectedLocation);
+          await dispatch(getUserFiles({}));
+          dispatch(setFromHome(true))
+          await dispatch(getUserFiles({})).unwrap();
           dispatch(setFromHome(false))
-        img.src = objectUrl;
+          img.src = objectUrl;
+  
+          setIsLoading(false);
+  
+          dispatch(setNotification({
+            id: 'is-completed',
+            type: 'folder',
+            text: 'notification #1',
+            fileName: file
+          }));
+        }
 
-        setIsLoading(false);
-
-        dispatch(setNotification({
-          id: 'is-completed',
-          type: 'folder',
-          text: 'notification #1',
-          fileName:file
-        }));
       };
 
       fileInput.click();
@@ -260,7 +271,7 @@ const SelectLocation = ({
       console.error("Error in handleUploadFile:", error);
     }
   };
-  
+
   useCloseOnEsc(onClose)
 
 
@@ -287,15 +298,15 @@ const SelectLocation = ({
           </Button>
           <Button
             action={() => {
-              if(fatherLocationModal){
+              if (fatherLocationModal) {
                 setSelectedLocationNew && setSelectedLocationNew(selectedLocation);
                 dispatch(setShowModal("createFolder"))
                 setFatherLocationModal && setFatherLocationModal(false)
-              }else{
+              } else {
                 pickLocation(selectedLocation);
-              setSelectedLocationNew && setSelectedLocationNew(selectedLocation);
-              uploadFile && handleUploadFile(selectedLocation) 
-              handleClose();
+                setSelectedLocationNew && setSelectedLocationNew(selectedLocation);
+                uploadFile && handleUploadFile(selectedLocation)
+                handleClose();
               }
             }}
           >

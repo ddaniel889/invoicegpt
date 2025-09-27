@@ -31,7 +31,8 @@ const Button = ({
       style={{
         ...(fromWhere
           ? { background: "var(--white-background)", color: "var(--black-color)", border: "1px solid gray" }
-          : headerStyle),
+          : {}),
+        ...headerStyle,
         ...(rounded ? { borderRadius: "999px" } : {})
       }}
       disabled={disabledOption}
@@ -43,7 +44,7 @@ const Button = ({
 
 
 
-export const ButtonDiferentContentScreen = ({ threshold, smallContent, largeContent, buttonProps }) => {
+export const ButtonDiferentContentScreen = ({ threshold, smallContent, largeContent, buttonProps, disabledOption = false }) => {
   const [screenWidth, setScreenWidth] = useState(window.innerWidth);
 
   useEffect(() => {
@@ -53,7 +54,7 @@ export const ButtonDiferentContentScreen = ({ threshold, smallContent, largeCont
     return () => window.removeEventListener("resize", handleResize);
   }, []);
   return (
-    <Button {...buttonProps} >
+    <Button disabledOption={disabledOption} {...buttonProps} >
       {screenWidth < threshold ? smallContent : largeContent}
     </Button>
 

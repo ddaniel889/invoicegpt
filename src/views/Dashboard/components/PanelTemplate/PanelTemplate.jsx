@@ -4,20 +4,14 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import styles from "./PanelTemplate.module.css";
-import ChatExplorer from "../ChatExplorer/ChatExplorer.jsx";
+import ChatExplorer from "./ChatExplorer/ChatExplorer.jsx";
 import FileExplorer from "../../components/FileExplorer/FileExplorer.jsx";
-import HomeExplorer from "../HomeExplorer/HomeExplorer.jsx";
+import HomeExplorer from "./HomeExplorer/HomeExplorer.jsx";
 import NavbarAdmin from "../../components/NavbarAdmin/NavbarAdmin.jsx";
 
 const PanelTemplate = ({
   isOpenChat,
-  setMenuOpenChat,
   children,
-  mobileSelectedDocument,
-  setMobileSelectedDocument,
-  setSwiped,
-  swiped,
-  setSelectedPdf,
   customContentTemplate = {},
 }) => {
 
@@ -31,18 +25,14 @@ const PanelTemplate = ({
 
 
   const [menuOpen, setMenuOpen] = useState(false);
-  const { user } = useSelector((state) => state.user);
   const [clickCount, setClickCount] = useState(0);
   const [clickTimer, setClickTimer] = useState(null);
   const [showSidebar, setShowSidebar] = useState(false);
-  const [numNotification, setNumNotification] = useState(0);
-  const params = useParams();
 
   const [isAtBottom, setIsAtBottom] = useState(false);
   const [isAtTop, setIsAtTop] = useState(true);
   const [scrollPercentage, setScrollPercentage] = useState(0);
   const contentRef = useRef(null);
-  const scrollTimeoutRef = useRef(null);
 
   const [fromPath, setFromPath] = useState("chat");
 
@@ -83,32 +73,9 @@ const PanelTemplate = ({
   const touchStartX = useRef(null);
 
 
-
-
-  const handleProfileClick = () => {
-    setClickCount((prev) => prev + 1);
-
-    if (clickTimer) {
-      clearTimeout(clickTimer);
-    }
-
-    const timer = setTimeout(() => {
-      if (clickCount === 0) {
-        setShowSidebar(!showSidebar);
-      } else {
-        navigate("/admin/home");
-      }
-      setClickCount(0);
-    }, 300);
-
-    setClickTimer(timer);
-  };
-
   const toggleMenu = () => {
     setMenuOpen(!menuOpen);
   };
-
-
 
 
   const handleMouseDown = (e) => {
@@ -161,17 +128,10 @@ const PanelTemplate = ({
   const handleSidebarClose = () => { setSidebarOpen(false) };
 
 
-
-
-
-
   useEffect(() => {
-
-
     const contentElement = contentRef.current;
 
     if (!contentElement) return;
-
 
     const handleBeforeUnload = () => {
       navigate(`/admin/${fromPath}${location?.search}`);
@@ -209,10 +169,7 @@ const PanelTemplate = ({
 
 
   useEffect(() => {
-
-
     const path = window.location.pathname;
-  
 
     if (path && path.includes('panel')) {
       setActiveFileExplore(true);
@@ -252,9 +209,7 @@ const PanelTemplate = ({
 
 
 
-
   useEffect(() => {
-
     if (agentId && chatId && fromPath == 'chat') {
       navigate(`/admin/${fromPath}/${agentId}/${chatId}${location?.search}`, { state: location?.state });
     } else if (agentId && fromPath == 'chat') {
@@ -276,7 +231,12 @@ const PanelTemplate = ({
       onTouchStart={isMobile ? handleTouchStart : undefined}
       onTouchEnd={isMobile ? handleTouchEnd : undefined}
     >
-      <NavbarAdmin fromPath={fromPath} setFromPath={setFromPath} setIsOpenSidebar={setIsOpen} setActiveFileExplore={setActiveFileExplore} />
+      <NavbarAdmin 
+      fromPath={fromPath} 
+      setFromPath={setFromPath} 
+      setIsOpenSidebar={setIsOpen} 
+      setActiveFileExplore={setActiveFileExplore} 
+      />
       <div className={styles.container}>
         <HomeExplorer
           isOpen={(isMobile && sidebarOpen && isOpenChat) ? false : isOpen}
@@ -306,13 +266,6 @@ const PanelTemplate = ({
         {isOpen &&
           <FileExplorer
             isOpen={activeFileExplore}
-            toggleMenu={toggleMenu}
-            setMobileSelectedDocument={setMobileSelectedDocument}
-            mobileSelectedDocument={mobileSelectedDocument}
-            pagePath={pagePath}
-            setSwiped={setSwiped}
-            swiped={swiped}
-            setSelectedPdf={setSelectedPdf}
             leftWidth={leftWidth}
             setSelectedFileS3={setSelectedFileS3}
             setFileNameS3={setFileNameS3}

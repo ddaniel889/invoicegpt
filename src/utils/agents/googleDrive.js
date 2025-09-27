@@ -1,12 +1,10 @@
 const googleDriveAgent = {
-  // descripción clara de por qué usar Google Drive en FacturaGPT
   overview: `La Google Drive API encaja perfecto con FacturaGPT porque permite
   almacenar, organizar y compartir documentos (PDF, XML, CSV, XLSX, imágenes) con
   permisos finos y búsquedas avanzadas. Facilita flujos como: ingreso y clasificación
   de facturas, versionado de reportes, aprobaciones por carpetas y sincronización
   incremental sin reescanear todo.`,
 
-  // settings de automate de FacturaGPT — siempre el mismo esquema
   data: {
     "title": {
       "description": "cadena de texto describiendo el nombre de la automatización",
@@ -48,7 +46,6 @@ const googleDriveAgent = {
     }
   },
   
-  // pasos a seguir para obtener y preparar las claves de Google Drive
   auther: [
     "Crea un proyecto en Google Cloud y habilita Drive API (GOOGLE_CLOUD_PROJECT).",
     "Crea credenciales OAuth 2.0 (Web/Escritorio) y configura GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET y GOOGLE_REDIRECT_URI.",
@@ -61,7 +58,6 @@ const googleDriveAgent = {
     "Buenas prácticas: limitar tipos (ALLOWED_MIME_TYPES), controlar concurrencia (MAX_FILE_CONCURRENCY), aplicar backoff ante cuotas y registrar fileId/md5Checksum."
   ],
 
-  // ayudas rápidas que puede resolver el chat del agente
   helper: [
     "Definir una taxonomía de carpetas (Empresa/Año/Mes/Proveedor) y naming FAC_{proveedor}_{yyyyMM}_{num}.pdf.",
     "Usar appProperties para metadatos (proveedor, periodoFiscal, importe) y búsquedas contables.",
@@ -72,7 +68,6 @@ const googleDriveAgent = {
     "Detectar nuevas facturas con changes.list + pageToken en lugar de re-explorar la carpeta completa."
   ],
 
-  // ideas listas para activar como automatizaciones (igual estructura que antes)
   suggestions: [
     {
       id: "invoices-intake",

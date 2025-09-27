@@ -412,9 +412,10 @@ input[type="checkbox"] {
   }
 
   h5 {
-    color: #666;
-    margin: 10px 0px 20px;
-    font-size: 14px;
+    color: var(--_10a37f-background);
+    font-size: 20px;
+    margin: 16px 0px;
+    
   }
 
   .infoLabel,
@@ -1214,3 +1215,97 @@ input[type="checkbox"] {
   font-size: 14px;
   font-weight: 400;
 }
+
+.tdCheckBoxDocument{
+  margin:0px !important;
+  }
+  
+  .CheckBoxDocumentContent{
+    padding:14px 0px;
+  }
+  
+  .searchAndPopupContainer{
+  position: relative;
+  width: 100%;
+  }
+  
+  .inputAndVariableListContainer{
+  position: relative;
+  width: 100%;
+  
+  input{
+    width: 100%;
+  }
+  }
+  
+  .editableInputDropdownContainer{
+    width: 50%;
+  }
+
+  .documentsAssociated{
+
+    h5{
+      color: #666;
+      margin: 10px 0px 20px;
+      font-size: 14px;
+    }
+
+    .searchContainer{
+      margin-bottom: 10px;
+      width:44%;
+    }
+
+    .tdContact{
+      display:flex;
+      gap:10px;
+      
+      img{
+        width:30px;
+        height:30px;
+        border-radius: 100%;
+      }
+    
+      .contactInfo{
+        display:flex;
+        flex-direction:column;
+        gap:5px;
+    
+        .contactName{
+          font-weight:600;
+          color:var(--black)
+        }
+      }
+    
+    }
+
+    .headerRow{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      width:100%;
+      justify-content:space-between;
+      margin: 20px 0px 10px 0px;
+    
+    .headerContent{
+        display:flex;
+        align-items:center;
+        gap:10px;
+        width:67%;
+        justify-content:end;
+      }
+    
+      input{
+        width:44%;
+        background-color:white;
+        border: none;
+      }
+    
+      input:focus{
+        outline: none;
+      }
+    
+      h5{
+        margin:0;
+      }
+    }
+  }

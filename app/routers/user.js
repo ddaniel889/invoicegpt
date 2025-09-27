@@ -83,6 +83,7 @@ getTokensController,
   createTableDataController,
   updateTableDataController,
   getTableData,
+  getTableDataMain,
   getTableDataById,
   getTableDataFiltered,
   updateTableTypeController,
@@ -102,7 +103,6 @@ getTokensController,
   updateVariableTableDataController,
   createVariableTableDataController,
   deleteVariableTableDataController,
-  getGeoInfoController,
   getDeviceInformationController,
   
 } = require("../controllers/user");
@@ -140,8 +140,6 @@ userManagerRouter
   .post("/historySearchNews", authenticateToken, uploadHistorySearchNews)
   .get("/fetchHistoryNews", authenticateToken, getHistorySearchNews)
   .put("/selectedWorkspace", authenticateToken, selectedWorkspace)
-  // .put("/updateTokens", authenticateToken, updateTokensController)
-    // .post("/getTokens", authenticateToken, getTokensController)
   
   .put("/finishTutorial", authenticateToken, setFinishTutorialTrueController)
   .post("/deleteAccount", authenticateToken, deleteAccountController)
@@ -217,6 +215,7 @@ userManagerRouter
   .put("/delete-variable-table-data", authenticateToken, deleteVariableTableDataController)
   .get("/get-table-data/:tableId/:rowId", authenticateToken, getTableDataById )
   .get("/get-table-data/:tableId", authenticateToken, getTableData )
+  .get("/get-table-data-main", authenticateToken, getTableDataMain )
   .post("/get-table-data-filtered", authenticateToken, getTableDataFiltered )
   
   .post("/create-table-with-initial-data", authenticateToken, createTableWithInitialDataController )
@@ -230,7 +229,7 @@ userManagerRouter
   .post("/saveSearchHistory", authenticateToken, saveSearchHistory )
   .get("/SearchHistoryInput", authenticateToken, SearchHistoryInput)
   .get("/get-lastPayment", authenticateToken, getAccountLastPaymentController )
-  .get('/geo-info', authenticateToken, getGeoInfoController)
+
   .get('/device-information', authenticateToken, getDeviceInformationController);
  
 module.exports = userManagerRouter;

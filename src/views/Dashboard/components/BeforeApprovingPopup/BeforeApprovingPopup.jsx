@@ -2,6 +2,8 @@ import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import styles from "./BeforeApprovingPopup.module.css";
 import { ReactComponent as CheckedGreenLockBlackIcon } from "../../assets/checkedGreenLockBlackIcon.svg";
+import { ReactComponent as PadlockIcon } from "../../assets/padlockIcon.svg";
+import { ReactComponent as PadLockAndCircleWhite } from "../../assets/padLockAndCircleWhite.svg";
 import Button from "../Button/Button";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import HeaderCard from "../HeaderCard/HeaderCard";
@@ -10,14 +12,23 @@ import useCloseOnEsc from "../../../../utils/useClose";
 
 const BeforeApprovingPopup = ({
   setBeforeApproveDocument,
-  setApproveDocument,
   icons,
   selectedOption,
-  setSelectedOption,
   selectedColor,
-  setSelectedColor,
-  setIcon,
-  fnUpDateDoc
+  father,
+  stateOptions,
+  setSelectedOptionState,
+  selectedOptionState,
+  handleSetDefaultState,
+  handleEditCutomDropdownOptionState,
+  handleAddState,
+  handleDeleteState,
+  stateArrayOptions,
+  setShowHistoryStatesNewBill,
+  state,
+  disabled,
+  user,
+  handleFinalState
 }) => {
   const [t] = useTranslation('Preview')
   const close = () => {
@@ -30,6 +41,8 @@ const BeforeApprovingPopup = ({
   const [selectedColorPopup, setSelectedColorPopup] = useState(selectedColor)
   const [localIcon, setLocalIcon] = useState(null)
   const [intermediateFunction, setIntermediateFunction] = useState()
+  const [password, setPassword] = useState("");
+  const [passwordError, setPasswordError] = useState(false);
 
 
   const options=[
@@ -68,22 +81,75 @@ const BeforeApprovingPopup = ({
         customStyle={{
           maxHeight: "fit-content",
           minHeight: "fit-content",
-          width: "600px",
+          minWidth: "700px",
+          width: "70%",
           overflow:"initial"
-        }}>
+        }}
+        customStyleBg={{
+          top: father === 'NewBIll' && "-50vh" ,
+          left: father === 'NewBIll' && "-50vw"
+        }}
+        >
         <HeaderCard
           title={t('InformationBeforeApprove')}
           setState={setBeforeApproveDocument}
         >
-          <Button action={() => {
-            setApproveDocument(true)
-            setBeforeApproveDocument(false)
-            setSelectedOption(stateStripe)
-            setSelectedColor(selectedColorPopup)
-            fnUpDateDoc(intermediateFunction)
-            localIcon !== null && setIcon(localIcon)
-          }}>{t('approve')}</Button>
+         {(father === 'NewBIll' || father === 'newBillInTable') && <Button action={() => setBeforeApproveDocument(false)} type="white">
+            {t('cancel')}
+          </Button>}
+          <Button disabledOption={disabled} action={() => {
+            if(btoa(password) === user?.password) {
+              setPasswordError(false);
+              setBeforeApproveDocument(false);
+              handleFinalState("approveDocument");
+            } else {
+              setPasswordError(true);
+            }
+          }}> {t('approve')} <div className={styles.approveDocumentIcon}><PadlockIcon /></div></Button>
         </HeaderCard>
+
+        {(father === 'NewBIll' || father === 'newBillInTable') ? (
+         <div className={`${styles.BeforeApproving} ${(father === 'NewBIll' || father === 'newBillInTable') && styles.BeforeApprovingNewBill}`} >
+          <div className={styles.padLockAndCircleWhite}>
+          <PadLockAndCircleWhite />
+          </div>
+         {iconsSvg[options.indexOf(stateStripe)]}
+           <p className={styles.wantChangeStatus}>{t('wantChangeStatus')}</p>
+           <div className={styles.dropdownContainer}>
+           <CustomDropdown
+            disabled={disabled}
+                          height="32px"
+                          options={stateArrayOptions || stateOptions}
+                          setFeedBackIsOpen={handleSetDefaultState}
+                          handleEditOption={handleEditCutomDropdownOptionState}
+                          addOption={handleAddState}
+                          handleDeleteOption={handleDeleteState}
+                          placeholder={'onlyState'}
+                          setSelectedOption={setSelectedOptionState}
+                          selectedOption={state || selectedOptionState}
+                          father={"stateNewBill"}
+                          customSelectedOption={{ display: 'flex', alignItems: 'center', gap: '10px' }}
+                          generalStyleFilterSort={{ borderRadius: "8px", maxWidth: "90%", background: "white" , minWidth: "150px" }}
+                          arrowColorCustom={"#757575"}
+                          customStylesOptions={{background: "white", height: "190px",
+                            overflowY: "scroll", scrollbarWidth: "none", 
+                            msOverflowStyle: "none",
+                            WebkitScrollbar: "none" 
+                          }}
+                          notEditable={true}
+                         
+                        />
+           </div>
+            <div className={styles.seeHistory} onClick={() => setShowHistoryStatesNewBill(true)}>
+              <p>{t('seeHistory')}</p>
+            </div>
+            <div className={styles.passwordContainer}>
+            <p>{t('introducePassword')}</p>
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+           {passwordError && <p className={styles.passwordError}>{t('mustIntroducePassword')}</p>}
+           </div>
+         </div>
+        ) : (
         <div className={styles.BeforeApproving}>
         {iconsSvg[options.indexOf(stateStripe)]}
           <p>
@@ -96,10 +162,6 @@ const BeforeApprovingPopup = ({
           <div className={styles.dropdownContainer}>
             <CustomDropdown
               editable={true}
-              editing={true}
-              scrollDropdown={true}
-              heightScroll={"80px"}
-              icons = {icons}
               options={options}
               stateStripe={true}
               selectedOption={stateStripe}
@@ -114,7 +176,7 @@ const BeforeApprovingPopup = ({
             />
           </div>
      
-        </div>
+        </div>)}
       </ModalBlackBgTemplate>
     </div>
   );

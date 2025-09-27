@@ -29,10 +29,14 @@
   .active {
     background-color: var(--white-color);
 
+    .iconContainer {
+      background-color: var(--_10a37f-background);
+    }
+
     a,
     button {
-      color: var(--_10a37f-background);
-      font-weight: bold;
+      /* color: var(--_10a37f-background); */
+      /* font-weight: bold; */
     }
   }
 
@@ -40,13 +44,13 @@
   li,
   span {
     list-style: none;
-    height: 50px;
+    height: 45px;
     display: flex;
     align-items: center;
-    padding: 5px;
+    padding: 6px 2px;
     color: var(--black);
-    border-bottom: 1px solid var(--gray-200);
-    border-radius: 0px;
+    border-radius: 10px;
+
     a,
     button {
       text-decoration: none;
@@ -157,7 +161,7 @@
 .labelContainer {
   display: flex;
   flex-direction: column;
-  gap: 0px;
+  gap: 2px;
   width: 100%;
   text-wrap: nowrap;
   overflow: hidden;
@@ -197,4 +201,31 @@
   }
 
 
+}
+
+.searchIconsWrappers {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: var(--db-background);
+  cursor: pointer;
+  user-select: none;
+  border-radius: 3px;
+}
+
+.ItemNavigationOfContactAssetNavigation {
+  gap: 20px;
+
+  li {
+    border-bottom: none;
+
+    .labelContainerWithSwitch {
+
+      font-weight: 100;
+
+    }
+
+  }
 }

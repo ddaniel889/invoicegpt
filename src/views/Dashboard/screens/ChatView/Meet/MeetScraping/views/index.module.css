@@ -382,6 +382,8 @@
     margin: 0px 10px;
     background: var(--f5-background);
     border-radius: 8px;
+    position: sticky;
+    top: 0;
 }
 
 .input {

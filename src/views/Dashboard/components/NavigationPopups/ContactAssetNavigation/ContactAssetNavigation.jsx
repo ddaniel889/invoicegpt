@@ -14,19 +14,16 @@ import {
 import {
   arrayMove,
   SortableContext,
-  useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 
-import lIcon from "../../../assets/lIcon.svg";
 import { ReactComponent as GreenMailIcon } from "../../../assets/greenMailIcon.svg";
 import { ReactComponent as GreenWebIcon } from "../../../assets/greenWebIcon.svg";
 import { ReactComponent as GreenPhoneIcon } from "../../../assets/greenPhoneIcon.svg";
 import { ReactComponent as GreenCopyIcon } from "../../../assets/greenCopyIcon.svg";
-import { ReactComponent as IconDocument } from "../../HomeExplorer/assets/icon-document.svg";
+import { ReactComponent as IconDocument } from "../../PanelTemplate/HomeExplorer/assets/icon-document.svg";
 import { ReactComponent as BillingDetailIcon } from "../../../assets/billingDetailIcon.svg";
 import { ReactComponent as IconForSee } from "../../../assets/iconForSee.svg";
-import { ReactComponent as AddAssetIcon } from "../../../assets/addAssetIcon.svg";
 import { ReactComponent as CharacterParamIcon } from "../../../assets/CharacterParamIcon.svg";
 import { ReactComponent as LocationParamIcon } from "../../../assets/LocationParamIcon.svg";
 import { ReactComponent as ContactIdentification } from "../../../assets/contactIdentificationIcon.svg";
@@ -40,7 +37,6 @@ import { ReactComponent as DateIcon } from "../../../assets/DateIcon.svg";
 import { ReactComponent as DateRangesIcon } from "../../../assets/DateRangesIcon.svg";
 import { ReactComponent as LocationIcon } from "../../../assets/LocationIcon.svg";
 import { ReactComponent as FilesMediaIcon } from "../../../assets/FilesMediaIcon.svg";
-import { ReactComponent as listIcon } from "../../../assets/ListIconNew.svg";
 import { ReactComponent as CategoryIcon } from "../../../assets/CategoryIcon.svg";
 import { ReactComponent as TagIcon } from "../../../assets/TagIconNew.svg";
 import { ReactComponent as StatusIcon } from "../../../assets/StatusIcon.svg";
@@ -56,7 +52,20 @@ import { ReactComponent as LanguageIcon } from "../../../assets/LanguageIcon.svg
 import { ReactComponent as FormulaIcon } from "../../../assets/FormulaIcon.svg";
 import { ReactComponent as AssessmentIcon } from "../../../assets/AssessmentIcon.svg";
 import { ReactComponent as NewTagsIcon } from '../../TablesComponents/TablesContainer/firstPartHeader/assets/headerTableIcon1.svg';
-
+import { ReactComponent as TalkWithIASidebar } from "../../../assets/talkWithIASidebar.svg";
+import { ReactComponent as DownloadNewIcon } from "../../../assets/downloadNewIcon.svg";
+import { ReactComponent as UploadNewIcon } from "../../../assets/uploadNewIcon.svg";
+import { ReactComponent as SendMail } from "../../../assets/sendMail.svg";
+import { ReactComponent as NewPrint } from "../../../assets/newPrint.svg";
+import { ReactComponent as NewDuplicate } from "../../../assets/newDuplicate.svg";
+import { ReactComponent as HashtagIcon } from "../../../assets/hashtag.svg";
+import { ReactComponent as ClientIcon } from "../../../assets/client.svg";
+import { ReactComponent as LinesIcon } from "../../../assets/linesIcon.svg";
+import { ReactComponent as PadlockIcon } from "../../../assets/padlockIcon.svg";
+import { ReactComponent as ConditionsAndPaymentMethodsIcon } from "../../../assets/conditionsAndPaymentMethods.svg";
+import { ReactComponent as ApproveIcon } from "../../../assets/checkApprove.svg";
+import { ReactComponent as SearchVariablesIcon } from "../../../assets/searchVariables.svg";
+import { ReactComponent as NewQrIcon } from "../../../assets/newQR.svg";
 import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
 import ItemNavigation from "../ItemNavigation/ItemNavigation";
 import SortableItem from './SortableItem.jsx'
@@ -65,14 +74,26 @@ import Button from "../../Button/Button";
 import ProfileModalTemplate from "../../ProfileModalTemplate/ProfileModalTemplate";
 import DeleteButton from "../../DeleteButton/DeleteButton";
 import DeleteChatAgents from "../../DeleteChatAgents/DeleteChatAgents";
-import LocationTooltip from "../../../../../components/type/LocationTooltip";
-import PhoneTooltip from "../../../../../components/type/PhoneTooltip";
-import WebTooltip from "../../../../../components/type/WebTooltip";
-import EmailTooltip from "../../../../../components/type/EmailTooltip";
+import LocationTooltip from "../../type/LocationTooltip";
+import PhoneTooltip from "../../type/PhoneTooltip";
+import WebTooltip from "../../type/WebTooltip";
+import EmailTooltip from "../../type/EmailTooltip";
 
-import { createVariable, getVariable, updateVariableTableData, getTableDataFiltered, deleteVariableTableData, createVariableTableData } from "../../../../../actions/user";
+import { createVariable, getVariable, updateVariableTableData, 
+  getTableDataFiltered, deleteVariableTableData, createVariableTableData} from "../../../../../actions/user";
 import useFocusShortcut from "../../../../../utils/useFocusShortcut";
 import { clearDoc } from "@src/slices/docsSlices";
+import openGoogleMaps from './openGoogleMaps';
+import SendEmailModal from "../../SendEmailModal/SendEmailModal";
+import SelectAgentModal from "../../../screens/ChatView/SelectAgentModal/SelectAgentModal";
+import {
+  getPdfBase64,
+  handleFileUpload,
+} from "../../../../../utils/pdfUtils";
+import SeeBill from '../../Preview/SeeBill/SeeBill'
+import { setShowModal } from "../../../../../slices/userSlices.js";
+
+
 
 const ContactAssetNavigation = ({
   type,
@@ -118,6 +139,23 @@ const ContactAssetNavigation = ({
   setCurrentLocalParameter,
   canEdit = true,
   canDelete = false,
+  infoBill, 
+  docsId,
+  fileInputRef,
+  setInfoBill,
+  setSeeBill,
+  seeBill,
+  identificationRef,
+  clientRef,
+  invoicesLinesRef,
+  detailsFinancialRef,
+  payMethodsRef,
+  setShowBeforeApproveDocument,
+  setShowAddTagsInTable,
+  setSelectedTagsInTable,
+  setShowSendEmailModalInTable,
+  setShowSelectAgentInTable,
+  setTalkToAIAssetInfoInTable,
 }) => {
   const [t] = useTranslation("Contacts");
   const [isParametersVisible, setIsParameterVisible] = useState(true);
@@ -125,7 +163,7 @@ const ContactAssetNavigation = ({
   const [draggingGroupId, setDraggingGroupId] = useState(null);
   const [showSubtitlesOnly, setShowSubtitlesOnly] = useState(false);
   const dragGroupRef = useRef(null);
-
+  const [showSendEmailModal, setShowSendEmailModal] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
   const [showButtonAdd, setShowButtonAdd] = useState(false)
@@ -140,6 +178,21 @@ const ContactAssetNavigation = ({
   const [showPhoneTooltip, setShowPhoneTooltip] = useState(false)
   const [showUrlTooltip, setShowUrlTooltip] = useState(false)
   const [showEmailTooltip, setShowEmailTooltip] = useState(false)
+  const [showLocationTooltip, setShowLocationTooltip] = useState(false)
+  const [isAnimating, setIsAnimating] = useState(false);
+  const variables = useSelector((state) => state.variables.variables);
+  const [locationVariables, setLocationVariables] = useState([])
+  const [showSelectAgent, setShowSelectAgent] = useState(false)
+  const [selectedAgent, setSelectedAgent] = useState(false);
+  const [talkToAIAssetInfo, setTalkToAIAssetInfo] = useState("");
+  const [loadingPdf, setLoadingPdf] = useState(false);
+  const [pendingFile, setPendingFile] = useState(null);
+  const [currentId, setCurrentId] = useState(null);
+  const [pdfUrl, setPdfUrl] = useState(null);
+  const [pdfName, setPdfName] = useState(null);
+  const [pdfType, setPdfType] = useState(null);
+  const [file, setFile] = useState(null);
+  const [mailModal, setMailModal] = useState(false);
   const dispatch = useDispatch()
   const getButtonPositions = () => {
     const container = document.querySelector(`.${styles.btnContactInfoContainer}`);
@@ -148,6 +201,8 @@ const ContactAssetNavigation = ({
     const buttons = container.querySelectorAll('button');
     const positions = [];
     const containerRect = container.getBoundingClientRect();
+
+    
 
     buttons.forEach((button, index) => {
       const rect = button.getBoundingClientRect();
@@ -188,7 +243,17 @@ const ContactAssetNavigation = ({
     }
   };
 
-  const currentVariables = tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]?.variables
+  let currentVariables = tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]?.variables
+  // if((currentVariables?.length === 0 || !currentVariables) &&  assetTableId || contactTableId){
+  //   console.log('entra al if de no hay currentVariables', currentVariables)
+  //   const fn = async () => {
+  //     const res = await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
+  //     if(res.payload?.data){
+  //       currentVariables = res.payload.data.filter(tab => tab?.hasOwnProperty("main"))[0]?.variables
+  //     }
+  //   }
+  //   fn()
+  // }
 
   useEffect(() => {
     if (!activeId) {
@@ -278,9 +343,12 @@ const ContactAssetNavigation = ({
   const handleEditParameter = async (parameter, parameterName, parameterSubName, tableId) => {
     try {
 
+      const tableData = await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
+      const tableDataMap = tableData.payload.data
+
       await dispatch(updateVariableTableData({
         tableId: assetTableId || contactTableId,
-        mainId: tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+        mainId: tableDataMap?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
         data: { editParameter: { name: parameterName, id: parameter.id } }
       }))
       await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
@@ -293,9 +361,12 @@ const ContactAssetNavigation = ({
 
   const handleHidden = async (boolean, parameter) => {
 
+  const tableData = await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
+  const tableDataMap = tableData.payload.data
+
     await dispatch(updateVariableTableData({
       tableId: assetTableId || contactTableId,
-      mainId: tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+      mainId: tableDataMap?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
       data: { hidden: boolean, parameter: parameter }
     }))
 
@@ -325,16 +396,32 @@ const ContactAssetNavigation = ({
   const contactItems = [
     { id: "contactIdentification", label: t('contactIdentification'), Icon: ContactIdentification, ref: contactRef },
     { id: "billingDetails", label: t('billingDetails'), Icon: BillingDetailIcon, ref: billingRef },
+    { id: "documentsAssociated", label: t('documentsAssociated'), Icon: IconDocument, ref: documentsAssociatedRef },
+    { id: "talkWithAI", label: t('talkWithAI'), Icon: TalkWithIASidebar },
   ];
 
   const assetItems = [
     { id: "assetIdentification", label: t('assetIdentification'), Icon: ContactIdentification, ref: assetRef },
     { id: "financialInformation", label: t('financialInformation'), Icon: BillingDetailIcon, ref: financialRef },
-    { id: "inputs", label: t('inputs'), Icon: AddAssetIcon, },
-    { id: "substitutes", label: t('substitutes'), Icon: AddAssetIcon,  },
-    { id: "variants", label: t('variants'), Icon: AddAssetIcon,  },
+    // { id: "inputs", label: t('inputs'), Icon: AddAssetIcon, },
+    // { id: "substitutes", label: t('substitutes'), Icon: AddAssetIcon,  },
+    // { id: "variants", label: t('variants'), Icon: AddAssetIcon,  },
     { id: "productsOrServicesRelated", label: t('productsOrServicesRelated'), Icon: BillingDetailIcon, ref: productsOrServicesRelatedRef },
     { id: "documentsAssociated", label: t('documentsAssociated'), Icon: IconDocument, ref: documentsAssociatedRef },
+    { id: "talkWithAI", label: t('talkWithAI'), Icon: TalkWithIASidebar },
+    
+  ];
+
+  const docItems = [
+    { id: "documentIdentification", label: t('identification'), Icon: HashtagIcon, ref: identificationRef,  },
+    { id: "clientInformation", label: t('client'), Icon: ClientIcon, ref: clientRef,customIcon: {fill: "transparent"} },
+    { id: "lines", label: t('lines'), Icon: LinesIcon, ref: invoicesLinesRef,customIcon: {fill: "transparent"} },
+    { id: "detailsFinancial", label: t('detailsFinancial'), Icon: BillingDetailIcon, ref: detailsFinancialRef },
+    { id: "conditionsAndPaymentMethods", label: t('conditionsAndPaymentMethods'), Icon: ConditionsAndPaymentMethodsIcon, ref: payMethodsRef,customIcon: {fill: "transparent"} },
+    // { id: "QRCode", label: t('QR'), Icon: NewQrIcon, ref: documentsAssociatedRef },
+    // { id: "findVariables", label: t('findVariables'), Icon: SearchVariablesIcon, ref: financialRef },
+    { id: "talkWithAI", label: t('talkWithAI'), Icon: TalkWithIASidebar },
+    
   ];
 
   const addParameter = () => {
@@ -591,8 +678,6 @@ const ContactAssetNavigation = ({
     },
   };
 
-
-
   useEffect(() => {
     if (parameters?.length == 0 && assetTableId) {
       const table = tableDataMap[assetTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]
@@ -610,6 +695,7 @@ const ContactAssetNavigation = ({
         parameters: currentVariables
       }))
     }
+
   }, [currentVariables])
 
 
@@ -770,9 +856,13 @@ const ContactAssetNavigation = ({
         parameters: finalArray
       }))
       const fn = async () => {
+
+       const tableData = await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
+       const tableDataMap = tableData.payload.data
+
         await dispatch(updateVariableTableData({
           tableId: assetTableId || contactTableId,
-          mainId: tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+          mainId: tableDataMap?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
           data: { reorderParameters: { newParameters: finalArray } }
         }))
         await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
@@ -807,9 +897,13 @@ const ContactAssetNavigation = ({
   };
 
   const deleteParameter = async (id) => {
+
+    const tableData = await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
+    const tableDataMap = tableData.payload.data
+
     await dispatch(deleteVariableTableData({
       tableId: assetTableId || contactTableId,
-      mainId: tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+      mainId: tableDataMap?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
       data: { id }
     }))
 
@@ -820,9 +914,12 @@ const ContactAssetNavigation = ({
 
   const addParameterVisibleList = async (parameter) => {
 
+    const tableData = await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
+    const tableDataMap = tableData.payload.data
+
     await dispatch(createVariableTableData({
       tableId: contactTableId || assetTableId,
-      mainId: tableDataMap[contactTableId || assetTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+      mainId: tableDataMap?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
       parameter: parameter
     }))
     await dispatch(getTableDataFiltered({ tableId: contactTableId || assetTableId }))
@@ -864,9 +961,12 @@ const ContactAssetNavigation = ({
       id: Date.now().toString(36) + Math.random().toString(36),
     };
 
+    const tableData = await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
+    const tableDataMap = tableData.payload.data
+
     await dispatch(createVariableTableData({
       tableId: contactTableId || assetTableId,
-      mainId: tableDataMap[contactTableId || assetTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
+      mainId: tableDataMap?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
       parameter: newCategory
     }))
     await dispatch(getTableDataFiltered({ tableId: contactTableId || assetTableId }))
@@ -874,7 +974,7 @@ const ContactAssetNavigation = ({
   }
 
   let parametersGlobals = []
-  if (tableView?.variables?.length > 0 && parameters?.length > 0) {
+  if (tableView?.variables?.length > 0 && parameters?.length > 0 ) {
     parametersGlobals = tableView?.variables.map(item => {
       const parameter = parameters.find(param => param.name == item.name)
       if (parameter) {
@@ -886,25 +986,133 @@ const ContactAssetNavigation = ({
   }
 
   useEffect(() => {
-    if(data.companyPhoneNumber?.length > 0 ){
+    if(data?.companyPhoneNumber?.length > 0 ){
      setShowPhoneTooltip(true)
     } else {
       setShowPhoneTooltip(false)
     }
-    if(data.webSite){
+    if(data?.webSite || data?.referenceUrl){
       setShowUrlTooltip(true)
     } else {
       setShowUrlTooltip(false)
     }
-    if(data.companyEmail){
+    if(data?.companyEmail){
       setShowEmailTooltip(true)
     } else {
       setShowEmailTooltip(false)
     }
+    if(data?.infoBill?.length > 0 ){
+      setShowLocationTooltip(true)
+    } else {
+      setShowLocationTooltip(false)
+    }
   }, [data])
+
+
+  useEffect(() => {
+    if(locationVariables?.length === 0){
+      dispatch(getVariable({ type: "location" }));
+    }
+  }, []);
+
+  useEffect(() => {
+    if(variables?.data?.length > 0){
+      setLocationVariables(variables?.data?.[0]?.locations)
+    }
+  }, [variables])
+
+  const talkToAi = () => {
+    if(setShowSelectAgentInTable){
+      setShowSelectAgentInTable(true)
+    }else{
+      setShowSelectAgent(true)
+    }
+  };
+
+  const handleClickBill = () => {
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    }
+  };
+
+  useEffect(() => { 
+    const fetchPdf = async () => {
+      const idToUse = docsId || infoBill?._id;
+
+      if (idToUse) {
+        setCurrentId(idToUse);
+        const pdf = await getPdfBase64(idToUse);
+        setInfoBill((prev) => ({
+          ...prev,
+          pdfUrl: pdf?.data?.pdfBase64,
+        }));
+      }
+    };
+
+    fetchPdf();
+  }, [infoBill?._id, docsId]);
+
+  const handleDropFiles = async (event) => {
+    event.preventDefault();
+    const files = event.dataTransfer
+      ? Array.from(event.dataTransfer.files)
+      : Array.from(event.target.files);
+
+    const pdfFiles = files.filter((file) => file.type === "application/pdf");
+
+    if (pdfFiles.length > 0) {
+      const file = pdfFiles[0];
+
+      const previewUrl = URL.createObjectURL(file);
+      setPendingFile(file);
+
+      setInfoBill((prev) => ({
+        ...prev,
+        pdfUrl: previewUrl,
+        pdfFile: file,
+      }));
+
+      setPdfUrl(previewUrl);
+      setPdfName(file.name);
+      setPdfType(file.type);
+    }
+  };
+
+  useEffect(() => {
+    const maybeUpload = async () => {
+      if (infoBill?.ETag && pendingFile) {
+        try {
+          await handleFileUpload(pendingFile, infoBill?.ETag);
+          setPendingFile(null);
+
+          const userLocalStorage = localStorage.getItem("user");
+          const parsedUser = userLocalStorage
+            ? JSON.parse(userLocalStorage)
+            : null;
+          await dispatch(
+            getUserFiles({ })
+          ).unwrap();
+          setShowNewBill(false);
+        } catch (err) {
+          console.error("Error al subir el archivo:", err);
+        }
+      }
+    };
+
+    maybeUpload();
+  }, [infoBill?.ETag, pendingFile]);
+
+  const handleDragOver = (event) => {
+    event.preventDefault();
+  };
+
+  const handleDrop = (event) => {
+    event.preventDefault();
+  };
 
   return (
     <div className={`${styles.ContactAssetNavigation} ${ typeContainer !== "popup" && father == "contact" && styles.contactNavigation}`}>
+      {type !== "bill" && (
       <ProfileModalTemplate
         type={typeContainer}
         image={data.image}
@@ -918,17 +1126,73 @@ const ContactAssetNavigation = ({
           marginTop: typeContainer !== "popup" && "20px"
         }}
       />
+      )}
+      {type === "bill" && (
+        <div>
+        {" "}
+        {infoBill?.pdfUrl ? (
+          <div className={styles.seeBillContainer}>
+            <embed
+              src={`${infoBill?.pdfUrl}#toolbar=0`}
+              type="application/pdf"
+              height="300px"
+              width="100%"
+            />
+            {/* <div
+              className={styles.seeBillContent}
+              onClick={() => {
+                setFile(null);
+                setSeeBill(true);
+              }}
+            >
+              {t("viewPreview")}
+            </div> */}
+          </div>
+        ) : loadingPdf ? (
+          <div className={styles.centedText}>{t("loading")}</div>
+        ) : (
+          true && (
+            <div
+              className={styles.centedText}
+              onClick={handleClickBill}
+              onDragOver={handleDragOver}
+              onDrop={handleDrop}
+              style={{
+                cursor: "pointer",
+                padding: "20px",
+                border: "2px dashed #ccc",
+              }}
+            >
+              {t("invoiceDoesntContainFile")}
+             
+            </div>
+          )
+        )}
+         <input
+                type="file"
+                ref={fileInputRef}
+                style={{ display: "none" }}
+                onChange={(event) => {
+                  handleDropFiles(event, currentId)
+                }
+                }
+              />
+      </div>
+      )}
       <div className={styles.dataInfo}>
+        {type !== "bill" && (
         <p>
           {type === "contact"
             ? data.name || t("contactName")
             : data.name || t("assetName")}
         </p>
+        )}
 
+        {type !== "bill" && (
         <span>
           {type === "contact" ? data.type || t("contactType") : data.type || t("assetType")}
         </span>
-
+        )}
         {data?.selectedtags?.length > 0 && <div className={styles.tagsContainer2}>
           {data.selectedtags.map(tag => (<span
             style={{ backgroundColor: tag.color + '20', color: tag.color }}
@@ -956,6 +1220,49 @@ const ContactAssetNavigation = ({
           )}
         </div>}
 
+        {infoBill?.selectedtags?.length > 0 && (setShowAddTagsInTable) && <div className={styles.tagsContainer2}>
+          {infoBill.selectedtags.map(tag => (<span
+            style={{ backgroundColor: tag.color + '20', color: tag.color }}
+            key={tag}
+            className={styles.tag2}
+          >
+            {tag.name}
+            <span
+              style={{ color: tag.color }}
+              onClick={() => {
+                setParameters((prev) => ({
+                ...prev,
+                selectedtags: prev.selectedtags.filter(t => t.id !== tag.id)
+              }))
+              setSelectedTagsInTable((prev) => prev.filter(t => t.id !== tag.id))
+            }
+            
+            }
+              className={styles.x}
+            >
+              x
+            </span>
+          </span>
+          )
+          )}
+        </div>}
+
+         {type === "bill" && typeContainer == "popup" && infoBill?.finalState === "approveDocument" && (
+          <div className={styles.approveContainer}>
+            <p>{t("approvedSingular")}</p>
+            <ApproveIcon />
+          </div>
+         )}
+
+            {type === "bill" && typeContainer == "popup" && (
+          <Button headerStyle={{width:"100%",  color:"white"}} action={() => setShowBeforeApproveDocument(true)}>
+          <div className={styles.approveDocumentIcon}>
+            <PadlockIcon />
+          </div>
+          {t('approveDocument')}
+        </Button> 
+         )}
+
       </div>
       {type === 'contact' ? (
         <div className={styles.btnContactInfoContainer}>
@@ -973,7 +1280,11 @@ const ContactAssetNavigation = ({
             
             action={() => {
               if(canEdit){
-                setShowAddTags(true);
+                if(typeContainer === "popup"){
+                  dispatch(setShowModal({type: "newTag", id: data?._id, selectedTags: data.selectedtags || [], tags: data.tags || [], status: "open"}))
+                }else{
+                  setShowAddTags(true)
+                }
               }
             }}
             >
@@ -993,18 +1304,19 @@ const ContactAssetNavigation = ({
             }}>
             <Button
               action={() => {
-                if(canEdit){
+                if(canEdit && data.companyPhoneNumber?.length === 1){
                   handleBtnsActions("callPhoneNumber")
                 }
               }}
             >
               <GreenPhoneIcon />
             </Button>
-            {showVariableTooltip &&
-              showVariableTooltip === "phone" && <div className={`${styles.tooltip} ${styles.btnTooltip}`}><PhoneTooltip
+            {showVariableTooltip && showVariableTooltip === "phone" && <div className={`${styles.tooltip} ${styles.btnTooltip}`}><PhoneTooltip
                 data={data.companyPhoneNumber}
                 array={true}
                 className={"contactAssetNavigation"}
+                left={ !showUrlTooltip && !showEmailTooltip && !showLocationTooltip ? -35 : 0}
+                handleBtnsActions={handleBtnsActions}
               /></div>}
               </div>
           )}
@@ -1017,7 +1329,7 @@ const ContactAssetNavigation = ({
             }}>
             <Button
               action={() => {
-                if(canEdit){
+                if(canEdit && typeof data.webSite === "string"){
                   handleBtnsActions("website")
                 }
               }}
@@ -1025,10 +1337,15 @@ const ContactAssetNavigation = ({
               <GreenWebIcon />
             </Button>
             {showVariableTooltip && showVariableTooltip === "url" && <div className={`${styles.tooltip} ${styles.btnTooltip}`}><WebTooltip
-                data={[data.webSite]}
+                data={typeof data.webSite === "string" ? [data.webSite] : data.webSite}
                 array={true}
                 className={"contactAssetNavigation"}
-                left={showPhoneTooltip ? -17 : 0}
+                left={ showPhoneTooltip && !showEmailTooltip && !showLocationTooltip ? -70 
+                  : showPhoneTooltip && showEmailTooltip && showLocationTooltip ? -15 
+                  : showEmailTooltip && showLocationTooltip ? 0 
+                  : showPhoneTooltip && (showEmailTooltip || showLocationTooltip) ? -45
+                  : showEmailTooltip || showLocationTooltip ? -25 : -45}
+                  handleBtnsActions={handleBtnsActions}
               /></div>}
               </div>
           )}
@@ -1041,24 +1358,30 @@ const ContactAssetNavigation = ({
             }}>
             <Button
               action={() => {
-                if(canEdit){
-                  handleBtnsActions("email")
+                if(canEdit && typeof data.companyEmail === "string" && data.companyEmail.length > 0){
+                  // handleBtnsActions("email")
+
+                  setShowSendEmailModal(data.companyEmail)
                 }
               }}
             >
               <GreenMailIcon />
             </Button>
-            {showVariableTooltip &&
-              showVariableTooltip === "email" && <div className={`${styles.tooltip} ${styles.btnTooltip}`}><EmailTooltip
-                data={[{email: data.companyEmail}]}
+            {showVariableTooltip && showVariableTooltip === "email" && <div className={`${styles.tooltip} ${styles.btnTooltip}`}><EmailTooltip
+                data={typeof data.companyEmail === "string"? [{email: data.companyEmail}] : data.companyEmail}
                 array={true}
                 className={"contactAssetNavigation"}
-                left={(showPhoneTooltip && showUrlTooltip) ? -65 : (showPhoneTooltip || showUrlTooltip ? -40 : 0)}
-                minWidth={"160px"}
+                left={(showLocationTooltip && showPhoneTooltip && showUrlTooltip) ? -65 
+                  : (showLocationTooltip && (showPhoneTooltip || showUrlTooltip)) ? -40 
+                  :  (showPhoneTooltip && showUrlTooltip) ? -90
+                  : (showPhoneTooltip || showUrlTooltip) ? -65 
+                  : (showLocationTooltip && !showPhoneTooltip && !showUrlTooltip) ? -25 : -45}
+                minWidth={"240px"}
+                setShowSendEmailModal={setShowSendEmailModal}
               /></div>}
               </div>
           )}
-          {canEdit && (
+          {canEdit && data?.infoBill?.length > 0 && (
             <div className={styles.tooltipContainer} onMouseEnter={() => {
               setShowVariableTooltip("location")
             }}
@@ -1066,11 +1389,9 @@ const ContactAssetNavigation = ({
               setShowVariableTooltip(false)
             }}>
            <Button
-
            action={() => {
-             if(canEdit){
-              //  setTypeLocation('location')
-              //  setLocationState(true)
+             if(canEdit && data.infoBill?.length === 1){
+              openGoogleMaps(data.infoBill[0])
              }
            }}
          >
@@ -1093,7 +1414,7 @@ const ContactAssetNavigation = ({
           </div>
          )}
         </div>
-      ) : (
+      ) : type === "asset" ? (
 
         <div className={styles.btnContactInfoContainer}>
 
@@ -1111,12 +1432,68 @@ const ContactAssetNavigation = ({
            />
          </Button> 
         )}
+        {data?.referenceUrl && canEdit && (
+            <div className={styles.tooltipContainer} onMouseEnter={() => {
+              setShowVariableTooltip("url")
+            }}
+            onMouseLeave={() => {
+              setShowVariableTooltip(false)
+            }}>
+            <Button
+              action={() => {
+                if(canEdit && typeof data.referenceUrl === "string"){
+                  handleBtnsActions("website")
+                }
+              }}
+            >
+              <GreenWebIcon />
+            </Button>
+            { showVariableTooltip && showVariableTooltip === "url" && <div className={`${styles.tooltip} ${styles.btnTooltip}`}><WebTooltip
+                data={typeof data.referenceUrl === "string" ? [data.referenceUrl] : data.referenceUrl}
+                array={true}
+                className={"contactAssetNavigation"}
+                left={locationVariables?.length > 0 ? 20 : 0}
+                  handleBtnsActions={handleBtnsActions}
+              /></div>}
+              </div>
+          )}
+          {canEdit && locationVariables?.length > 0 && (
+            <div className={styles.tooltipContainer} onMouseEnter={() => {
+              setShowVariableTooltip("location")
+            }}
+            onMouseLeave={() => {
+              setShowVariableTooltip(false)
+            }}>
+           <Button
+           action={() => {
+             if(canEdit && locationVariables?.length === 1){
+              openGoogleMaps(locationVariables[0])
+             }
+           }}
+         >
+           <LocationParamIcon
+             className={showAddTags && styles.activeBtn}
+           />
+         </Button>
+         { showVariableTooltip && showVariableTooltip === "location" && <div className={`${styles.tooltip} ${styles.btnTooltip}`}><LocationTooltip
+            data={locationVariables}
+            array={true}
+            left={ showUrlTooltip ? -20 : 0}
+            width={"240px"}
+            className={"contactAssetNavigation"}
+          /></div>}
+          </div>
+         )}
           {canEdit && (
            <Button
 
            action={() => {
              if(canEdit){
-               setShowAddTags(true);
+              if(typeContainer === "popup"){
+                dispatch(setShowModal({type: "newTag", id: data?._id, selectedTags: data.selectedtags || [], tags: data.tags || [], status: "open"}))
+              }else{
+                setShowAddTags(true)
+              }
              }
            }}
          >
@@ -1129,46 +1506,142 @@ const ContactAssetNavigation = ({
           
          </Button> 
           )}
-         {canEdit && (
-           <Button
 
-           action={() => {
-             if(canEdit){
-               setTypeLocation('location')
-               setLocationState(true)
-             }
-           }}
-         >
-           <LocationParamIcon
-             className={showAddTags && styles.activeBtn}
-           />
-         </Button>
-         )}
+
+
 
         </div>
-      )}
+      ) : type === "bill" ? (
+        <div className={styles.btnContactInfoContainer} style={{ justifyContent: typeContainer === "popup" ? "start" : "center" }}>
+
+        <>
+          <Button
+            action={() => handleBtnsActions("")}
+          >
+            <div className={styles.newPrintIcon}>
+            <NewPrint
+              className={false && styles.activeBtn}
+            />
+            </div>
+          </Button>
+          <Button
+            action={() => handleBtnsActions("clipboard")}
+          >
+            <div className={styles.newPrintIcon}>
+            <NewDuplicate
+              className={false && styles.activeBtn}
+            />
+            </div>
+          </Button>
+          
+          <Button
+            action={() => handleBtnsActions("")}
+          >
+              <div className={styles.DownloadNewIcon}>
+            <DownloadNewIcon width={30} height={30}
+              className={false && styles.activeBtn}
+            />
+            </div>
+          </Button>
+          <Button
+           action={() => {
+            if(setShowSendEmailModalInTable){
+              setShowSendEmailModalInTable(true)
+            }else{
+              setShowSendEmailModal(true) 
+            }
+          }}
+          >
+            <SendMail
+              className={false && styles.activeBtn}
+            />
+          </Button>
+          <Button
+            action={handleClickBill}
+          >
+             <div className={styles.DownloadNewIcon}>
+            <UploadNewIcon
+              className={false && styles.activeBtn}
+            />
+            </div>
+          </Button>
+          <Button
+            action={() => {
+              if(setShowAddTagsInTable){
+                setShowAddTagsInTable(infoBill?._id && {tableId: assetTableId || contactTableId, rowId: infoBill?._id})
+              }else{
+                setShowAddTags(true)
+              }
+            }}
+          >
+           <div className={styles.newTagsIcon}>
+            <NewTagsIcon
+                className={showAddTags && styles.activeBtn}
+              />
+              </div>
+          </Button>
+        </>
+
+
+
+      </div>
+      ) : null}
+
+{infoBill?.selectedtags?.length > 0 && (!setShowAddTagsInTable) && <div className={styles.tagsContainer2}>
+          {infoBill.selectedtags.map(tag => (<span
+            style={{ backgroundColor: tag.color + '20', color: tag.color }}
+            key={tag}
+            className={styles.tag2}
+          >
+            {tag.name}
+            <span
+              style={{ color: tag.color }}
+              onClick={() => {setParameters((prev) => ({
+                ...prev,
+                selectedtags: prev.selectedtags.filter(t => t.id !== tag.id)
+              }))
+            
+              setSelectedTags((prev) => prev.filter(t => t.id !== tag.id))
+            }
+            
+            }
+              className={styles.x}
+            >
+              x
+            </span>
+          </span>
+          )
+          )}
+        </div>}
       
 
 
       <div style={{ pointerEvents: "auto" }}>
 
-        <ItemNavigation items={type === "contact" ? contactItems : assetItems}
+        <ItemNavigation items={type === "contact" ? contactItems : type === 'asset' ? assetItems : docItems}
           typeContainer={typeContainer}
           father={father}
-          financialInformation={data.financialInformation}
+          contianer={'contactAssetNavigation'}
+
+          financialInformation={data?.financialInformation}
           setFinancialInformation={(value) => {
             setParameters({
               ...data,
               financialInformation: value,
             });
           }}
+          setTalkToAIAssetInfo={setTalkToAIAssetInfoInTable || setTalkToAIAssetInfo}
+          talkToAi={talkToAi}
+          data={data || infoBill}
         />
       </div>
 
-     {(assetId || contactId) && canDelete && <div className={styles.deleteAssetContainer} onClick={() => {
+     {(assetId || contactId || docsId) && canDelete && <div className={styles.deleteAssetContainer} onClick={() => {
         handleDelete()
       }}>
-        <DeleteButton
+        <DeleteButton action={() => {
+          handleDelete()
+        }}
         /> {t('delete')}
       </div> }
 
@@ -1232,9 +1705,10 @@ const ContactAssetNavigation = ({
           setSearchTerm={setSearchTerm}
           classNameIconRight={styles.searchContainerL}
           onClickIconRight={() => setIsFilterOpen(true)}
-          placeholder={t("searchAutomations")}
+          placeholder={t("findVariables")}
           stylesComponent={{ padding: "0" }}
           slash={true}
+          colorGray={true}
         >
 
         </SearchIconWithIcon>
@@ -1309,7 +1783,7 @@ const ContactAssetNavigation = ({
                   handleEditParameter={handleEditParameter}
                   addParameter={addParameter}
                   setCurrentParameter={setCurrentParameter}
-                  data={data}
+                  data={data || infoBill}
                   setCurrentLocalParameter={setCurrentLocalParameter}
                   canEdit={canEdit}
                   canDelete={canDelete}
@@ -1358,13 +1832,15 @@ const ContactAssetNavigation = ({
         </div>
       </div>
 
-      <div style={{ pointerEvents: "auto", display: "flex", gap: "10px" }}>
+
+
+      <div className={`${styles.buttonsContainer} ${typeContainer === "popup" && styles.buttonsContainerPopup}`} >
         <Button
           action={addCategory}
           type="white"
           headerStyle={{
             borderRadius: "999px",
-            padding: "8px 8px",
+            padding: "8px 12px",
             width: "100%",
             fontSize: "10px"
           }}
@@ -1377,7 +1853,7 @@ const ContactAssetNavigation = ({
           type="white"
           headerStyle={{
             borderRadius: "999px",
-            padding: "8px 8px",
+            padding: "8px 12px",
             width: "100%",
             fontSize: "10px"
           }}
@@ -1399,6 +1875,8 @@ const ContactAssetNavigation = ({
         )
       }
 
+     {typeContainer !== "popup" && <div className={styles.plinthpaceContainer}></div>}
+
       {showDeleteTableModal !== null && (
         <DeleteChatAgents
           user={user}
@@ -1410,7 +1888,25 @@ const ContactAssetNavigation = ({
           setShowDeleteTableModal={setShowDeleteTableModal}
         />
       )}
+       {showSelectAgent && (
+        <SelectAgentModal
+          setState={setShowSelectAgent}
+          setSelectedAgent={setSelectedAgent}
+        />
+      )}
 
+      {showSendEmailModal && (
+        <SendEmailModal
+          setMailModal={setShowSendEmailModal}
+          mailModal={showSendEmailModal}
+          isAnimating={isAnimating}
+          setIsAnimating={setIsAnimating}
+          addressee={showSendEmailModal}
+        />
+      )}
+{seeBill && (
+        <SeeBill pdfUrl={infoBill?.pdfUrl} file={infoBill?.file} setSeeBill={setSeeBill} setMailModal={setMailModal} />
+      )}
     
     </div >
 

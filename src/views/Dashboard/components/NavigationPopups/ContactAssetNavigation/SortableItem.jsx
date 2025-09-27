@@ -1,4 +1,3 @@
-import { FaChevronUp } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from './ContactAssetNavigation.module.css'
@@ -11,10 +10,6 @@ import { CSS } from '@dnd-kit/utilities';
 import { ReactComponent as PencilForPopup } from "../../../assets/pencilForPopup.svg";
 import { ReactComponent as EyePassword } from "../../../assets/eyePassword.svg";
 import { ReactComponent as GrabIcon } from "../../../assets/grabIcon.svg";
-import { ReactComponent as Icon1OfText } from "../../../assets/icon1OfText.svg";
-import { ReactComponent as Icon2OfText } from "../../../assets/icon2OfText.svg";
-import { ReactComponent as Icon3OfText } from "../../../assets/icon3OfText.svg";
-import { ReactComponent as Icon4OfText } from "../../../assets/icon4OfText.svg";
 import { ReactComponent as EyePasswordSlash } from "../../../assets/eyePasswordSlash.svg";
 import { ReactComponent as ContactIdentification } from "../../../assets/contactIdentificationIcon.svg";
 import { ReactComponent as TextBoxIcon } from "../../../assets/TextBoxIcon.svg";
@@ -42,12 +37,15 @@ import { ReactComponent as VoiceRecorderIcon } from "../../../assets/VoiceRecord
 import { ReactComponent as LanguageIcon } from "../../../assets/LanguageIcon.svg";
 import { ReactComponent as FormulaIcon } from "../../../assets/FormulaIcon.svg";
 import { ReactComponent as AssessmentIcon } from "../../../assets/AssessmentIcon.svg";
-import LocationTooltip from "../../../../../components/type/LocationTooltip";
-import PhoneTooltip from "../../../../../components/type/PhoneTooltip";
-import WebTooltip from "../../../../../components/type/WebTooltip";
-import EmailTooltip from "../../../../../components/type/EmailTooltip";
+import { ReactComponent as PlusIconCircleGreen } from "../../../assets/plusIconCircleGreen.svg";
+import LocationTooltip from "../../type/LocationTooltip";
+import PhoneTooltip from "../../type/PhoneTooltip";
+import WebTooltip from "../../type/WebTooltip";
+import EmailTooltip from "../../type/EmailTooltip";
 import DeleteButton from "../../DeleteButton/DeleteButton";
-
+import { typeVariable } from "../ParameterNavigation/TypeVariable";
+import { useDispatch } from "react-redux";
+import { setCurrentCode } from "../../../../../slices/variableSlice";
 
 const SortableItem = ({ parameter,
   index,
@@ -96,6 +94,7 @@ const SortableItem = ({ parameter,
   const [parameterSubName, setParameterSubName] = useState(parameter.subName);
   const [showVariableTooltip, setShowVariableTooltip] = useState(false);
   const firstInputRef = useRef(null);
+  const dispatch = useDispatch();
   useEffect(() => {
     if (isEditing && firstInputRef.current) {
       firstInputRef.current.focus();
@@ -221,9 +220,14 @@ const SortableItem = ({ parameter,
     { id: "formula", label: t('formula'), Icon: FormulaIcon },
     { id: "assessment", label: t('assessment'), Icon: AssessmentIcon },
   ];
-
-  const itemSelected = agentItems.find(item => item.id === parameter.type);
-
+  const typeKey = parameter.FormulaType || parameter.type;
+  const IconComponent = typeVariable[typeKey];
+  
+  const itemSelected = IconComponent ? {
+    Icon: IconComponent,
+    id: typeKey,
+    label: typeKey
+  } : agentItems.find(item => item.id === typeKey);
 
 
 
@@ -308,7 +312,7 @@ const SortableItem = ({ parameter,
                     }} />}
                 {parameter.hasOwnProperty("subName") && !isEditing ?
                   <span className={styles.subNameParameter}>
-                    {data[parameter.name] ? (typeof data[parameter.name] === "string" ? (data[parameter.name].length > 20 ? data[parameter.name].slice(0, 20) + "..." : data[parameter.name]) : "ver variable") : parameter?.subName?.length >= 21 ? parameter.subName.slice(0, 20) + "..." : parameter?.subName}</span>
+                    {data?.[parameter?.name] ? (typeof data[parameter?.name] === "string" ? (data[parameter?.name].length > 20 ? data[parameter?.name].slice(0, 20) + "..." : data[parameter?.name]) : "ver variable") : parameter?.subName?.length >= 21 ? parameter.subName.slice(0, 20) + "..." : parameter?.subName}</span>
                   : parameter.hasOwnProperty("subName") && isEditing ?
 
                     <input onBlur={(e) => {
@@ -354,6 +358,18 @@ const SortableItem = ({ parameter,
                   }
                 }} />
             )}
+            {canEdit && parameter.hasOwnProperty("code") && (
+              <div className={styles.plusIconCircleGreenContainer}>
+              <PlusIconCircleGreen
+                style={{ cursor: "pointer" }}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  addParameter()
+                  dispatch(setCurrentCode(parameter.code))
+                }}
+              />
+              </div>
+            )}
             {parameter.hasOwnProperty("hidden") && <span
               className={`${styles.icon} ${showEyes === index ? styles.visible : ""
                 }`}
@@ -385,7 +401,7 @@ const SortableItem = ({ parameter,
                 </div>
               )}
             {
-            canDelete && 
+            true && 
             
             (
               <DeleteButton
@@ -401,28 +417,28 @@ const SortableItem = ({ parameter,
         </div>
         {showVariableTooltip &&
           showVariableTooltip === "location" && <div className={styles.tooltip}><LocationTooltip
-            data={parameter.infoBill || data.infoBill}
+            data={data.infoBill ? data.infoBill : parameter.infoBill}
             array={true}
             className={"contactAssetNavigation"}
           /></div>}
 
         {showVariableTooltip &&
           showVariableTooltip === "phone" && <div className={styles.tooltip}><PhoneTooltip
-            data={data.companyPhoneNumber}
+            data={data.companyPhoneNumber }
             array={true}
             className={"contactAssetNavigation"}
           /></div>}
 
         {showVariableTooltip &&
           showVariableTooltip === "url" && <div className={styles.tooltip}><WebTooltip
-            data={parameter.url || [data.webSite]}
+            data={data.webSite ? (typeof data.webSite === "string" ? [data.webSite] : data.webSite) : data.referenceUrl ? (typeof data.referenceUrl === "string" ? [data.referenceUrl] : data.referenceUrl) : parameter.url || []}
             array={true}
             className={"contactAssetNavigation"}
           /></div>}
 
         {showVariableTooltip &&
           showVariableTooltip === "email" && <div className={styles.tooltip}><EmailTooltip
-            data={parameter.email || [{email: data.companyEmail}]}
+            data={ data.companyEmail ? (typeof data.companyEmail === "string" ? [{email: data.companyEmail}] : data.companyEmail) : parameter.email || []}
             array={true}
             className={"contactAssetNavigation"}
           /></div>}

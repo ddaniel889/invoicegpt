@@ -3,8 +3,6 @@ import { createSlice } from "@reduxjs/toolkit";
 import {
   loginToManager,
   updateAccount,
-  // updateTokens,
-  // getTokens,
   getAllAccounts,
   deleteAccount,
   getVariable,
@@ -23,6 +21,7 @@ import {
   checkBillingStatus,
   geoInfo,
   deviceInformation,
+  getTableDataMain,
 } from "../actions/user";
 
 const userSlices = createSlice({
@@ -67,7 +66,7 @@ const userSlices = createSlice({
     assetsTable: [],
     docsTable: [],
     tableDataMap: {},
-    // tokens: [],
+    tableDataMain: [],
     lastPayment: '',
     question: '',
     fatherNewBill: "",
@@ -90,7 +89,12 @@ const userSlices = createSlice({
       description: "Añadir una nota",
     }],
     billingStatus: null,
-    devices:[]
+    devices:[],
+    totalDataTables: [],
+    tableDataMapWithoutMain: {},
+    globalTags: [],
+    globalSelectedTags: [],
+    closeTableSidebar: false,
   },
   reducers: {
     setShowModal: (state, action) => {
@@ -189,6 +193,15 @@ const userSlices = createSlice({
     },
     setBillingStatus: (state, action) => {
       state.billingStatus = action.payload;
+    },
+    setGlobalTags: (state, action) => {
+      state.globalTags = action.payload;
+    },
+    setGlobalSelectedTags: (state, action) => {
+      state.globalSelectedTags = action.payload;
+    },
+    setCloseTableSidebar: (state, action) => {
+      state.closeTableSidebar = action.payload;
     }
   },
   extraReducers: (builder) => {
@@ -251,12 +264,6 @@ const userSlices = createSlice({
         state.error = action.payload;
         state.updatingAccountLoading = false;
       })
-      // .addCase(updateTokens.fulfilled, (state, action) => {
-      //   state.tokens = action.payload;
-      // })
-      // .addCase(getTokens.fulfilled, (state, action) => {
-      //   state.tokens = action.payload;
-      // })
 
 
       .addCase(getTablesWithCounts.pending, (state, action) => {
@@ -289,29 +296,41 @@ const userSlices = createSlice({
 
 
       .addCase(deleteTable.fulfilled, (state, action) => {
-        const deletedId = action.payload.tableId;
+        const deletedId = action?.payload?.tableId;
         state.tablesSidebar = state.tablesSidebar.filter((table) => table._id !== deletedId);
 
         state.tables = state.tables.filter(table => table._id !== deletedId);
 
         delete state.tableDataMap[deletedId];
+        delete state.tableDataMapWithoutMain[deletedId];
       })
       .addCase(deleteTable.rejected, (state, action) => {
         state.error = action.payload?.error || "Error al eliminar tabla";
       })
 
       .addCase(getTableData.fulfilled, (state, action) => {
-        const { tableId, data } = action.payload;
+        const { tableId, data, dataWithoutMain } = action.payload;
         if (tableId && data) {
           state.tableDataMap[tableId] = data;
+          state.tableDataMapWithoutMain[tableId] = dataWithoutMain;
+        }
+      })
+
+      .addCase(getTableDataMain.fulfilled, (state, action) => {
+        const { data } = action.payload;
+        if (data) {
+          state.tableDataMain = data;
         }
       })
 
       .addCase(getTableDataFiltered.fulfilled, (state, action) => {
-        const { tableId, data, total } = action.payload;
+        const { tableId, data, total, dataWithoutMain } = action.payload;
+        state.totalDataTables = state.totalDataTables.filter(item => item.tableId !== tableId)
+        state.totalDataTables = [...state.totalDataTables, {tableId, total}]
         if (total > state.totalPaginationTables) state.totalPaginationTables = total
         if (tableId && data) {
           state.tableDataMap[tableId] = data;
+          state.tableDataMapWithoutMain[tableId] = dataWithoutMain;
           if (data.length > 0) {
             data.forEach(row => {
               if (row.type === "assets") {
@@ -390,7 +409,6 @@ const userSlices = createSlice({
         state.error = action.payload;
       })
       .addCase(deviceInformation.fulfilled, (state, action) => {
-        console.log('estos son los devices desde el actions', action?.payload);
         state.devices = action?.payload.deviceConnections || []
       })
       .addCase(deviceInformation.rejected, (state, action) => {
@@ -427,7 +445,10 @@ export const {
   setGlobalSearch,
   setIsAppleOS,
   setCategories,
-  setBillingStatus
+  setBillingStatus,
+  setGlobalTags,
+  setGlobalSelectedTags,
+  setCloseTableSidebar
 } = userSlices.actions;
 
 export default userSlices.reducer;

@@ -16,7 +16,8 @@ const LogoSelector = ({
   onFileChange,
   text,
   buttonDown = false,
-  flexBetWeen
+  flexBetWeen,
+  disabled
 }) => {
   const [t] = useTranslation("Preview");
   const { user } = useSelector((state) => state.user)
@@ -35,13 +36,7 @@ const LogoSelector = ({
         {logos?.map((logo) => ( text === t("signature") ? ( 
           <div className={styles.signatureContainer} key={logo.id}>
             <div className={styles.signatureContainerLeft}>
-          {/* <input
-            checked={selectedLogo === logo.id}
-            onChange={() => onSelectLogo(logo.id)}
-            type="radio"
-            name="corporativeLogo"
-            className={styles.radioInputLogoSelector}
-          /> */}
+
       <img
 src={logo.logo}
 alt={t('corporateLogo')}
@@ -52,7 +47,7 @@ onError={(e) => {
 />
 <span style={{ maxWidth: "90%", display: "inline-block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }} title={logo.name}>{logo.name}</span>
 </div>
-<div className={styles.delete} onClick={() => onDeleteLogo(logo.logo)}>
+<div className={styles.delete} onClick={!disabled ? () => onDeleteLogo(logo.logo) : undefined}>
               -
             </div>
          
@@ -61,7 +56,7 @@ onError={(e) => {
           <div className={styles.container} key={logo.id}>
             <input
               checked={selectedLogo === logo.id}
-              onChange={() => onSelectLogo(logo.id)}
+              onChange={!disabled ? () => onSelectLogo(logo.id) : undefined}
               type="radio"
               name="corporativeLogo"
               className={styles.radioInputLogoSelector}
@@ -75,7 +70,7 @@ onError={(e) => {
   }}
 />
 
-            <div className={styles.delete} onClick={() => onDeleteLogo(logo.logo)}>
+            <div className={styles.delete} onClick={!disabled ? () => onDeleteLogo(logo.logo) : undefined}>
               -
             </div>
           </div>)
@@ -89,7 +84,7 @@ onError={(e) => {
         onChange={onFileChange}
       />
       {buttonDown && (
-        <Button type="white" headerStyle={{ width: "100%" }} action={onAddLogo}>
+        <Button disabledOption={disabled} type="white" headerStyle={{ width: "100%" }} action={!disabled ? onAddLogo : undefined}>
           {t('addYour')} {text}
         </Button>
       )}
