@@ -78,7 +78,7 @@ export default function TablesContainer({
     { value: "blank", label: "undefined" },
   ]
 
-  console.log(`\n tables ${JSON.stringify(tableDataMap)}`);
+  // console.log(`\n tables ${JSON.stringify(tableDataMap)}`);
 
   const { user } = useSelector((state) => state.user);
   const { editingTableId, setEditingTableId } = toggleEditTableProps;
@@ -151,7 +151,7 @@ export default function TablesContainer({
   if (!tables || tables.length === 0) return null;
 
 
-  console.log(`\n tableDataMapArray ${JSON.stringify(tableDataMapArray)}`);
+  // console.log(`\n tableDataMapArray ${JSON.stringify(tableDataMapArray)}`);
 
   return tableDataMapArray.map((table, index) => (
     <div key={index} className={styles.tableWrapper} ref={tableHeaderRef} >

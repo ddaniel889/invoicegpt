@@ -184,18 +184,18 @@ const CreateParameterPopup = ({
       parameters: [...(prev.parameters || []), newParam],
     }));
     setInitialParameterType(null)
-    setShowCreateParameter(false);
-
-    setParameterData({
-      name: "",
-      type: parameterType,
-      value: "",
-      value2: "",
-    });
-
-   console.log("newParam", newParam)
-    saveParameter && saveParameter(newParam, tableId);
-
+    
+    // setParameterData({
+    //   name: "",
+    //   type: parameterType,
+    //   value: "",
+    //   value2: "",
+    // });
+    
+    console.log("newParam", newParam)
+    saveParameter && saveParameter(newParam, tableId,setShowCreateParameter);
+    
+    // setShowCreateParameter(false);
   }
   };
 

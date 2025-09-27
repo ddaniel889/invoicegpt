@@ -318,12 +318,12 @@ const ActionDropdown = ({
 
     return typeIcons[selectedVariable?.tableType] || <IconClock style={{ fill: "#fff", height: "20px", width: "20px" }} />;
   };
-console.log('selectedVariable',selectedVariable)
+// console.log('selectedVariable',selectedVariable)
   const containerClassName = type === 'workflow' && selectedAutomation
     ? `${styles.relationshipDropdownContainer} ${styles.workflowSelected}`
     : styles.relationshipDropdownContainer;
 
-console.log('selectedVariable',selectedAutomation)
+// console.log('selectedVariable',selectedAutomation)
   return (
     <div className={styles.actionDropdownWrapper} ref={dropdownRef}>
       <div className={containerClassName} >

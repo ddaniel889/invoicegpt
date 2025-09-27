@@ -728,7 +728,7 @@ const ContactAssetNavigation = ({
   const sensors = useSensors(useSensor(PointerSensor));
 
   const filteredParameters = parameters?.filter((item) =>
-    item.name.toLowerCase().includes(searchTerm.toLowerCase()) && item.delete == false
+    item?.name?.toLowerCase().includes(searchTerm.toLowerCase()) && item?.delete == false
   );
   const reorderTableViewColumns = (newParameters, tableViewTables) => {
     if (!newParameters || !tableViewTables) return [];
@@ -976,7 +976,7 @@ const ContactAssetNavigation = ({
   let parametersGlobals = []
   if (tableView?.variables?.length > 0 && parameters?.length > 0 ) {
     parametersGlobals = tableView?.variables.map(item => {
-      const parameter = parameters.find(param => param.name == item.name)
+      const parameter = parameters.find(param => param?.name == item?.name)
       if (parameter) {
         return { ...item, local: true }
       }
@@ -1755,14 +1755,14 @@ const ContactAssetNavigation = ({
 
 
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-          <SortableContext items={parameters?.filter(item => item.delete == false).map(p => p.id) || []} strategy={verticalListSortingStrategy}>
+          <SortableContext items={parameters?.filter(item => item?.delete == false).map(p => p.id) || []} strategy={verticalListSortingStrategy}>
             <ul>
               {parameters?.filter((item) =>
-                item.delete == false
+                item?.delete == false
               ).map((parameter, index) => (
                 <SortableItem
                   tableId={assetTableId || contactTableId}
-                  parameters={parameters?.filter(item => item.delete == false)}
+                  parameters={parameters?.filter(item => item?.delete == false)}
                   key={parameter.id}
                   parameter={parameter}
                   index={index}
@@ -1795,14 +1795,14 @@ const ContactAssetNavigation = ({
 
         <div className={styles.parametersOpacityContainer} style={{ display: searchTerm.length > 0 ? "block" : "none" }}>
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-            <SortableContext items={parameters?.filter(item => item.delete == false).map(p => p.id) || []} strategy={verticalListSortingStrategy}>
+            <SortableContext items={parameters?.filter(item => item?.delete == false).map(p => p.id) || []} strategy={verticalListSortingStrategy}>
               <ul>
                 {parameters?.filter((item) =>
-                  item.delete == false
+                  item?.delete == false
                 ).map((parameter, index) => (
                   <SortableItem
                     tableId={assetTableId || contactTableId}
-                    parameters={parameters?.filter(item => item.delete == false)}
+                    parameters={parameters?.filter(item => item?.delete == false)}
                     key={parameter.id}
                     parameter={parameter}
                     index={index}

@@ -5,6 +5,7 @@ import ActionDropdown from '../../../ActionDropdown/ActionDropdown'
 import Button from '../../../Button/Button'
 import CodeEditor from '../../../CodeEditor/CodeEditor'
 import DeleteButton from '../../../DeleteButton/DeleteButton'
+import { FormulaJSONProvider } from '../../../CreateParameterPopup/DatabaseRelationship/RelationshipsFormulas/RelationshipsFormulas'
 
 const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing, blockScrollClasses  }) => {
     const [t] = useTranslation("Contacts");
@@ -212,7 +213,8 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing, bloc
         // console.log('selectedVariable',selectedVariable)
         return (
             <div className={styles.actionsDropdownContainer}>
-      
+       <FormulaJSONProvider>
+
                 <ActionDropdown
                     type={type}
                     data={response?.action}
@@ -223,7 +225,8 @@ const Actions = ({ response, onUpdateResponse, handleRemoveAction, editing, bloc
                     onVariableSelect={handleVariableSelect}
                     initialVariable={selectedVariable}
                     blockScrollClasses={blockScrollClasses}
-                />
+                    />
+                    </FormulaJSONProvider>
             </div>
         );
     };

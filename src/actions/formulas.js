@@ -184,3 +184,31 @@ export const testFormulaSystem = async () => {
     throw error;
   }
 };
+
+
+
+export const validateFormulaBasic = createAsyncThunk(
+  "formulas/validateFormulaBasic",
+  async ({ variableData }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(
+        `/formulas/validate-formula-basic`,
+        { variableData },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.error("Error validating formula:", error);
+      if (error.response.status === 501) logout();
+      throw error;
+    }
+  }
+);

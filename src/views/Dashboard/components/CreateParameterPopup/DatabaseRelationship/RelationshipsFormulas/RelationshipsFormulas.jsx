@@ -155,7 +155,7 @@ export const useFormulaJSONContext = () => {
   return context;
 };
 
-export const useButtonOptions = (relationshipId, hasRightComparasion = false, type = "default", maxVariables = 20, currentVariableCount = 0) => {
+export const useButtonOptions = (relationshipId, hasRightComparasion = false, hasRightLogical = false, type = "default", maxVariables = 20, currentVariableCount = 0) => {
   const { t } = useTranslation();
   const {
     openButtonOptionsId,
@@ -210,9 +210,23 @@ export const useButtonOptions = (relationshipId, hasRightComparasion = false, ty
     }] : []),
   ];
 
-  const buttonOptions = hasRightComparasion
-    ? allButtonOptions.filter((option) => option.key !== "comparasion")
-    : allButtonOptions;
+  // Filtrar opciones basado en las validaciones
+  let buttonOptions = allButtonOptions;
+  
+  // // Si ya hay un comparasion, no permitir otro comparasion
+  // if (hasRightComparasion) {
+  //   buttonOptions = buttonOptions.filter((option) => option.key !== "comparasion");
+  // }
+  
+  // Si ya hay un comparasion, no permitir logical
+  if (hasRightComparasion) {
+    buttonOptions = buttonOptions.filter((option) => option.key !== "logical");
+  }
+  
+  // Si ya hay un logical, no permitir comparasion
+  if (hasRightLogical) {
+    buttonOptions = buttonOptions.filter((option) => option.key !== "comparasion");
+  }
 
   const handleButtonOptionClick = useCallback(
     (optionKey) => {

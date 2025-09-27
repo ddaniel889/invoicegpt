@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import styles from "../CreateParameterPopup.module.css";
 import { ReactComponent as IconHelp } from "../../../assets/HelpExclamationIcon.svg";
 import { ReactComponent as IconRelationFieldToField } from "../../../assets/RelationFieldToFieldIcon.svg";
@@ -13,6 +13,7 @@ import ParameterNavigation from "../../NavigationPopups/ParameterNavigation/Para
 import { FaChevronDown } from "react-icons/fa";
 import { typeVariable } from "../../NavigationPopups/ParameterNavigation/TypeVariable";
 import RelationshipsFormulas, { FormulaJSONProvider } from "./RelationshipsFormulas/RelationshipsFormulas";
+import { useConvertRelationshipToJsonFormulas } from "../../../../../hooks/useConvertRelationshipToJsonFormulas";
 
 const DatabaseRelationship = ({ parameterData, handleChange }) => {
   const [t] = useTranslation("Contacts");
@@ -22,7 +23,7 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
 
   const formAutomateContainerRef = React.useRef(null);
 
-  const handleConfigurationChange = React.useCallback(
+  const handleConfigurationChange = useCallback(
     (key, value) => {
       if (key === "showContentCustomNotify") {
         handleChange({
@@ -39,11 +40,11 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
     [handleChange]
   );
 
-  const handleModalAddConnection = React.useCallback(() => {
+  const handleModalAddConnection = useCallback(() => {
     // Función para manejar la adición de conexiones
   }, []);
 
-  const setShowCategory = React.useCallback(
+  const setShowCategory = useCallback(
     (value) => {
       handleChange({
         name: "showCategory",
@@ -53,7 +54,7 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
     [handleChange]
   );
 
-  const setSelectedEmailConnection = React.useCallback(
+  const setSelectedEmailConnection = useCallback(
     (value) => {
       handleChange({
         name: "selectedEmailConnection",
@@ -63,7 +64,7 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
     [handleChange]
   );
 
-  const handleParameterTypeChange = React.useCallback(
+  const handleParameterTypeChange = useCallback(
     (parameterType) => {
       handleChange({
         name: "FormulaType",
@@ -73,6 +74,43 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
     },
     [handleChange]
   );
+
+  // Callbacks para el modo avanzado
+  const handleOneToOneOptionChange = useCallback((option) => {
+    const formulaString = option?.tableName
+      ? `(${option.tableName}${option.variableName ? `/${option.variableName}` : ""})`
+      : "";
+
+    handleChange({
+      name: "oneToOneSelectedOption",
+      newValue: option,
+    });
+
+    handleChange({
+      name: "oneToOneFormulaString",
+      newValue: formulaString,
+    });
+  }, [handleChange]);
+
+  const handleOneToOneVariableSelect = useCallback((type, variableData) => {
+    const formulaString = variableData?.tableName
+      ? `(${variableData.tableName}${variableData.variableName ? `:${variableData.variableName}` : ""})`
+      : "";
+
+    handleChange({
+      name: "oneToOneSelectedOption",
+      newValue: variableData,
+    });
+
+    handleChange({
+      name: "oneToOneFormulaString",
+      newValue: formulaString,
+    });
+  }, [handleChange]);
+
+  const handleModeChange = useCallback((mode) => {
+    handleChange({ target: { name: "modeRelationship", value: mode } });
+  }, [handleChange]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -94,7 +132,9 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [showParameterPopup]);
-  const databaseRelationship = [
+
+  // Memoizar el array de relaciones de base de datos
+  const databaseRelationship = useMemo(() => [
     {
       key: "oneToOne",
       type: t("oneToOne"),
@@ -113,8 +153,48 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
       description: t("manyToManyDescription"),
       explanation: t("manyToManyExplanation"),
     },
-  ];
+  ], [t]);
 
+  // Memoizar la configuración de CustomNotify
+  const customNotifyConfiguration = useMemo(() => ({
+    showContentCustomNotify: parameterData.showContentCustomNotify || {
+      info1: false,
+      info2: false,
+      info3: false,
+      info4: false,
+      info5: false,
+      info6: false,
+      info7: false,
+      info8: false,
+      info9: false,
+    },
+    notificateErrors: parameterData.notificateErrors || false,
+    mailBox: parameterData.mailBox || { box1: false, box2: false },
+    gmailTo: parameterData.gmailTo || [],
+    gmailSubject: parameterData.gmailSubject || "",
+    phoneListNotificate: parameterData.phoneListNotificate || [],
+    mailBoxWhatsapp: parameterData.mailBoxWhatsapp || {
+      box1: false,
+      box2: false,
+    },
+    selectedEmailCustomNotify:
+      parameterData.selectedEmailCustomNotify || null,
+    selectedNumberCustomNotify:
+      parameterData.selectedNumberCustomNotify || null,
+    selectedOutlookCustomNotify:
+      parameterData.selectedOutlookCustomNotify || null,
+  }), [
+    parameterData.showContentCustomNotify,
+    parameterData.notificateErrors,
+    parameterData.mailBox,
+    parameterData.gmailTo,
+    parameterData.gmailSubject,
+    parameterData.phoneListNotificate,
+    parameterData.mailBoxWhatsapp,
+    parameterData.selectedEmailCustomNotify,
+    parameterData.selectedNumberCustomNotify,
+    parameterData.selectedOutlookCustomNotify,
+  ]);
 
   return (
     <div>
@@ -190,34 +270,7 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
         ))}
       </div>
       <CustomNotify
-        configuration={{
-          showContentCustomNotify: parameterData.showContentCustomNotify || {
-            info1: false,
-            info2: false,
-            info3: false,
-            info4: false,
-            info5: false,
-            info6: false,
-            info7: false,
-            info8: false,
-            info9: false,
-          },
-          notificateErrors: parameterData.notificateErrors || false,
-          mailBox: parameterData.mailBox || { box1: false, box2: false },
-          gmailTo: parameterData.gmailTo || [],
-          gmailSubject: parameterData.gmailSubject || "",
-          phoneListNotificate: parameterData.phoneListNotificate || [],
-          mailBoxWhatsapp: parameterData.mailBoxWhatsapp || {
-            box1: false,
-            box2: false,
-          },
-          selectedEmailCustomNotify:
-            parameterData.selectedEmailCustomNotify || null,
-          selectedNumberCustomNotify:
-            parameterData.selectedNumberCustomNotify || null,
-          selectedOutlookCustomNotify:
-            parameterData.selectedOutlookCustomNotify || null,
-        }}
+        configuration={customNotifyConfiguration}
         handleConfigurationChange={handleConfigurationChange}
         emailConnections={parameterData.emailConnections || []}
         selectedEmailConnection={
@@ -230,15 +283,13 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
     
       <BasicAdvancedSelector
         selectedMode={parameterData.modeRelationship || "basic"}
-        onModeChange={(mode) =>
-          handleChange({ target: { name: "modeRelationship", value: mode } })
-        }
+        onModeChange={handleModeChange}
       />
       {parameterData.modeRelationship === "basic" ? (
         <div>
           {parameterData.databaseRelationship === "oneToOne" && (
             <EditableField
-              key={`oneToOne-${parameterData.oneToOneFormulaString || ""}`}
+              key="oneToOne-field"
               title={t("resultOneToOne")}
               type="text"
               name="oneToOneFormulaString"
@@ -251,7 +302,7 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
 
           {parameterData.databaseRelationship === "oneToMany" && (
             <EditableField
-              key={`oneToMany-${parameterData.oneToManyFormulaString || ""}`}
+              key="oneToMany-field"
               title={t("resultOneToMany")}
               type="text"
               name="oneToManyFormulaString"
@@ -264,7 +315,7 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
 
           {parameterData.databaseRelationship === "manyToMany" && (
             <EditableField
-              key={`manyToMany-${parameterData.manyToManyFormulaString || ""}`}
+              key="manyToMany-field"
               title={t("resultManyToMany")}
               type="text"
               name="manyToManyFormulaString"
@@ -285,38 +336,10 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
                 type={"oneToOne"}
                 data={parameterData?.oneToOneSelectedOption}
                 initialVariable={parameterData?.oneToOneSelectedOption}
-                handleOptionChange={(option) => {
-                  const formulaString = option?.tableName
-                    ? `(${option.tableName}${option.variableName ? `/${option.variableName}` : ""})`
-                    : "";
-
-                  handleChange({
-                    name: "oneToOneSelectedOption",
-                    newValue: option,
-                  });
-
-                  handleChange({
-                    name: "oneToOneFormulaString",
-                    newValue: formulaString,
-                  });
-                }}
+                handleOptionChange={handleOneToOneOptionChange}
                 placeholder={t("table/Variable")}
                 showVariableModal={true}
-                onVariableSelect={(type, variableData) => {
-                  const formulaString = variableData?.tableName
-                    ? `(${variableData.tableName}${variableData.variableName ? `:${variableData.variableName}` : ""})`
-                    : "";
-
-                  handleChange({
-                    name: "oneToOneSelectedOption",
-                    newValue: variableData,
-                  });
-
-                  handleChange({
-                    name: "oneToOneFormulaString",
-                    newValue: formulaString,
-                  });
-                }}
+                onVariableSelect={handleOneToOneVariableSelect}
                 blockScrollClasses={["contentParameter"]}
               />
 

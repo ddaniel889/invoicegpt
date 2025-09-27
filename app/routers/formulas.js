@@ -12,6 +12,7 @@ const formulasRouter = Router();
 
 // Endpoint para procesar fórmulas
 formulasRouter.post('/process', authenticateToken, formulasController.processFormula);
+formulasRouter.post("/validate-formula-basic", authenticateToken, formulasController.validateFormulaBasic)
 
 module.exports = formulasRouter;
 

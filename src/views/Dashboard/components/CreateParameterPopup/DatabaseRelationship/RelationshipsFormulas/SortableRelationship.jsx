@@ -169,7 +169,7 @@ const SortableRelationship = React.memo(
         clearSelectedOptionType,
         setSelectedOptionType,
         openOptionContent,
-      } = useButtonOptions(id, !!localData?.rightComparasionData || !!localData?.rightLogicalData, type, maxVariables, currentVariableCount);
+      } = useButtonOptions(id, !!localData?.rightComparasionData, !!localData?.rightLogicalData,  type, maxVariables, currentVariableCount);
   
       const headerRef = useRef(null);
   
