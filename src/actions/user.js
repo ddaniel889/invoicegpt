@@ -1359,7 +1359,7 @@ export const getTableDataById = createAsyncThunk(
 
 export const getTableDataFiltered = createAsyncThunk(
   "user/get-table-data-filtered",
-  async ({ tableId, search = "", limit = 20, skip = 0, sortAlpha, statusFilter, sortQuantity, sortDate, dateOrder }, { rejectWithValue }) => {
+  async ({ tableId, search = "", limit = 20, skip = 0, sortAlpha, statusFilter, sortQuantity, sortDate, dateOrder, father}, { rejectWithValue }) => {
     try {
       const user = JSON.parse(localStorage.getItem("user"));
       const token = user.accessToken;
@@ -1373,7 +1373,8 @@ export const getTableDataFiltered = createAsyncThunk(
         tableId,
         total: response.data.total,
         data: response.data.row,
-       dataWithoutMain: response.data.rowWithoutMain
+       dataWithoutMain: response.data.rowWithoutMain,
+       father
       };
     } catch (error) {
       return rejectWithValue(error.response?.data || error.message);
