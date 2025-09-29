@@ -43,6 +43,25 @@ const MessageImageImprove = ({
 
   return (
     <div className={styles.messageImproveMain}>
+      {/* Header con título y selector */}
+      <div className={styles.headerSection}>
+        <div className={styles.titleSection}>
+          <h3 className={styles.mainTitle}>🎨 Mejora tu imagen</h3>
+          <p className={styles.subtitle}>
+            Hemos reunido opciones de mejora basadas en el análisis de tu imagen
+          </p>
+        </div>
+        <div className={styles.modelSelectorSection}>
+          <label className={styles.modelLabel}>Modelo:</label>
+          <SelectModel
+            isDark={false}
+            onChange={(e) => handleModelChange(e.target.value)}
+            options={MODEL_OPTIONS}
+            value={selectedModel}
+          />
+        </div>
+      </div>
+
       {/* Botones de regeneración */}
       <div className={styles.replicateButtonsContainer}>
         {REGENERATION_BUTTONS.map((service) => (
@@ -51,27 +70,15 @@ const MessageImageImprove = ({
             label={service.label}
             onClick={() => handleRegenerateClick(service.model)}
             cost={service.cost}
+            isLoading={isLoading}
           />
         ))}
       </div>
 
-      {/* Selector de modelo */}
-      <div className={styles.improveTitlecontainer}>
-        <span className={styles.improveTitle}>
-          Hemos reunido algunas opciones de mejora para ti
-        </span>
-        <SelectModel
-          isDark={false}
-          onChange={(e) => handleModelChange(e.target.value)}
-          options={MODEL_OPTIONS}
-          value={selectedModel}
-        />
-      </div>
-
       {/* Panel de mejoras */}
-      <ImprovePanel 
-        context={imageContext} 
-        onOptionClick={handleOptionClick} 
+      <ImprovePanel
+        context={imageContext}
+        onOptionClick={handleOptionClick}
         isLoading={isLoading}
       />
     </div>
@@ -85,7 +92,7 @@ export default MessageImageImprove;
  */
 const ImprovePanel = ({ context, onOptionClick, isLoading }) => {
   if (!context || !Array.isArray(context)) {
-    return <Loading />;
+    return <Loading message="Analizando imagen..." />;
   }
 
   // Filtrar secciones relevantes basadas en el contexto
@@ -104,11 +111,13 @@ const ImprovePanel = ({ context, onOptionClick, isLoading }) => {
           />
         ))
       ) : (
-        <div>No se detectaron categorías de mejora para esta imagen.</div>
+        <div className={styles.noOptions}>
+          No se detectaron categorías de mejora para esta imagen.
+        </div>
       )}
     </div>
   ) : (
-    <Loading />
+    <Loading message="Generando mejora..." />
   );
 };
 
@@ -123,25 +132,21 @@ const OptionGroup = ({ section, onOptionClick }) => {
       <button
         onClick={() => setIsOpen(!isOpen)}
         type="button"
-        className={styles.secondaryImageButton}
+        className={`${styles.secondaryImageButton} ${isOpen ? styles.active : ''}`}
       >
         <div className={styles.buttonGroupContent}>
-          <section.icon />
-          <span style={{ flex: 1 }}>{section.label}</span>
-          {isOpen && (
-            <ExitIcon
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsOpen(false);
-              }}
-            />
-          )}
+          <section.icon className={styles.categoryIcon} />
+          <span className={styles.categoryLabel}>{section.label}</span>
+          <div className={`${styles.arrow} ${isOpen ? styles.rotated : ''}`}>
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+              <path d="M6 8L2 4h8L6 8z"/>
+            </svg>
+          </div>
         </div>
       </button>
-      
+
       <div
-        style={{ display: isOpen ? "flex" : "none" }}
-        className={styles.optionsContainer}
+        className={`${styles.optionsContainer} ${isOpen ? styles.expanded : ''}`}
       >
         {section.options.map((option) => (
           <button
@@ -157,8 +162,10 @@ const OptionGroup = ({ section, onOptionClick }) => {
               })
             }
           >
-            {option.icon && <option.icon className={styles.optionIcon} />}
-            {option.label}
+            <div className={styles.optionContent}>
+              {option.icon && <option.icon className={styles.optionIcon} />}
+              <span className={styles.optionLabel}>{option.label}</span>
+            </div>
           </button>
         ))}
       </div>
@@ -167,30 +174,39 @@ const OptionGroup = ({ section, onOptionClick }) => {
 };
 
 /**
- * Componente de carga
+ * Componente de carga mejorado
  */
-const Loading = () => {
+const Loading = ({ message }) => {
   return (
-    <div className={styles.analyzingWrapper}>
-      <div className={styles.analyzingText}>Analizando</div>
-      <div className={styles.analyzingDots}>
-        <span className={styles.dot1}>.</span>
-        <span className={styles.dot2}>.</span>
-        <span className={styles.dot3}>.</span>
+    <div className={styles.loadingWrapper}>
+      <div className={styles.loadingContent}>
+        <div className={styles.loadingSpinner}></div>
+        <div className={styles.loadingText}>
+          <span>{message}</span>
+          <div className={styles.shimmerEffect}></div>
+        </div>
       </div>
     </div>
   );
 };
 
 /**
- * Botón de regeneración
+ * Botón de regeneración mejorado con animación
  */
-const ReplicateButton = ({ label, onClick, cost }) => {
+const ReplicateButton = ({ label, onClick, cost, isLoading }) => {
   return (
-    <button onClick={onClick} type="button" className={styles.replicateButton}>
-      <ReplicateIcon className={styles.replicateIcon} />
-      <span style={{ flex: 1 }}>{label}</span>
-      <span className={styles.replicateButtonChip}>$ {cost}</span>
+    <button
+      onClick={onClick}
+      type="button"
+      className={`${styles.replicateButton} ${isLoading ? styles.loading : ''}`}
+      disabled={isLoading}
+    >
+      <div className={styles.buttonInner}>
+        <ReplicateIcon className={styles.replicateIcon} />
+        <span className={styles.buttonLabel}>{label}</span>
+        <span className={styles.replicateButtonChip}>$ {cost}</span>
+        {isLoading && <div className={styles.buttonShimmer}></div>}
+      </div>
     </button>
   );
 };
