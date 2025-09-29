@@ -12,6 +12,7 @@ const EditableInput = ({
   verify = false,
   name,
   placeholder,
+  placeholderSpan,
   labelOptions = false,
   options = false,
   readOnly,
@@ -122,7 +123,7 @@ const EditableInput = ({
         {isTextarea ? (
           <textarea
             ref={inputRef}
-            placeholder={placeholder}
+            placeholder={placeholderSpan && editable ? placeholderSpan : placeholder || placeholder}
             name={name}
             value={newValue}
             onKeyDown={handleKeyDown} 
@@ -142,7 +143,7 @@ const EditableInput = ({
             <input
               ref={inputRef}
               type={type}
-              placeholder={placeholder}
+              placeholder={ placeholderSpan && (!editable ? placeholderSpan : placeholder )|| placeholder}
               name={name}
               value={newValue}
               onChange={(e) => {

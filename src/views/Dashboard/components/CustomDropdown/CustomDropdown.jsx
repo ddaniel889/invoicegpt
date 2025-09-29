@@ -558,7 +558,7 @@ const CustomDropdown = ({
                                         </div>
                                       )
 
-                                        : selectedOption) ||
+                                        : t(selectedOption)) ||
             (content.length <= 0 && customOptions && t("noAutomations")) ||
             (emailsDropdown && options.length <= 0 && t("notAddedYet")) ||
             (father == "tableStats" ?
@@ -956,7 +956,7 @@ const CustomDropdown = ({
                                               <p> {option.name}</p>
                                               <span> {t(option.privacity)}</span>
                                             </div>
-                                          </div> : option}
+                                          </div> : t(option)}
 
 
                         </>

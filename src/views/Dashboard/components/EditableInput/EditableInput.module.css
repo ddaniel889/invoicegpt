@@ -18,7 +18,7 @@
   .info {
     font-size: 11px;
     user-select: none;
-    color: var(--_67-color);
+    color: var(--_67-color) !important;
   }
 
   div {
@@ -36,6 +36,8 @@
     margin: 0;
     font-weight: 500;
     font-size: 14px;
+    white-space: nowrap;
+        overflow: hidden;
   }
 }
 .editableInputContainer:hover {

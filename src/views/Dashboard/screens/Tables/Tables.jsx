@@ -581,7 +581,7 @@ const Tables = () => {
 
         <div
           className={`${styles.popupContainer} ${showPopupNewAsset ? styles.popupContainerVisible : ""}`}
-          style={{ height: "93vh", width: "300px" }}
+          style={{ height: "100vh", width: "300px" }}
         >
           <NewAsset
             typeContainer="popup"
@@ -616,7 +616,7 @@ const Tables = () => {
               overflow: "visible",
               height: "100%",
             }}
-            customStyleFormNewProduct={{ overflow: "unset" }}
+            customStyleFormNewProduct={{ overflow: "unset", marginLeft: "0px" }}
             customStyleSectionContact={{ padding: "10px" }}
             setShowNewClient={(boolean) => {
               setShowPopup(boolean);
