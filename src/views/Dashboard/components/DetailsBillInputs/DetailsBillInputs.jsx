@@ -178,6 +178,20 @@ const DetailsBillInputs = ({
               />
             </div>
              </div>
+
+             {showCheckboxDefault && (
+          <div className={styles.defaultAddress}>
+            <input
+              type="checkbox"
+              value={defaultInput}
+              checked={defaultInput}
+              onChange={(e) =>
+                handleChange("default", e.target.checked, selectedBillIndex, selectedBillId)
+              }
+            />
+            <span>{t("defaultAddress")}</span>
+          </div>
+        )}
          
         </>) 
 

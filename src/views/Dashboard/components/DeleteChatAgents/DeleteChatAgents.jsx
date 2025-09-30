@@ -25,6 +25,8 @@ import {
   logicalDeletedAccount,
   deleteRowTable,
   getTableDataFiltered,
+  createVariable,
+  getVariable,
 } from "../../../../actions/user";
 import { deleteNotification } from "../../../../actions/notifications";
 
@@ -150,6 +152,12 @@ const DeleteChatAgents = ({
           tableId: selectedOption.tableId,
         }));
         dispatch(setCloseTableSidebar(selectedOption.rowId));
+      } else if (type == "contactForPopup") {
+        await dispatch(deleteRowTable({ tableId: selectedOption.tableId, rowId: selectedOption.rowId }))
+        await dispatch(getTableDataFiltered({
+          tableId: selectedOption.tableId,
+        }));
+        dispatch(setCloseTableSidebar(selectedOption.rowId));
       } else if (type == "contact") {
         handleDeleteCategory(deleteCategory);
       } else if (type == "bill") {
@@ -191,6 +199,20 @@ const DeleteChatAgents = ({
         deleteParameterDB(parametersGlobals.find(param => param.id == showDeleteTableModal))
         setShowDeleteTableModal(null)
       }
+      else if (type == "parameterGlobalForPopup") {
+
+          if (selectedOption.tableView?.variables?.length > 0 && selectedOption.tableView?.variables?.find(param => param.id == selectedOption.parameterId)) {
+            let newTable = selectedOption.tableView.variables.filter(param => param.id !== selectedOption.parameterId)
+      
+            await dispatch(createVariable({
+              variableData: {
+                category: "tableView", title: "tableView", type: "tableView", variables: newTable,
+              }
+            }))
+            await dispatch(getVariable({ type: 'tableView' }))
+          }
+      
+      }
       else {
         dispatch(getAgents({}));
         await dispatch(deleteAllChatsAgent({ type: "all" }));
@@ -231,6 +253,10 @@ const DeleteChatAgents = ({
       description: t("deleteAssetDescription"),
     },
     contact: {
+      title: t("deleteContactTitle"),
+      description: t("deleteOneContactDescription"),
+    },
+    contactForPopup: {
       title: t("deleteContactTitle"),
       description: t("deleteOneContactDescription"),
     },
@@ -284,6 +310,10 @@ const DeleteChatAgents = ({
     },
 
     parameterGlobal: {
+      title: t("deleteParameterGlobalTitle"),
+      description: t("deleteParameterGlobalDescription"),
+    },
+    parameterGlobalForPopup: {
       title: t("deleteParameterGlobalTitle"),
       description: t("deleteParameterGlobalDescription"),
     },

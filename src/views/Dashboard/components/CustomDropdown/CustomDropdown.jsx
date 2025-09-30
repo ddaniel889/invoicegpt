@@ -868,6 +868,10 @@ const CustomDropdown = ({
                                   {option.value}
                               </div>
                               : father == "columns" ? <div className={styles.columnOption}>
+                               {selectedOption?.type == option.type ?
+                               <div className={styles.columnCheckOptionIcon}>
+                                 <CheckCircleBlack />
+                               </div> : null}
                                 <div className={styles.columnOptionIcon}>
                                   {agentItems[option.type]?.Icon ? React.createElement(agentItems[option.type].Icon) : null}
                                 </div>

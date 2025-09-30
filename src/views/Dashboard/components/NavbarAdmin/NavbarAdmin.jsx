@@ -69,6 +69,7 @@ import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
 import AddDiscount from "../AddDiscount/AddDiscount";
 import AddTax from "../AddTax/AddTax";
 import AddLocation from "../AddLocation/AddLocation";
+import SendEmailModal from "../SendEmailModal/SendEmailModal.jsx";
 import {
   getSelectedWorkspace,
   getWorkspacesByIdAction,
@@ -2640,11 +2641,20 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
           setUserData={(location) => {
             setCurrentSidebarData(location)
           }}
-          userData={showModal.userData}
+          userData={showModal?.userData}
           setBillingDetails={(billingDetails) => setBillingDetailsLocation(billingDetails)}
           billingDetails={billingDetailsLocation}
           showButtonsOptions={false}
-          tableDataMap={tableDataMap}
+          tableDataMap={tableDataMap || []}
+        />
+      )}
+      { showModal && showModal?.type == 'sendEmail' && (
+        <SendEmailModal
+          setMailModal={() => dispatch(setShowModal(false))}
+          mailModal={showModal?.type == 'sendEmail'}
+          isAnimating={isAnimating}
+          setIsAnimating={setIsAnimating}
+          addressee={showModal.addressee}
         />
       )}
     </>

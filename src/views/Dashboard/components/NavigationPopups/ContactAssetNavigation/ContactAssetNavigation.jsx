@@ -679,8 +679,8 @@ const ContactAssetNavigation = ({
   };
 
   useEffect(() => {
-    if (parameters?.length == 0 && assetTableId) {
-      const table = tableDataMap[assetTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]
+    if (parameters?.length == 0 && assetTableId || contactTableId) {
+      const table = tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]
       setParameters((prev) => ({
         ...prev,
         parameters: table?.variables
@@ -1024,6 +1024,8 @@ const ContactAssetNavigation = ({
   const talkToAi = () => {
     if(setShowSelectAgentInTable){
       setShowSelectAgentInTable(true)
+    }else if(typeContainer === "popup"){
+      dispatch(setShowModal("selectAgent"))
     }else{
       setShowSelectAgent(true)
     }
@@ -1360,8 +1362,11 @@ const ContactAssetNavigation = ({
               action={() => {
                 if(canEdit && typeof data.companyEmail === "string" && data.companyEmail.length > 0){
                   // handleBtnsActions("email")
-
+                  if(typeContainer === "popup"){
+                    dispatch(setShowModal({type: "sendEmail", addressee: data.companyEmail}))
+                  }else{
                   setShowSendEmailModal(data.companyEmail)
+                  }
                 }
               }}
             >
@@ -1377,7 +1382,13 @@ const ContactAssetNavigation = ({
                   : (showPhoneTooltip || showUrlTooltip) ? -65 
                   : (showLocationTooltip && !showPhoneTooltip && !showUrlTooltip) ? -25 : -45}
                 minWidth={"240px"}
-                setShowSendEmailModal={setShowSendEmailModal}
+                setShowSendEmailModal={(email) => {
+                  if(typeContainer === "popup"){
+                    dispatch(setShowModal({type: "sendEmail", addressee: email}))
+                  }else{
+                    setShowSendEmailModal(email)
+                  }
+                }}
               /></div>}
               </div>
           )}
@@ -1645,24 +1656,6 @@ const ContactAssetNavigation = ({
         /> {t('delete')}
       </div> }
 
-      {
-        typeContainer === "popup" &&
-        <div className={styles.buttonsForSeeContainer}>
-          {type === "contact" &&
-            <button onClick={(e) => {
-              e.stopPropagation();
-              dispatch(clearDoc());
-
-              handleGetOneContact(contactId);
-            }} className={styles.buttonForSee} >
-
-              <IconForSee /> {t('seeDocuments')} {`(${data.totalDocs})`}
-            </button>
-          }
-
-        </div>
-      }
-
 
 
       <div style={{ pointerEvents: "auto", position: "relative" }}>
@@ -1689,6 +1682,12 @@ const ContactAssetNavigation = ({
                     </div>}
                   {!(parameter.noDelete) && <DeleteButton action={() => {
                     if (setShowDeleteTableModalParameterPopup) setShowDeleteTableModalParameterPopup(parameter.id)
+                    else if(typeContainer === "popup"){
+                      dispatch(setShowModal({modal: "deleteChats",
+                         variant: "confirm",
+                          type: "parameterGlobalForPopup",
+                            selectedOption: { parameterId: parameter.id, tableView: tableView}}))
+                      }
                     else setShowDeleteTableModal(parameter.id)
 
                   }} />}
@@ -1709,6 +1708,7 @@ const ContactAssetNavigation = ({
           stylesComponent={{ padding: "0" }}
           slash={true}
           colorGray={true}
+          customColorIconAndSlash={{color: "#c5221f"}}
         >
 
         </SearchIconWithIcon>

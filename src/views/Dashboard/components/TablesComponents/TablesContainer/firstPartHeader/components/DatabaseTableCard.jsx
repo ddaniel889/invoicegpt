@@ -549,7 +549,7 @@ export default function DatabaseTableCard({
               setSelectedOption(options)
             }}
             father={"columns"}
-            placeholder={"Seleccionar columna"}
+            placeholder={"Seleccionar columna"}        
             generalStyleFilterSort={{
               background: "#f3f3f5",
               minWidth: "200px",
@@ -559,6 +559,9 @@ export default function DatabaseTableCard({
             }}
             customStylesOptions={{
               background: "white",
+              height: "150px",
+              overflowY: "scroll",
+              scrollbarWidth: "none",
             }}
             arrowSizeCustom={12}
             setFeedBackIsOpen={setFeedBackIsOpen}
@@ -594,6 +597,9 @@ export default function DatabaseTableCard({
             }}
             customStylesOptions={{
               background: "white",
+              height: "150px",
+              overflowY: "scroll",
+              scrollbarWidth: "none",
             }}
             customdropdownContainerStyles={{
               width: "200px",

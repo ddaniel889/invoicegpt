@@ -8,6 +8,7 @@ import ChatExplorer from "./ChatExplorer/ChatExplorer.jsx";
 import FileExplorer from "../../components/FileExplorer/FileExplorer.jsx";
 import HomeExplorer from "./HomeExplorer/HomeExplorer.jsx";
 import NavbarAdmin from "../../components/NavbarAdmin/NavbarAdmin.jsx";
+import { setGlobalIsAtBottom } from "../../../../slices/userSlices";
 
 const PanelTemplate = ({
   isOpenChat,
@@ -41,6 +42,8 @@ const PanelTemplate = ({
 
     return path;
   });
+
+
 
   const agentId = localStorage.getItem("selectedAgentId");
   const chatId = localStorage.getItem("selectedChatId");
@@ -147,7 +150,8 @@ const PanelTemplate = ({
       const currentScrollPercentage = (scrollTop / (scrollHeight - clientHeight)) * 100;
       const isBottom = scrollTop + clientHeight >= scrollHeight - 10;
       const isTop = scrollTop <= 10;
-
+      dispatch(setGlobalIsAtBottom(scrollTop + clientHeight - scrollHeight));
+      
       setIsAtBottom(isBottom);
       setIsAtTop(isTop);
       setScrollPercentage(Math.round(currentScrollPercentage));
@@ -223,6 +227,7 @@ const PanelTemplate = ({
   useEffect(() => {
     localStorage.setItem("isOpen", `${isOpen}`);
   }, [isOpen]);
+
 
   return (
     <div

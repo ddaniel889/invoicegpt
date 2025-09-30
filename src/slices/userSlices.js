@@ -100,6 +100,7 @@ const userSlices = createSlice({
     globalTaxQuantity: false,
     globalDiscountQuantity: false,
     typeVariableOfAddDiscount: false,
+    globalIsAtBottom: false,
   },
   reducers: {
     setShowModal: (state, action) => {
@@ -219,6 +220,10 @@ const userSlices = createSlice({
     },
     setTypeVariableOfAddDiscount: (state, action) => {
       state.typeVariableOfAddDiscount = action.payload;
+    },
+    setGlobalIsAtBottom: (state, action) => {
+      console.log('action.payload', action.payload)
+      state.globalIsAtBottom = action.payload;
     }
   },
   extraReducers: (builder) => {
@@ -474,6 +479,7 @@ export const {
   setGlobalTaxQuantity,
   setGlobalDiscountQuantity,
   setTypeVariableOfAddDiscount,
+  setGlobalIsAtBottom,
 } = userSlices.actions;
 
 export default userSlices.reducer;
