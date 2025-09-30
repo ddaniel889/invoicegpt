@@ -127,15 +127,14 @@ export default function useTables({ id, styles }) {
     parameters: [],
   })
   const { canCreateTables, permissionsUserInWorkspace, isLoadingPermissions } = usePermissions();
-  const createNewTable = async (permission) => {
-
-    if (permission) {
+  
+  const createNewTable = async () => {
+    if (canCreateTables) {
       dispatch(setShowModal('newTable'))
       const res = await dispatch(getTablesWithCounts());
       if (id) {
         navigate("/admin/tables");
       }
-
     }
   };
   const [stats, setStats] = useState([
@@ -144,7 +143,7 @@ export default function useTables({ id, styles }) {
     { title: "assets", total: 0 },
     {
       title: "newTable",
-      action: () => createNewTable(canCreateTables),
+      action: createNewTable,
       disabled: true
     }
   ]);
@@ -157,13 +156,14 @@ export default function useTables({ id, styles }) {
       if (newTableIndex !== -1) {
         newStats[newTableIndex] = {
           ...newStats[newTableIndex],
+          action: createNewTable,
           disabled: isLoadingPermissions || !canCreateTables
         };
       }
 
       return newStats;
     });
-  }, [canCreateTables, isLoadingPermissions]);
+  }, [canCreateTables, isLoadingPermissions, createNewTable]);
 
 
   const [selectedAgent, setSelectedAgent] = useState(false);
@@ -1555,17 +1555,17 @@ export default function useTables({ id, styles }) {
     
     if (parameter.hasOwnProperty("code")) {
       if (table?.variables?.length > 0) {
-        // await dispatch(createVariable(
-        //   {
-        //     variableData: {
-        //       category: "tableView", title: "tableView",
-        //       type: "tableView",
-        //       variables: [parameter, ...tableView.variables],
-        //     }
-        //   }))
+        await dispatch(createVariable(
+          {
+            variableData: {
+              category: "tableView", title: "tableView",
+              type: "tableView",
+              variables: [parameter, ...tableView.variables],
+            }
+          }))
       }
       else {
-        // await dispatch(createVariable({ variableData: { category: "tableView", title: "tableView", type: "tableView", variables: [parameter] } }))
+        await dispatch(createVariable({ variableData: { category: "tableView", title: "tableView", type: "tableView", variables: [parameter] } }))
       }
     } else {
       const newParameter = {
@@ -1573,23 +1573,23 @@ export default function useTables({ id, styles }) {
         category: tableView?.variables?.length > 0 ? tableView?.variables[0]?.code : "",
       }
       if (tableView?.variables?.length > 0) {
-        // await dispatch(createVariable(
-        //   {
-        //     variableData: {
-        //       category: "tableView", title: "tableView",
-        //       type: "tableView",
-        //       variables: [tableView.variables[0], newParameter, ...tableView.variables.slice(1)]
-        //     }
-        //   }))
+        await dispatch(createVariable(
+          {
+            variableData: {
+              category: "tableView", title: "tableView",
+              type: "tableView",
+              variables: [tableView.variables[0], newParameter, ...tableView.variables.slice(1)]
+            }
+          }))
       }
       else {
-        // await dispatch(createVariable
-        //   ({
-        //     variableData: {
-        //       category: "tableView", title: "tableView",
-        //       type: "tableView", variables: [newParameter]
-        //     }
-        //   }))
+        await dispatch(createVariable
+          ({
+            variableData: {
+              category: "tableView", title: "tableView",
+              type: "tableView", variables: [newParameter]
+            }
+          }))
       }
     }
     await dispatch(createVariableTableData({ tableId, mainId: table._id, parameter: parameter, code: currentCode || "" }))

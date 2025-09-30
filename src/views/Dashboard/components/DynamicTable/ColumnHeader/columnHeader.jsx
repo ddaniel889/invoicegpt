@@ -214,6 +214,7 @@ const ColumnHeader = ({ column,
       }}
 
       onClick={() => onClick(column.key)}
+      onDoubleClick={() => console.log('se esta haciendo doble click')}
     >
       <div className={`${styles.columnTitle} ${hideBorder && styles.littleFont} ${documentAssociated && styles.documentAssociated}`}>
         <span >

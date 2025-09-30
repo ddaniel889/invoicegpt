@@ -173,6 +173,8 @@ const ContactAssetNavigation = ({
   const [showEye, setShowEye] = useState(false)
   const [showEyes, setShowEyes] = useState(false)
   const [showDeleteTableModal, setShowDeleteTableModal] = useState(null)
+  const [showDeleteParameterModal, setShowDeleteParameterModal] = useState(null)
+  const [parameterToDelete, setParameterToDelete] = useState(null)
   const [showVariableTooltip, setShowVariableTooltip] = useState(false)
   const [buttonPositions, setButtonPositions] = useState(null)
   const [showPhoneTooltip, setShowPhoneTooltip] = useState(false)
@@ -718,8 +720,10 @@ const ContactAssetNavigation = ({
 
 
   const [searchTerm, setSearchTerm] = useState("");
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const searchInputRef = useRef(null);
+  const dropdownRef = useRef(null);
 
 
 
@@ -730,6 +734,31 @@ const ContactAssetNavigation = ({
   const filteredParameters = parameters?.filter((item) =>
     item?.name?.toLowerCase().includes(searchTerm.toLowerCase()) && item?.delete == false
   );
+
+  // Función para manejar el focus del input
+  const handleSearchFocus = () => {
+    if (searchTerm.length > 1) {
+      setIsDropdownOpen(true);
+    }
+  };
+
+  // Función para manejar el blur del input
+  const handleSearchBlur = (e) => {
+    // Verificar si el click fue fuera del dropdown
+    if (dropdownRef.current && !dropdownRef.current.contains(e.relatedTarget)) {
+      setIsDropdownOpen(false);
+    }
+  };
+
+  // Función para manejar el cambio del searchTerm
+  const handleSearchTermChange = (value) => {
+    setSearchTerm(value);
+    if (value.length > 1) {
+      setIsDropdownOpen(true);
+    } else {
+      setIsDropdownOpen(false);
+    }
+  };
   const reorderTableViewColumns = (newParameters, tableViewTables) => {
     if (!newParameters || !tableViewTables) return [];
 
@@ -909,6 +938,11 @@ const ContactAssetNavigation = ({
 
     await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
 
+  }
+
+  const handleDeleteParameterWithCode = (parameter) => {
+    setParameterToDelete(parameter)
+    setShowDeleteParameterModal(true)
   }
 
 
@@ -1666,7 +1700,10 @@ const ContactAssetNavigation = ({
 
 
       <div style={{ pointerEvents: "auto", position: "relative" }}>
-        <div className={`${styles.expandableContainer} ${searchTerm.length > 0 && styles.searchOpen}`}>
+        <div 
+          ref={dropdownRef}
+          className={`${styles.expandableContainer} ${isDropdownOpen && styles.searchOpen}`}
+        >
           <ul>
             {parametersGlobals?.filter(item => item.name.toLowerCase().includes(searchTerm.toLowerCase())).map((parameter, index) => {
               return <li key={parameter.id} className={styles.parameterItem} style={{
@@ -1702,7 +1739,9 @@ const ContactAssetNavigation = ({
         <SearchIconWithIcon
           ref={searchInputRef}
           searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
+          setSearchTerm={handleSearchTermChange}
+          onFocusP={handleSearchFocus}
+          onBlurP={handleSearchBlur}
           classNameIconRight={styles.searchContainerL}
           onClickIconRight={() => setIsFilterOpen(true)}
           placeholder={t("findVariables")}
@@ -1787,6 +1826,7 @@ const ContactAssetNavigation = ({
                   setCurrentLocalParameter={setCurrentLocalParameter}
                   canEdit={canEdit}
                   canDelete={canDelete}
+                  onDeleteParameterWithCode={handleDeleteParameterWithCode}
                 />
               ))}
             </ul>
@@ -1824,6 +1864,7 @@ const ContactAssetNavigation = ({
                     data={data}
                     canEdit={canEdit}
                     canDelete={canDelete}
+                    onDeleteParameterWithCode={handleDeleteParameterWithCode}
                   />
                 ))}
               </ul>
@@ -1886,6 +1927,25 @@ const ContactAssetNavigation = ({
           deleteParameterDB={deleteParameterDB}
           showDeleteTableModal={showDeleteTableModal}
           setShowDeleteTableModal={setShowDeleteTableModal}
+        />
+      )}
+
+      {showDeleteParameterModal && parameterToDelete && (
+        <DeleteChatAgents
+          user={user}
+          variant={'simple'}
+          type={'categoryTable'}
+          parameter={parameterToDelete}
+          deleteParameter={async () => {
+            parameterToDelete && await deleteParameter(parameterToDelete.id)
+            setShowDeleteParameterModal(false)
+            setParameterToDelete(null)
+          }}
+          closeModal={() => {
+            setShowDeleteParameterModal(false)
+            setParameterToDelete(null)
+          }}
+          father={'ContactAssetNavigation'}
         />
       )}
        {showSelectAgent && (
