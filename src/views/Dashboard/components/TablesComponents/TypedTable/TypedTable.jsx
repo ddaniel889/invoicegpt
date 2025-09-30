@@ -204,7 +204,7 @@ const dispatch = useDispatch();
       onDragLeave={handleDragLeave}
       onDragOver={handleDragOver}
       onDrop={handleDrop}
-      style={{ position: 'relative' }}
+      style={{ position: 'relative', height: '100%' }}
     >
       <div className={styles.defaultMessage}> 
         <span style={{fontWeight:"500"}}>{t("NoItemsAssociatedWithThisTableWereFound")}</span>

@@ -105,7 +105,7 @@ export default function CardExplore({
         </div>
         <div className={styles.right}>
           <div className={styles.firstLine} style={{justifyContent:"right !important"}}>
-            <span>{data.workspaceInfo?.accountName}</span>
+            <span>{data.workspaceInfo?.accountName || data.creatorName}</span>
             <span>{creator?.nombre} <StarExplore width={10} height={10} /> {shield && <ShieldExplore width={11} height={11} />}</span>
             <span>{getRelativeTime(data.createdAt)} <PadlockMarketplace width={10} height={10} /></span>
           </div>

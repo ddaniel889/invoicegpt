@@ -28,7 +28,7 @@ const { sendRecoveryCode } = require("../services/email");
 
 
 const { catchedAsync } = require("../utils/err");
-const { sendEmail, getTemplate } = require("../services/email");
+const { sendEmail, getTemplate, SendEmailInvitationEmail } = require("../services/email");
 const { log } = require("console");
 const { checkUserPermissions, hasPermission, PERMISSIONS } = require("../utils/checkUserPermissions");
 
@@ -5731,8 +5731,28 @@ const checkPinExists = async (req, res) => {
   }
 };
 
+const SendEmailInvitation = async (req, res) => {
+  const { link, email, workspaceId } = req.body;
+  console.log("Received invitation request:", { link, email, workspaceId });
+  try
+  {
+  if (!email || !link || !workspaceId) {
+    return res.status(400).json({ message: "Faltan datos requeridos: email, link o workspaceId" });
+  }
 
-
+    await SendEmailInvitationEmail(email, link, workspaceId);
+    return res.status(200).json({
+      success: true,
+      message: "Invitación enviada por correo",
+    });
+  } catch (error) {
+    console.error("Error al enviar el correo:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Error al enviar la invitación por correo",
+    });
+  }
+};
 
 const getDeviceInformationController = async (req, res) => {
   try {
@@ -5903,6 +5923,7 @@ module.exports = {
   deleteVariableTableDataController: catchedAsync(deleteVariableTableDataController),
   saveSearchHistory: catchedAsync(saveSearchHistory),
   SearchHistoryInput: catchedAsync(SearchHistoryInput),
+  SendEmailInvitation: catchedAsync(SendEmailInvitation),
 
   getDeviceInformationController: getDeviceInformationController,
 };

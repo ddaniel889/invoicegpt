@@ -2194,7 +2194,7 @@ await dispatch(updateVariableTableData({
                               {typeIcons[tab.type]}
                             </div>
                             <div>
-                              <span>{tab.name}</span>
+                              <span>{tab.name || 'No tiene nombre'}</span>
                             </div>
                             <button onClick={() => handleDeleteTable(tab.id)} >
                               x

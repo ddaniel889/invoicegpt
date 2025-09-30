@@ -316,7 +316,7 @@ const GeneralSettings = ({
     }
   };
 
-
+console.log(currentSetting,'currentSetting')
   return (
     <div className={styles.GeneralSettings}>
       <HeaderCard title={t("setting")} setState={(value) => {
@@ -327,14 +327,14 @@ const GeneralSettings = ({
 
         navigate(cleanedPath);
       }}>
-        {currentSetting === 'workspace' ? (
+        {selectedOption === 'workspace' ? (
           billingStatus !== 'failed' && (
             <Button type="white" headerStyle={{ borderRadius: "999px" }} action={() => {
               setNewWorkspace(true)
               handleClick('newWorkspace')
             }}><WorkspaceIcon /> {t('newWorkspace')}</Button>
           )
-        ) : currentSetting == 'newWorkspace' ? (
+        ) : selectedOption == 'newWorkspace' ? (
           <Button type="green" action={handleCreateUpdateWorkspaces}>
             {newWorkspace ? t("save") : t('update')}
           </Button>

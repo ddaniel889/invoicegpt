@@ -397,5 +397,16 @@
  "searchAssetsInDocument":"Buscar activos en el documento",
  "addDiscount2":"Añadir Desc.",
  "addTax2":"Añadir Imp.",
- "addPayMethod2":"Añadir método"
+ "addPayMethod2":"Añadir método",
+ "tableName":"Nombre de la tabla",
+ "tableType":"Tipo de tabla",
+ "addTags":"Añadir etiqueta",
+ "columns":"Columnas",
+ "searchParameter": "Buscar variables globales",
+ "addColumn": "Añadir columna",
+ "accesspermiss": "Permisos de acesos",
+ "private": "Privado",
+ "public": "Público",
+ "waitingForAcceptance": "Esperando por confirmación",
+ "AnyoneWithAccessTo": "Cualquiera con acceso"
 }

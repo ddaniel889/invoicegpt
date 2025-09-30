@@ -127,15 +127,14 @@ export default function useTables({ id, styles }) {
     parameters: [],
   })
   const { canCreateTables, permissionsUserInWorkspace, isLoadingPermissions } = usePermissions();
-  const createNewTable = async (permission) => {
-
-    if (permission) {
+  
+  const createNewTable = async () => {
+    if (canCreateTables) {
       dispatch(setShowModal('newTable'))
       const res = await dispatch(getTablesWithCounts());
       if (id) {
         navigate("/admin/tables");
       }
-
     }
   };
   const [stats, setStats] = useState([
@@ -144,7 +143,7 @@ export default function useTables({ id, styles }) {
     { title: "assets", total: 0 },
     {
       title: "newTable",
-      action: () => createNewTable(canCreateTables),
+      action: createNewTable,
       disabled: true
     }
   ]);
@@ -157,13 +156,14 @@ export default function useTables({ id, styles }) {
       if (newTableIndex !== -1) {
         newStats[newTableIndex] = {
           ...newStats[newTableIndex],
+          action: createNewTable,
           disabled: isLoadingPermissions || !canCreateTables
         };
       }
 
       return newStats;
     });
-  }, [canCreateTables, isLoadingPermissions]);
+  }, [canCreateTables, isLoadingPermissions, createNewTable]);
 
 
   const [selectedAgent, setSelectedAgent] = useState(false);

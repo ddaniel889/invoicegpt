@@ -152,6 +152,7 @@ export default function TablesContainer({
 
 
   // console.log(`\n tableDataMapArray ${JSON.stringify(tableDataMapArray)}`);
+  console.log('tableSidebar', tablesSidebar)
 
   return tableDataMapArray.map((table, index) => (
     <div key={index} className={styles.tableWrapper} ref={tableHeaderRef} >
