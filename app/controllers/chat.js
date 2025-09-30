@@ -1335,10 +1335,11 @@ const getAgentsControllerByAccount = async (req, res) => {
   }
 };
 
-
 const getWorksSpacePublic = async (req, res) => {
   try {
     const dbWorkspaces = await connectDB("db_workspaces");
+    const dbAccounts = await connectDB("db_accounts");
+
     const { 
       limit = 999999, 
       skip = 0, 
@@ -1351,10 +1352,8 @@ const getWorksSpacePublic = async (req, res) => {
 
     const workspacesMembers = req.user.workspacesMember || [];
 
-    // Sanitizar búsqueda
     const escapeRegex = (str) => str.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
 
-    // ✅ Mantener EXACTAMENTE tu lógica original de publicOrPublished
     let selector = { type: "public" };
 
     if (search && typeof search === 'string' && search.trim() !== '') {
@@ -1373,9 +1372,6 @@ const getWorksSpacePublic = async (req, res) => {
       selector._id = { $in: workspacesMembers };
     }
 
-    // 🔻 A PARTIR DE AQUÍ: NUEVOS FILTROS (igual que en getAgentsControllerByAccount)
-
-    // Filtro por rango de fechas (sortDate)
     if (sortDate) {
       const now = new Date();
       let limitDate = new Date();
@@ -1395,7 +1391,6 @@ const getWorksSpacePublic = async (req, res) => {
       }
     }
 
-    // Configurar ordenamiento
     let sort = [];
     if (sortAlpha && sortAlpha !== "undefined") {
       if (sortAlpha === "A-Z") {
@@ -1406,15 +1401,12 @@ const getWorksSpacePublic = async (req, res) => {
     } else if (dateOrder) {
       sort.push({ updatedAt: dateOrder === "ascendant" ? "asc" : "desc" });
     }
-    // Si no hay sortAlpha ni dateOrder, no se aplica orden → CouchDB usa orden natural
 
-    // Crear índices necesarios para rendimiento
     await dbWorkspaces.createIndex({ index: { fields: ['type'] } });
     await dbWorkspaces.createIndex({ index: { fields: ['title'] } });
     await dbWorkspaces.createIndex({ index: { fields: ['updatedAt'] } });
     await dbWorkspaces.createIndex({ index: { fields: ['createdAt'] } });
 
-    // Ejecutar consulta con paginación y orden
     const result = await dbWorkspaces.find({
       selector,
       sort: sort.length > 0 ? sort : undefined,
@@ -1422,12 +1414,44 @@ const getWorksSpacePublic = async (req, res) => {
       skip: parseInt(skip) || 0
     });
 
+    const workspaceDocs = result.docs;
+
+    const creatorAccountIds = workspaceDocs
+      .map(doc => doc.createdBy)
+      .filter(id => id && typeof id === 'string');
+
+    let accountMap = {};
+    if (creatorAccountIds.length > 0) {
+      const accountsResult = await dbAccounts.find({
+        selector: {
+          _id: { $in: creatorAccountIds }
+        },
+        fields: ['_id', 'nombre']
+      });
+
+      accountMap = accountsResult.docs.reduce((acc, account) => {
+        acc[account._id] = account.nombre || 'Usuario';
+        return acc;
+      }, {});
+    }
+
+    const enrichedWorkspaces = workspaceDocs.map(doc => {
+      const creatorName = doc.createdBy 
+        ? accountMap[doc.createdBy] || 'Desconocido'
+        : 'Desconocido';
+
+      return {
+        ...doc,
+        creatorName // o el nombre que quieras usar
+      };
+    });
+
     return res.status(200).json({
       success: true,
       message: publicOrPublished === "published" 
         ? "Workspaces publicados a los que perteneces" 
         : "Workspaces públicos encontrados",
-      workspaces: result.docs,
+      workspaces: enrichedWorkspaces,
     });
 
   } catch (error) {
@@ -1626,7 +1650,7 @@ const fetchRatingStar = async (req, res) => {
 const fetchTablesByWorkspaceId = async (req, res) => {
   try {
     const user = req.user;
-    const { agentId } = req.body; // ← ahora necesitas agentId, no agentId
+    const { agentId } = req.body;
     console.log(agentId,'agentId')
     if (!agentId) {
       return res.status(400).json({
