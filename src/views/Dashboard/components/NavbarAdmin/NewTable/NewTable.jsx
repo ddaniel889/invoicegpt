@@ -17,7 +17,7 @@ import HeaderCard from "../../HeaderCard/HeaderCard";
 import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import NewTag from "../../NewTag/NewTag";
 import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
-import { createTable, getTableDataFiltered, getTables, getTablesWithCounts, getTableDataMain } from "../../../../../actions/user";
+import { createTable, getTableDataFiltered, getTables, getTablesWithCounts, getTableDataMain, SendEmailInvitation } from "../../../../../actions/user";
 import { setShowModal } from "../../../../../slices/userSlices";
 const NewTable = () => {
   const {  selectedWorkspaceId } = useSelector(
@@ -26,13 +26,13 @@ const NewTable = () => {
      }),
      shallowEqual
    );
-   console.log(selectedWorkspaceId,'selectedWorkspaceId')
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch();
   const colorInputRef = useRef(null);
   const [showAddTags, setShowAddTags] = useState(false);
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
+  const [invitedEmails, setInvitedEmails] = useState([]);
   const [tableData, setTableData] = useState({
     name: "",
     type: {key: "blank", value: t("newTable")},
@@ -149,7 +149,37 @@ const NewTable = () => {
     await dispatch(getTableDataMain())
     close();
   };
+  const handleSendInvitation = async () => {
+    const email = tableData?.userEmail?.trim();
 
+    if (!email) {
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return;
+    }
+    const baseUrl = window.location.origin;
+
+    const acceptUrl = `${baseUrl}/admin/home/accept-invite/${selectedWorkspaceId}/settings/workspace`;
+
+    try {
+      await dispatch(
+        SendEmailInvitation({
+          link: acceptUrl,
+          email,
+          workspaceId: selectedWorkspaceId,
+        })
+      );
+
+      setInvitedEmails((prev) => [...prev, email]);
+
+      handleChange({ target: { name: "userEmail", value: "" } });
+    } catch (error) {
+      console.error("Error al enviar invitación:", error);
+    }
+  };
   return (
     <>
       <ModalBlackBgTemplate
@@ -304,35 +334,34 @@ const NewTable = () => {
             <AccessPermit tableData={tableData} setTableData={setTableData} />
 
             <div className={`${styles.fieldContainer} ${styles.invitationContainer}`}>
-              <div className={styles.inputContainer}>
-                <TwoPeopleGreen />
-                <input
-                  type="text"
-                  name="userEmail"
-                  placeholder="example@gmail.com"
-                  value={tableData?.userEmail}
-                  onChange={handleChange
-              
-                  }
-                />
-              </div>
-              <Button headerStyle={{ borderRadius: "999px" }}> {t('invite')}</Button>
+                <div className={styles.inputContainer}>
+                  <TwoPeopleGreen />
+                  <input
+                    type="text"
+                    name="userEmail"
+                    placeholder="example@gmail.com"
+                    value={tableData?.userEmail}
+                    onChange={handleChange}
+                  />
+                </div>
+                <Button
+                  action={() => handleSendInvitation()}
+                  headerStyle={{ borderRadius: "999px" }}
+                >
+                  {t('invite')}
+                </Button>
             </div>
 
-            <div className={styles.activateAlertsContainer}>
-              <OptionsSwitchComponent
-                marginLeft="0"
-                isChecked={tableData.activateAlerts === "public"}
-                blackBg={true}
-                setIsChecked={(isChecked) =>
-                  setTableData((prev) => ({
-                    ...prev,
-                    activateAlerts: isChecked ? "public" : "private",
-                  }))
-                }
-              />
-              <p>{t("activateAlerts")}</p>
-            </div>
+              {invitedEmails.length > 0 && (
+                <div className={styles.invitedList}>
+                  {invitedEmails.map((email, index) => (
+                    <div key={`${email}-${index}`} className={styles.invitedItem}>
+                      <span className={styles.email}>{email}</span>
+                      <span className={styles.status}>{t('waitingForAcceptance')}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
           </div>
         </div>
       </ModalBlackBgTemplate>

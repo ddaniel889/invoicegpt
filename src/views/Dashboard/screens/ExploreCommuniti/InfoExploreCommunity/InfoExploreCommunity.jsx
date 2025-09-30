@@ -438,6 +438,7 @@ const InfoExploreCommunity = ({close}) => {
           (state) => state.user,
           shallowEqual
         );
+        console.log(paramModal,'paramModal')
   const [localTotalRatings, setLocalTotalRatings] = useState(
     paramModal.selectedOptionCommunity?.ratingCount || 0
   );

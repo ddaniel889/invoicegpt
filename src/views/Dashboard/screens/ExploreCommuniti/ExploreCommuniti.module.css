@@ -361,10 +361,9 @@
   -o-border-radius: 6px;
   padding: 12px 20px;
   gap: 20px;
-  width: 100%;
+  width: 50%;
   height: fit-content;
   box-sizing: border-box;
-  overflow-x: auto;
 
 
   button {

@@ -1286,6 +1286,31 @@ export const getTablesWithCounts = createAsyncThunk(
     }
   }
 );
+export const SendEmailInvitation = createAsyncThunk(
+  "user/send-email-invitation",
+  async ({ link, email, workspaceId }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.post(
+        "/user/send-email-invitation",
+        { link, email, workspaceId },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      return response.data;
+    } catch (error) {
+      console.error("Error sending email invitation:", error);
+      return rejectWithValue(error.response?.data || "Error al enviar la invitación");
+    }
+  }
+);
 
 
 export const getTableData = createAsyncThunk(

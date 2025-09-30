@@ -19,6 +19,7 @@ import DocumentCard from "./DocumentCard/DocumentCard";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import { getAllAgentsWithCreator } from "../../../../actions/chat";
 import { getAgentsControllerByAccount, getWorksSpacePublic, fetchTablesByWorkspaceId } from "../../../../actions/agents";
+import CustomDropdown from "../../components/CustomDropdown/CustomDropdown";
 
 const ExploreCommuniti = ({  }) => {
   const [t] = useTranslation("ChatView");
@@ -142,8 +143,24 @@ const ExploreCommuniti = ({  }) => {
     getPublicAgents();
   }, [inputValueBots]);
     const [searchTerm, setSearchTerm] = useState("");
-  
 
+const categories = [
+  t('TopPicks'),
+  t('ProductividadAndManagement'),
+  t('EducationAndFormation'),
+  t('bussinnesandFinance'),
+  t('ResearchAndAnalysis'),
+  t('Legal'),
+  t('WritingAndContent'),
+  t('imageAndCreativity'),
+  t('scienceHealthyEnviroment'),
+  t('InudstryAndOperations'),
+  t('EcommerceAndRetail'),
+  t('ProjectsAndConsulting'),
+  t('programmingAndData'),
+  t('lifestyleAndWellness'),
+  t('others')
+];
 const [agent, setAgent] = useState([]);
 const [workspace, setWorkspaces] = useState([]);
 const [workspaceTables, setWorkspacesTables] = useState([]);
@@ -174,7 +191,6 @@ const getTablesByWorkspaceId = async () => {
          agentId: paramModal.selectedOptionCommunity?._id,
       })
     );
-  console.log("probando", res)
 
     if (res?.payload?.tables) {
       setWorkspacesTables(res.payload.tables);
@@ -277,33 +293,16 @@ useEffect(() => {
          <div className={styles.buttonsContainer}>
 
           <div id="typeContact" className={`${styles.typeContact}`}>
-            <>
-              <button
-                className={`${styles.categoryButton} ${selected == 1 && styles.selected}`}
-                onClick={() => setSelected(1)}
-                type="button"
-              >
-                {t("allSingular")}
-              </button>
-            </>
-            <>
-              <button
-                className={`${styles.categoryButton} ${selected == 2 && styles.selected}`}
-                onClick={() => setSelected(2)}
-                type="button"
-              >
-                {t("categoryAZ")}
-              </button>
-            </>
-            <>
-              <button
-                className={`${styles.categoryButton} ${selected == 3 && styles.selected}`}
-                onClick={() => setSelected(3)}
-                type="button"
-              >
-                {t("popularCategory")}
-              </button>
-            </>
+            <CustomDropdown
+              options={categories}
+              placeholder={t("allCategories")}
+            />
+            <CustomDropdown
+              placeholder={t("allTypes")}
+            />
+            <CustomDropdown
+              placeholder={t("date")}
+            />
           </div>
           <div className={styles.buttonsRight}>
             <Button
