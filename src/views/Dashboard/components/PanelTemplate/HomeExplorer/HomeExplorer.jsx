@@ -745,6 +745,7 @@ const HomeExplorer = ({
                                             typeIcons={typeIcons}
                                             isOpen={isOpen}
                                             isHover={isHover}
+                                            canEdit={canCreateTables}
                                         />
                                     ))}
                                 </ul>

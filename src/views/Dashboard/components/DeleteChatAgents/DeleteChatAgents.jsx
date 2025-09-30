@@ -57,7 +57,8 @@ const DeleteChatAgents = ({
   action,
   closeModal,
   father,
-  handleFinalState
+  handleFinalState,
+  deleteParameter
 }) => {
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch();
@@ -67,6 +68,8 @@ const DeleteChatAgents = ({
   const { chatList, searchTerm: searchTermState } = useSelector(
     (state) => state.chat
   );
+
+  console.log('se abrio el modal')
 
   const verifyPassword = async () => {
     if (variant === "simple" || btoa(deleteChatsPassword) === user?.password) {
@@ -191,6 +194,9 @@ const DeleteChatAgents = ({
         deleteParameterDB(parametersGlobals.find(param => param.id == showDeleteTableModal))
         setShowDeleteTableModal(null)
       }
+      else if (type == "categoryTable") {
+        deleteParameter()
+      }
       else {
         dispatch(getAgents({}));
         await dispatch(deleteAllChatsAgent({ type: "all" }));
@@ -314,6 +320,10 @@ const DeleteChatAgents = ({
     approveDocument: {
       title: t("deleteApproveDocumentTitle"),
       description: t("deleteApproveDocumentDescription"),
+    },
+    categoryTable: {
+      title: t("deleteCategoryTitle"),
+      description: t("deleteCategoryDescription"),
     },
   };
   const texts = textsByType[type];

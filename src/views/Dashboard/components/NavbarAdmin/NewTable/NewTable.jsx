@@ -29,7 +29,6 @@ const NewTable = () => {
    console.log(selectedWorkspaceId,'selectedWorkspaceId')
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch();
-  const colorInputRef = useRef(null);
   const [showAddTags, setShowAddTags] = useState(false);
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
@@ -38,6 +37,7 @@ const NewTable = () => {
     type: {key: "blank", value: t("newTable")},
     columns: "",
     AccessPermitType: "public",
+    color: "#000000",
   });
 
   const iconMap = {
@@ -98,13 +98,26 @@ const NewTable = () => {
       columns: selectedColumns,
     });
   };
+  const [initialTablesColorMapArray, setInitialTablesColorMapArray] = useState([
+    "#0000ff",
+    "#10a37f",
+    "#F6851b",
+    "#000000",
+    "#d4af37",
+    "#FF6B6B",
+    "#4ECDC4",
+    "#45B7D1",
+    "#96CEB4",
+    "#FFEAA7",
+    "#DDA0DD",
+    "#98D8C8",
+    "#F7DC6F",
+    "#BB8FCE",
+    "#85C1E9"
+  ]
 
-  const handleColorClick = () => {
-    colorInputRef.current?.click();
-  };
-  const getSelectedIcon = () => {
-    return iconMap[tableData.type];
-  };
+  )
+
 
   useEffect(() => {
     setTableData((prev) => ({
@@ -183,58 +196,54 @@ const NewTable = () => {
             </div>
 
             <div className={styles.fieldContainer}>
-              <div>
-                <p className={styles.fieldLabel}>{t("tableType")}</p>
-                <div className={styles.typeContainer}>
-                  <div className={styles.dropdownTypeContainer}>
-                    {/* aca*/ }
-                    {/* {getSelectedIcon()} */}
-                    <CustomDropdown
-                      father="newTable"
-                      typeIcons={iconMap}
-                      options={typeOptions}
-                      selectedOption={tableData.type}
-                      setSelectedOption={handleTypeChange}
-                      placeholder="Seleccione el tipo"
-                    />
-                  </div>
-                  <div>
-                    <div
-                      onClick={handleColorClick}
-                      style={{
-                        width: "28px",
-                        height: "28px",
-                        borderRadius: "50%",
-                        background: tableData.color || "#cccccc",
-                        border: "2px solid #e0e0e0",
-                        cursor: "pointer",
-                        boxShadow: "0 1px 4px rgba(0,0,0,0.07)",
-                      }}
-                      title="Seleccionar color"
-                    />
-                    <span style={{ fontSize: "13px", color: "#555" }}>
-                      {tableData.color
-                        ? tableData.color.toUpperCase()
-                        : "#CCCCCC"}
-                    </span>
-                    <input
-                      ref={colorInputRef}
-                      type="color"
-                      value={tableData.color || "#cccccc"}
-                      onChange={(e) => {
-                        setTableData({ ...tableData, color: e.target.value });
-                      }}
-                      style={{
-                        position: "absolute",
-                        opacity: 0,
-                        pointerEvents: "none",
-                        width: "1px",
-                        height: "1px",
-                      }}
-                    />
-                  </div>
-                </div>
-              </div>
+              <p className={styles.fieldLabel}>{t("tableType")}</p>
+           <div style={{ width: "fit-content" }}>
+           <CustomDropdown
+                father="tablesType"
+                typeIcons={iconMap}
+                height="35px"
+                options={typeOptions.map(option => option.key)}
+                selectedOption={tableData.type.key}
+                setSelectedOption={(options) => {
+                  if (options.type) {
+                    const selectedTypeOption = typeOptions.find(opt => opt.key === options.type);
+                    if (selectedTypeOption) {
+                      setTableData({
+                        ...tableData,
+                        type: selectedTypeOption,
+                        color: options.color || tableData.color
+                      });
+                    }
+                  } else if (options.color) {
+                    setTableData({ ...tableData, color: options.color });
+                  } else {
+                    // Manejo para cuando se selecciona solo el tipo
+                    const selectedTypeOption = typeOptions.find(opt => opt.key === options);
+                    if (selectedTypeOption) {
+                      setTableData({
+                        ...tableData,
+                        type: selectedTypeOption
+                      });
+                    }
+                  }
+                }}
+                placeholder="Seleccione el tipo"
+                generalStyleFilterSort={{
+                  background: "transparent",
+                  minWidth: "10px",
+                  color: "var(--black)",
+                }}
+                arrowSizeCustom={12}
+                stateStripe={false}
+                doubleScroll={true}
+                secondOptions={["#0000ff", "#10a37f", "#F6851b", "#000000", "#d4af37"]}
+                initialTablesColorMapArray={initialTablesColorMapArray}
+                currentColor={tableData.color}
+                setCurrentColor={(color) => {
+                  setTableData({ ...tableData, color });
+                }}
+              />
+           </div>
             </div>
 
 

@@ -76,7 +76,8 @@ const SortableItem = ({ parameter,
   data = null,
   setCurrentLocalParameter = null,
   canEdit,
-  canDelete
+  canDelete,
+  onDeleteParameterWithCode = null
 }) => {
   const {
     attributes,
@@ -228,7 +229,6 @@ const SortableItem = ({ parameter,
     id: typeKey,
     label: typeKey
   } : agentItems.find(item => item.id === typeKey);
-
 
 
   if (father !== "homeExplorerTable") {
@@ -407,7 +407,13 @@ const SortableItem = ({ parameter,
               <DeleteButton
                 action={(e) => {
                   e.stopPropagation()
-                  deleteParameter(parameter.id)
+                  if(parameter.hasOwnProperty("code")) {
+                    if(onDeleteParameterWithCode) {
+                      onDeleteParameterWithCode(parameter)
+                    }
+                  } else {
+                    deleteParameter(parameter.id)
+                  }
                 }}
 
               />
