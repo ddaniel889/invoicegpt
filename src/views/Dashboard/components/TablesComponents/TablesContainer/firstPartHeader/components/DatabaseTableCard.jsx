@@ -566,7 +566,7 @@ console.log('table', table)
               setSelectedOption(options)
             }}
             father={"columns"}
-            placeholder={"Seleccionar columna"}
+            placeholder={"Seleccionar columna"}        
             generalStyleFilterSort={{
               background: "#f3f3f5",
               minWidth: "200px",
@@ -576,6 +576,9 @@ console.log('table', table)
             }}
             customStylesOptions={{
               background: "white",
+              height: "150px",
+              overflowY: "scroll",
+              scrollbarWidth: "none",
             }}
             arrowSizeCustom={12}
             setFeedBackIsOpen={setFeedBackIsOpen}
@@ -611,6 +614,9 @@ console.log('table', table)
             }}
             customStylesOptions={{
               background: "white",
+              height: "150px",
+              overflowY: "scroll",
+              scrollbarWidth: "none",
             }}
             customdropdownContainerStyles={{
               width: "200px",

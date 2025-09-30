@@ -517,10 +517,11 @@ const Tables = () => {
       <div style={{ position: "relative", }}>
         <div
           className={`${styles.popupContainer} ${showPopupNewContact ? styles.popupContainerVisible : ""}`}
-          style={{ height: "93vh", width: "300px" }}
+          style={{ height: "100vh", width: "300px" }}
         >
           <NewContact
             type="popup"
+            typeContainer="popup"
             customStyleOverlay={{ width: "100%", height: "100%" }}
             customStyleNewContactContainer={{
               position: "relative",
@@ -576,6 +577,9 @@ const Tables = () => {
             tableType={currentTableType}
             canCreateTables={canCreateTables}
             canDeleteTables={canDeleteTables}
+            setCurrentParameter={setCurrentParameter}
+            reloadVariable={reloadVariable}
+            setReloadVariable={setReloadVariable}
           />
         </div>
 
@@ -642,7 +646,7 @@ const Tables = () => {
         </div>
         <div
           className={`${styles.popupContainer} ${showPopupNewTransaction ? styles.popupContainerVisible : ""}`}
-          style={{ height: "93vh", width: "300px" }}
+          style={{ height: "100vh", width: "300px" }}
         >
           <NewBIll
             typeContainer="popup"

@@ -17,6 +17,7 @@ import { ReactComponent as LittleIconStateStripePending } from "../../assets/lit
 import { ReactComponent as LittleIconStateStripeVoided2 } from "../../assets/littleIconStateStripeVoided2.svg";
 import { ReactComponent as ApproveDocument } from "../../assets/approveDocument.svg";
 import { ReactComponent as CancelDocument } from "../../assets/canceledDocument.svg";
+import { ReactComponent as SaveIcon } from "../../assets/saveIcon.svg";
 import AddDiscount from "../AddDiscount/AddDiscount";
 import AddTax from "../AddTax/AddTax";
 import Button, { ButtonDiferentContentScreen } from "../Button/Button";
@@ -38,7 +39,7 @@ import SearchSVG from "../../screens/Automate/svgs/SearchSVG";
 import SelectLocation from "../SelectLocation/SelectLocation";
 import { createTableData, getTableDataById, getTableDataFiltered,
    getTables, refreshTableInfo, deleteRowTable, getTablesWithCounts,
-    createVariableTableData,createVariable,getVariable,updateVariableTableData } from "../../../../actions/user";
+    createVariableTableData,createVariable,getVariable,updateVariableTableData, updateTableData } from "../../../../actions/user";
 import { getOneDocsById } from "@src/actions/docs";
 import { getUserFiles } from "../../../../actions/scaleway";
 import { handleFileUpload } from "../../../../utils/pdfUtils";
@@ -57,7 +58,7 @@ import ModalStatesDoc from "../modalStatesDoc/ModalStatesDoc.jsx";
 import { formatAgoDate } from "../../../../utils/agoDateUtil";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
-import { setShowModal } from "../../../../slices/userSlices.js";
+import { setShowModal, setGlobalSelectedTags, setGlobalTags } from "../../../../slices/userSlices.js";
 
 
 import {
@@ -120,7 +121,7 @@ const NewBIll = ({ setShowNewBill,
   const { globalInfoBill, isLoadingLocationNewBill, existCreateFolderNewBill } = useSelector((state) => state.docs);
 
   const navigate = useNavigate();
-  const { user, fatherNewBill, fatherIdNewBill } = useSelector((state) => state.user);
+  const { user, fatherNewBill, fatherIdNewBill, globalTags, globalSelectedTags, showModal, globalIsAtBottom } = useSelector((state) => state.user);
   const [hasNote, setHasNote] = useState(false);
   const [noteText, setNoteText] = useState("");
   const [beforeApproveDocument, setBeforeApproveDocument] = useState(false)
@@ -1450,7 +1451,6 @@ const NewBIll = ({ setShowNewBill,
   }, [infoBill])
 
   useEffect(() => {
-    console.log("globalInfoBill", globalInfoBill);
     if(globalInfoBill){
       setInfoBill(globalInfoBill);
     }
@@ -1466,6 +1466,23 @@ const NewBIll = ({ setShowNewBill,
       setExistCreateFolder(existCreateFolderNewBill);
     }
   }, [existCreateFolderNewBill])
+
+  useEffect(() => {
+    if(showModal?.id == infoBill?._id) {
+      setInfoBill((prev) => ({
+        ...prev,
+        selectedtags: globalSelectedTags,
+        tags: globalTags,
+      }))
+
+      dispatch(updateTableData({ tableId: infoBill.tableId, data: {...infoBill, selectedtags: globalSelectedTags, tags: globalTags} }))
+      if(showModal?.type == '') {
+        dispatch(setShowModal({type: 'cleanTags'}))
+        dispatch(setGlobalSelectedTags([]))
+        dispatch(setGlobalTags([]))
+      }
+    }
+  }, [globalTags, globalSelectedTags])
 
 
   return (
@@ -1495,9 +1512,10 @@ const NewBIll = ({ setShowNewBill,
           customStyleButtonHeader={customStyleButtonHeader}
           customStyleModalTemplate={customStyleModalTemplate}
           setSeeBill={setSeeBill}
-          docId={fatherDoc ? fatherDoc?._id : stateDoc?._id}
+          docId={fatherDoc ? fatherDoc?._id : stateDoc?._id || infoBill._id}
           saveOrUpdate={docsId}
           tableId={tableId}
+          tagsAndSelectedTags={{tags: infoBill.tags, selectedtags: infoBill.selectedtags}}
           stateOptions={stateOptions}
           selectedOptionState={selectedOptionState}
           setSelectedOptionState={setSelectedOptionState}
@@ -2357,7 +2375,7 @@ const NewBIll = ({ setShowNewBill,
                                   </div>
                                         </div>
                                         {editingExpensesCovered === expense.id && (
-                                          <div className={styles.inputContainer}>
+                                          <div className={`${styles.inputContainer} ${typeContainer !== "popup" && styles.inputContainerModal}`} >
                                               <div className={styles.firstInputContainer}>
                                           <input type="text" placeholder={t("expensesCovered")} value={expense.expensesCovered} onChange={(e) =>{
                                         setInfoBill({
@@ -2637,6 +2655,18 @@ const NewBIll = ({ setShowNewBill,
             </div>
           </div>
         </ModalTemplate>
+
+        { typeContainer === "popup" && (
+          <div className={styles.buttonSaveContainer} style={{bottom: typeContainer === "popup" ? `${Math.abs(globalIsAtBottom)}px`: ""}}>
+           
+          <Button headerStyle={{
+            borderRadius: "8px",
+            width: "90%"
+          }} action={(e) => {
+            handleCreateBill(e)
+          }}> <SaveIcon />{t("save")}</Button>
+          </div>
+        )}
 
         {showCorporativeModal && (
           <CorporativeModalText

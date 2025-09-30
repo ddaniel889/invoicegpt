@@ -264,7 +264,7 @@ const NewProduct = ({
   const { asset, fatherNewAsset, idFatherNewAsset } = useSelector((state) => state.assets);
   const { category, user, tableDataMap, tables, globalTags,
      globalSelectedTags, closeTableSidebar, globalLocation,
-      globalTaxQuantity, globalDiscountQuantity, typeVariableOfAddDiscount } = useSelector(state => state.user)
+      globalTaxQuantity, globalDiscountQuantity, typeVariableOfAddDiscount, globalIsAtBottom } = useSelector(state => state.user)
   const showModal = useSelector((state) => state.user.showModal);
   const [billingDetails, setBillingDetails] = useState([]);
   const [assetState, setAssetState] = useState();
@@ -1853,11 +1853,6 @@ await dispatch(updateVariableTableData({
     }))
 
   }, [globalLocation])
-  
-
-  useEffect(() => {
-    console.log('userData',userData)
-  }, [userData])
 
   useEffect(() => {
     setUserData((prev) => ({
@@ -1879,6 +1874,10 @@ await dispatch(updateVariableTableData({
     }))
   }
   }, [globalDiscountQuantity])
+
+  useEffect(() => {
+    console.log('userData', userData)
+  }, [userData])
 
   return (
     <div className={typeContainer !== "popup" && styles.overlay} style={{zIndex: showPopupNewTable && 2, ...customStyleOverlay}} >
@@ -1904,7 +1903,8 @@ await dispatch(updateVariableTableData({
           customStyleButtonContainer={customStyleButtonContainer}
           customStyleButtonHeader={customStyleButtonHeader}
           customStyleModalTemplate={customStyleModalTemplate}
-          assetId={asset?._id}
+          assetId={asset?._id || userData._id}
+          tagsAndSelectedTags={{tags: userData?.tags, selectedtags: userData?.selectedtags}}
           fn={fn}
           setShowPopupNewAsset={setShowPopupNewAsset}
           tableId={tableId}
@@ -2734,7 +2734,7 @@ await dispatch(updateVariableTableData({
           </div>
         </ModalTemplate>
         { typeContainer === "popup" && (
-          <div className={styles.buttonSaveContainer}>
+          <div className={styles.buttonSaveContainer} style={{bottom: typeContainer === "popup" ? `${Math.abs(globalIsAtBottom) + 5}px`: ""}}>
            
           <Button headerStyle={{
             borderRadius: "8px",
