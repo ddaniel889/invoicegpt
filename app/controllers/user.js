@@ -3284,15 +3284,14 @@ const getInvoicePdf = async (req, res) => {
 
 
 const createTableController = async (req, res) => {
-
   try {
-    const { headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags } = req.body;
+    const { id, headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags 
+    } = req.body;
     const user = req.user;
     const idFormated = user._id.split("_").pop();
 
     try {
       const userPermissions = await checkUserPermissions(user);
-
       if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
         return res.status(403).json({
           error: "No tienes permisos para crear tablas",
@@ -3307,14 +3306,20 @@ const createTableController = async (req, res) => {
       });
     }
 
-
-
-    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
-
+    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace';
     const db = await connectDB(`db_${selectedWorkspace}_table`);
 
+    let tableIdToUse = id;
+
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    if (id && uuidRegex.test(id)) {
+      tableIdToUse = id;
+    } else {
+      tableIdToUse = uuidv4();
+    }
+
     const newTable = {
-      _id: uuidv4(),
+      _id: tableIdToUse,
       createdAt: new Date().toISOString(),
       name,
       headers: headers || [],
@@ -3326,20 +3331,17 @@ const createTableController = async (req, res) => {
       accessPermitType,
       selectedColumnOption,
       tags
-
     };
 
     await db.insert(newTable);
 
     const dbVariables = await connectDB(`db_${selectedWorkspace}_variables`);
-
     const variables = await dbVariables.find({
       selector: {
         category: "tableView",
         title: "tableView",
       },
     });
-
 
     let variablesDefault = [];
     if (type == "assets") {
@@ -3350,19 +3352,17 @@ const createTableController = async (req, res) => {
       variablesDefault = variables?.docs[0]?.docVariablesDefault || [];
     }
 
-    const newHeaders = variablesDefault.filter(variable => variable.hasOwnProperty("hidden") && variable.hidden == false).map(variable => {
-      return {
+    const newHeaders = variablesDefault
+      .filter(variable => variable.hasOwnProperty("hidden") && variable.hidden == false)
+      .map(variable => ({
         key: variable.name,
         label: variable.name,
         type: variable.type,
         title: variable.name,
         selected: false,
-      }
-    });
+      }));
 
-
-    const dbTables = `db_${selectedWorkspace}_table_${newTable._id}`;
-
+    const dbTables = `db_${selectedWorkspace}_table_${tableIdToUse}`;
     const dbTable = await connectDB(dbTables);
 
     await dbTable.insert({
@@ -3378,13 +3378,16 @@ const createTableController = async (req, res) => {
       accessPermitType: newTable.accessPermitType,
       selectedColumnOption: newTable.selectedColumnOption,
       tags: newTable.tags,
-      main:true,
+      main: true,
       variables: variablesDefault || [],
-
-      tableId: newTable._id
+      tableId: tableIdToUse
     });
 
-    return res.status(201).json({ message: 'Tabla creada con éxito', tableId: newTable._id });
+    return res.status(201).json({ 
+      message: 'Tabla creada con éxito', 
+      tableId: tableIdToUse
+    });
+
   } catch (error) {
     console.error('Error creando tabla:', error);
     return res.status(500).json({ error: 'Error interno del servidor' });
@@ -5732,24 +5735,93 @@ const checkPinExists = async (req, res) => {
 };
 
 const SendEmailInvitation = async (req, res) => {
-  const { link, email, workspaceId } = req.body;
-  console.log("Received invitation request:", { link, email, workspaceId });
-  try
-  {
+  const { link, email, workspaceId, tableId } = req.body; 
+
+  console.log("Received invitation request:", { link, email, workspaceId, tableId });
+  
   if (!email || !link || !workspaceId) {
     return res.status(400).json({ message: "Faltan datos requeridos: email, link o workspaceId" });
   }
 
+  try {
+    const workspacesDb = await connectDB("db_workspaces");
+    const accountsDb = await connectDB("db_accounts");
+
+    const workspaceDoc = await workspacesDb.get(workspaceId).catch((err) => {
+      if (err.statusCode === 404) return null;
+      throw err;
+    });
+
+    if (!workspaceDoc) {
+      return res.status(404).json({ message: "Workspace no encontrado." });
+    }
+
+    let account = null;
+    try {
+      const accountsRes = await accountsDb.find({
+        selector: { email: email },
+        fields: ["_id", "email", "nombre", "profileImage", "language"],
+      });
+      account = accountsRes.docs?.[0] || null;
+    } catch (err) {
+      console.warn("No se encontró cuenta para el email:", email);
+    }
+
+    const existingMembers = Array.isArray(workspaceDoc.members) ? workspaceDoc.members : [];
+    const alreadyInvited = existingMembers.some(m => m.email === email);
+
+    if (!alreadyInvited) {
+
+      const newMember = {
+        _id: account?._id || null,
+        email: email,
+        name: account?.nombre || email.split("@")[0],
+        profileImage: account?.profileImage || null,
+        language: account?.language || "Español",
+        role: { type: "member", permissions: '0000' },
+        status: "pending",
+        invitedAt: new Date().toISOString(),
+        tableAccess: tableId ? [tableId] : [],
+        // invitedToTableId: tableId || null,
+      };
+
+      const updatedWorkspace = {
+        ...workspaceDoc,
+        members: [...existingMembers, newMember],
+      };
+
+      await workspacesDb.insert(updatedWorkspace);
+
+      if (account) {
+        let accountToUpdate = account;
+        if (!account._rev) {
+          accountToUpdate = await accountsDb.get(account._id);
+        }
+
+        const currentWorkspaces = Array.isArray(accountToUpdate.workspacesMember)
+          ? accountToUpdate.workspacesMember
+          : [];
+
+        if (!currentWorkspaces.includes(workspaceId)) {
+          await accountsDb.insert({
+            ...accountToUpdate,
+            workspacesMember: [...currentWorkspaces, workspaceId],
+          });
+        }
+      }
+    }
+
     await SendEmailInvitationEmail(email, link, workspaceId);
+
     return res.status(200).json({
       success: true,
-      message: "Invitación enviada por correo",
+      message: "Invitación procesada y correo enviado",
     });
   } catch (error) {
-    console.error("Error al enviar el correo:", error);
+    console.error("Error al procesar invitación:", error);
     return res.status(500).json({
       success: false,
-      message: "Error al enviar la invitación por correo",
+      message: "Error al procesar la invitación",
     });
   }
 };

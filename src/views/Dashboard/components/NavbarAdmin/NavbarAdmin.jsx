@@ -134,7 +134,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   const { unseenCount } = useSelector((state) => state.notifications)
 
   const { workspaceSelected } = useSelector((state) => state.workspace)
-
+  console.log(workspaceSelected, 'workspaceSelected')
   const [themeStyles, setThemeStyles] = useState(
     document.documentElement?.getAttribute("data-theme")
   );
@@ -397,9 +397,16 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   }, [location.search, canCreateWorkflows, isLoadingPermissions]);
 
   useEffect(() => {
+    const searchParams = new URLSearchParams(window.location.search);
+    const tableId = searchParams.get('tableId');
     let path = location.pathname.split("/");
+
     if (path[3] == 'settings' || (path[3] == 'accept-invite' && path[5] == 'settings')) {
       dispatch(setShowModal('settings'))
+      if(path[3] == 'accept-invite'){
+        console.log(tableId, 'path')
+        
+      }
 
     }
   }, [location.pathname]);

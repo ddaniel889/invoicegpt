@@ -1069,14 +1069,14 @@ export const reorderedTable = createAsyncThunk(
 );
 export const createTable = createAsyncThunk(
   "user/create-table",
-  async ({ headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags }, { rejectWithValue }) => {
+  async ({ id,headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
       const response = await apiBackend.post(`/user/create-table`, {
-        headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags
+        id,headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags
       }, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -1288,7 +1288,7 @@ export const getTablesWithCounts = createAsyncThunk(
 );
 export const SendEmailInvitation = createAsyncThunk(
   "user/send-email-invitation",
-  async ({ link, email, workspaceId }, { rejectWithValue }) => {
+  async ({ link, email, workspaceId, tableId }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -1296,7 +1296,7 @@ export const SendEmailInvitation = createAsyncThunk(
 
       const response = await apiBackend.post(
         "/user/send-email-invitation",
-        { link, email, workspaceId },
+        { link, email, workspaceId, tableId },
         {
           headers: {
             Authorization: `Bearer ${token}`,

@@ -19,13 +19,16 @@ import NewTag from "../../NewTag/NewTag";
 import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
 import { createTable, getTableDataFiltered, getTables, getTablesWithCounts, getTableDataMain, SendEmailInvitation } from "../../../../../actions/user";
 import { setShowModal } from "../../../../../slices/userSlices";
+import { v4 as uuidv4 } from 'uuid';
+
 const NewTable = () => {
-  const {  selectedWorkspaceId } = useSelector(
-     (state) => ({
-       selectedWorkspaceId: state.workspace.selectedWorkspaceId,
-     }),
-     shallowEqual
-   );
+  const {selectedWorkspaceId } = useSelector(
+    (state) => ({
+      selectedWorkspaceId: state.workspace.selectedWorkspaceId,
+    }),
+    shallowEqual
+  );
+
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch();
   const [showAddTags, setShowAddTags] = useState(false);
@@ -33,6 +36,7 @@ const NewTable = () => {
   const [tags, setTags] = useState([]);
   const [invitedEmails, setInvitedEmails] = useState([]);
   const [tableData, setTableData] = useState({
+    id: uuidv4(),
     name: "",
     type: {key: "blank", value: t("newTable")},
     columns: "",
@@ -118,7 +122,6 @@ const NewTable = () => {
 
   )
 
-
   useEffect(() => {
     setTableData((prev) => ({
       ...prev,
@@ -130,6 +133,7 @@ const NewTable = () => {
   const handleSave = async () => {
     await dispatch(
       createTable({
+        id: tableData.id,
         headers: tableData.columns,
         name: tableData.name,
         type: tableData.type.key,
@@ -162,37 +166,51 @@ const NewTable = () => {
     await dispatch(getTableDataMain())
     close();
   };
-  const handleSendInvitation = async () => {
-    const email = tableData?.userEmail?.trim();
 
-    if (!email) {
-      return;
-    }
+const handleSendInvitation = async () => {
+  const input = tableData?.userEmail?.trim();
+  if (!input) return;
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return;
-    }
-    const baseUrl = window.location.origin;
+  const emails = input
+    .split(',')
+    .map(email => email.trim())
+    .filter(email => email.length > 0);
 
-    const acceptUrl = `${baseUrl}/admin/home/accept-invite/${selectedWorkspaceId}/settings/workspace`;
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const validEmails = emails.filter(email => emailRegex.test(email));
+  const invalidEmails = emails.filter(email => !emailRegex.test(email));
 
-    try {
-      await dispatch(
+  if (invalidEmails.length > 0) {
+    console.warn("Correos inválidos:", invalidEmails);
+  }
+  if (validEmails.length === 0) return;
+
+  const tableId = tableData.id;
+
+  const baseUrl = window.location.origin;
+  console.log(tableId, 'tableId')
+  const acceptUrl = `${baseUrl}/admin/home/accept-invite/${selectedWorkspaceId}/settings/workspace?tableId=${encodeURIComponent(tableId)}`;
+
+  try {
+    const promises = validEmails.map(email =>
+      dispatch(
         SendEmailInvitation({
           link: acceptUrl,
           email,
           workspaceId: selectedWorkspaceId,
+          tableId,
         })
-      );
+      )
+    );
 
-      setInvitedEmails((prev) => [...prev, email]);
+    await Promise.all(promises);
 
-      handleChange({ target: { name: "userEmail", value: "" } });
-    } catch (error) {
-      console.error("Error al enviar invitación:", error);
-    }
-  };
+    setInvitedEmails((prev) => [...prev, ...validEmails]);
+    handleChange({ target: { name: "userEmail", value: "" } });
+  } catch (error) {
+    console.error("Error al enviar invitaciones:", error);
+  }
+};
   return (
     <>
       <ModalBlackBgTemplate
@@ -348,7 +366,7 @@ const NewTable = () => {
                   <input
                     type="text"
                     name="userEmail"
-                    placeholder="example@gmail.com"
+                    placeholder="ejemplo1@gmail.com, ejemplo2@gmail.com"
                     value={tableData?.userEmail}
                     onChange={handleChange}
                   />

@@ -84,7 +84,7 @@ const HomeExplorer = ({
     const location = useLocation();
     const dispatch = useDispatch();
 
-    const { workspaceSelected } = useSelector((state) => state.workspace);
+        
     const { currentUserWorkspaceInfo, loadingUserWorkspaceInfo, errorUserInfo } = useSelector(
         (state) => ({
             currentUserWorkspaceId: state.workspace.selectedWorkspaceId,
@@ -113,6 +113,13 @@ const HomeExplorer = ({
         tableDataMap
     } = useSelector((state) => state.user);
 
+    const { workspaceSelected } = useSelector((state) => state.workspace)     
+    const currentMember = workspaceSelected?.members?.find(
+        (member) => member._id === user.id
+    );
+
+    const tableAccessIds = currentMember?.tableAccess || [];
+    console.log(currentMember, 'selectedWorkspace')
 
     const sortByOrder = (arr) => {
         if (!arr || !Array.isArray(arr)) return [];
@@ -515,7 +522,9 @@ const HomeExplorer = ({
 
         }
     };
-
+const tablesToShow = shouldShowTables 
+  ? tables
+  : tables.filter(table => tableAccessIds.includes(table._id));
     return (
         <>
             <div className={`${styles.container} ${isOpen ? styles.activeTab : ""} ${isTransparent ? styles.isTransparent : ""}`} style={zIndex} >
@@ -622,7 +631,7 @@ const HomeExplorer = ({
                     ))}
                 </div>
 
-                {shouldShowTables && (
+                {(shouldShowTables || (currentMember?.tableAccess?.length > 0)) && (
                     <div className={styles.menuSections}>
 
                         {canCreateTables && (
@@ -727,10 +736,10 @@ const HomeExplorer = ({
                         ))}
 
                         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-                            <SortableContext items={tables?.length > 0 ? tables?.slice(0, (menuTable + 1) * tablePagination).map(p => p._id) : []} strategy={verticalListSortingStrategy}>
+                            <SortableContext items={tablesToShow?.length > 0 ? tablesToShow?.slice(0, (menuTable + 1) * tablePagination).map(p => p._id) : []} strategy={verticalListSortingStrategy}>
                                 <ul>
 
-                                    {tables?.slice(0, (menuTable + 1) * tablePagination).map((table, index) => (
+                                    {tablesToShow?.slice(0, (menuTable + 1) * tablePagination).map((table, index) => (
                                         <SortableItem
                                             key={table._id}
                                             parameter={table}
@@ -779,7 +788,7 @@ const HomeExplorer = ({
                                     ): null}
                                 </div>
                             )))}
-                        {(tables.length > 4 && (menuTable + 1) * tablePagination < tables.length) &&
+                        {(tablesToShow.length > 4 && (menuTable + 1) * tablePagination < tablesToShow.length) &&
                             (more.map((item) => (
                                 <div
                                     key={item.name}
