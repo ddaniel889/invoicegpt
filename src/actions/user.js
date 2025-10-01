@@ -1119,13 +1119,35 @@ export const updateTableData = createAsyncThunk(
   "user/update-table-data",
   async ({ tableId, data }, { rejectWithValue }) => {
     try {
-      console.log('tableId', tableId)
-      console.log('data', data)
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
       const response = await apiBackend.put(`/user/update-table-data`, {
+        tableId, data
+      }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+    }
+  }
+);
+
+export const updateWidthColumn = createAsyncThunk(
+  "user/update-width-column",
+  async ({ tableId, data }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.put(`/user/update-width-column`, {
         tableId, data
       }, {
         headers: {
@@ -1338,7 +1360,6 @@ export const getTableData = createAsyncThunk(
 export const getTableDataMain = createAsyncThunk(
   "user/get-table-data-main",
   async (_, { rejectWithValue }) => {
-    console.log('getTableDataMain')
     try {
       const user = JSON.parse(localStorage.getItem("user"));
       const token = user.accessToken;

@@ -8,6 +8,7 @@ import TableSkeleton from "./TableSkeleton2";
 import { basicSkeletonConfig, advancedSkeletonConfig, financialSkeletonConfig, modernSkeletonConfig, mixedTablesSkeletonConfig } from "./skeletonConfigs";
 import { extractFormulaData, processFormula, mergeFormulaResults } from "../../../../../actions/formulas";
 import { useDispatch, useSelector } from "react-redux";
+import { getTableDataById ,getTableDataFiltered} from "../../../../../actions/user";
 
 export default function TypedTable ({ 
   table, 
@@ -29,10 +30,16 @@ export default function TypedTable ({
   tablesFiltered,
   index,
   feedBackIsOpen,
-  onExcelDataImported = null
+  onExcelDataImported = null,
+  setShowCreateParameterFromPopup,
+  setCurrentTableId,
+  setInitialParameterType,
+  setCurrentParameter,
+  options,
+  id
 }) {
   const { t } = useTranslation(["Contacts", "Assets"]);
-  const { tableDataMapWithoutMain } = useSelector((state) => state.user);
+  const { tableDataMapWithoutMain,globalSearch } = useSelector((state) => state.user);
   const [isDragOver, setIsDragOver] = useState(false);
   const [isProcessingExcel, setIsProcessingExcel] = useState(false);
   const [excelFile, setExcelFile] = useState(null);
@@ -110,9 +117,26 @@ const dispatch = useDispatch();
 
   useEffect(() => {
     // if(tableDataMapWithoutMain?.[table.tableId]?.length  !== newData?.length) {
-    setNewData(tableDataMapWithoutMain[table.tableId])
+      if(globalSearch && globalSearch.length > 0 && id === table.tableId) return
+      setNewData(tableDataMapWithoutMain[table.tableId])
   // }
   }, [tableDataMapWithoutMain])
+
+  useEffect(() => {
+    if(globalSearch && globalSearch.length > 0 && id === table.tableId) {
+      const fn = async () => {
+        const res = await dispatch(getTableDataFiltered({ tableId: table?.tableId, search: globalSearch, father: "navbarAdmin" }))
+      // const res = await dispatch(getTableDataById({ tableId: table?.tableId, rowId: table?._id, search: globalSearch }))
+      console.log('res', res)
+        setNewData(res.payload.data)
+      }
+      fn()
+    } else {
+      dispatch(getTableDataFiltered({ tableId: table?.tableId }))
+      setNewData(tableDataMapWithoutMain[table.tableId])
+    }
+
+  }, [globalSearch])
 
   // Función para procesar las fórmulas
   const processFormulas = useCallback(async () => {
@@ -152,6 +176,7 @@ const dispatch = useDispatch();
       processFormulas();
     }
   }, []);
+
   
   const commonProps = {
     columns: table.headers,
@@ -195,6 +220,11 @@ const dispatch = useDispatch();
       {...commonProps}
       renderRow={renderRow}
       feedBackIsOpen={feedBackIsOpen}
+      setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
+      setCurrentTableId={setCurrentTableId}
+      setInitialParameterType={setInitialParameterType}
+      setCurrentParameter={setCurrentParameter}
+      options={options}
     />
   ) : (
     <div 

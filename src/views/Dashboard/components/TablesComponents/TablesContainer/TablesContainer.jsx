@@ -69,6 +69,7 @@ export default function TablesContainer({
   setFeedBackIsOpen,
   tableDataMain,
   tablesContainerRef,
+  setCurrentParameter,
 }) {
   const dropdownOptions = [
     { value: "", label: "Seleccione categoría" },
@@ -81,6 +82,7 @@ export default function TablesContainer({
   // console.log(`\n tables ${JSON.stringify(tableDataMap)}`);
 
   const { user } = useSelector((state) => state.user);
+  const { filtersTable } = useSelector((state) => state.user);
   const { editingTableId, setEditingTableId } = toggleEditTableProps;
   const [showDeleteTableModal, setShowDeleteTableModal] = useState(null);
   const [editTable, setEditTable] = useState(null);
@@ -152,11 +154,11 @@ export default function TablesContainer({
 
 
   // console.log(`\n tableDataMapArray ${JSON.stringify(tableDataMapArray)}`);
-  console.log('tableSidebar', tablesSidebar)
+  // console.log('tableSidebar', tablesSidebar)
 
   return tableDataMapArray.map((table, index) => (
     <div key={index} className={styles.tableWrapper} ref={tableHeaderRef} >
-      <div className={styles.tableHeader} >
+      <div className={styles.tableHeader} style={{zIndex: filtersTable && "0"}} >
         {editTable != index &&
           <div className={styles.fadeInUp} style={{ width: '100%' }}>
             <App table={table}
@@ -233,7 +235,17 @@ export default function TablesContainer({
       </div>
 
 
-      <TypedTable table={table} {...typedTableProps} styles={styles} tablesFiltered={tablesFiltered} index={index} feedBackIsOpen={feedBackIsOpen} />
+      <TypedTable table={table} {...typedTableProps} styles={styles}
+       tablesFiltered={tablesFiltered}
+        index={index}
+         feedBackIsOpen={feedBackIsOpen}
+         setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
+          setCurrentTableId={setCurrentTableId}
+          setInitialParameterType={setInitialParameterType}
+          setCurrentParameter={setCurrentParameter}
+          options={options} 
+          id={id}
+          />
 
       {showDeleteTableModal == index && (
         <DeleteChatAgents

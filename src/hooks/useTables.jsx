@@ -20,7 +20,8 @@ import {
   createVariableTableData,
   updateVariableTableData,
   getTableDataById,
-  getTableDataMain
+  getTableDataMain,
+  updateWidthColumn
 } from "../actions/user";
 import optionDots from "../views/Dashboard/assets/optionDots.svg";
 import emptyImage from "../views/Dashboard/assets/ImageEmpty.svg";
@@ -148,22 +149,22 @@ export default function useTables({ id, styles }) {
     }
   ]);
 
-  useEffect(() => {
-    setStats(prevStats => {
-      const newStats = [...prevStats];
-      const newTableIndex = newStats.findIndex(item => item.title === "newTable");
+  // useEffect(() => {
+  //   setStats(prevStats => {
+  //     const newStats = [...prevStats];
+  //     const newTableIndex = newStats.findIndex(item => item.title === "newTable");
 
-      if (newTableIndex !== -1) {
-        newStats[newTableIndex] = {
-          ...newStats[newTableIndex],
-          action: createNewTable,
-          disabled: isLoadingPermissions || !canCreateTables
-        };
-      }
+  //     if (newTableIndex !== -1) {
+  //       newStats[newTableIndex] = {
+  //         ...newStats[newTableIndex],
+  //         action: createNewTable,
+  //         disabled: isLoadingPermissions || !canCreateTables
+  //       };
+  //     }
 
-      return newStats;
-    });
-  }, [canCreateTables, isLoadingPermissions, createNewTable]);
+  //     return newStats;
+  //   });
+  // }, [canCreateTables, isLoadingPermissions, createNewTable]);
 
 
   const [selectedAgent, setSelectedAgent] = useState(false);
@@ -1460,17 +1461,21 @@ export default function useTables({ id, styles }) {
   };
 
   const setWidthColumn = async (columnWidths, id) => {
-    await dispatch(
-      createVariable({
-        variableData: {
-          category: "tableView",
-          title: "tableView",
-          type: "tableView",
-          widthTables: { ...tableView?.widthTables, [id]: columnWidths },
-        },
-      })
-    );
-    fnTableView();
+
+    console.log('columnWidths', columnWidths)
+    console.log('id', id)
+    await dispatch(updateWidthColumn({ tableId: id, data: columnWidths }))
+    // await dispatch(
+    //   createVariable({
+    //     variableData: {
+    //       category: "tableView",
+    //       title: "tableView",
+    //       type: "tableView",
+    //       widthTables: { ...tableView?.widthTables, [id]: columnWidths },
+    //     },
+    //   })
+    // );
+    // fnTableView();
   };
 
 
