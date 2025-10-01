@@ -16,6 +16,8 @@ import { deleteNotification, getAllNotifications } from '@src/actions/notificati
 // import { updateEvent } from '@src/actions/calendar'
 import { getAdjacentDay } from '../utils'
 import useFocusShortcut from "../../../../../../utils/useFocusShortcut";
+import { Calendar, KeyRound } from "lucide-react";
+
 
 const CalendarSchedule = () => {
 	const dispatch = useDispatch()
@@ -275,7 +277,10 @@ const CalendarSchedule = () => {
 								}}
 
 							>
-								D
+								  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+										<Calendar size={14} />
+										<span>D</span>
+									</span>
 							</Button>
 							<Button
 								headerStyle={{
@@ -289,7 +294,10 @@ const CalendarSchedule = () => {
 								action={() => searchInputRef.current.focus()}
 
 							>
-								K
+								  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+										<KeyRound size={14} />
+										<span>K</span>
+									</span>
 							</Button>
 							<FiltersDropdownContainer
 								setSelectedFilters={setSelectedOption}
