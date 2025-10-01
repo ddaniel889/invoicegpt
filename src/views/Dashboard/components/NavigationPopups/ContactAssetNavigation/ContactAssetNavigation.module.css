@@ -374,6 +374,23 @@
   }
 }
 
+.iconContainer{
+  position: relative;
+  .categoryIcon{
+    position: absolute;
+    bottom: 0px;
+    right: 0px;
+    height: 15px;
+    width: 15px;
+    svg{
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+    }
+  }
+
+}
+
 .menuItemIcon {
   width: 36px;
   height: 36px;
@@ -384,7 +401,8 @@
   position: relative;
   border-radius: 6px;
 
-  svg {
+
+  > svg {
     position: relative;
 
 

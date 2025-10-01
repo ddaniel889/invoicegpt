@@ -47,6 +47,7 @@ import { ReactComponent as DocIconColor } from "../../../assets/docIconColor.svg
 // import { ReactComponent as TableIconColor } from "../../../assets/tableIconColor.svg";
 import { ReactComponent as TableIconDefault } from "../../../assets/tableIconDefault.svg";
 import { ReactComponent as TableIconAdd } from "../../../assets/tableIconAddDefault.svg";
+import { ReactComponent as StarPlus } from "../../../assets/starPlus.svg";
 
 import TruncatedText from "../../FileExplorer/TruncatedText/TruncatedText";
 import { setGlobalSearch, setShowModal } from "../../../../../slices/userSlices";
@@ -57,7 +58,9 @@ import {
     reorderedTable, 
     getTables, 
     getTableDataFiltered,
-    getTableDataMain
+    getTableDataMain,
+    exportTable,
+    deleteTable
 } from "../../../../../actions/user";
 import { useTranslation } from "react-i18next";
 import { setCurrentPath } from "../../../../../slices/scalewaySlices";
@@ -66,6 +69,7 @@ import { usePermissions } from "../../../../../utils/usePermissions";
 import { getUserFiles } from "../../../../../actions/scaleway";
 
 import HelpPopup from "../../HelpPopup/HelpPopup";
+import DeleteChatAgents from "../../DeleteChatAgents/DeleteChatAgents";
 
 
 
@@ -120,6 +124,7 @@ const HomeExplorer = ({
     }
     const ordered = sortByOrder(tablesSidebar)
     const [tables, setTables] = useState(ordered)
+
     const { chatCount } = useSelector((state) => state.chat);
     const { userAutomations } = useSelector((state) => state.automate);
     const { userFiles, currentPath } = useSelector((state) => state.scaleway);
@@ -436,6 +441,8 @@ const HomeExplorer = ({
 
 
     const [isHoverPoint, setIsHoverPoint] = useState(null);
+    const [selectedOption, setSelectedOption] = useState(null);
+    const [showDeleteTableModal, setShowDeleteTableModal] = useState(null);
 
 
 
@@ -446,6 +453,65 @@ const HomeExplorer = ({
         const y = e.target.getBoundingClientRect().y;
         setIsHoverPoint({ x, y, name });
     }
+
+    const handleContextMenu = (e, table, tableData) => {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        setSelectedOption({
+            table: table,
+            tableData: tableData,
+            x: e.clientX,
+            y: e.clientY,
+        });
+    };
+
+    const handleOpenTable = (table) => {
+        navigate(`/admin/tables/${table._id}`);
+        setSelectedOption(null);
+    };
+
+    const handleExportTable = (table) => {
+        dispatch(exportTable(table));
+        setSelectedOption(null);
+    };
+
+    const deleteTableAndUpdateView = async (
+        dispatch,
+        table,
+        tableView,
+        setActiveSelectIndex,
+        id,
+        navigate
+    ) => {
+        await dispatch(deleteTable({ tableId: table._id }));
+        await dispatch(getTablesWithCounts());
+        await dispatch(getTableDataMain());
+        
+        setActiveSelectIndex && setActiveSelectIndex(null);
+        if (id) {
+            navigate("/admin/tables");
+        }
+    };
+
+    const handleDeleteTable = (table) => {
+        setShowDeleteTableModal(table);
+        setSelectedOption(null);
+    };
+
+    const handleImportTable = (table) => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.xlsx,.xls,.csv,.ods';
+        input.onchange = async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            // Aquí se implementaría la lógica de importación
+            console.log("Importar archivo:", file.name, "a tabla:", table.name);
+        };
+        input.click();
+        setSelectedOption(null);
+    };
 
     const typeIcons = {
         contacts: <ContactIconColor />,
@@ -461,6 +527,28 @@ const HomeExplorer = ({
         }
         getTables()
     }, [workspaceSelected])
+
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (selectedOption && !event.target.closest(`.${styles.menuOptions}`)) {
+                setSelectedOption(null);
+            }
+        };
+
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape' && selectedOption) {
+                setSelectedOption(null);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        document.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [selectedOption]);
 
     // Actualizar el estado del botón de tables cuando cambie la ruta
     useEffect(() => {
@@ -746,6 +834,7 @@ const HomeExplorer = ({
                                             isOpen={isOpen}
                                             isHover={isHover}
                                             canEdit={canCreateTables}
+                                            onContextMenu={handleContextMenu}
                                         />
                                     ))}
                                 </ul>
@@ -856,6 +945,67 @@ const HomeExplorer = ({
                     {isHoverPoint?.name || "test"}
                 </div>
             )}
+
+            {selectedOption && (
+                <ul
+                    className={styles.menuOptions}
+                    style={{
+                        top: selectedOption.y,
+                        left: selectedOption.x,
+                    }}
+                >
+                    <li
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            handleOpenTable(selectedOption.table);
+                        }}
+                    >
+                        {t("open")}
+                    </li>
+                    <li
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            handleExportTable(selectedOption.table);
+                        }}
+                    >
+                        {t("export")}
+                    </li>
+                    <li
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            handleImportTable(selectedOption.table);
+                        }}
+                    >
+                        {t("import")}
+                    </li>
+                    <li
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteTable(selectedOption.table);
+                        }}
+                    >
+                        {t("delete")}
+                    </li>
+                </ul>
+            )}
+
+            {showDeleteTableModal && (
+                <DeleteChatAgents
+                    user={user}
+                    variant={'confirm'}
+                    type={'table'}
+                    table={showDeleteTableModal}
+                    deleteTableAndUpdateViewProps={{
+                        tableView: null,
+                        setActiveSelectIndex: null,
+                        id: null,
+                        navigate: navigate
+                    }}
+                    deleteTableAndUpdateView={deleteTableAndUpdateView}
+                    setShowDeleteTableModal={setShowDeleteTableModal}
+                />
+            )}
+          
         </>
     );
 };

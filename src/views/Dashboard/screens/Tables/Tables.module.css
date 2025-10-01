@@ -40,6 +40,8 @@
   border-bottom: 1px solid var(--ed-background);
   padding-bottom: 12px;
   height: 100%;
+  z-index: 7;
+  background-color: white;
   &:last-child {
     border-bottom: none;
   }
