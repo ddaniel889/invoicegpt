@@ -55,7 +55,7 @@ export default function DatabaseTableCard({
 
   const { canCreateTables, permissionsUserInWorkspace, canDeleteTables } = usePermissions();
   const { handleExcelFile } = useExcelFile();
-
+console.log('table', table)
 
   const [selectedOption, setSelectedOption] = useState(null);
   const [optionsDropdown, setOptionsDropdown] = useState([]);
@@ -279,7 +279,24 @@ export default function DatabaseTableCard({
                   </div>
                   <div className={styles.storageSection}>
                     <div className={styles.storageText}>
-                      <p style={{ margin: '0px' }}>{storageSize}</p>
+                      <p style={{ margin: '0px' }}>{(() => {
+                        const columns = table?.headers?.length || 0;
+                        const rows = (rowCount || 0) - 1; // Restar 1 como solicitaste
+                        const bytes = columns * rows * 8; // 8 KB por celda
+                        
+                        // Función para convertir bytes a unidad legible
+                        const formatBytes = (bytes) => {
+                          if (bytes === 0) return '0 B';
+                          
+                          const k = 1024;
+                          const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+                          const i = Math.floor(Math.log(bytes) / Math.log(k));
+                          
+                          return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+                        };
+                        
+                        return formatBytes(bytes);
+                      })()}</p>
                     </div>
                     <div className={styles.storageText}>
                       <p style={{ margin: '0px' }}>{`${t("variables")} (${table.headers.length} ${table.headers.length > 1 ? t("columns") : t("column")})`}</p>
@@ -288,7 +305,7 @@ export default function DatabaseTableCard({
                       <p style={{ margin: '0px' }}>{`${t("records")} (${rowCount - 1} ${rowCount - 1 > 1 ? t("rows") : t("row")})`}</p>
                     </div>
                     <div className={styles.storageText}>
-                      <p style={{ margin: '0px' }}>{`${t("relations")} (5)`}</p>
+                      <p style={{ margin: '0px' }}>{`${t("relations")} (${table?.headers?.filter(header => header.type === "formula").length || 0})`}</p>
                     </div>
                   </div>
 
@@ -549,7 +566,7 @@ export default function DatabaseTableCard({
               setSelectedOption(options)
             }}
             father={"columns"}
-            placeholder={"Seleccionar columna"}
+            placeholder={"Seleccionar columna"}        
             generalStyleFilterSort={{
               background: "#f3f3f5",
               minWidth: "200px",
@@ -559,6 +576,9 @@ export default function DatabaseTableCard({
             }}
             customStylesOptions={{
               background: "white",
+              height: "150px",
+              overflowY: "scroll",
+              scrollbarWidth: "none",
             }}
             arrowSizeCustom={12}
             setFeedBackIsOpen={setFeedBackIsOpen}
@@ -594,6 +614,9 @@ export default function DatabaseTableCard({
             }}
             customStylesOptions={{
               background: "white",
+              height: "150px",
+              overflowY: "scroll",
+              scrollbarWidth: "none",
             }}
             customdropdownContainerStyles={{
               width: "200px",

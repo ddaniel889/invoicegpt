@@ -14,9 +14,9 @@ export const TableStatsComponent = ({ stats, styles, typeIcons, tables, setTable
 
     let options = [];
     if (stat.title !== "newTable" && stat.title !== "new Table") {
-      options = tables?.filter((table) => table.type === stat.title).map((table) => table.name)
+      options = tables?.filter((table) => table.type === stat.title).map((table) => table.name || "No tiene nombre")
     } else if (stat.title === "new Table") {
-      options = tables?.map((table) => table.name)
+      options = tables?.map((table) => table.name || "No tiene nombre")
     }
 
     const optionSelected = selectedByTitle[stat.title] || "";
@@ -52,6 +52,7 @@ export const TableStatsComponent = ({ stats, styles, typeIcons, tables, setTable
                   padding: "0px",
                   maxWidth: "max-content",
                 }}
+                tablesQuantity={tables?.filter((table) => table.type === stat.title)?.length || 0}
               />
             </div>
 

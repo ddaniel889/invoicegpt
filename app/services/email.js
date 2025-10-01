@@ -619,6 +619,47 @@ const sendRecoveryCode = async (email, recoveryCode, language = "es", name) => {
   }
 };
 
+const sendWorkspaceInvitationEmail = async (email, link, workspaceId) => {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    throw new Error("Formato de email inválido");
+  }
+
+  const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+      user: "info@aythen.com",
+      pass: "fyin lnvb fapo ezfp",
+    },
+  });
+
+  const mailOptions = {
+    from: "info@facturagpt.com",
+    to: email,
+    subject: "Invitación a unirse a un workspace",
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 20px auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
+        <h2>¡Te han invitado a un workspace!</h2>
+        <p>Haz clic en el siguiente enlace para aceptar la invitación:</p>
+        <div style="text-align: center; margin: 20px 0;">
+          <a 
+            href="${link}" 
+            style="background-color: #4CAF50; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;"
+            target="_blank"
+          >
+            Aceptar invitación
+          </a>
+        </div>
+        <p style="font-size: 12px; color: #666;">
+          Si no esperabas esta invitación, por favor ignórala.
+        </p>
+      </div>
+    `,
+  };
+
+  await transporter.sendMail(mailOptions);
+};
+
 
 module.exports = {
   getTemplate: getTemplate,
@@ -631,4 +672,6 @@ module.exports = {
   sendRecoveryCode: sendRecoveryCode,
   sendWorkspacesInvitation: sendWorkspacesInvitation,
   sendBillingFailedEmail: sendBillingFailedEmail,
+  SendEmailInvitationEmail: sendWorkspaceInvitationEmail
+
 };

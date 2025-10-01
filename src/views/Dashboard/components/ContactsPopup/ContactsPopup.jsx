@@ -5,10 +5,11 @@ import styles from "./ContactsPopup.module.css";
 import { ReactComponent as PlusIconGray } from "../../assets/plusIconGray.svg";
 import emptyImage from "../../assets/ImageEmpty.svg";
 import iconImageDefaultProdOrServ from "../../assets/imageDefaultProdOrServ.svg";
-import { clearContact, setFatherNewContact } from "../../../../slices/contactsSlices";
+import { clearContact, setFatherNewContact, setFatherIdNewContact } from "../../../../slices/contactsSlices";
 import { getTableDataFiltered, getTables, getVariable } from "../../../../actions/user";
 import { setAsset } from "@src/slices/assetsSlices";
 import { setFatherNewAsset } from "../../../../slices/assetsSlices";
+import { setShowModal } from "../../../../slices/userSlices";
 import { getDocsBGColor } from "../../../../actions/docs";
 import codeIcon from "../../assets/S3/codeIcon.svg";
 import fileIcon from "../../assets/S3/fileIcon.svg";
@@ -72,7 +73,10 @@ const ContactsPopup = forwardRef(
     father,
     currentAsset,
     customAssetAction,
-    slice = undefined
+    slice = undefined,
+    customContactStyle,
+    fatherId,
+    showModal
   }, ref) => {
     const dispatch = useDispatch();
     const { t } = useTranslation("Assets");
@@ -97,7 +101,6 @@ const ContactsPopup = forwardRef(
       blank: <TableIconColor />,
   };
 
-console.log('userFiles',userFiles)
     useEffect(() => {
       if (inputValue.length > 0) {
         setTablesFilteredCurrent(tablesFiltered)
@@ -117,7 +120,7 @@ console.log('userFiles',userFiles)
         }
         if (tables.length > 0) {
           for (let table of tables) {
-            await dispatch(getTableDataFiltered({ tableId: table._id, search: inputValue, }));
+            await dispatch(getTableDataFiltered({ tableId: table._id, search: inputValue, father: "contactsPopup" }));
           }
         }
         if (inputValue.length > 0) {
@@ -346,6 +349,7 @@ console.log('userFiles',userFiles)
 
           contactsTable.filter(contact => !contact.main).slice(0, slice).map((contact) => (
             <div
+              style={customContactStyle}
               key={contact._id}
               className={styles.contact}
               onMouseDown={() => handleContactClick(contact)}
@@ -409,9 +413,10 @@ console.log('userFiles',userFiles)
               key={asset._id}
               className={`${styles.asset} ${styles.chatCard}`}
               onMouseDown={() => {
-                handleSelectItem(asset)
+                handleSelectItem && handleSelectItem(asset)
+                handleContactClick && handleContactClick(asset)
                 setTimeout(() => {
-                  handleClickFocus();
+                  handleClickFocus && handleClickFocus();
                 }, 0);
               }
               }
@@ -729,23 +734,32 @@ console.log('userFiles',userFiles)
             onMouseDown={(e) => {
               if (type === 'contact') {
                 dispatch(clearContact());
+                if (father === 'newAsset') {
+                  dispatch(setFatherNewContact('newAsset'))
+                  dispatch(setFatherIdNewContact(fatherId))
+                  dispatch(setShowModal({type: "newContact", customStyleOverlay: {zIndex: 1000}}))
+                } else{
                 if (father === 'clientNewBill') {
                   dispatch(setFatherNewContact('docs'))
                 } else {
                   dispatch(setFatherNewContact('panel'))
                 }
-                setNewContact(true)
+                setNewContact(true)}
               } else if (type === 'asset') {
                 if (customAssetAction) {
                   customAssetAction()
                 }else{
                 dispatch(setAsset(null))
+                if (showModal) {
+                  dispatch(setShowModal({type: "newAsset", customStyleOverlay: {zIndex: 1000}}))
+                } else {
                 if (father === 'productsOrServicesRelated') {
                   dispatch(setFatherNewAsset('tables'))
                 } else {
                   dispatch(setFatherNewAsset('panel'))
                 }
                 setNewAsset(true)
+                }
               }
               }
             }}

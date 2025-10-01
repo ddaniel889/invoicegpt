@@ -12,6 +12,7 @@ const EditableInput = ({
   verify = false,
   name,
   placeholder,
+  placeholderSpan,
   labelOptions = false,
   options = false,
   readOnly,
@@ -34,6 +35,7 @@ const EditableInput = ({
   customPlaceholder,
   customInfo,
   symbol,
+  customLabel,
 }) => {
   const { t } = useTranslation("accountSetting");
   const [sectionSelected, setSectionSelected] = useState(0);
@@ -94,7 +96,7 @@ const EditableInput = ({
     }}>
       <div className={`${styles.editableInputHeader} ${newFormat && styles.editableInputHeaderNewFormat} ${sameLine && styles.editableInputHeaderSameLine}`} >
         <p>
-          {!labelOptions && <span className={labelClassName}>{label}</span>}{" "}
+          {!labelOptions && <span className={labelClassName} style={customLabel}>{label}</span>}{" "}
           {info && <span className={styles.info} style={customInfo}>{info}</span>}
         </p>
         {!oneRow && !inputVisible && (
@@ -122,7 +124,7 @@ const EditableInput = ({
         {isTextarea ? (
           <textarea
             ref={inputRef}
-            placeholder={placeholder}
+            placeholder={placeholderSpan && editable ? placeholderSpan : placeholder || placeholder}
             name={name}
             value={newValue}
             onKeyDown={handleKeyDown} 
@@ -142,7 +144,7 @@ const EditableInput = ({
             <input
               ref={inputRef}
               type={type}
-              placeholder={placeholder}
+              placeholder={ placeholderSpan && (!editable ? placeholderSpan : placeholder )|| placeholder}
               name={name}
               value={newValue}
               onChange={(e) => {

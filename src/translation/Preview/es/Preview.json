@@ -228,5 +228,12 @@
   "seeHistory":"Ver Historial",
   "introducePassword":"Introduce la contraseña",
   "mustIntroducePassword":"Debes introducir la contraseña",
-  "noApprove":"No Aprobar"
+  "noApprove":"No Aprobar",
+  "other":"Otro",
+  "service":"Servicio",
+  "product":"Producto",
+  "purchase":"Compra",
+  "sale":"Venta",
+  "purchaseAndExpense":"Compra / Gasto",
+  "saleAndGenerated":"Venta / Generado"
 }

@@ -10,7 +10,7 @@ const {
   downloadBackup,
   uploadBackup,
   processBackupImport,
-
+  SendEmailInvitation,
   sendEmail,
   getEmail,
   getFile,
@@ -121,6 +121,7 @@ userManagerRouter
   .get("/db/:type", getDB)
   .post("/uploadBackup", uploadBackup)
   .post("/processBackupImport", processBackupImport)
+  .post("/send-email-invitation", SendEmailInvitation)
 
 
   .post("/user/addRandom", createRandomUser)

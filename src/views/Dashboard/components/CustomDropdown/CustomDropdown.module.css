@@ -238,8 +238,8 @@
 }
 
 .iconContainerWhite{
-  height: 20px;
-  width: 20px;
+  height: 30px;
+  width: 30px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -247,8 +247,8 @@
   svg{
     color: white;
     fill: white;
-    width: 15px;
-    height: 15px;
+    width: 20px;
+    height: 20px;
   }
 }
 
@@ -643,4 +643,16 @@
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.columnCheckOptionIcon{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  svg{
+    width: 15px;
+    height: 15px;
+  }
 }

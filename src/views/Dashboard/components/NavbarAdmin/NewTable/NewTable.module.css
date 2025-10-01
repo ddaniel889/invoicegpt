@@ -409,3 +409,35 @@
         font-weight: 600;
     }
 }
+
+/* Ejemplo de estilos */
+.invitedList {
+  margin-top: 16px;
+  padding: 12px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  max-width: 500px;
+}
+
+.invitedItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.invitedItem:last-child {
+  border-bottom: none;
+}
+
+.email {
+  font-weight: 500;
+  color: #333;
+}
+
+.status {
+  color: #666;
+  font-style: italic;
+  font-size: 0.9em;
+}

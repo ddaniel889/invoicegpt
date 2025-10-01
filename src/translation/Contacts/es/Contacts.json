@@ -91,6 +91,7 @@
   "noBillingDetails": "No hay detalles de facturación disponibles.",
   "identityDocument": "Documento de Identidad",
   "enterAIdentityDocument": "Introduce un Número de identidad (DNI, NIE, Otros)",
+  "identityNumber": "Número de identidad (DNI, NIE, Otros)",
   "enterACif": "Introduce un CIF, Otros",
   "addPayMethod": "Añadir Método de Pago",
   "savePayMethod": "Guardar Método de Pago",
@@ -623,7 +624,8 @@
   "localAssets":"Nombre de activo",
   "paymethod":"Método de pago",
   "approvedSingular":"Aprobado",
-  "talkWithAI":"Habla con la IA"
+  "talkWithAI":"Habla con la IA",
+  "seeDocumentAssociated":"Ver documentos asociados"
 
 
 

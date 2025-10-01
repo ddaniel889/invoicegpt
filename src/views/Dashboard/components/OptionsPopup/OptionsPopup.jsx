@@ -2,9 +2,23 @@ import React, { useEffect, useRef } from "react";
 import styles from "./OptionsPopup.module.css";
 import { ReactComponent as DraftIcon } from "../../assets/draffIcon.svg";
 import { ReactComponent as PencilEdit } from "../../assets/pencilEdit.svg";
+import { ReactComponent as TalkWithIASidebar } from "../../assets/talkWithIASidebar.svg";
+import { ReactComponent as IconDocument } from "../PanelTemplate/HomeExplorer/assets/icon-document.svg";
+import { ReactComponent as NewTagsIcon } from '../TablesComponents/TablesContainer/firstPartHeader/assets/headerTableIcon1.svg';
 
 const OptionsPopup = ({ options, close, style, father }) => {
   const popupRef = useRef(null);
+
+  console.log('options', options)
+
+
+  const optionsIcons = {
+    talkToAI: <TalkWithIASidebar />,
+    seeDocumentAssociated: <IconDocument />,
+    addTag: <NewTagsIcon />,
+    edit: <PencilEdit />,
+    draft: DraftIcon,
+  }
 
   useEffect(() => {
     if (popupRef.current) {
@@ -29,12 +43,19 @@ const OptionsPopup = ({ options, close, style, father }) => {
       <div ref={popupRef} className={styles.OptionsPopupContainer} style={style}>
         {options.map((option, index) => (
           <div
-            style={{color: father === "popup" && index === 0 ? "#71717A" : father === "popup" && index === 1 ? "#E7000B" : ""}}
+            style={{color: father === "popup" && index === options.length - 1 ? "#E7000B" : father === "popup" ? "#000" : "" }}
             key={index}
             onClick={option.onClick}
-            className={`${option.askAi && styles.askAi} ${option.key === "highlighted" && styles.highlighted} ${father === "popup" && styles.popupOptions}`}
+            className={`${option.askAi && styles.askAi}
+             ${option.key === "highlighted" && styles.highlighted} 
+             ${father === "popup" && styles.popupOptions}
+             ${option.key === "seeDocumentAssociated" && styles.seeDocumentAssociated}
+             ${option.key === "addTag" && styles.addTag}
+             ${option.key === "delete" && styles.delete}
+             ${option.key === "talkToAI" && styles.talkToAI}
+             `}
           >
-           {father === "popup" && index === 0 ? <PencilEdit width={14} height={14} /> : father === "popup" && index === 1 ? <DraftIcon width={14} height={14} />:""} {option.label}
+           {father === "popup" &&  [option.icon]} {option.label}
           </div>
         ))}
       </div>

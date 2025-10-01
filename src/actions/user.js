@@ -1286,6 +1286,31 @@ export const getTablesWithCounts = createAsyncThunk(
     }
   }
 );
+export const SendEmailInvitation = createAsyncThunk(
+  "user/send-email-invitation",
+  async ({ link, email, workspaceId }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.post(
+        "/user/send-email-invitation",
+        { link, email, workspaceId },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      return response.data;
+    } catch (error) {
+      console.error("Error sending email invitation:", error);
+      return rejectWithValue(error.response?.data || "Error al enviar la invitación");
+    }
+  }
+);
 
 
 export const getTableData = createAsyncThunk(
@@ -1359,7 +1384,7 @@ export const getTableDataById = createAsyncThunk(
 
 export const getTableDataFiltered = createAsyncThunk(
   "user/get-table-data-filtered",
-  async ({ tableId, search = "", limit = 20, skip = 0, sortAlpha, statusFilter, sortQuantity, sortDate, dateOrder }, { rejectWithValue }) => {
+  async ({ tableId, search = "", limit = 20, skip = 0, sortAlpha, statusFilter, sortQuantity, sortDate, dateOrder, father}, { rejectWithValue }) => {
     try {
       const user = JSON.parse(localStorage.getItem("user"));
       const token = user.accessToken;
@@ -1373,7 +1398,8 @@ export const getTableDataFiltered = createAsyncThunk(
         tableId,
         total: response.data.total,
         data: response.data.row,
-       dataWithoutMain: response.data.rowWithoutMain
+       dataWithoutMain: response.data.rowWithoutMain,
+       father
       };
     } catch (error) {
       return rejectWithValue(error.response?.data || error.message);

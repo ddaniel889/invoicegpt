@@ -41,13 +41,24 @@ const AgentInfo = (data) => {
       {data.data.webNavigation && (
         <p>{t('webSearch')}</p>
       )}
-
-      <div className={styles.automationContainer}>
-        <div className={styles.automationInfo}>
-          <p>{t('automationName')}</p>
-          <span>{t('automationDescription')}</span>
-        </div>
-      </div>
+      {tables && tables.length > 0 ? (
+        tables.map((dataTable, index) => (
+          <div key={index}>
+            {dataTable.automations && dataTable.automations.length > 0 ? (
+              dataTable.automations.map((table, tableIndex) => (
+                <div key={tableIndex}>
+                  <span>{table.type}</span>
+                  <p>{table.inputValue}</p>
+                </div>
+              ))
+            ) : (
+              <p>{t('noTablesInWorkspace')}</p>
+            )}
+          </div>
+        ))
+      ) : (
+        <b>{t('noTablesAssigned')}</b>
+      )}
     </div>
   );
 };
