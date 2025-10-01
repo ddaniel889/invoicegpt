@@ -913,7 +913,17 @@ await dispatch(updateVariableTableData({
     } else if (isGlobalTables) {
       createData(tableId, headers, userData, 'assets');
       setShowNewContact(false);
-    } else {
+    } else if(userData?.tablesSelected?.length > 0){
+      // createData(userData?.tablesSelected?.[0]?.id, headers, userData, 'assets');
+      const fn = async () => {
+      await dispatch(createTableData({ tableId: userData?.tablesSelected?.[0]?.id, headers, data: userData, type: 'assets' }));
+      await dispatch(getTableDataFiltered({tableId: userData?.tablesSelected?.[0]?.id}));
+        await dispatch(refreshTableInfo({ tableId: userData?.tablesSelected?.[0]?.id }));
+      }
+      fn();
+      setShowNewContact(false);
+    }
+     else{
       let action;
       if (asset && Object.keys(asset).length > 0) {
         action = updateAsset({
@@ -1875,9 +1885,6 @@ await dispatch(updateVariableTableData({
   }
   }, [globalDiscountQuantity])
 
-  useEffect(() => {
-    console.log('userData', userData)
-  }, [userData])
 
   return (
     <div className={typeContainer !== "popup" && styles.overlay} style={{zIndex: showPopupNewTable && 2, ...customStyleOverlay}} >
