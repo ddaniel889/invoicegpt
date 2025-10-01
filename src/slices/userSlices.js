@@ -101,6 +101,7 @@ const userSlices = createSlice({
     globalDiscountQuantity: false,
     typeVariableOfAddDiscount: false,
     globalIsAtBottom: false,
+    filtersTable: false,
   },
   reducers: {
     setShowModal: (state, action) => {
@@ -222,8 +223,10 @@ const userSlices = createSlice({
       state.typeVariableOfAddDiscount = action.payload;
     },
     setGlobalIsAtBottom: (state, action) => {
-      console.log('action.payload', action.payload)
       state.globalIsAtBottom = action.payload;
+    },
+    setFiltersTable: (state, action) => {
+      state.filtersTable = action.payload;
     }
   },
   extraReducers: (builder) => {
@@ -347,13 +350,13 @@ const userSlices = createSlice({
 
       .addCase(getTableDataFiltered.fulfilled, (state, action) => {
         const { tableId, data, total, dataWithoutMain, father } = action.payload;
-        if (father !== "contactsPopup") {
+        if (father !== "contactsPopup" && father !== "navbarAdmin") {
         state.totalDataTables = state.totalDataTables.filter(item => item.tableId !== tableId)
         state.totalDataTables = [...state.totalDataTables, {tableId, total}]
         if (total > state.totalPaginationTables) state.totalPaginationTables = total
       }
         if (tableId && data) {
-          if (father !== "contactsPopup") {
+          if (father !== "contactsPopup" && father !== "navbarAdmin") {
           state.tableDataMap[tableId] = data;
           state.tableDataMapWithoutMain[tableId] = dataWithoutMain;
           }
@@ -480,6 +483,7 @@ export const {
   setGlobalDiscountQuantity,
   setTypeVariableOfAddDiscount,
   setGlobalIsAtBottom,
+  setFiltersTable,
 } = userSlices.actions;
 
 export default userSlices.reducer;

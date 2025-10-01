@@ -1458,7 +1458,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
       }
       if (tables.length > 0) {
         for (let table of tables) {
-          const res = await dispatch(getTableDataFiltered({ tableId: table._id, search: globalSearch, }));
+          const res = await dispatch(getTableDataFiltered({ tableId: table._id, search: globalSearch, father: "navbarAdmin" }));
         }
       }
     }

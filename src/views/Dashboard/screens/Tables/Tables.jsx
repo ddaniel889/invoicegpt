@@ -454,6 +454,7 @@ const Tables = () => {
             setFeedBackIsOpen={setFeedBackIsOpen}
             tableDataMain={tableDataMain}
             tablesContainerRef={tablesContainerRef}
+            setCurrentParameter={setCurrentParameter}
           />}
 
 
