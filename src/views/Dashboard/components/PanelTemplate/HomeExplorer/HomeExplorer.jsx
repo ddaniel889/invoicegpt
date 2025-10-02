@@ -84,7 +84,7 @@ const HomeExplorer = ({
     const location = useLocation();
     const dispatch = useDispatch();
 
-    const { workspaceSelected } = useSelector((state) => state.workspace);
+        
     const { currentUserWorkspaceInfo, loadingUserWorkspaceInfo, errorUserInfo } = useSelector(
         (state) => ({
             currentUserWorkspaceId: state.workspace.selectedWorkspaceId,
@@ -113,6 +113,12 @@ const HomeExplorer = ({
         tableDataMap
     } = useSelector((state) => state.user);
 
+    const { workspaceSelected } = useSelector((state) => state.workspace)     
+    const currentMember = workspaceSelected?.members?.find(
+        (member) => member._id === user.id
+    );
+
+    const tableAccessIds = currentMember?.tableAccess || [];
 
     const sortByOrder = (arr) => {
         if (!arr || !Array.isArray(arr)) return [];
@@ -622,7 +628,7 @@ const HomeExplorer = ({
                     ))}
                 </div>
 
-                {shouldShowTables && (
+                {(shouldShowTables || (currentMember?.tableAccess?.length > 0)) && (
                     <div className={styles.menuSections}>
 
                         {canCreateTables && (

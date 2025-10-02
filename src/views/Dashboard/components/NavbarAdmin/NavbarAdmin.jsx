@@ -101,7 +101,8 @@ import {
   updateAccount,
   saveSearchHistory,
   SearchHistoryInput,
-  checkBillingStatus
+  checkBillingStatus,
+  addMemberInvitationUrl
 } from "../../../../actions/user";
 
 import {
@@ -134,7 +135,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   const { unseenCount } = useSelector((state) => state.notifications)
 
   const { workspaceSelected } = useSelector((state) => state.workspace)
-
   const [themeStyles, setThemeStyles] = useState(
     document.documentElement?.getAttribute("data-theme")
   );
@@ -206,6 +206,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     }),
     shallowEqual
   );
+  console.log('currentUserWorkspaceInfo',currentUserWorkspaceInfo)
+
   useEffect(() => {
     if (selectedWorkspaceId) {
       if (user) {
@@ -396,11 +398,22 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     }
   }, [location.search, canCreateWorkflows, isLoadingPermissions]);
 
-  useEffect(() => {
-    let path = location.pathname.split("/");
-    if (path[3] == 'settings' || (path[3] == 'accept-invite' && path[5] == 'settings')) {
-      dispatch(setShowModal('settings'))
+  const addMemberInvitationtoUrl = async (tableId) => {
+    console.log(workspaceSelected?._id, 'workspaceSelected')
 
+    await dispatch(addMemberInvitationUrl({ email: user?.email, workspaceId: workspaceSelected?._id, tableId}))
+  }
+
+  useEffect(() => {
+    const searchParams = new URLSearchParams(window.location.search);
+    const tableId = searchParams.get('tableId');
+    let path = location.pathname.split("/");
+    console.log(path, 'path')
+    if (path[3] == 'settings' || (path[3] == 'accept-invite' && path[5] == 'settings' || path[3] == 'accept-invite-table')) {
+      dispatch(setShowModal('settings'))
+      if(path[3] == 'accept-invite-table'){
+        addMemberInvitationtoUrl(tableId)        
+      }
     }
   }, [location.pathname]);
 
