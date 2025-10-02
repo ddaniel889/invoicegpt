@@ -3361,8 +3361,7 @@ const createTableController = async (req, res) => {
         title: variable.name,
         selected: false,
         id: variable.id,
-      }
-    });
+        }))
 
     const dbTables = `db_${selectedWorkspace}_table_${tableIdToUse}`;
     const dbTable = await connectDB(dbTables);
@@ -5817,7 +5816,6 @@ const checkPinExists = async (req, res) => {
 const SendEmailInvitation = async (req, res) => {
   const { link, email, workspaceId, tableId } = req.body; 
 
-  console.log("Received invitation request:", { link, email, workspaceId, tableId });
   
   if (!email || !link || !workspaceId) {
     return res.status(400).json({ message: "Faltan datos requeridos: email, link o workspaceId" });
@@ -5905,7 +5903,260 @@ const SendEmailInvitation = async (req, res) => {
     });
   }
 };
+const addMemberInvitationUrl = async (req, res) => {
+  const {email = "leitogonza1717@gmail.com", workspaceId, tableId } = req.body; 
 
+  console.log("backend2", email, workspaceId, tableId);
+  try {
+    const workspacesDb = await connectDB("db_workspaces");
+    const accountsDb = await connectDB("db_accounts");
+
+    const workspaceDoc = await workspacesDb.get(workspaceId).catch((err) => {
+      if (err.statusCode === 404) return null;
+      throw err;
+    });
+
+    if (!workspaceDoc) {
+      return res.status(404).json({ message: "Workspace no encontrado." });
+    }
+
+    let account = null;
+    try {
+      const accountsRes = await accountsDb.find({
+        selector: { email: email },
+        fields: ["_id", "email", "nombre", "profileImage", "language"],
+      });
+      account = accountsRes.docs?.[0] || null;
+    } catch (err) {
+      console.warn("No se encontró cuenta para el email:", email);
+    }
+
+    const existingMembers = Array.isArray(workspaceDoc.members) ? workspaceDoc.members : [];
+    const alreadyInvited = existingMembers.some(m => m.email === email);
+
+    if (!alreadyInvited) {
+
+      const newMember = {
+        _id: account?._id || null,
+        email: email,
+        name: account?.nombre || email.split("@")[0],
+        profileImage: account?.profileImage || null,
+        language: account?.language || "Español",
+        role: { type: "member", permissions: '0000' },
+        status: "pending",
+        invitedAt: new Date().toISOString(),
+        tableAccess: tableId ? [tableId] : [],
+        // invitedToTableId: tableId || null,
+      };
+
+      const updatedWorkspace = {
+        ...workspaceDoc,
+        members: [...existingMembers, newMember],
+      };
+
+      await workspacesDb.insert(updatedWorkspace);
+
+      if (account) {
+        let accountToUpdate = account;
+        if (!account._rev) {
+          accountToUpdate = await accountsDb.get(account._id);
+        }
+
+        const currentWorkspaces = Array.isArray(accountToUpdate.workspacesMember)
+          ? accountToUpdate.workspacesMember
+          : [];
+
+        if (!currentWorkspaces.includes(workspaceId)) {
+          await accountsDb.insert({
+            ...accountToUpdate,
+            workspacesMember: [...currentWorkspaces, workspaceId],
+          });
+        }
+      }
+    }
+
+
+    return res.status(200).json({
+      success: true,
+      message: "Invitación procesada y correo enviado",
+    });
+  } catch (error) {
+    console.error("Error al procesar invitación 2:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Error al procesar la invitación",
+    });
+  }
+};
+
+
+const workspacesShareTable = async (req, res) => {
+  const {
+    workspacestotable,
+    tableid,
+    name,
+    type = 'contacts',
+    color,
+    headers = [],
+    selectedTags = [],
+    tags = [],
+    accessPermitType = 'public',
+    activateAlerts = false,
+    selectedColumnOption,
+    userEmail
+  } = req.body;
+
+  if (!Array.isArray(workspacestotable) || !tableid) {
+    return res.status(400).json({
+      success: false,
+      message: "Se requiere 'workspacestotable' (arreglo de objetos con _id) y 'tableid'."
+    });
+  }
+
+  if (workspacestotable.length === 0) {
+    return res.status(400).json({
+      success: false,
+      message: "El arreglo 'workspacestotable' no puede estar vacío."
+    });
+  }
+
+  try {
+    const operations = workspacestotable.map(async (workspace) => {
+      const workspaceId = workspace._id;
+      if (!workspaceId) {
+        throw new Error("Cada workspace debe tener un campo '_id'");
+      }
+
+      const dbTableMeta = await connectDB(`db_${workspaceId}_table`);
+
+      const tableIdToUse = tableid;
+
+      const metaDoc = {
+        _id: tableIdToUse,
+        createdAt: new Date().toISOString(),
+        name,
+        headers,
+        type,
+        color,
+        selectedTags,
+        userEmail,
+        activateAlerts,
+        accessPermitType,
+        selectedColumnOption,
+        tags
+      };
+
+      try {
+        await dbTableMeta.insert(metaDoc);
+      } catch (err) {
+        if (err.statusCode !== 409) {
+          throw new Error(`Error al insertar en db_${workspaceId}_table: ${err.message}`);
+        }
+      }
+
+      const dbVariables = await connectDB(`db_${workspaceId}_variables`);
+      let variablesDefault = [];
+
+      try {
+        const variablesRes = await dbVariables.find({
+          selector: {
+            category: "tableView",
+            title: "tableView",
+          },
+        });
+
+        const variablesDoc = variablesRes?.docs?.[0];
+        if (variablesDoc) {
+          if (type === "assets") {
+            variablesDefault = variablesDoc.assetVariablesDefault || [];
+          } else if (type === "contacts") {
+            variablesDefault = variablesDoc.contactVariablesDefault || [];
+          } else {
+            variablesDefault = variablesDoc.docVariablesDefault || [];
+          }
+        }
+      } catch (err) {
+        console.warn(`No se encontraron variables por defecto para workspace ${workspaceId}:`, err.message);
+      }
+
+      const visibleVariables = variablesDefault.filter(
+        variable => variable.hasOwnProperty("hidden") && variable.hidden === false
+      );
+
+      const defaultHeaders = visibleVariables.map(variable => ({
+        key: variable.name,
+        label: variable.name,
+        type: variable.type,
+        title: variable.name,
+        selected: false,
+      }));
+
+      const finalHeaders = [...defaultHeaders, ...headers];
+
+      // === Paso 4: Insertar documento principal en db_${workspaceId}_table_${tableid} ===
+      const dbTableData = await connectDB(`db_${workspaceId}_table_${tableIdToUse}`);
+
+      const dataDoc = {
+        _id: uuidv4(),
+        createdAt: new Date().toISOString(),
+        name,
+        headers: finalHeaders,
+        type,
+        color,
+        selectedTags,
+        userEmail,
+        activateAlerts,
+        accessPermitType,
+        selectedColumnOption,
+        tags,
+        main: true, // ¡importante!
+        variables: variablesDefault,
+        tableId: tableIdToUse
+      };
+
+      try {
+        await dbTableData.insert(dataDoc);
+      } catch (err) {
+        if (err.statusCode !== 409) {
+          throw new Error(`Error al insertar en db_${workspaceId}_table_${tableIdToUse}: ${err.message}`);
+        }
+        // Si ya existe, ignoramos (o podrías actualizar)
+      }
+
+      return { workspaceId, tableId: tableIdToUse, status: "created" };
+    });
+
+    // Ejecutar todas las operaciones
+    const results = await Promise.allSettled(operations);
+
+    const errors = results
+      .filter(r => r.status === 'rejected')
+      .map(r => r.reason.message);
+
+    if (errors.length > 0) {
+      console.error("Errores al replicar tabla en workspaces:", errors);
+      return res.status(500).json({
+        success: false,
+        message: "Error al compartir la tabla con algunos workspaces.",
+        errors: errors.slice(0, 5)
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Tabla replicada exitosamente en los workspaces seleccionados.",
+      replicatedCount: results.length
+    });
+
+  } catch (error) {
+    console.error("Error en workspacesShareTable:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Error interno al replicar la tabla.",
+      error: error.message
+    });
+  }
+};
 const getDeviceInformationController = async (req, res) => {
   try {
     const userId = req.user?._id;
@@ -6011,6 +6262,7 @@ module.exports = {
   logicalDeletedAccount: catchedAsync(logicalDeletedAccount),
 
   addNotificationController: catchedAsync(addNotificationController),
+  workspacesShareTable: catchedAsync(workspacesShareTable),
   getAllNotificationsController: catchedAsync(getAllNotificationsController),
   deleteNotificationController: catchedAsync(deleteNotificationController),
 
@@ -6077,6 +6329,7 @@ module.exports = {
   saveSearchHistory: catchedAsync(saveSearchHistory),
   SearchHistoryInput: catchedAsync(SearchHistoryInput),
   SendEmailInvitation: catchedAsync(SendEmailInvitation),
+  addMemberInvitationUrl: catchedAsync(addMemberInvitationUrl),
 
   getDeviceInformationController: getDeviceInformationController,
 };

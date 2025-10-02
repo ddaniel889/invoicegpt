@@ -119,7 +119,6 @@ const HomeExplorer = ({
     );
 
     const tableAccessIds = currentMember?.tableAccess || [];
-    console.log(currentMember, 'selectedWorkspace')
 
     const sortByOrder = (arr) => {
         if (!arr || !Array.isArray(arr)) return [];
@@ -522,9 +521,7 @@ const HomeExplorer = ({
 
         }
     };
-const tablesToShow = shouldShowTables 
-  ? tables
-  : tables.filter(table => tableAccessIds.includes(table._id));
+
     return (
         <>
             <div className={`${styles.container} ${isOpen ? styles.activeTab : ""} ${isTransparent ? styles.isTransparent : ""}`} style={zIndex} >
@@ -736,10 +733,10 @@ const tablesToShow = shouldShowTables
                         ))}
 
                         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-                            <SortableContext items={tablesToShow?.length > 0 ? tablesToShow?.slice(0, (menuTable + 1) * tablePagination).map(p => p._id) : []} strategy={verticalListSortingStrategy}>
+                            <SortableContext items={tables?.length > 0 ? tables?.slice(0, (menuTable + 1) * tablePagination).map(p => p._id) : []} strategy={verticalListSortingStrategy}>
                                 <ul>
 
-                                    {tablesToShow?.slice(0, (menuTable + 1) * tablePagination).map((table, index) => (
+                                    {tables?.slice(0, (menuTable + 1) * tablePagination).map((table, index) => (
                                         <SortableItem
                                             key={table._id}
                                             parameter={table}
@@ -788,7 +785,7 @@ const tablesToShow = shouldShowTables
                                     ): null}
                                 </div>
                             )))}
-                        {(tablesToShow.length > 4 && (menuTable + 1) * tablePagination < tablesToShow.length) &&
+                        {(tables.length > 4 && (menuTable + 1) * tablePagination < tables.length) &&
                             (more.map((item) => (
                                 <div
                                     key={item.name}

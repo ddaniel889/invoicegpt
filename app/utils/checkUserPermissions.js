@@ -36,7 +36,7 @@ const checkUserPermissions = async (user) => {
     }
 
     
-    const { role } = userMember;
+    const { role,tableAccess } = userMember;
 
     if (!role) {
       throw new Error("Usuario no tiene rol asignado en el workspace");

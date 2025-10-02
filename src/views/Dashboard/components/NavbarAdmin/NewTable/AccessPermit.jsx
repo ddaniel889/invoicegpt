@@ -7,7 +7,7 @@ import { ReactComponent as Copy } from "../../../assets/icon-copy.svg";
 import { ReactComponent as GreenCopyIcon } from "../../../assets/greenCopyIcon.svg";
 import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
 
-const AccessPermit = ({ tableData, setTableData }) => {
+const AccessPermit = ({ tableData, setTableData, acceptUrl }) => {
   const { t } = useTranslation("navbarAdmin");
 
   const { workspaces, selectedWorkspaceId } = useSelector(
@@ -26,8 +26,6 @@ const AccessPermit = ({ tableData, setTableData }) => {
       return;
     }
 
-    const baseUrl = window.location.origin;
-    const acceptUrl = `${baseUrl}/admin/home/accept-invite/${selectedWorkspaceId}/settings/workspace`;
 
     try {
       await navigator.clipboard.writeText(acceptUrl);
