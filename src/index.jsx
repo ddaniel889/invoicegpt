@@ -324,7 +324,7 @@ const Layout = () => {
 
                   <Route path="/admin/*" element={<ComponentPrivate />} />
 
-                  <Route path="*" element={<ComponentPrivate />} />
+                  {/* <Route path="*" element={<ComponentPrivate />} /> */}
                   <Route path="/:referralCode" element={<LandingPage />} />
                 </Routes>
               </BrowserRouter>

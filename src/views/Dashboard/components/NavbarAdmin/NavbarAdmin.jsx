@@ -206,7 +206,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     }),
     shallowEqual
   );
-  console.log('currentUserWorkspaceInfo',currentUserWorkspaceInfo)
 
   useEffect(() => {
     if (selectedWorkspaceId) {

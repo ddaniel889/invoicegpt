@@ -33,7 +33,7 @@ const ColorPicker = ({
 
   return (
     <ModalBlackBgTemplate
-      customStyle={{ width: "fit-content",minHeight:"40vh" }}
+      customStyle={{ width: "fit-content",minHeight:"200px" }}
       close={() => setShowColorPicker(false)}
     >
       <div className={styles.NewCategoryContainer}>
