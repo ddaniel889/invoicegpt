@@ -162,17 +162,23 @@ const CreateParameterPopup = ({
   };
 
   const handleAddParameter = () => {
+
+    console.log('entra en el handleAddParameter')
+
+    console.log('parameterData', parameterData)
     if (!parameterData || typeof parameterData !== "object") {
       console.error("parameterData no es un objeto válido:", parameterData);
       return;
     }
 
     if (currentParameter) {
+      console.log('entra en el if')
+      console.log('currentParameter', currentParameter)
       updateParameter({...parameterData, id: currentParameter.id, rowId: currentParameter.rowId, type: parameterType}, tableId);
       setCurrentParameter(null)
       setShowCreateParameter(false);
     } else {
-     
+     console.log('entra en el else')
 
     const newParam = {
       ...parameterData,

@@ -947,6 +947,7 @@ const ContactAssetNavigation = ({
 
 
   const addParameterVisibleList = async (parameter) => {
+    console.log('parameter', parameter)
 
     const tableData = await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
     const tableDataMap = tableData.payload.data
