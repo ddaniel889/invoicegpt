@@ -737,6 +737,7 @@ const Tables = () => {
           deleteParameterDB={deleteParameterDB}
           showDeleteTableModal={showDeleteTableModalParameter}
           setShowDeleteTableModal={setShowDeleteTableModalParameter}
+          closeModal={() => setShowDeleteTableModalParameter(null)}
         />
       )}
 

@@ -4207,15 +4207,38 @@ const getTableDataMain = async (req, res) => {
     const tablesResult = await dbTables.find({ selector: {}, fields: ['_id'] });
     const tableIds = (tablesResult?.docs || []).map(doc => doc._id).filter(Boolean);
 
-    // Para cada tabla, obtener el documento principal (main: true)
+    // Para cada tabla, obtener el documento principal (main: true) y calcular el peso
     const rows = await Promise.all(tableIds.map(async (tableId) => {
       try {
         const dbTableData = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
         const mainDocQuery = await dbTableData.find({ selector: { main: true }, limit: 1 });
         const mainDoc = mainDocQuery.docs && mainDocQuery.docs[0];
         if (!mainDoc) return null;
+        
+        // Obtener el total de registros en la tabla (menos 1)
+        const totalRecordsQuery = await dbTableData.find({ selector: {} });
+        const totalRecords = (totalRecordsQuery.docs?.length || 0) - 1;
+        
+        // Calcular el peso de la tabla
+        const columns = mainDoc.headers?.length || 0;
+        const bytes = columns * totalRecords * 8; // 8 KB por celda
+
+        // Función para convertir bytes a unidad legible
+        const formatBytes = (bytes) => {
+          if (bytes === 0) return '0 B';
+          
+          const k = 1024;
+          const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+          const i = Math.floor(Math.log(bytes) / Math.log(k));
+          
+          return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        };
+        
         const { variables, ...rest } = mainDoc;
-        return rest;
+        return {
+          ...rest,
+          tableWeight: formatBytes(bytes)
+        };
       } catch (e) {
         console.warn(`No se pudo obtener main para tabla ${tableId}:`, e?.message || e);
         return null;

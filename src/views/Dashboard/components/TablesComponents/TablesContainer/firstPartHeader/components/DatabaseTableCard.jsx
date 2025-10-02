@@ -238,6 +238,7 @@ export default function DatabaseTableCard({
 
   const handleExportTable = () => {
     dispatch(exportTable(table))
+    console.log('exportando', table)
   }
 
   const handleImportClick = () => {
@@ -335,24 +336,7 @@ export default function DatabaseTableCard({
                   </div>
                   <div className={styles.storageSection}>
                     <div className={styles.storageText}>
-                      <p style={{ margin: '0px' }}>{(() => {
-                        const columns = table?.headers?.length || 0;
-                        const rows = (rowCount || 0) - 1; // Restar 1 como solicitaste
-                        const bytes = columns * rows * 8; // 8 KB por celda
-                        
-                        // Función para convertir bytes a unidad legible
-                        const formatBytes = (bytes) => {
-                          if (bytes === 0) return '0 B';
-                          
-                          const k = 1024;
-                          const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
-                          const i = Math.floor(Math.log(bytes) / Math.log(k));
-                          
-                          return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-                        };
-                        
-                        return formatBytes(bytes);
-                      })()}</p>
+                      <p style={{ margin: '0px' }}>{table?.tableWeight || '0 B'}</p>
                     </div>
                     <div className={styles.storageText}>
                       <p style={{ margin: '0px' }}>{`${t("variables")} (${table.headers.length} ${table.headers.length > 1 ? t("columns") : t("column")})`}</p>

@@ -324,6 +324,13 @@
       color: #666;
     /* font-size: 20px; */
     margin: 16px 0px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--_10a37f-background);
+    font-size: 20px;
+    margin: 10px 0px;
+    text-wrap: nowrap;
     }
 
     h4 {
