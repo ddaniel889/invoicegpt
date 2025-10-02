@@ -9,6 +9,11 @@ import { ReactComponent as OpenEyeNewBill } from "../../assets/openEyeNewBill.sv
 import { ReactComponent as PadlockIcon } from "../../assets/padlockIcon.svg";
 import { ReactComponent as PencilIcon } from "../../assets/pencilEdit.svg";
 import { ReactComponent as SaveIcon } from "../../assets/saveIcon.svg";
+import { ReactComponent as DeleteIcon } from "../../assets/deleteIcon.svg";
+import { ReactComponent as PencilEdit } from "../../assets/pencilBlack.svg";
+import { ReactComponent as TalkToAIGreen } from "../../assets/talkToAIGreen.svg";
+import { ReactComponent as IconDocument } from "../PanelTemplate/HomeExplorer/assets/icon-document.svg";
+import { ReactComponent as NewTagsIcon } from '../TablesComponents/TablesContainer/firstPartHeader/assets/headerTableIcon1.svg';
 import Button from "../Button/Button";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
@@ -17,6 +22,7 @@ import { deleteContacts } from "@src/actions/contacts";
 import { deleteRowTable, getTableData, getTableDataFiltered, getTablesWithCounts } from "../../../../actions/user";
 import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 import { setFatherNewContact } from "../../../../slices/contactsSlices";
+import { setShowModal } from "../../../../slices/userSlices";
 
 const ModalTemplate = ({
   children,
@@ -57,7 +63,8 @@ const ModalTemplate = ({
   stateArrayOptions,
   state,
   disabled,
-  saveOrUpdate
+  saveOrUpdate,
+  tagsAndSelectedTags
 }) => {
   const [t] = useTranslation("Contacts");
   const navigate = useNavigate();
@@ -229,12 +236,14 @@ const ModalTemplate = ({
             {showOptionsPopup && type === "popup" &&
 
               <OptionsPopup
-                style={{ position: "fixed", width: "fit-content", top: bill ? "50px" : "30px", left: bill ? "130px" : "150px" }}
+                style={{ position: "fixed", width: "fit-content", top: bill ? "70px" : "45px", left: bill ? "25px" : "40px" }}
                 close={() => setShowOptionsPopup(false)}
                 father={type}
                 options={[
                   {
                     label: t("edit"),
+                    key: "edit",
+                    icon: <PencilEdit />,
                     onClick: (e) => {
                       e.stopPropagation();
                       if (father == "contact") {
@@ -254,7 +263,38 @@ const ModalTemplate = ({
                     },
                   },
                   {
+                    label: t("talkToAI"),
+                    key: "talkToAI",
+                    icon: <TalkToAIGreen />,
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      dispatch(setShowModal("selectAgent"))
+                      setShowOptionsPopup(false)
+                    },
+                  },
+                  {
+                    label: t("seeDocumentAssociated"),
+                    key: "seeDocumentAssociated",
+                    icon: <IconDocument />,
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      setShowOptionsPopup(false)
+                    },
+                  },
+                  {
+                    label: t("addTag"),
+                    key: "addTag",
+                    icon: <NewTagsIcon />,
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      dispatch(setShowModal({type: "newTag", id: assetId || contactId || docId, selectedTags: tagsAndSelectedTags.selectedtags || [], tags: tagsAndSelectedTags.tags || [], status: "open"}))
+                      setShowOptionsPopup(false)
+                    },
+                  },
+                  {
                     label: t("delete"),
+                    key: "delete",
+                    icon: <DeleteIcon />,
                     onClick: (e) => {
                       e.stopPropagation();
                       if (father == "contact") {

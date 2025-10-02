@@ -323,9 +323,16 @@
     }
 
     h5 {
-      color: var(--_10a37f-background);
-    font-size: 20px;
+      color: #666;
+    /* font-size: 20px; */
     margin: 16px 0px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--_10a37f-background);
+    font-size: 20px;
+    margin: 10px 0px;
+    text-wrap: nowrap;
     }
 
     h4 {
@@ -1607,5 +1614,23 @@ gap: 50px;
  }
  
 
+ .inputContainerModal{
+  flex-direction: row !important;
 
+  .firstInputContainer{
+    width: 60% !important;
+  }
+ }
+
+ .buttonSaveContainer{
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0 10px 10px 0px;
+
+}
 

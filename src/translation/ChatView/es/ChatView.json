@@ -278,6 +278,22 @@
     "role": "Rol",
     "noRole": "Sin rol",
     "noTables": "No hay tablas",
-    "untitledTable": "Tabla sin nombre"
+    "untitledTable": "Tabla sin nombre",
+    "TopPicks": "Top Picks",
+    "ProductividadAndManagement": "Productividad y Gestión",
+    "EducationAndFormation": "Educación y Formación",
+    "bussinnesandFinance": "Negocios y Finanzas",
+    "ResearchAndAnalysis": "Investigación y Análisis",
+    "Legal": "Legal",
+    "WritingAndContent": "Escritura y Contenido",
+    "imageAndCreativity": "Imagen y Creatividad",
+    "scienceHealthyEnviroment": "Ciencia, Salud y Medioambiente",
+    "InudstryAndOperations": "Industria y Operaciones",
+    "EcommerceAndRetail": "Ecommerce y Retail",
+    "ProjectsAndConsulting": "Proyectos y Consultoría",
+    "programmingAndData": "Programación y Datos",
+    "lifestyleAndWellness": "Estilo de Vida y Bienestar",
+    "others": "Otros"
+
 }
 

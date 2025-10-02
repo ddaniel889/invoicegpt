@@ -415,10 +415,13 @@ input[type="checkbox"] {
   }
 
   h5 {
-    color: var(--_10a37f-background);
-    font-size: 20px;
-    margin: 16px 0px;
-    
+    display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--_10a37f-background);
+        font-size: 20px;
+        margin: 10px 0px;
+        text-wrap: nowrap;
   }
 
   .infoLabel,
@@ -942,11 +945,14 @@ input[type="checkbox"] {
   display: flex;
   flex-direction: column;
 
+
+
   .headerPhoneNumerPopupLeftFirstLine {
     display: flex;
     align-items: center;
     gap: 10px;
     justify-content: start;
+    font-size: 12px;
   }
 
   .headerPhoneNumerPopupLeftSecondLine {
@@ -1084,19 +1090,18 @@ input[type="checkbox"] {
   }
 
   h5 {
-    color: var(--_10a37f-background);
+    color: #666;
     margin: 20px 0;
   }
 
   .infoLabel,
   .infoLabelIdentification {
     background-color: var(--white-color);
-    padding: 10px 20px;
-    border: 1px solid var(--db-background);
+    padding: 10px 6px;
     border-radius: 16px;
     display: flex;
     flex-direction: column;
-    gap: 50px;
+    gap: 10px;
 
     >div {}
   }
@@ -1112,12 +1117,22 @@ input[type="checkbox"] {
   span {
     font-size: 12px;
   }
+
+  .detailsBill{
+    
+    p{
+      font-weight: 400;
+    }
+  }
 }
 
 .contactIdentificationTitle {
   display: flex;
   align-items: center;
   gap: 10px;
+  color: var(--_10a37f-background);
+        font-size: 20px;
+        margin: 10px 0px;
   
   svg{
     width: 16px;
@@ -1248,9 +1263,13 @@ input[type="checkbox"] {
   .documentsAssociated{
 
     h5{
-      color: #666;
-      margin: 10px 0px 20px;
-      font-size: 14px;
+      display: flex;
+          align-items: center;
+          gap: 10px;
+          color: var(--_10a37f-background);
+          font-size: 20px;
+          margin: 10px 0px;
+          text-wrap: nowrap;
     }
 
     .searchContainer{
@@ -1311,4 +1330,59 @@ input[type="checkbox"] {
         margin:0;
       }
     }
+  }
+
+  .containerNewContactFormPopup{
+    padding:0px 10px;
+    .newContactForm{
+      margin-bottom: 50px;
+    }
+  }
+
+  .contactIdentificationPopup{
+
+    .infoLabelIdentification{
+      width:100%;
+    }
+  
+    .row{
+      flex-direction: column;
+    }
+  }
+
+  .deleteIconContainer{
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    svg{
+      fill:#C5221F !important;
+      width:18px !important;
+      height:18px !important;
+    }
+  }
+
+  .titleH5MarginPopup{
+    font-size:12px;
+    font-weight: 500;
+  }
+
+  .AddBlackIcon{
+
+    svg{
+      width:10px !important;
+      height:10px !important;
+    }
+  }
+
+  .buttonSaveContainer{
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0 10px 10px 0px;
+  
   }

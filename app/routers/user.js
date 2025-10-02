@@ -10,7 +10,7 @@ const {
   downloadBackup,
   uploadBackup,
   processBackupImport,
-
+  SendEmailInvitation,
   sendEmail,
   getEmail,
   getFile,
@@ -80,6 +80,7 @@ getTokensController,
   createTableController,
   reorderedTableController,
   getTablesController,
+  workspacesShareTable,
   createTableDataController,
   updateTableDataController,
   getTableData,
@@ -103,8 +104,9 @@ getTokensController,
   updateVariableTableDataController,
   createVariableTableDataController,
   deleteVariableTableDataController,
+  addMemberInvitationUrl,
   getDeviceInformationController,
-  
+  updateWidthColumnController,
 } = require("../controllers/user");
 
 
@@ -121,6 +123,8 @@ userManagerRouter
   .get("/db/:type", getDB)
   .post("/uploadBackup", uploadBackup)
   .post("/processBackupImport", processBackupImport)
+  .post("/send-email-invitation", SendEmailInvitation)
+  .post("/add-member-invitation", addMemberInvitationUrl)
 
 
   .post("/user/addRandom", createRandomUser)
@@ -207,12 +211,14 @@ userManagerRouter
   .put("/update-table-name", authenticateToken, updateTableNameController)
   .put("/delete-row-table", authenticateToken, deleteRowTableController)
   .get("/get-tables", authenticateToken, getTablesController)
+  .post("/share-workspace-table", authenticateToken, workspacesShareTable)
   .get("/get-table-by-id/:tableId", authenticateToken, getTableByIdController)
   .post("/create-table-data", authenticateToken, createTableDataController)
   .put("/update-table-data", authenticateToken, updateTableDataController)
   .put("/update-variable-table-data", authenticateToken, updateVariableTableDataController)
   .put("/create-variable-table-data", authenticateToken, createVariableTableDataController)
   .put("/delete-variable-table-data", authenticateToken, deleteVariableTableDataController)
+  .put("/update-width-column", authenticateToken, updateWidthColumnController)
   .get("/get-table-data/:tableId/:rowId", authenticateToken, getTableDataById )
   .get("/get-table-data/:tableId", authenticateToken, getTableData )
   .get("/get-table-data-main", authenticateToken, getTableDataMain )

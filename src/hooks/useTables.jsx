@@ -20,11 +20,12 @@ import {
   createVariableTableData,
   updateVariableTableData,
   getTableDataById,
-  getTableDataMain
+  getTableDataMain,
+  updateWidthColumn
 } from "../actions/user";
 import optionDots from "../views/Dashboard/assets/optionDots.svg";
 import emptyImage from "../views/Dashboard/assets/ImageEmpty.svg";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useCallback } from "react";
 // import AmountTransaction from "../views/Dashboard/components/AmountTransaction/AmountTransaction";
 import {
   setContact,
@@ -38,7 +39,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import OptionsPopup from "../views/Dashboard/components/OptionsPopup/OptionsPopup";
 import { ReactComponent as IconContact } from "../views/Dashboard/components/PanelTemplate/HomeExplorer/assets/icon-contact.svg";
 import { ReactComponent as IconDocument } from "../views/Dashboard/components/PanelTemplate/HomeExplorer/assets/icon-document.svg";
-import { ReactComponent as IconTables } from "../views/Dashboard/components/PanelTemplate/HomeExplorer/assets/icon-tables.svg";
+import { ReactComponent as IconTables } from "../views/Dashboard/components/PanelTemplate/HomeExplorer/assets/dbIcon.svg";
 import { ReactComponent as IconAsset } from "../views/Dashboard/components/PanelTemplate/HomeExplorer/assets/icon-asset.svg";
 import { ReactComponent as StarPlus } from "../views/Dashboard/assets/starPlus.svg";
 import { ReactComponent as IconFolder } from "../views/Dashboard/assets/folderClosed.svg";
@@ -127,24 +128,24 @@ export default function useTables({ id, styles }) {
     parameters: [],
   })
   const { canCreateTables, permissionsUserInWorkspace, isLoadingPermissions } = usePermissions();
-  const createNewTable = async (permission) => {
-
-    if (permission) {
+  const navigate = useNavigate();
+  
+  const createNewTable = useCallback(async () => {
+    if (canCreateTables) {
       dispatch(setShowModal('newTable'))
       const res = await dispatch(getTablesWithCounts());
       if (id) {
         navigate("/admin/tables");
       }
-
     }
-  };
+  }, [canCreateTables, dispatch, id, navigate]);
   const [stats, setStats] = useState([
     { title: "docs", total: 0 },
     { title: "contacts", total: 0 },
     { title: "assets", total: 0 },
     {
       title: "newTable",
-      action: () => createNewTable(canCreateTables),
+      action: createNewTable,
       disabled: true
     }
   ]);
@@ -157,13 +158,14 @@ export default function useTables({ id, styles }) {
       if (newTableIndex !== -1) {
         newStats[newTableIndex] = {
           ...newStats[newTableIndex],
+          action: createNewTable,
           disabled: isLoadingPermissions || !canCreateTables
         };
       }
 
       return newStats;
     });
-  }, [canCreateTables, isLoadingPermissions]);
+  }, [canCreateTables, isLoadingPermissions, createNewTable]);
 
 
   const [selectedAgent, setSelectedAgent] = useState(false);
@@ -200,7 +202,6 @@ export default function useTables({ id, styles }) {
   const { tables, tableDataMap, totalPaginationTables,
      currentTableNew, tablesSidebar, tableDataMain } =
     useSelector((state) => state.user);
-  const navigate = useNavigate();
   const [selectedElements, setSelectedElements] = useState({
 
   });
@@ -460,7 +461,7 @@ export default function useTables({ id, styles }) {
     }
 
     const diffMs = Date.now() - fechaObj.getTime();
-    return diffMs >= 0 && diffMs < 5 * 60 * 1000;
+    return diffMs >= 0 && diffMs < 1 * 60 * 1000;
   };
 
   const handleSaveName = async (table) => {
@@ -596,6 +597,12 @@ export default function useTables({ id, styles }) {
       onDoubleClick={() => handleDoubleClick(row, tableId, tableType)}
       onMouseDown={() => handleMouseDown(index, row, tableId)}
       onMouseUp={handleMouseUp}
+      style={{
+        background:
+          recient(row.createdAt) 
+            ? "#e4fff9"
+            : "transparent",
+      }}
     >
       <td
         style={{
@@ -603,6 +610,7 @@ export default function useTables({ id, styles }) {
             selectedRowIndex === index &&
             currentTableId === tableId &&
             "static",
+            
         }}
       >
         <div className={styles.optionsTd}>
@@ -785,8 +793,8 @@ export default function useTables({ id, styles }) {
               style={{
                 position: feedBackIsOpen && "initial",
                 background:
-                  recient(createdAt) &&
-                    currentTableNew.find((id) => id == tableId)
+                  recient(createdAt) 
+                    // currentTableNew.find((id) => id == tableId)
                     ? "#e4fff9"
                     : "transparent",
               }}
@@ -816,6 +824,12 @@ export default function useTables({ id, styles }) {
       onDoubleClick={() => handleDoubleClick(row, tableId, tableType)}
       onMouseDown={() => handleMouseDown(index, row, tableId)}
       onMouseUp={handleMouseUp}
+      style={{
+        background:
+          recient(row.createdAt) 
+            ? "#e4fff9"
+            : "transparent",
+      }}
     >
       <td
         style={{
@@ -1027,9 +1041,9 @@ export default function useTables({ id, styles }) {
               style={{
                 position: feedBackIsOpen && "initial",
                 background:
-                  recient(createdAt) &&
-                    currentTableNew.find((id) => id == tableId)
-                    ? "var(--e4fff9-background)"
+                  recient(createdAt) 
+                    // currentTableNew.find((id) => id == tableId)
+                    ? "#e4fff9"
                     : "transparent",
               }}
             >
@@ -1059,6 +1073,12 @@ export default function useTables({ id, styles }) {
       onDoubleClick={() => handleDoubleClick(row, tableId, tableType)}
       onMouseDown={() => handleMouseDown(index, row, tableId)}
       onMouseUp={handleMouseUp}
+      style={{
+        background:
+          recient(row.createdAt) 
+            ? "#e4fff9"
+            : "transparent",
+      }}
     >
       <td
         style={{
@@ -1297,9 +1317,9 @@ export default function useTables({ id, styles }) {
             style={{
               position: feedBackIsOpen && "initial",
               background:
-                recient(createdAt) &&
-                  currentTableNew.find((id) => id == tableId)
-                  ? "var(--e4fff9-background)"
+                recient(createdAt) 
+                  // currentTableNew.find((id) => id == tableId)
+                  ? "#e4fff9"
                   : "transparent",
             }}
           >
@@ -1441,17 +1461,21 @@ export default function useTables({ id, styles }) {
   };
 
   const setWidthColumn = async (columnWidths, id) => {
-    await dispatch(
-      createVariable({
-        variableData: {
-          category: "tableView",
-          title: "tableView",
-          type: "tableView",
-          widthTables: { ...tableView?.widthTables, [id]: columnWidths },
-        },
-      })
-    );
-    fnTableView();
+
+    console.log('columnWidths', columnWidths)
+    console.log('id', id)
+    await dispatch(updateWidthColumn({ tableId: id, data: columnWidths }))
+    // await dispatch(
+    //   createVariable({
+    //     variableData: {
+    //       category: "tableView",
+    //       title: "tableView",
+    //       type: "tableView",
+    //       widthTables: { ...tableView?.widthTables, [id]: columnWidths },
+    //     },
+    //   })
+    // );
+    // fnTableView();
   };
 
 
@@ -1555,17 +1579,17 @@ export default function useTables({ id, styles }) {
     
     if (parameter.hasOwnProperty("code")) {
       if (table?.variables?.length > 0) {
-        // await dispatch(createVariable(
-        //   {
-        //     variableData: {
-        //       category: "tableView", title: "tableView",
-        //       type: "tableView",
-        //       variables: [parameter, ...tableView.variables],
-        //     }
-        //   }))
+        await dispatch(createVariable(
+          {
+            variableData: {
+              category: "tableView", title: "tableView",
+              type: "tableView",
+              variables: [parameter, ...tableView.variables],
+            }
+          }))
       }
       else {
-        // await dispatch(createVariable({ variableData: { category: "tableView", title: "tableView", type: "tableView", variables: [parameter] } }))
+        await dispatch(createVariable({ variableData: { category: "tableView", title: "tableView", type: "tableView", variables: [parameter] } }))
       }
     } else {
       const newParameter = {
@@ -1573,23 +1597,23 @@ export default function useTables({ id, styles }) {
         category: tableView?.variables?.length > 0 ? tableView?.variables[0]?.code : "",
       }
       if (tableView?.variables?.length > 0) {
-        // await dispatch(createVariable(
-        //   {
-        //     variableData: {
-        //       category: "tableView", title: "tableView",
-        //       type: "tableView",
-        //       variables: [tableView.variables[0], newParameter, ...tableView.variables.slice(1)]
-        //     }
-        //   }))
+        await dispatch(createVariable(
+          {
+            variableData: {
+              category: "tableView", title: "tableView",
+              type: "tableView",
+              variables: [tableView.variables[0], newParameter, ...tableView.variables.slice(1)]
+            }
+          }))
       }
       else {
-        // await dispatch(createVariable
-        //   ({
-        //     variableData: {
-        //       category: "tableView", title: "tableView",
-        //       type: "tableView", variables: [newParameter]
-        //     }
-        //   }))
+        await dispatch(createVariable
+          ({
+            variableData: {
+              category: "tableView", title: "tableView",
+              type: "tableView", variables: [newParameter]
+            }
+          }))
       }
     }
     await dispatch(createVariableTableData({ tableId, mainId: table._id, parameter: parameter, code: currentCode || "" }))
@@ -1599,8 +1623,6 @@ export default function useTables({ id, styles }) {
   };
 
   const updateParameter = async (parameter, tableId ) => {
-
-    console.log('parameter', parameter)
     await dispatch(updateVariableTableData({
       tableId: tableId,
       mainId: tableDataMap[tableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
@@ -1755,7 +1777,7 @@ export default function useTables({ id, styles }) {
             [
               { name: "Identificación del activo", code: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
 
-              { name: "name", subName: "Nombre", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+              { name: "name", subName: "Nombre", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
               { name: "category", subName: "Categoría", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
               { name: "description", subName: "Descripción", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
               { name: "referenceCode", subName: "#Código de referencia", category: "assetIdentificate", hidden: false, delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },

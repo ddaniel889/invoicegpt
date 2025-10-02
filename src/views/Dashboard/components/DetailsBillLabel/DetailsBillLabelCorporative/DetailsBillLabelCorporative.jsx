@@ -9,6 +9,7 @@ import {ReactComponent as PencilEdit} from '../../../assets/pencilEdit.svg'
 import Button from "../../Button/Button";
 import DetailsBillInputs from "../../DetailsBillInputs/DetailsBillInputs";
 import { deleteBillingDetail } from "../../../../../actions/user";
+import { Folder } from "lucide-react";
 
 const DetailsBillLabelCorporative = ({
   user, 

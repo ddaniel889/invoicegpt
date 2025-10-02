@@ -49,6 +49,7 @@ import { ReactComponent as UnitOfMeasurementIcon } from "../../assets/UnitOfMeas
 import { ReactComponent as UrlIcon } from "../../assets/UrlIcon.svg";
 import { ReactComponent as VoiceRecorderIcon } from "../../assets/VoiceRecorderIcon.svg";
 import { ReactComponent as PencilIcon } from "../../assets/pencilEdit.svg";
+import { typeVariable } from "../NavigationPopups/ParameterNavigation/TypeVariable";
 import english_flag from "../../assets/english_flag.svg";
 import spanish_flag from "../../assets/spain_flag.svg";
 
@@ -130,7 +131,8 @@ const CustomDropdown = ({
   handleEditOption,
   addOption,
   handleDeleteOption,
-  disabled
+  disabled,
+  tablesQuantity
 }) => {
   const [t] = useTranslation(["Preview", "AutomatesComponent"]);
   const data = AutomateDataComponent();
@@ -488,6 +490,11 @@ const CustomDropdown = ({
               </div>
                 :
                 father == "columns" ? <span style={customSelectedOption} >
+                  {selectedOption?.type ? (
+                  <div className={styles.columnSelectedOptionIcon}>
+                                  {typeVariable[selectedOption.type] ? React.createElement(typeVariable[selectedOption.type]) : null}
+                                </div>
+                                ) : null}
                   {selectedOption?.type ? t(selectedOption.type) : placeholder}
                 </span>
                 :
@@ -501,6 +508,11 @@ const CustomDropdown = ({
                 </span>
                   :
                   father == "operators" ? <span style={customSelectedOption} >
+                    {selectedOption?.icon ? (
+                    <div className={styles.operatorSelectedOptionIcon}>
+                                    {selectedOption.icon && iconMap[selectedOption.icon] ? React.createElement(iconMap[selectedOption.icon]) : null}
+                                  </div>
+                    ) : null}
                     {selectedOption?.title ? t(selectedOption.title) : placeholder}
                   </span>
 
@@ -558,7 +570,7 @@ const CustomDropdown = ({
                                         </div>
                                       )
 
-                                        : selectedOption) ||
+                                        : t(selectedOption)) ||
             (content.length <= 0 && customOptions && t("noAutomations")) ||
             (emailsDropdown && options.length <= 0 && t("notAddedYet")) ||
             (father == "tableStats" ?
@@ -578,7 +590,7 @@ const CustomDropdown = ({
             X
           </button>
         ) : fromHeader && options.length === 0 ? null : (
-          editable && (
+          editable && (tablesQuantity === undefined || tablesQuantity > 0) && (
             <FaChevronDown
               size={arrowSizeCustom ? arrowSizeCustom : 16}
               width={16}
@@ -623,7 +635,7 @@ const CustomDropdown = ({
 
               <div key={index}>
                 <div className={styles.subcategoryTitle}>
-                  {category.title}
+                  {category.title || 'No tiene nombre'}
                 </div>
                 {category.items.map((item, subIndex) => (
                   <div
@@ -868,8 +880,12 @@ const CustomDropdown = ({
                                   {option.value}
                               </div>
                               : father == "columns" ? <div className={styles.columnOption}>
+                               {selectedOption?.type == option.type ?
+                               <div className={styles.columnCheckOptionIcon}>
+                                 <CheckCircleBlack />
+                               </div> : null}
                                 <div className={styles.columnOptionIcon}>
-                                  {agentItems[option.type]?.Icon ? React.createElement(agentItems[option.type].Icon) : null}
+                                  {typeVariable[option.type] ? React.createElement(typeVariable[option.type]) : null}
                                 </div>
                                 <span> {t(option.type)}</span>
                               </div>
@@ -953,10 +969,10 @@ const CustomDropdown = ({
                                               {typeIcons[option.type]}
                                             </div>
                                             <div>
-                                              <p> {option.name}</p>
+                                              <p>{option.name || 'No tiene nombre'}</p>
                                               <span> {t(option.privacity)}</span>
                                             </div>
-                                          </div> : option}
+                                          </div> : t(option)}
 
 
                         </>

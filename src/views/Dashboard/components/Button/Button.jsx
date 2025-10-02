@@ -44,7 +44,7 @@ const Button = ({
 
 
 
-export const ButtonDiferentContentScreen = ({ threshold, smallContent, largeContent, buttonProps, disabledOption = false }) => {
+export const ButtonDiferentContentScreen = ({ threshold, smallContent, largeContent, buttonProps, disabledOption = false,headerStyle }) => {
   const [screenWidth, setScreenWidth] = useState(window.innerWidth);
 
   useEffect(() => {
@@ -54,7 +54,7 @@ export const ButtonDiferentContentScreen = ({ threshold, smallContent, largeCont
     return () => window.removeEventListener("resize", handleResize);
   }, []);
   return (
-    <Button disabledOption={disabledOption} {...buttonProps} >
+    <Button disabledOption={disabledOption} {...buttonProps} headerStyle={headerStyle} >
       {screenWidth < threshold ? smallContent : largeContent}
     </Button>
 

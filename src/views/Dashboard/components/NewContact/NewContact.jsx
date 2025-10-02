@@ -8,6 +8,7 @@ import DeleteButton from "../DeleteButton/DeleteButton";
 import ModalTemplate from "../ModalTemplate/ModalTemplate";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 
+
 import {
   getContactImage,
   getOneContact,
@@ -24,6 +25,7 @@ import {
   updateVariableTableData,
   createVariableTableData,
   getTablesWithCounts,
+  refreshTableInfo,
 } from "../../../../actions/user";
 import {
   clearContact,
@@ -31,6 +33,7 @@ import {
   setFatherNewContact,
 } from "../../../../slices/contactsSlices";
 import useCloseOnEsc from "../../../../utils/useClose";
+import { setCloseTableSidebar } from "../../../../slices/userSlices";
 import { ReactComponent as AddBlack } from "../../assets/addBlack.svg";
 import { ReactComponent as BlackCheckboxIcon } from "../../assets/blackCheckboxIcon.svg";
 import { ReactComponent as CheckCircleBlack } from "../../assets/checkCircleBlack.svg";
@@ -42,6 +45,8 @@ import { ReactComponent as IconTables } from "../../assets/tableDefaultIconGreen
 import { ReactComponent as IconAsset } from "../PanelTemplate/HomeExplorer/assets/icon-asset.svg";
 import { ReactComponent as IconFolder } from "../../assets/folderClosed.svg";
 import { ReactComponent as BillingDetailIcon } from "../../assets/billingDetailIcon.svg";
+import { ReactComponent as DeleteIcon } from "../../assets/deleteIcon.svg";
+import { ReactComponent as SaveIcon } from "../../assets/saveIcon.svg";
 import EditableInput from "../EditableInput/EditableInput";
 import Button, { ButtonDiferentContentScreen } from "../Button/Button";
 import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
@@ -64,6 +69,7 @@ const NewContact = ({
   setShowNewBill,
   setNewContact,
   type,
+  typeContainer,
   customStyleOverlay,
   customStyleNewContactContainer,
   customStylePopupNewContaier,
@@ -83,7 +89,10 @@ const NewContact = ({
   setShowPopupNewContact,
   tableType,
   canCreateTables,
-  canDeleteTables
+  canDeleteTables,
+  setCurrentParameter,
+  reloadVariable,
+  setReloadVariable,
 }) => {
   const [t] = useTranslation("Contacts");
   const [showCreateParameter, setShowCreateParameter] = useState(false)
@@ -100,7 +109,7 @@ const NewContact = ({
   const [showInput, setShowInput] = useState(false);
   const inputRef = useRef(null);
   const [inputValue, setInputValue] = useState("")
-  const { tableView, tableDataMap, globalTags, globalSelectedTags } = useSelector(state => state.user)
+  const { tableView, tableDataMap, globalTags, globalSelectedTags, closeTableSidebar, globalIsAtBottom } = useSelector(state => state.user)
   const parametersRef = useRef(null)
   const billingRef = useRef(null)
   const contactRef = useRef(null)
@@ -800,7 +809,15 @@ const NewContact = ({
     if (isGlobalTables) {
       createData(tableId, headers, contactData, 'contacts');
       setShowNewContact(false);
-    } else {
+    } else if(contactData?.tablesSelected?.length > 0){
+      const fn = async () => {
+      await dispatch(createTableData({ tableId: contactData?.tablesSelected?.[0]?.id, headers, data: contactData, type: 'contacts' }));
+      await dispatch(getTableDataFiltered({tableId: contactData?.tablesSelected?.[0]?.id}));
+        await dispatch(refreshTableInfo({ tableId: contactData?.tablesSelected?.[0]?.id }));
+      }
+      fn();
+      setShowNewContact(false);
+    }else {
 
       if (contact || contactId) {
 
@@ -1001,6 +1018,12 @@ const NewContact = ({
   };
 
   const handleBillingDetailChange = (field, value, index, id) => {
+    console.log("handleBillingDetailChange");
+    console.log("field", field);
+    console.log("value", value);
+    console.log("index", index);
+    console.log("id", id);
+
     setCurrentBill((prev) => {
       const updatedBill = { ...prev, [field]: value };
 
@@ -1135,7 +1158,11 @@ const NewContact = ({
 
   useCloseOnEsc(handleCloseNewContact);
   const handleDelete = async () => {
+    if(typeContainer === "popup"){
+      dispatch(setShowModal({modal: "deleteChats", variant: "simple", type: "contactForPopup", selectedOption: {tableId: contactData.tableId, rowId: contactData._id}}))
+    }else{
     setShowDeleteContact(true)
+    }
   };
 
   const handleDeleteContact = async () => {
@@ -1196,11 +1223,13 @@ const NewContact = ({
 
   const handleBtnsActions = (type, individual) => {
     if (!contactData) return;
-
     const { companyPhoneNumber, webSite, companyEmail } = contactData;
 
     switch (type) {
       case 'clipboard':
+        if(typeContainer === "popup") {
+          navigator.clipboard.writeText(window.location.href.replace("/tables", "/contacts/" + contactData._id))
+        }else{
         navigator.clipboard.writeText(window.location.href)
           .then(() => console.log('URL copiada al portapapeles'))
           .catch((err) => console.error('Error al copiar al portapapeles:', err));
@@ -1208,6 +1237,7 @@ const NewContact = ({
         setTimeout(() => {
           setCopyclipboard(false)
         }, 5000);
+        }
         break;
 
       case 'callPhoneNumber':
@@ -1360,6 +1390,23 @@ const NewContact = ({
     }
   }, [globalTags, globalSelectedTags])
 
+  useEffect(() => {
+    if(closeTableSidebar == contactData._id) {
+      dispatch(setCloseTableSidebar(false))
+      handleCloseNewContact()
+    }
+  }, [closeTableSidebar])
+
+  useEffect(() => {
+    if (reloadVariable == contactData._id) {
+      setContactData((prev) => ({
+        ...prev,
+        ...tableDataMap[tableId]?.find(tab => tab._id === contactData._id)
+      }))
+      setReloadVariable && setReloadVariable(false)
+    }
+  }, [reloadVariable])
+
 
   return (
     <div className={type !== "popup" && styles.overlay} style={{ zIndex: showPopupNewTable && 2, ...customStyleOverlay }} >
@@ -1379,11 +1426,12 @@ const NewContact = ({
           customStyleContentContainer={customStyleContentContainer}
           customStyleButtonHeader={customStyleButtonHeader}
           customStyleModalTemplate={customStyleModalTemplate}
-          contactId={contactId ? contactId : contact?._id}
+          contactId={contactId ? contactId : contactData?._id}
           fnContact={fnContact}
           father={'contact'}
           setShowPopupNewContact={setShowPopupNewContact}
           tableId={tableId}
+          tagsAndSelectedTags={{tags: contactData.tags, selectedtags: contactData.selectedtags}}
         >
           <div className={styles.popupNewContaier} style={customStylePopupNewContaier}>
             <div className={styles.leftSide} style={customStyleLeftSide}>
@@ -1419,10 +1467,11 @@ const NewContact = ({
                 canCreateTables={canCreateTables}
                 canDeleteTables={canDeleteTables}
                 setCurrentLocalParameter={setCurrentLocalParameter}
+                setCurrentParameter={setCurrentParameter}
 
               />
             </div>
-            <div className={styles.containerNewContactForm} style={{ width: type !== "popup" && `${widthScreen}px`, pointerEvents: "auto" }}>
+            <div className={`${styles.containerNewContactForm} ${type === "popup" && styles.containerNewContactFormPopup}`} style={{ width: type !== "popup" && `${widthScreen}px`, pointerEvents: "auto" }}>
               <form
                 className={styles.newContactForm}
                 id="scrollContainerContact"
@@ -1434,25 +1483,27 @@ const NewContact = ({
                   </div>
                 }
 
-                <div ref={contactRef} style={customStyleSectionContact} className={styles.sectionContact}>
+                <div ref={contactRef} style={customStyleSectionContact} className={`${styles.sectionContact} ${type === "popup" && styles.contactIdentificationPopup}`}>
 
                   <h5 id="contactIdentification" className={styles.contactIdentificationTitle}>
-                    {t("contactIdentification")} <ContactIdentification />
+                    {t("contactIdentification")} {type !== "popup" && <ContactIdentification />}
                   </h5>
 
                   <div className={styles.infoLabelIdentification}>
                     <div className={styles.label}>
                       <div className={styles.row}>
-                        {type !== "popup" &&
                           <EditableInput
                             label={t("fullName")}
                             nameInput={"nombre"}
+                            customInput={{fontSize: type !== "popup" ? "14px" : "12px"}}
+                            customLabel={{fontSize: type !== "popup" ? "14px" : "12px"}}
                             placeholder={
                               contactData.name || t("juanjo")
                             }
                             placeholderSpan={contactData.name || t("juanjo")}
                             isEditing={inputsEditing.name}
                             value={contactData.name}
+
                             inputVisible={true}
                             onSave={(e) => {
                               handleContactData("name", e.newValue);
@@ -1466,13 +1517,15 @@ const NewContact = ({
                             newFormat={true}
                             showEditButton={canCreateTables}
                           ></EditableInput>
-                        }
+                        
 
                         <EditableInput
                           label={t("category")}
                           nameInput={"category"}
                           placeholder={contactData?.category || t("other")}
                           placeholderSpan={contactData?.category || t("other")}
+                          customInput={{fontSize: type !== "popup" ? "14px" : "12px"}}
+                          customLabel={{fontSize: type !== "popup" ? "14px" : "12px"}}
                           isEditing={inputsEditing.category}
                           value={contactData?.category}
                           showEditButton={canCreateTables}
@@ -1494,6 +1547,8 @@ const NewContact = ({
                     <EditableInput
                       label={t("email")}
                       nameInput={"email"}
+                      customInput={{fontSize: type !== "popup" ? "14px" : "12px"}}
+                      customLabel={{fontSize: type !== "popup" ? "14px" : "12px"}}
                       inputVisible={true}
                       placeholder={
                         (contactData.companyEmail && typeof contactData.companyEmail === 'object' ? contactData.companyEmail[0].email : contactData.companyEmail) || t("juanjo@gmail.com")
@@ -1527,9 +1582,9 @@ const NewContact = ({
                           {" "}
                           <div className={styles.headerPhoneNumerPopupLeft}>
                             <div className={styles.headerPhoneNumerPopupLeftFirstLine}>
-                              <p>
-                                <strong>{t("phone")}</strong>
-                              </p>
+                             
+                                <span>{t("phone")}</span>
+                              
                             </div>
 
                             <div className={styles.headerPhoneNumerPopupLeftSecondLine}>
@@ -1608,9 +1663,9 @@ const NewContact = ({
                                       )
                                     }
                                   />
-                                  <DeleteButton type={"grey"}
-                                    action={() => removePhoneNumber(index)}
-                                  />
+                                  <div className={styles.deleteIconContainer}>
+                                    <DeleteIcon onClick={() => removePhoneNumber(index)} />
+                                  </div>
                                 </div>
                                 <div
                                   className={styles.defaultPhoneNumber}
@@ -1760,6 +1815,8 @@ const NewContact = ({
                     <EditableInput
                       label={t("corporativeWebsite")}
                       nameInput={"web"}
+                      customInput={{fontSize: type !== "popup" ? "14px" : "12px"}}
+                      customLabel={{fontSize: type !== "popup" ? "14px" : "12px"}}
                       placeholder={
                         contactData.webSite || t("www.web.com")
                       }
@@ -1784,7 +1841,9 @@ const NewContact = ({
                       label={t("identityDocument")}
                       nameInput={"DNI"}
                       inputVisible={true}
-                      placeholderSpan={t("enterAIdentityDocument")}
+                      customInput={{fontSize: type !== "popup" ? "14px" : "12px"}}
+                      customLabel={{fontSize: type !== "popup" ? "14px" : "12px"}}
+                      placeholderSpan={t("identityNumber")}
                       placeholder={
                         contactData.dni || t("78128218A")
                       }
@@ -1806,6 +1865,8 @@ const NewContact = ({
                     <EditableInput
                       label={t("taxNumber")}
                       nameInput={"taxNumber"}
+                      customInput={{fontSize: type !== "popup" ? "14px" : "12px"}}
+                      customLabel={{fontSize: type !== "popup" ? "14px" : "12px"}}
                       placeholder={contactData.taxNumber || t("A28937")}
                       inputVisible={true}
                       placeholderSpan={t("CIFOthers")}
@@ -1825,7 +1886,7 @@ const NewContact = ({
                     />
 
                     <div className={styles.label}>
-                      <h5 className={`${styles.titleH5} ${styles.titleH5Margin}`}>{t("tables")}</h5>
+                      <h5 className={`${styles.titleH5} ${styles.titleH5Margin} ${type === "popup" ? styles.titleH5MarginPopup : ""}`}>{t("tables")}</h5>
                       <div className={styles.tableSelectedMain}>
                         {tableSelected?.length > 0 && tableSelected?.map(tab => (
                           <div key={tab.id} className={styles.tableSelectedContainer}>
@@ -1882,7 +1943,7 @@ const NewContact = ({
                       <div>
                         <div className={styles.detailsBill} style={{ marginBottom: "5px" }} >
                           <p>
-                            <strong>{t("address")}</strong>
+                           {t("address")}
                           </p>
                           <div className={styles.optionsDetailsBill} style={customStyleColumnDirection}>
                             <ButtonDiferentContentScreen
@@ -1921,7 +1982,7 @@ const NewContact = ({
                                   >
                                     <div className={styles.info}>
                                       <p>
-                                        <CheckCircleBlack />
+                                        {/* <CheckCircleBlack /> */}
                                         {" "}
                                         {bill.default && <BlackCheckboxIcon />}
                                         <span>
@@ -1949,17 +2010,17 @@ const NewContact = ({
                                     >
                                       <Pencil />
                                     </div>
-                                    <DeleteButton type="grey"
-                                      action={() =>
-                                        handleDeleteBillingDetail(currentBill.id)
-                                      }
-                                    />
+                                    <div className={styles.deleteIconContainer}>
+                                      <DeleteIcon onClick={() => handleDeleteBillingDetail(currentBill.id)} />
+                                    </div>
                                   </div>
+                                  {selectedBillIndex === bill.id && (
                                   <div style={{ display: "flex", justifyContent: "end" }}>
                                     <Button headerStyle={{ fontSize: "12px" }} type="green" action={handleSaveBillingDetail}>
                                       {t("save")}
                                     </Button>
                                   </div>
+                                  )}
                                   {selectedBillIndex === bill.id && (
                                     <>
                                       <DetailsBillInputs
@@ -1973,6 +2034,7 @@ const NewContact = ({
                                         defaultInput={currentBill.default}
                                         selectedBillIndex={index}
                                         selectedBillId={currentBill.id}
+                                        showCheckboxDefault={true}
                                         handleChange={(key, value) =>
                                           handleBillingDetailChange(
                                             key,
@@ -1983,20 +2045,6 @@ const NewContact = ({
                                         }
                                         showCheckbox={true}
                                       />
-                                      <div style={{ display: "flex", justifyContent: "end" }}
-                                        className={styles.defaultPhoneNumber}
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                        }}
-                                      >
-                                        <input
-                                          type="checkbox"
-                                        />
-                                        <p style={{ margin: "0px" }}>
-
-                                          {t("defaultAddress")}
-                                        </p>
-                                      </div>
                                     </>
                                   )}
                                 </div>
@@ -2006,11 +2054,37 @@ const NewContact = ({
                             <span>{t("noBillingDetails")}</span>
                           )}
                         </div>
-                        <div style={{ display: "flex", justifyContent: "end", marginTop: "15px" }}>
-                          <Button headerStyle={{ fontSize: "12px" }} type="green" action={handleSaveBillingDetail}>
+
+                        <div >
+                          <Button headerStyle={{ fontSize: "14px", margin: "15px 0px 0 170px"  }} type="green" action={() => {
+                                          setContactData((prev) => {
+                                            const updatedPayMethods = [
+                                              ...prev.paymethod,
+                                            ];
+                                            updatedPayMethods[
+                                              editingIndexPayMethod
+                                            ] = currentPayMethod;
+                                            return {
+                                              ...prev,
+                                              paymethod: updatedPayMethods,
+                                            };
+                                          });
+
+                                          setEditingIndexPayMethod(null);
+                                          setCurrentPayMethod({
+                                            bank: "",
+                                            accountNumber: "",
+                                            swift: "",
+                                            routingNumber: "",
+                                            currency: "",
+                                            default: false,
+                                          });
+                                        
+                                      }}>
                             {t("save")}
                           </Button>
-                        </div>
+                                   </div>
+                       
                       </div>
 
                       <div>
@@ -2023,14 +2097,16 @@ const NewContact = ({
                                 smallContent={<AddBlack />}
                                 largeContent={
                                   <>
+                                    <div className={ type === "popup" ? styles.AddBlackIcon : ""}>
                                     <AddBlack />
+                                    </div>
                                     {t("addPayMethod")}
                                   </>
                                 }
                                 buttonProps={{
                                   type: "white",
                                   action: (e) => addPayMethod(e),
-                                  headerStyle: { borderRadius: "999px", fontSize: "12px", padding: "0px, 0px" },
+                                  headerStyle: { borderRadius: "8px", fontSize: "12px", padding: "0px, 0px" },
                                 }}
                               />
 
@@ -2052,7 +2128,7 @@ const NewContact = ({
                                     <p className={styles.infoPayMethod} style={{ width: "150px", overflow: "hidden", textOverflow: "ellipsis" }}>
                                       {method.default && <div> <BlackCheckboxIcon /></div>}
                                       <div>
-                                        {index == 0 && <BlackCheckboxIcon />}
+                                        {/* {index == 0 && <BlackCheckboxIcon />} */}
                                       </div>
                                       <span>{method.bank || t("bank")}, </span>
                                       <span style={{ whiteSpace: "nowrap" }}>
@@ -2109,6 +2185,7 @@ const NewContact = ({
                                       <Pencil />
                                     </div>
                                     <DeleteButton />
+                                    
                                   </div>
 
                                   {editingIndexPayMethod == index && (
@@ -2389,6 +2466,7 @@ const NewContact = ({
 
                 }
 
+                {type !== "popup" && (
                 <div ref={documentsAssociatedRef} className={styles.documentsAssociated} style={customStyleSectionContact}>
                   <div className={styles.headerRow}>
                     <h5 id="productsOrServicesRelated">{t("documentsAssociated")}</h5>
@@ -2484,12 +2562,25 @@ const NewContact = ({
                     />
                   </div>
                 </div>
+                )}
 
 
               </form>
             </div>
           </div>
         </ModalTemplate>
+
+        { typeContainer === "popup" && (
+          <div className={styles.buttonSaveContainer} style={{bottom: typeContainer === "popup" ? `${Math.abs(globalIsAtBottom)}px`: ""}}>
+           
+          <Button headerStyle={{
+            borderRadius: "8px",
+            width: "90%"
+          }} action={(e) => {
+            handleCreateContact(e)
+          }}> <SaveIcon />{t("save")}</Button>
+          </div>
+        )}
 
         {deleteCategory &&
           <DeleteChatAgents

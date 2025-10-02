@@ -25,6 +25,8 @@ import {
   logicalDeletedAccount,
   deleteRowTable,
   getTableDataFiltered,
+  createVariable,
+  getVariable,
 } from "../../../../actions/user";
 import { deleteNotification } from "../../../../actions/notifications";
 
@@ -57,7 +59,8 @@ const DeleteChatAgents = ({
   action,
   closeModal,
   father,
-  handleFinalState
+  handleFinalState,
+  deleteParameter
 }) => {
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch();
@@ -67,6 +70,8 @@ const DeleteChatAgents = ({
   const { chatList, searchTerm: searchTermState } = useSelector(
     (state) => state.chat
   );
+
+  console.log('se abrio el modal')
 
   const verifyPassword = async () => {
     if (variant === "simple" || btoa(deleteChatsPassword) === user?.password) {
@@ -150,6 +155,12 @@ const DeleteChatAgents = ({
           tableId: selectedOption.tableId,
         }));
         dispatch(setCloseTableSidebar(selectedOption.rowId));
+      } else if (type == "contactForPopup") {
+        await dispatch(deleteRowTable({ tableId: selectedOption.tableId, rowId: selectedOption.rowId }))
+        await dispatch(getTableDataFiltered({
+          tableId: selectedOption.tableId,
+        }));
+        dispatch(setCloseTableSidebar(selectedOption.rowId));
       } else if (type == "contact") {
         handleDeleteCategory(deleteCategory);
       } else if (type == "bill") {
@@ -191,6 +202,22 @@ const DeleteChatAgents = ({
         deleteParameterDB(parametersGlobals.find(param => param.id == showDeleteTableModal))
         setShowDeleteTableModal(null)
       }
+
+      else if (type == "parameterGlobalForPopup") {
+
+          if (selectedOption.tableView?.variables?.length > 0 && selectedOption.tableView?.variables?.find(param => param.id == selectedOption.parameterId)) {
+            let newTable = selectedOption.tableView.variables.filter(param => param.id !== selectedOption.parameterId)
+      
+            await dispatch(createVariable({
+              variableData: {
+                category: "tableView", title: "tableView", type: "tableView", variables: newTable,
+              }
+            }))
+            await dispatch(getVariable({ type: 'tableView' }))
+          }
+      } else if (type == "categoryTable") {
+        deleteParameter()
+      }
       else {
         dispatch(getAgents({}));
         await dispatch(deleteAllChatsAgent({ type: "all" }));
@@ -231,6 +258,10 @@ const DeleteChatAgents = ({
       description: t("deleteAssetDescription"),
     },
     contact: {
+      title: t("deleteContactTitle"),
+      description: t("deleteOneContactDescription"),
+    },
+    contactForPopup: {
       title: t("deleteContactTitle"),
       description: t("deleteOneContactDescription"),
     },
@@ -287,6 +318,10 @@ const DeleteChatAgents = ({
       title: t("deleteParameterGlobalTitle"),
       description: t("deleteParameterGlobalDescription"),
     },
+    parameterGlobalForPopup: {
+      title: t("deleteParameterGlobalTitle"),
+      description: t("deleteParameterGlobalDescription"),
+    },
     automation: {
       title: t("deleteAutomationTitle"),
       description: t("deleteAutomationDescription"),
@@ -314,6 +349,10 @@ const DeleteChatAgents = ({
     approveDocument: {
       title: t("deleteApproveDocumentTitle"),
       description: t("deleteApproveDocumentDescription"),
+    },
+    categoryTable: {
+      title: t("deleteCategoryTitle"),
+      description: t("deleteCategoryDescription"),
     },
   };
   const texts = textsByType[type];

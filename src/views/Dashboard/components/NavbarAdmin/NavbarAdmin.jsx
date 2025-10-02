@@ -68,6 +68,8 @@ import TokenModal from "./GeneralSettings/components/ConnectedApps/tokenModal/to
 import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
 import AddDiscount from "../AddDiscount/AddDiscount";
 import AddTax from "../AddTax/AddTax";
+import AddLocation from "../AddLocation/AddLocation";
+import SendEmailModal from "../SendEmailModal/SendEmailModal.jsx";
 import {
   getSelectedWorkspace,
   getWorkspacesByIdAction,
@@ -87,6 +89,9 @@ import {
   setSelectedAutomationDataSlice,
   setShowModal,
   setTypeContentAutomateSlice,
+  setLocation,
+  setGlobalTaxQuantity,
+  setGlobalDiscountQuantity,
 } from "../../../../slices/userSlices";
 
 import {
@@ -96,7 +101,8 @@ import {
   updateAccount,
   saveSearchHistory,
   SearchHistoryInput,
-  checkBillingStatus
+  checkBillingStatus,
+  addMemberInvitationUrl
 } from "../../../../actions/user";
 
 import {
@@ -129,7 +135,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   const { unseenCount } = useSelector((state) => state.notifications)
 
   const { workspaceSelected } = useSelector((state) => state.workspace)
-
   const [themeStyles, setThemeStyles] = useState(
     document.documentElement?.getAttribute("data-theme")
   );
@@ -146,7 +151,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   const [showWorkspace, setShowWorkspace] = useState(false);
   const [newWorkspace, setNewWorkspace] = useState(true)
   const [modalOpen, setModalOpen] = useState(false)
-
+  const [currentSidebarData, setCurrentSidebarData] = useState({});
   const [workspaceData, setWorkspaceData] = useState({
     type: "private",
     typePay: "free",
@@ -201,6 +206,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     }),
     shallowEqual
   );
+  console.log('currentUserWorkspaceInfo',currentUserWorkspaceInfo)
+
   useEffect(() => {
     if (selectedWorkspaceId) {
       if (user) {
@@ -391,11 +398,22 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     }
   }, [location.search, canCreateWorkflows, isLoadingPermissions]);
 
-  useEffect(() => {
-    let path = location.pathname.split("/");
-    if (path[3] == 'settings' || (path[3] == 'accept-invite' && path[5] == 'settings')) {
-      dispatch(setShowModal('settings'))
+  const addMemberInvitationtoUrl = async (tableId) => {
+    console.log(workspaceSelected?._id, 'workspaceSelected')
 
+    await dispatch(addMemberInvitationUrl({ email: user?.email, workspaceId: workspaceSelected?._id, tableId}))
+  }
+
+  useEffect(() => {
+    const searchParams = new URLSearchParams(window.location.search);
+    const tableId = searchParams.get('tableId');
+    let path = location.pathname.split("/");
+    console.log(path, 'path')
+    if (path[3] == 'settings' || (path[3] == 'accept-invite' && path[5] == 'settings' || path[3] == 'accept-invite-table')) {
+      dispatch(setShowModal('settings'))
+      if(path[3] == 'accept-invite-table'){
+        addMemberInvitationtoUrl(tableId)        
+      }
     }
   }, [location.pathname]);
 
@@ -509,7 +527,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   const [imageError, setImageError] = useState(false);
   const [showCreateFolder, setShowCreateFolder] = useState(false);
   const [showLocationModal, setShowLocationModal] = useState(false);
-
+  const [billingDetailsLocation, setBillingDetailsLocation] = useState([]);
   const [typeVariableModal, setTypeVariableModal] = useState("category");
   const [showVariableListModal, setShowVariableListModal] = useState(false);
   const [showVariableModal, setShowVariableModal] = useState(false);
@@ -1453,7 +1471,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
       }
       if (tables.length > 0) {
         for (let table of tables) {
-          const res = await dispatch(getTableDataFiltered({ tableId: table._id, search: globalSearch, }));
+          const res = await dispatch(getTableDataFiltered({ tableId: table._id, search: globalSearch, father: "navbarAdmin" }));
         }
       }
     }
@@ -1517,6 +1535,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
       dispatch(setGlobalSelectedTags(selectedTags))
       dispatch(setGlobalTags(tags))
   }, [tags, selectedTags])
+
+  useEffect(() => {
+    dispatch(setLocation(currentSidebarData.name_store))
+  }, [currentSidebarData])
 
   return (
     <>
@@ -2285,7 +2307,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
         <DeleteChatAgents
           user={user}
           variant={paramModal.variant}
-          type={paramModal.type}
+          type={paramModal?.type}
           currentChat={paramModal.currentChat}
           agent={paramModal.agent}
           selectedOption={paramModal.selectedOption}
@@ -2485,9 +2507,19 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
       )}
 
       {showModal == 'newContact' && (
+        
         <NewContact
           setShowNewContact={() => dispatch(setShowModal(false))}
           newContactProp={showNewContact}
+        />
+      )}
+
+        {showModal && showModal?.type == 'newContact' && (
+        
+        <NewContact
+          setShowNewContact={() => dispatch(setShowModal(false))}
+          newContactProp={showNewContact}
+          customStyleOverlay={showModal?.customStyleOverlay}
         />
       )}
 
@@ -2497,6 +2529,16 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
           showNewProduct={showNewProduct}
           setShowNewContact={setShowNewContact}
           showNewContact={showNewContact}
+        />
+      )}
+
+{showModal && showModal?.type == 'newAsset' && (
+        <NewAsset
+          setShowNewAsset={() => dispatch(setShowModal(false))}
+          showNewProduct={showNewProduct}
+          setShowNewContact={setShowNewContact}
+          showNewContact={showNewContact}
+          customStyleOverlay={showModal?.customStyleOverlay}
         />
       )}
 
@@ -2571,25 +2613,63 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
             setIsAnimating={setIsAnimating}
             // setEditingDiscount={setEditingDiscount}
             setDiscountQuantity={(value) => {
+              if (showModal?.father === "newAsset") {
+                dispatch(setGlobalDiscountQuantity(value))
+              } else {
               handleInputChange(showModal?.selectedAssetLine, showModal?.type, value);
+              }
             }}
-            fatherSelectedDiscount={globalInfoBill?.localAssets?.find(asset => asset.id === showModal?.selectedAssetLine)?.discountQuantity}
+            fatherSelectedDiscount={showModal?.father === "newAsset" ? showModal?.discountQuantity : globalInfoBill?.localAssets?.find(asset => asset.id === showModal?.selectedAssetLine)?.discountQuantity}
+            typeVariable={showModal?.typeVariable}
           />
         )}
 
-{showModal?.type == 'taxQuantity' && (
+{ showModal && showModal?.type == 'taxQuantity' && (
           <AddTax
             setShowTaxModal={() => dispatch(setShowModal(false))}
             isAnimating={isAnimating}
-            setIsAnimating={setIsAnimating}
+            setIsAnimating={setIsAnimating} 
             setTaxQuantity={(value) => {
+              if (showModal?.father === "newAsset") {
+                dispatch(setGlobalTaxQuantity(value))
+              } else {
               handleInputChange(showModal?.selectedAssetLine, showModal?.type, value);
+              }
             }}
-            fatherSelectedTax={globalInfoBill?.localAssets?.find(asset => asset.id === showModal?.selectedAssetLine)?.taxQuantity}
-            // setEditingTax={setEditingTax}
-
+            fatherSelectedTax={showModal?.father === "newAsset" ? showModal?.taxQuantity : globalInfoBill?.localAssets?.find(asset => asset.id === showModal?.selectedAssetLine)?.taxQuantity}
           />
         )}
+
+      { showModal && showModal?.type == 'addLocation' && (
+        <AddLocation
+          setShowLocationModal={() => dispatch(setShowModal(false))}
+          isAnimating={isAnimating}
+          setIsAnimating={setIsAnimating}
+          setLocation={(location) => {
+            setCurrentSidebarData(() => ({
+               
+                name_store: location,
+              }))
+          }}
+          setUserData={(location) => {
+            setCurrentSidebarData(location)
+          }}
+          userData={showModal?.userData}
+          setBillingDetails={(billingDetails) => setBillingDetailsLocation(billingDetails)}
+          billingDetails={billingDetailsLocation}
+          showButtonsOptions={false}
+          tableDataMap={tableDataMap || []}
+        />
+      )}
+      { showModal && showModal?.type == 'sendEmail' && (
+        <SendEmailModal
+          setMailModal={() => dispatch(setShowModal(false))}
+          mailModal={showModal?.type == 'sendEmail'}
+          isAnimating={isAnimating}
+          setIsAnimating={setIsAnimating}
+          addressee={showModal.addressee}
+        />
+      )}
     </>
   );
 };

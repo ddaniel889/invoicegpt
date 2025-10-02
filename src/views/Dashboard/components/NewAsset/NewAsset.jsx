@@ -10,6 +10,7 @@ import { ReactComponent as IconTables } from "../../assets/tableDefaultIconGreen
 import { ReactComponent as Lupa } from "../../assets/searchGray.svg"
 import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import { ReactComponent as StripePaidIcon } from "../../assets/stripePaidIcon.svg";
+import { ReactComponent as SaveIcon } from "../../assets/saveIcon.svg";
 import iconImageDefaultProdOrServ from "../../assets/imageDefaultProdOrServ.svg";
 import ImageEmpty from "../../assets/ImageEmpty.svg";
 import optionDots from "../../assets/optionDots.svg";
@@ -43,7 +44,7 @@ import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 import VariableListModal from "../VariableListModal/VariableListModal";
 import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
-
+import {incomeTypeOptions, expenseTypeOptions} from "../../../../utils/purchaseAndSale"
 import {
   createTable, createTableData, createVariable,
   getTableDataById, getTableDataFiltered, getTables,
@@ -51,7 +52,7 @@ import {
   createVariableTableData, deleteRowTable, updateVariableTableData, getTablesWithCounts
 } from "../../../../actions/user";
 import { setContactTableId } from "../../../../slices/contactsSlices";
-import { setShowModal, setGlobalSelectedTags, setGlobalTags, setCloseTableSidebar } from "../../../../slices/userSlices";
+import { setShowModal, setGlobalSelectedTags, setGlobalTags, setCloseTableSidebar, setTypeVariableOfAddDiscount } from "../../../../slices/userSlices";
 import { getOneDocsById } from "../../../../actions/docs";
 
 
@@ -81,7 +82,10 @@ const CheckedInput = ({
   valueChecked,
   valueCheckedName,
   titleH5,
-  showEditButton
+  showEditButton,
+  typeContainer,
+  userData,
+  setUserData
 }) => {
   const { t } = useTranslation("Assets");
   const [isChecked, setIsChecked] = useState(valueChecked);
@@ -97,12 +101,29 @@ const CheckedInput = ({
   }, [valueChecked]);
 
   const handleContactClick = (contact) => {
-    setSelectedContact(contact);
-    setValueState(fieldName, contact?.contactName);
+    // setSelectedContact(contact);
+    // setValueState(fieldName, contact?.contactName);
+    const existProvider = userData?.providerDefault?.find(provider => provider._id === contact._id)
+    if (existProvider) {
+      return
+    } else {
+    setUserData((prev) => ({
+      ...prev,
+      providerDefault:[...prev.providerDefault || [], { name: contact?.name , _id: contact?._id, image: contact?.image }],
+      provider_default: "",
+    }));
+    }
     setIsFocused(false);
+
   };
 
-
+  const handleDeleteProviderDefault = (id) => {
+    setUserData((prev) => ({
+      ...prev,
+      providerDefault: prev.providerDefault.filter(provider => provider._id !== id),
+      provider_default: "",
+    }));
+  }
   const handleBlur = (event) => {
     setTimeout(() => {
       if (
@@ -115,7 +136,7 @@ const CheckedInput = ({
   };
   return (
     <div className={`${styles.CheckedInput}`}>
-      {titleH5 && title && <h5 className={styles.titleH5}>{title}</h5>}
+      {titleH5 && title && <p className={styles.titleH5}>{title}</p>}
       {title && !titleH5 && <p>{title}</p>}
       <div className={styles.checkboxAndInputContainer}>
         <div className={styles.checkboxContainer}>
@@ -131,8 +152,29 @@ const CheckedInput = ({
               />
             )
           }
-          <span>{text}</span>
+          <span style={{fontSize: typeContainer !== "popup" ? "14px" : "12px"}}>{text}</span>
         </div>
+        {userData?.providerDefault?.length > 0 && 
+        type === "supplier"  && 
+        userData?.provider_default_checked &&
+        <div className={styles.providerDefaultContainer}>
+       { userData?.providerDefault?.map(provider => (
+                          <div key={provider._id} className={styles.tableSelectedContainer}>
+                            <div className={styles.tableSelectedContainerIcon}>
+                              {provider.image ? <img src={provider.image} alt={provider.name} /> 
+                              : <div className={styles.skeletonDefaultProvider}></div>}
+                            </div>
+                            <div>
+                              <span>{provider.name}</span>
+                            </div>
+                            <button onClick={() => handleDeleteProviderDefault(provider._id)} >
+                              x
+                            </button>
+                          </div>
+                        ))}
+                        
+                        </div>
+                        }
 
         {isChecked && (
           <div className={styles.inputDefaultProvider}>
@@ -142,6 +184,7 @@ const CheckedInput = ({
             <input
               type="text"
               placeholder={inputPlaceholder || t("0.0")}
+              style={{fontSize: typeContainer !== "popup" ? "14px" : "12px"}}
               onFocus={() => setIsFocused(true)}
               onBlur={handleBlur}
               value={value}
@@ -155,9 +198,14 @@ const CheckedInput = ({
           ref={contactsRef}
           handleContactClick={handleContactClick}
           setShowNewContact={setShowNewContact}
-          type="asset"
+          fatherId={userData?._id}
+          type="contact"
           father={"newAsset"}
           inputValue={value}
+          customContactStyle={{borderRadius: "8px",
+            backgroundColor: "var(--white-color)",
+            border: "1px solid #00000024"}}
+          customStyle={{bottom: "0",top: "105%", border: "none", gap: "0px"}}
         />
       )}
     </div>
@@ -214,7 +262,9 @@ const NewProduct = ({
   const [isAnimating, setIsAnimating] = useState(false);
   const [isAnimatingModal, setIsAnimatingModal] = useState(false);
   const { asset, fatherNewAsset, idFatherNewAsset } = useSelector((state) => state.assets);
-  const { category, user, tableDataMap, tables, globalTags, globalSelectedTags, closeTableSidebar } = useSelector(state => state.user)
+  const { category, user, tableDataMap, tables, globalTags,
+     globalSelectedTags, closeTableSidebar, globalLocation,
+      globalTaxQuantity, globalDiscountQuantity, typeVariableOfAddDiscount, globalIsAtBottom } = useSelector(state => state.user)
   const showModal = useSelector((state) => state.user.showModal);
   const [billingDetails, setBillingDetails] = useState([]);
   const [assetState, setAssetState] = useState();
@@ -290,6 +340,8 @@ const NewProduct = ({
     blank: "#000000",
   }
 
+  const categoryOptions = ["other", "service", "product"]
+  const typeOptions = ["purchaseAndExpense", "saleAndGenerated"]
 
 
   const updateParameter = async (parameter, tableId) => {
@@ -503,7 +555,10 @@ await dispatch(updateVariableTableData({
         ...prev,
         ...tableDataMap[tableId]?.find(tab => tab._id === userData._id)
       }))
-      // setReloadVariable(false)
+
+
+      setReloadVariable && setReloadVariable(false)
+
     }
   }, [reloadVariable])
 
@@ -861,7 +916,17 @@ await dispatch(updateVariableTableData({
     } else if (isGlobalTables) {
       createData(tableId, headers, userData, 'assets');
       setShowNewContact(false);
-    } else {
+    } else if(userData?.tablesSelected?.length > 0){
+      // createData(userData?.tablesSelected?.[0]?.id, headers, userData, 'assets');
+      const fn = async () => {
+      await dispatch(createTableData({ tableId: userData?.tablesSelected?.[0]?.id, headers, data: userData, type: 'assets' }));
+      await dispatch(getTableDataFiltered({tableId: userData?.tablesSelected?.[0]?.id}));
+        await dispatch(refreshTableInfo({ tableId: userData?.tablesSelected?.[0]?.id }));
+      }
+      fn();
+      setShowNewContact(false);
+    }
+     else{
       let action;
       if (asset && Object.keys(asset).length > 0) {
         action = updateAsset({
@@ -1793,6 +1858,37 @@ await dispatch(updateVariableTableData({
     }
   }, [closeTableSidebar])
 
+  useEffect(() => {
+    setUserData((prev) => ({
+      ...prev,
+      name_store: globalLocation,
+      selectedLocation: globalLocation,
+    }))
+
+  }, [globalLocation])
+
+  useEffect(() => {
+    setUserData((prev) => ({
+      ...prev,
+      taxQuantity: globalTaxQuantity,
+    }))
+  }, [globalTaxQuantity])
+
+  useEffect(() => {
+    if(typeVariableOfAddDiscount === "retention") {
+    setUserData((prev) => ({
+      ...prev,
+      retentionQuantity: globalDiscountQuantity,
+    }))
+  } else {
+    setUserData((prev) => ({
+      ...prev,
+      discountQuantity: globalDiscountQuantity,
+    }))
+  }
+  }, [globalDiscountQuantity])
+
+
   return (
     <div className={typeContainer !== "popup" && styles.overlay} style={{zIndex: showPopupNewTable && 2, ...customStyleOverlay}} >
       <div className={typeContainer !== "popup" && styles.bg} onClick={() => { typeContainer !== "popup" && handleCloseNewClient() }}></div>
@@ -1817,7 +1913,8 @@ await dispatch(updateVariableTableData({
           customStyleButtonContainer={customStyleButtonContainer}
           customStyleButtonHeader={customStyleButtonHeader}
           customStyleModalTemplate={customStyleModalTemplate}
-          assetId={asset?._id}
+          assetId={asset?._id || userData._id}
+          tagsAndSelectedTags={{tags: userData?.tags, selectedtags: userData?.selectedtags}}
           fn={fn}
           setShowPopupNewAsset={setShowPopupNewAsset}
           tableId={tableId}
@@ -1871,7 +1968,7 @@ await dispatch(updateVariableTableData({
                 />
             </div>
             <div style={{ pointerEvents: "auto" }}
-              className={`${styles.newClientContainer} ${isAnimating ? styles.scaleDown : styles.scaleUp} `}
+              className={`${styles.newClientContainer} ${isAnimating ? styles.scaleDown : styles.scaleUp} ${typeContainer === "popup" && styles.newClientContainerPopup} `}
             >
               <form className={styles.formNewProduct} id="scrollContainer" style={customStyleFormNewProduct}>
 
@@ -1887,6 +1984,9 @@ await dispatch(updateVariableTableData({
                           nameInput={"name"}
                           placeholder={userData?.name || t("enterANameAsset")}
                           placeholderSpan={userData?.name || t("name")}
+                          customInput={{maxWidth: typeContainer !== "popup" ? "100%" : "200px",
+                            fontSize: typeContainer !== "popup" ? "14px" : "12px"
+                          }}
                           isEditing={inputsEditing.name}
                           value={userData?.name}
                           showEditButton={canCreateTables}
@@ -1905,29 +2005,35 @@ await dispatch(updateVariableTableData({
                           }
                           newFormat={true}
                         ></EditableInput>
-                        <EditableInput
-                          label={t("category")}
-                          nameInput={"category"}
-                          placeholder={userData?.category || t("otherServiceProduct")}
-                          placeholderSpan={userData?.category || t("other")}
-                          isEditing={inputsEditing.category}
-                          value={userData?.category}
-                          showEditButton={canCreateTables}
-                          onSave={(e) => {
-                            setUserData({
-                              ...userData,
-                              category: e.newValue,
-                            });
-                          }}
-                          onClick={() =>
+                        <div className={styles.categoryContainer}>
+                        <p>{t("category")}</p>
+                        <div className={styles.subTitleContainer}>
+                        <p style={{fontSize: typeContainer !== "popup" ? "14px" : "12px"}}>{t('other')}</p>
+                        <div className={styles.pencilContainer}>
+                          <Pencil  onClick={() =>
                             setInputsEditing((prev) => ({
                               ...prev,
                               category: !prev.category,
                             }))
-                          }
-                          newFormat={true}
-                          inputVisible={true}
-                        ></EditableInput>
+                          } />
+                        </div>
+                        </div>
+                        {inputsEditing.category && (
+                        <CustomDropdown
+                        generalStyleFilterSort={{color: "#676767"}}
+                        arrowColorCustom="#676767"
+                        CustomDropdownOptionStyles={{color: "#676767"}}
+                          options={categoryOptions}
+                          selectedOption={userData?.category || t("otherServiceProduct")}
+                          setSelectedOption={(e) => {
+                            setUserData({
+                              ...userData,
+                              category: e,
+                            });
+                          }}
+                        />
+                        )}
+                        </div>
 
                       </div>
                     </div>
@@ -1939,6 +2045,9 @@ await dispatch(updateVariableTableData({
                         type="textarea"
                         isEditing={inputsEditing.description}
                         value={userData?.description}
+                        customInput={{maxWidth: typeContainer !== "popup" ? "100%" : "200px", 
+                          fontSize: typeContainer !== "popup" ? "14px" : "12px"
+                        }}
                         placeholderSpan={t("withoutDescription")}
                         inputVisible={true}
                         showEditButton={canCreateTables}
@@ -1966,6 +2075,7 @@ await dispatch(updateVariableTableData({
                         isEditing={inputsEditing.referenceCode}
                         value={userData?.referenceCode}
                         placeholderSpan={t("autogenerated")}
+                        customInput={{fontSize: typeContainer !== "popup" ? "14px" : "12px"}}
                         showEditButton={canCreateTables}
                         inputVisible={true}
                         onSave={(e) => {
@@ -1989,6 +2099,7 @@ await dispatch(updateVariableTableData({
                         label={t("referenceUrl")}
                         nameInput={"referenceUrl"}
                         placeholderSpan={t("autogenerated")}
+                        customInput={{fontSize: typeContainer !== "popup" ? "14px" : "12px"}}
                         placeholder={"#"}
                         isEditing={inputsEditing.referenceUrl}
                         value={typeof userData?.referenceUrl === "string" ? userData?.referenceUrl : userData?.referenceUrl?.[0]}
@@ -2027,17 +2138,26 @@ await dispatch(updateVariableTableData({
                             titleH5={true}
                             fieldName="provider_default"
                             valueCheckedName={"provider_default_checked"}
+                            typeContainer={typeContainer}
+                            userData={userData}
+                            setUserData={setUserData}
                           />
 
 
                           <div className={styles.locationContainer}>
-                            <h5 className={styles.titleH5}>{t("location")}</h5>
+                            <p className={styles.titleH5}>{t("location")}</p>
                             <button onClick={(e) => {
                               if (canCreateTables) {
                                 e.stopPropagation()
                                 e.preventDefault()
+
                                 setTypeLocation('location')
-                                setLocationState(true)
+                                if (typeContainer === "popup") {
+                                  dispatch(setShowModal({type: 'addLocation', userData: {tableId: userData.tableId, selectedLocation: userData.selectedLocation},
+                                  billingDetails: billingDetails}))
+                                } else {
+                                  setLocationState(true)
+                                }
                               }
                             }}
                               disabled={!canCreateTables}>
@@ -2046,10 +2166,14 @@ await dispatch(updateVariableTableData({
                             <EditableInput
                               label={t("")}
                               nameInput={"location"}
+                              customInput={{fontSize: typeContainer !== "popup" ? "14px" : "12px", maxWidth: typeContainer !== "popup" ? "100%" : "200px"}}
                               placeholder={t("location1")}
                               isEditing={inputsEditing.location}
-                              value={userData?.location}
+                              value={userData?.location }
+                              // value={userData?.selectedLocation ? `${userData?.selectedLocation?.address}, ${userData?.selectedLocation?.zipCode}, ${userData?.selectedLocation?.population}, ${userData?.selectedLocation?.province}, ${userData?.selectedLocation?.country}` : ""}
                               showEditButton={canCreateTables}
+                              sameLine={true}
+                              inputVisible={true}
                               pencilPetit={true}
                               onSave={(e) => {
                                 setUserData({
@@ -2072,7 +2196,7 @@ await dispatch(updateVariableTableData({
                     </div>
 
                     <div className={styles.label}>
-                      <h5 className={`${styles.titleH5} ${styles.titleH5Margin}`}>{t("tables")}</h5>
+                      <p className={`${styles.titleH5} ${styles.titleH5Margin}`}>{t("tables")}</p>
                       <div className={styles.tableSelectedMain}>
                         {tableSelected?.length > 0 && tableSelected?.map(tab => (
                           <div key={tab.id} className={styles.tableSelectedContainer}>
@@ -2080,7 +2204,7 @@ await dispatch(updateVariableTableData({
                               {typeIcons[tab.type]}
                             </div>
                             <div>
-                              <span>{tab.name}</span>
+                              <span>{tab.name || 'No tiene nombre'}</span>
                             </div>
                             <button onClick={() => handleDeleteTable(tab.id)} >
                               x
@@ -2124,64 +2248,73 @@ await dispatch(updateVariableTableData({
                   <h5 id="financialInformation">{t("financialInformation")}</h5>
                   <div className={`${styles.infoLabelFinancial} ${styles.infoLabelIdentification}`}>
                     <div className={styles.row}>
-                      <EditableInput
-                        label={t("type")}
-                        nameInput={"type"}
-                        placeholder={t("purchaseAndSale")}
-                        type="dropdown"
-                        isEditing={inputsEditing.typeFinancialInformation}
-                        value={userData?.typeFinancialInformation}
-                        inputVisible={true}
-                        showEditButton={canCreateTables}
-                        onSave={(option) => {
-                          setUserData({
-                            ...userData,
-                            typeFinancialInformation: option,
-                          });
-                        }}
-                        onClick={() =>
-                          setInputsEditing((prev) => ({
-                            ...prev,
-                            typeFinancialInformation:
-                              !prev.typeFinancialInformation,
-                          }))
-                        }
-                        optionsDropdown={[t("unclassified"),t("purchaseAndExpense"), t("saleAndGenerated")]}
-                        newFormat={true}
-                      />
-
-                      <EditableInput
-                        label={t("purchaseAndSale")}
-                        nameInput={"purchaseAndSale"}
-                        placeholder={userData?.[userData?.typeFinancialInformation]?.title || t("unclassified")}
-                        type="dropdown"
-                        isEditing={inputsEditing.typeOfExpense}
-                        value={userData?.[userData?.typeFinancialInformation]?.title}
-                        customSelectedOption={userData?.[userData?.typeFinancialInformation]}
-                        showEditButton={canCreateTables}
-                        inputVisible={true}
-                        father="purchaseAndSale"
-                        typeOfOptions={userData?.typeFinancialInformation === t("purchaseAndExpense") ? "expense" : userData?.typeFinancialInformation === t("saleAndGenerated") ? "income" : ""}
-                        onSave={(option) => {
-                          setUserData({
-                            ...userData,
-                            [userData?.typeFinancialInformation]: option,
-                          });
-                        }}
-                        onClick={() =>
-                          setInputsEditing((prev) => ({
-                            ...prev,
-                            typeOfExpense: !prev.typeOfExpense,
-                          }))
-                        }
-                        optionsDropdown={[t("purchase"), t("sale")]}
-                        newFormat={true}
-                      />
+                    <div className={styles.categoryContainer}>
+                        <p>{t("type")}</p>
+                        <div className={styles.subTitleContainer}>
+                        <p style={{fontSize: typeContainer !== "popup" ? "14px" : "12px"}}>{t('purchaseSaleGenerated')}</p>
+                        <div className={styles.pencilContainer}>
+                          <Pencil  onClick={() =>
+                            setInputsEditing((prev) => ({
+                              ...prev,
+                              typeFinancialInformation: !prev.typeFinancialInformation,
+                            }))
+                          } />
+                        </div>
+                        </div>
+                        {inputsEditing.typeFinancialInformation && (
+                        <CustomDropdown
+                        generalStyleFilterSort={{color: "#676767"}}
+                        arrowColorCustom="#676767"
+                        CustomDropdownOptionStyles={{color: "#676767"}}
+                          options={typeOptions}
+                          selectedOption={userData?.typeFinancialInformation || t("selectAnOption")}
+                          setSelectedOption={(e) => {
+                            setUserData({
+                              ...userData,
+                              typeFinancialInformation: e,
+                            });
+                          }}
+                        />
+                        )}
+                        </div>
+<div className={styles.categoryContainer}>
+                        <p>{t("purchaseAndSale")}</p>
+                        <div className={styles.subTitleContainer}>
+                        <p style={{fontSize: typeContainer !== "popup" ? "14px" : "12px"}}>{t(userData?.typeFinancialInformation) || t("unclassified")}</p>
+                        <div className={styles.pencilContainer}>
+                          <Pencil  onClick={() =>
+                            setInputsEditing((prev) => ({
+                              ...prev,
+                              [userData?.typeFinancialInformation]: !prev?.[userData?.typeFinancialInformation],
+                            }))
+                          } />
+                        </div>
+                        </div>
+                        {inputsEditing?.[userData?.typeFinancialInformation] && (
+                        <CustomDropdown
+                        generalStyleFilterSort={{color: "#676767"}}
+                        arrowColorCustom="#676767"
+                        CustomDropdownOptionStyles={{color: "#676767"}}
+                        father="typeIncome"
+                        
+                          options={userData?.typeFinancialInformation === "purchaseAndExpense" ? expenseTypeOptions : userData?.typeFinancialInformation === "saleAndGenerated" ? incomeTypeOptions : []}
+                          selectedOption={userData?.[userData?.typeFinancialInformation] ||{title:t("selectAnOption")}}
+                          setSelectedOption={(e) => {
+                            setUserData({
+                              ...userData,
+                              [userData?.typeFinancialInformation]: e,
+                            });
+                          }}
+                        />
+                        )}
+                        </div>
                     </div>
 
                     <div className={styles.row}>
                       <EditableInput
                         label={t("baseImport")}
+                        info={t("retailPriceWithoutVat")}
+                        customInfo={{fontSize: "12px", color: "#666666 !important"}}
                         nameInput={"baseImport"}
                         placeholder={"0.0"}
                         isEditing={inputsEditing.baseImport}
@@ -2207,13 +2340,17 @@ await dispatch(updateVariableTableData({
                       />
                       <div className={styles.taxRetentionContainer}>
                         <div className={styles.customLabel}>
-                          <h5 className={`${styles.titleH5} ${styles.titleH5Margin}`}>{t("tax")}</h5>
+                          <p className={`${styles.titleH5} ${styles.titleH5Margin}`}>{t("tax")}</p>
                           <Button
                             type="transparent"
                             disabledOption={!canCreateTables}
                             action={() => {
                               if (canCreateTables) {
-                                setTaxState(true)
+                                if (typeContainer === "popup") {
+                                  dispatch(setShowModal({type: "taxQuantity", father: "newAsset", taxQuantity: userData.taxQuantity}))
+                                } else {
+                                  setTaxState(true)
+                                }
                               }
                             }}
                             headerStyle={{
@@ -2268,13 +2405,18 @@ await dispatch(updateVariableTableData({
                         </div>
 
                         <div className={styles.customLabel}>
-                          <h5 className={`${styles.titleH5} ${styles.titleH5Margin}`}>{t("retention")}</h5>
+                          <p className={`${styles.titleH5} ${styles.titleH5Margin}`}>{t("retention")}</p>
                           <Button
                             type="transparent"
                             disabledOption={!canCreateTables}
                             action={() => {
                               if (canCreateTables) {
-                                setDiscountState(true)
+                                if (typeContainer === "popup") {
+                                  dispatch(setShowModal({type: "discountQuantity", father: "newAsset", discountQuantity: userData.retentionQuantity, typeVariable: "retention"}))
+                                  dispatch(setTypeVariableOfAddDiscount("retention"))
+                                } else {
+                                  setDiscountState(true)
+                                }
                               }
                             }}
                             headerStyle={{
@@ -2373,9 +2515,24 @@ await dispatch(updateVariableTableData({
                     </div>
                   </div>
                 </div>
-                <div ref={productsOrServicesRelatedRef} className={styles.sectionContact} style={customStyleSectionContact}>
+                <div ref={productsOrServicesRelatedRef} className={`${styles.sectionContact} ${typeContainer === "popup" ? styles.sectionProductsOrServicesRelatedPopup : ""}`} style={customStyleSectionContact}>
                   <div className={styles.headerRow}>
                     <h5 id="productsOrServicesRelated">{t("productsOrServicesRelated")}</h5>
+                    {!productsOrServicesRelatedHeaderShow && canCreateTables && typeContainer === "popup" && (
+                        <Button headerStyle={{
+                          borderRadius: "50px",
+                          width: "100%",
+                        }} type="white" action={() => setProductsOrServicesRelatedHeaderShow(true)}>{t("addAssetRelated")}</Button>
+                      )}
+                      {productsOrServicesRelatedHeaderShow && canCreateTables && typeContainer === "popup" && 
+                        <Button headerStyle={{
+                          borderRadius: "50px",
+                          color: "white",
+                          width: "100%",
+                        }} action={() => {
+                          setUserData({ ...userData, productsOrServicesRelated: productsOrServicesRelatedTable })
+                          setProductsOrServicesRelatedHeaderShow(false)
+                        }}>{t("save")}</Button>}
                     <div className={styles.headerContent}>
                       {productsOrServicesRelatedHeaderShow && (
                         <>
@@ -2427,17 +2584,18 @@ await dispatch(updateVariableTableData({
                                   bottom: "inherit",
                                 }}
                                 setNewAsset={setShowNewAssetProductsOrServicesRelated}
+                                showModal={true}
                               />
                             )}
                           </div>
                         </>
                       )}
-                      {!productsOrServicesRelatedHeaderShow && canCreateTables && (
+                      {!productsOrServicesRelatedHeaderShow && canCreateTables && typeContainer !== "popup" && (
                         <Button headerStyle={{
                           borderRadius: "50px",
                         }} type="white" action={() => setProductsOrServicesRelatedHeaderShow(true)}>{t("addAssetRelated")}</Button>
                       )}
-                      {productsOrServicesRelatedHeaderShow && canCreateTables &&
+                      {productsOrServicesRelatedHeaderShow && canCreateTables && typeContainer !== "popup" && 
                         <Button headerStyle={{
                           borderRadius: "50px",
                           color: "white",
@@ -2480,9 +2638,10 @@ await dispatch(updateVariableTableData({
 
                 </div>
 
-                <div ref={documentsAssociatedRef} className={styles.sectionContact} style={customStyleSectionContact}>
+                <div ref={documentsAssociatedRef} className={`${styles.sectionContact} ${typeContainer === "popup" ? styles.sectionProductsOrServicesRelatedPopup : ""}`} style={customStyleSectionContact}>
                   <div className={styles.headerRow}>
                     <h5 id="productsOrServicesRelated">{t("documentsAssociated")}</h5>
+                    { typeContainer !== "popup" && (
                     <div className={styles.headerContent}>
                       <input type="text" placeholder={t("productsOrServicesRelatedDescription")} />
                       <SearchIconWithIcon
@@ -2498,7 +2657,9 @@ await dispatch(updateVariableTableData({
                         }} type="white" action={() => { }}>{t("addAssetRelated")}</Button>
                       )}
                     </div>
+                    )}
                   </div>
+                  { typeContainer !== "popup" && (
                   <div className={styles.searchContainer}>
                     <SearchIconWithIcon
                       searchTerm={searchTerm4}
@@ -2508,7 +2669,9 @@ await dispatch(updateVariableTableData({
 
                     />
                   </div>
+                  )}
 
+                  { typeContainer !== "popup" && (
                   <div className={styles.infoLabelIdentification}>
 
                     <DynamicTable
@@ -2573,13 +2736,24 @@ await dispatch(updateVariableTableData({
                       ]}
                       renderRow={renderRowdocumentsAssociated}
                     />
-                  </div>
+                  </div> )}
                 </div>
               </form>
             </div>
 
           </div>
         </ModalTemplate>
+        { typeContainer === "popup" && (
+          <div className={styles.buttonSaveContainer} style={{bottom: typeContainer === "popup" ? `${Math.abs(globalIsAtBottom) + 5}px`: ""}}>
+           
+          <Button headerStyle={{
+            borderRadius: "8px",
+            width: "90%",
+          }} action={() => {
+            handleCreateAsset()
+          }}> <SaveIcon />{t("save")}</Button>
+          </div>
+        )}
       </div>
       {taxState && (
         <AddTax

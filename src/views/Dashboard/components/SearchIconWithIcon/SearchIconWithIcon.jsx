@@ -31,7 +31,8 @@ const SearchIconWithIcon = memo(
         customSearchInputWrapper,
         customInputStyle,
         disabled,
-        colorGray = false
+        colorGray = false,
+        customColorIconAndSlash
       },
       ref
     ) => {
@@ -93,7 +94,7 @@ const SearchIconWithIcon = memo(
         ` } style={{ ...stylesComponent }}>
           <div className={`${styles.searchInputWrapper} ${slash && styles.slashInputWrapper} ${colorGray && styles.colorGrayInputWrapper}`} style={customSearchInputWrapper}>
             <div className={styles.searchIcon}>
-             {slash ? <SearchRed style={{width: "16px", height: "16px"}}/> : <img src={searchMagnify} alt="searchMagnify" />}
+             {slash ? <SearchRed style={{width: "16px", height: "16px", ...customColorIconAndSlash}}/> : <img src={searchMagnify} alt="searchMagnify" />}
             </div>
             <input
               ref={ref}
@@ -110,7 +111,7 @@ const SearchIconWithIcon = memo(
               onFocus={!disabled ? onFocusP : undefined}
               onBlur={!disabled ? onBlurP : undefined}
             />
-              {slash && <div className={styles.slash} onClick={() => {setSearchTerm(""); ref.current.focus();}}>
+              {slash && <div className={styles.slash} style={customColorIconAndSlash} onClick={() => {setSearchTerm(""); ref.current.focus();}}>
                 /
               </div>
             }

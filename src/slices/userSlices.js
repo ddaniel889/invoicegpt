@@ -95,6 +95,13 @@ const userSlices = createSlice({
     globalTags: [],
     globalSelectedTags: [],
     closeTableSidebar: false,
+    globalLocation: false,
+    userDataLocation: null,
+    globalTaxQuantity: false,
+    globalDiscountQuantity: false,
+    typeVariableOfAddDiscount: false,
+    globalIsAtBottom: false,
+    filtersTable: false,
   },
   reducers: {
     setShowModal: (state, action) => {
@@ -202,6 +209,24 @@ const userSlices = createSlice({
     },
     setCloseTableSidebar: (state, action) => {
       state.closeTableSidebar = action.payload;
+    },
+    setLocation: (state, action) => {
+      state.globalLocation = action.payload;
+    },
+    setGlobalTaxQuantity: (state, action) => {
+      state.globalTaxQuantity = action.payload;
+    },
+    setGlobalDiscountQuantity: (state, action) => {
+      state.globalDiscountQuantity = action.payload;
+    },
+    setTypeVariableOfAddDiscount: (state, action) => {
+      state.typeVariableOfAddDiscount = action.payload;
+    },
+    setGlobalIsAtBottom: (state, action) => {
+      state.globalIsAtBottom = action.payload;
+    },
+    setFiltersTable: (state, action) => {
+      state.filtersTable = action.payload;
     }
   },
   extraReducers: (builder) => {
@@ -324,13 +349,17 @@ const userSlices = createSlice({
       })
 
       .addCase(getTableDataFiltered.fulfilled, (state, action) => {
-        const { tableId, data, total, dataWithoutMain } = action.payload;
+        const { tableId, data, total, dataWithoutMain, father } = action.payload;
+        if (father !== "contactsPopup" && father !== "navbarAdmin") {
         state.totalDataTables = state.totalDataTables.filter(item => item.tableId !== tableId)
         state.totalDataTables = [...state.totalDataTables, {tableId, total}]
         if (total > state.totalPaginationTables) state.totalPaginationTables = total
+      }
         if (tableId && data) {
+          if (father !== "contactsPopup" && father !== "navbarAdmin") {
           state.tableDataMap[tableId] = data;
           state.tableDataMapWithoutMain[tableId] = dataWithoutMain;
+          }
           if (data.length > 0) {
             data.forEach(row => {
               if (row.type === "assets") {
@@ -448,7 +477,13 @@ export const {
   setBillingStatus,
   setGlobalTags,
   setGlobalSelectedTags,
-  setCloseTableSidebar
+  setCloseTableSidebar,
+  setLocation,
+  setGlobalTaxQuantity,
+  setGlobalDiscountQuantity,
+  setTypeVariableOfAddDiscount,
+  setGlobalIsAtBottom,
+  setFiltersTable,
 } = userSlices.actions;
 
 export default userSlices.reducer;

@@ -47,6 +47,7 @@ import { ReactComponent as DocIconColor } from "../../../assets/docIconColor.svg
 // import { ReactComponent as TableIconColor } from "../../../assets/tableIconColor.svg";
 import { ReactComponent as TableIconDefault } from "../../../assets/tableIconDefault.svg";
 import { ReactComponent as TableIconAdd } from "../../../assets/tableIconAddDefault.svg";
+import { ReactComponent as StarPlus } from "../../../assets/starPlus.svg";
 
 import TruncatedText from "../../FileExplorer/TruncatedText/TruncatedText";
 import { setGlobalSearch, setShowModal } from "../../../../../slices/userSlices";
@@ -57,15 +58,23 @@ import {
     reorderedTable, 
     getTables, 
     getTableDataFiltered,
-    getTableDataMain
+    getTableDataMain,
+    exportTable,
+    deleteTable,
+    createTableData,
+    refreshTableInfo
 } from "../../../../../actions/user";
 import { useTranslation } from "react-i18next";
 import { setCurrentPath } from "../../../../../slices/scalewaySlices";
 
 import { usePermissions } from "../../../../../utils/usePermissions";
 import { getUserFiles } from "../../../../../actions/scaleway";
+import useExcelFile from "../../../../../hooks/useExcelFile";
 
 import HelpPopup from "../../HelpPopup/HelpPopup";
+import DeleteChatAgents from "../../DeleteChatAgents/DeleteChatAgents";
+import useTables from "../../../../../hooks/useTables";
+import SelectAgentModal from "../../../screens/ChatView/SelectAgentModal/SelectAgentModal";
 
 
 
@@ -83,8 +92,9 @@ const HomeExplorer = ({
     const navigate = useNavigate();
     const location = useLocation();
     const dispatch = useDispatch();
+    const { handleExcelFile } = useExcelFile();
 
-    const { workspaceSelected } = useSelector((state) => state.workspace);
+        
     const { currentUserWorkspaceInfo, loadingUserWorkspaceInfo, errorUserInfo } = useSelector(
         (state) => ({
             currentUserWorkspaceId: state.workspace.selectedWorkspaceId,
@@ -95,6 +105,18 @@ const HomeExplorer = ({
         shallowEqual
     );
 
+    const {
+        tableDataMain,
+        setFeedBackIsOpen,
+        setActiveSelectIndex,
+        setTalkToAIAssetInfo,
+        setSelectedRowIndex,
+        talkToAi,
+        talkToAIAssetInfo,
+        showSelectAgent,
+        setShowSelectAgent,
+        setSelectedAgent
+    } = useTables({});
     const {
         shouldShowWorkflows,
         shouldShowBots,
@@ -113,6 +135,12 @@ const HomeExplorer = ({
         tableDataMap
     } = useSelector((state) => state.user);
 
+    const { workspaceSelected } = useSelector((state) => state.workspace)     
+    const currentMember = workspaceSelected?.members?.find(
+        (member) => member._id === user.id
+    );
+
+    const tableAccessIds = currentMember?.tableAccess || [];
 
     const sortByOrder = (arr) => {
         if (!arr || !Array.isArray(arr)) return [];
@@ -120,6 +148,7 @@ const HomeExplorer = ({
     }
     const ordered = sortByOrder(tablesSidebar)
     const [tables, setTables] = useState(ordered)
+
     const { chatCount } = useSelector((state) => state.chat);
     const { userAutomations } = useSelector((state) => state.automate);
     const { userFiles, currentPath } = useSelector((state) => state.scaleway);
@@ -436,6 +465,8 @@ const HomeExplorer = ({
 
 
     const [isHoverPoint, setIsHoverPoint] = useState(null);
+    const [selectedOption, setSelectedOption] = useState(null);
+    const [showDeleteTableModal, setShowDeleteTableModal] = useState(null);
 
 
 
@@ -447,6 +478,127 @@ const HomeExplorer = ({
         setIsHoverPoint({ x, y, name });
     }
 
+    const handleContextMenu = (e, table, tableData) => {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        setSelectedOption({
+            table: table,
+            tableData: tableData,
+            x: e.clientX,
+            y: e.clientY,
+        });
+    };
+
+    const handleOpenTable = (table) => {
+        navigate(`/admin/tables/${table._id}`);
+        setSelectedOption(null);
+    };
+
+    const handleExportTable = (table) => {
+        console.log('exportando', table)
+        // Buscar en tableDataMain el objeto que tenga tableId igual al _id de la tabla
+        const tableData = tableDataMain.find(data => data.tableId === table._id);
+        if (tableData) {
+            dispatch(exportTable(tableData))
+        } else {
+            console.error('No se encontró tableData para la tabla:', table._id);
+        }
+    };
+
+    const deleteTableAndUpdateView = async (
+        dispatch,
+        table,
+        tableView,
+        setActiveSelectIndex,
+        id,
+        navigate
+    ) => {
+        await dispatch(deleteTable({ tableId: table._id }));
+        await dispatch(getTablesWithCounts());
+        await dispatch(getTableDataMain());
+        
+        setActiveSelectIndex && setActiveSelectIndex(null);
+        if (id) {
+            navigate("/admin/tables");
+        }
+    };
+
+    const handleDeleteTable = (table) => {
+        setShowDeleteTableModal(table);
+        setSelectedOption(null);
+    };
+    
+    const handleImportTable = (table) => {
+        // Buscar en tableDataMain el objeto que tenga tableId igual al _id de la tabla
+        const tableData = tableDataMain.find(data => data.tableId === table._id);
+        if (!tableData) {
+            console.error('No se encontró tableData para la tabla:', table._id);
+            return;
+        }
+
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.xlsx,.xls,.csv,.ods';
+        input.onchange = async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          try {
+            const data = await handleExcelFile(file);
+    
+            let headersArray = [];
+            if (data && data.length > 0) {
+              const firstObject = data[0];
+              const properties = Object.keys(firstObject);
+              headersArray = properties.map(prop => ({
+                title: prop,
+                key: prop,
+                label: prop,
+                type: "textBox",
+                selected: false,
+                editing: false
+              }));
+    
+            }
+    
+    
+    
+            const allPromise = Promise.all(data.map(async (item, index) => {
+              const stringItem = Object.fromEntries(
+                Object.entries(item).map(([key, value]) => [
+                  key,
+                  value !== null && value !== undefined ? String(value) : ''
+                ])
+              );
+    
+              const shouldUpdateHeaders = index === 0 ? "update" : false;
+    
+              return await dispatch(
+                createTableData({
+                  tableId: tableData.tableId,
+                  headers: headersArray,
+                  data: stringItem,
+                  type: "blank",
+                  changeHeaders: shouldUpdateHeaders
+                })
+              );
+            }));
+    
+            await allPromise;
+    
+            dispatch(refreshTableInfo({ tableId: tableData.tableId }));
+            await dispatch(getTableDataMain())
+    
+          } catch (err) {
+            console.error('Error processing Excel:', err);
+          } finally {
+            setFeedBackIsOpen(false);
+            setActiveSelectIndex(null);
+          }
+        };
+        input.click();
+      }
+    
     const typeIcons = {
         contacts: <ContactIconColor />,
         docs: <DocIconColor />,
@@ -461,6 +613,28 @@ const HomeExplorer = ({
         }
         getTables()
     }, [workspaceSelected])
+
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (selectedOption && !event.target.closest(`.${styles.menuOptions}`)) {
+                setSelectedOption(null);
+            }
+        };
+
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape' && selectedOption) {
+                setSelectedOption(null);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        document.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [selectedOption]);
 
     // Actualizar el estado del botón de tables cuando cambie la ruta
     useEffect(() => {
@@ -622,7 +796,7 @@ const HomeExplorer = ({
                     ))}
                 </div>
 
-                {shouldShowTables && (
+                {(shouldShowTables || (currentMember?.tableAccess?.length > 0)) && (
                     <div className={styles.menuSections}>
 
                         {canCreateTables && (
@@ -745,6 +919,8 @@ const HomeExplorer = ({
                                             typeIcons={typeIcons}
                                             isOpen={isOpen}
                                             isHover={isHover}
+                                            canEdit={canCreateTables}
+                                            onContextMenu={handleContextMenu}
                                         />
                                     ))}
                                 </ul>
@@ -855,6 +1031,89 @@ const HomeExplorer = ({
                     {isHoverPoint?.name || "test"}
                 </div>
             )}
+
+            {selectedOption && (
+                <ul
+                    className={styles.menuOptions}
+                    style={{
+                        top: selectedOption.y,
+                        left: selectedOption.x,
+                    }}
+                >
+                    <li
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            handleOpenTable(selectedOption.table);
+                        }}
+                    >
+                        {t("open")}
+                    </li>
+                    <li
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            handleExportTable(selectedOption.table);
+                        }}
+                    >
+                        {t("export")}
+                    </li>
+                    <li
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            handleImportTable(selectedOption.table);
+                        }}
+                    >
+                        {t("import")}
+                    </li>
+                    <li
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteTable(selectedOption.table);
+                        }}
+                    >
+                        {t("delete")}
+                    </li>
+                    <li
+                        onClick={(e) => {
+                            console.log('tableDataMain', tableDataMain)
+                            const tableData = tableDataMain.find(data => data.tableId === selectedOption.table._id);
+                            console.log('talkToAI', tableData)
+                            e.stopPropagation();
+                            talkToAi(); 
+                            setSelectedRowIndex(null);
+                            setTalkToAIAssetInfo(tableData);
+                        }}
+                    >
+                        {t("talkToAI")}
+                    </li>
+                </ul>
+            )}
+
+    {showSelectAgent && (
+        <SelectAgentModal
+          setState={setShowSelectAgent}
+          setSelectedAgent={setSelectedAgent}
+        />
+      )}
+
+
+            {showDeleteTableModal && (
+                <DeleteChatAgents
+                    user={user}
+                    variant={'confirm'}
+                    type={'table'}
+                    table={showDeleteTableModal}
+                    deleteTableAndUpdateViewProps={{
+                        tableView: null,
+                        setActiveSelectIndex: null,
+                        id: null,
+                        navigate: navigate
+                    }}
+                    deleteTableAndUpdateView={deleteTableAndUpdateView}
+                    setShowDeleteTableModal={setShowDeleteTableModal}
+                    closeModal={() => setShowDeleteTableModal(null)}
+                />
+            )}
+          
         </>
     );
 };

@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { useParams } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { shallowEqual, useSelector } from "react-redux";
 import styles from "./Tables.module.css";
 import { TableStatsComponent } from "../../components/TablesComponents/TableStatsComponent/TableStatsComponent";
 import CreateParameterPopup from "../../components/CreateParameterPopup/CreateParameterPopup";
@@ -211,6 +211,8 @@ const Tables = () => {
     tableDataMain,
   } = useTables({ id, styles });
 
+  const { currentUserWorkspaceInfo } = useSelector((state) => ({currentUserWorkspaceInfo: state.workspace.currentUserWorkspaceInfo,}),shallowEqual);
+
 
   const { workspaceSelected } = useSelector((state) => state.workspace);
   const { user } = useSelector((state) => state.user);
@@ -321,12 +323,17 @@ const Tables = () => {
   }, [tables]);
 
   const { shouldShowTables } = usePermissions();
+  console.log('!currentUserWorkspaceInfo?.tableAccess?.includes(id)',currentUserWorkspaceInfo?.tableAccess?.includes(id))
+const hasTableAccess = currentUserWorkspaceInfo?.tableAccess?.includes(id);
 
-  if (!shouldShowTables) {
-    return (
-      <DontHavePermissions text={t("noTablesPermissions")} description={t("contactAdminForAccess")} />
-    )
-  }
+if (!hasTableAccess && !shouldShowTables) {
+  return (
+    <DontHavePermissions 
+      text={t("noTablesPermissions")} 
+      description={t("contactAdminForAccess")} 
+    />
+  );
+}
 
   return (
     <div
@@ -454,6 +461,7 @@ const Tables = () => {
             setFeedBackIsOpen={setFeedBackIsOpen}
             tableDataMain={tableDataMain}
             tablesContainerRef={tablesContainerRef}
+            setCurrentParameter={setCurrentParameter}
           />}
 
 
@@ -517,10 +525,11 @@ const Tables = () => {
       <div style={{ position: "relative", }}>
         <div
           className={`${styles.popupContainer} ${showPopupNewContact ? styles.popupContainerVisible : ""}`}
-          style={{ height: "93vh", width: "300px" }}
+          style={{ height: "100vh", width: "300px" }}
         >
           <NewContact
             type="popup"
+            typeContainer="popup"
             customStyleOverlay={{ width: "100%", height: "100%" }}
             customStyleNewContactContainer={{
               position: "relative",
@@ -576,12 +585,15 @@ const Tables = () => {
             tableType={currentTableType}
             canCreateTables={canCreateTables}
             canDeleteTables={canDeleteTables}
+            setCurrentParameter={setCurrentParameter}
+            reloadVariable={reloadVariable}
+            setReloadVariable={setReloadVariable}
           />
         </div>
 
         <div
           className={`${styles.popupContainer} ${showPopupNewAsset ? styles.popupContainerVisible : ""}`}
-          style={{ height: "93vh", width: "300px" }}
+          style={{ height: "100vh", width: "300px" }}
         >
           <NewAsset
             typeContainer="popup"
@@ -616,7 +628,7 @@ const Tables = () => {
               overflow: "visible",
               height: "100%",
             }}
-            customStyleFormNewProduct={{ overflow: "unset" }}
+            customStyleFormNewProduct={{ overflow: "unset", marginLeft: "0px" }}
             customStyleSectionContact={{ padding: "10px" }}
             setShowNewClient={(boolean) => {
               setShowPopup(boolean);
@@ -642,7 +654,7 @@ const Tables = () => {
         </div>
         <div
           className={`${styles.popupContainer} ${showPopupNewTransaction ? styles.popupContainerVisible : ""}`}
-          style={{ height: "93vh", width: "300px" }}
+          style={{ height: "100vh", width: "300px" }}
         >
           <NewBIll
             typeContainer="popup"
@@ -732,6 +744,7 @@ const Tables = () => {
           deleteParameterDB={deleteParameterDB}
           showDeleteTableModal={showDeleteTableModalParameter}
           setShowDeleteTableModal={setShowDeleteTableModalParameter}
+          closeModal={() => setShowDeleteTableModalParameter(null)}
         />
       )}
 
