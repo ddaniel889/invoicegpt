@@ -96,6 +96,7 @@ const MessageVideo = ({ videoUrl }) => {
 					{!isVideoLoading && !videoError && (
 						<div className={styles.videoControls}>
 							<button
+								type="button"
 								className={styles.downloadButton}
 								onClick={handleDownload}
 								title="Descargar video"

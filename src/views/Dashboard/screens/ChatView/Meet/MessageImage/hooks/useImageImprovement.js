@@ -11,9 +11,6 @@ export const useImageImprovement = (imageData, sendMessage) => {
   const [selectedModel, setSelectedModel] = useState(imageData?.model || 'dall-e-2');
   const [isLoading, setIsLoading] = useState(false);
 
-  /**
-   * Maneja el click en una opción de mejora
-   */
   const handleOptionClick = useCallback((improveOption) => {
     if (!imageData || !sendMessage) return;
 
