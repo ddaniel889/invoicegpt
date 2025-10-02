@@ -967,9 +967,6 @@ const filterImageGptController = async (req, res) => {
       token: user.tokenGPT,
     });
 
-    console.log('attachmentData', attachmentData)
-
-
     // const jsonKey = {
 
     // }

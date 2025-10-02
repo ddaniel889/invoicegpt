@@ -38,6 +38,31 @@ import { ReactComponent as LanguageIcon } from "../../../assets/LanguageIcon.svg
 import { ReactComponent as FormulaIcon } from "../../../assets/FormulaIcon.svg";
 import { ReactComponent as AssessmentIcon } from "../../../assets/AssessmentIcon.svg";
 import { ReactComponent as PlusIconCircleGreen } from "../../../assets/plusIconCircleGreen.svg";
+import { ReactComponent as AdministrationAndLegaldcategoryIcon } from '../../../assets/AdministrationAndLegal.svg';
+import { ReactComponent as AIAndMachineLearningcategoryIcon } from '../../../assets/AIAndMachineLearning.svg';
+import { ReactComponent as AnalitycsReportscategoryIcon } from '../../../assets/AnalitycsReportsCategoryIcon.svg';
+import { ReactComponent as BackupRecoverycategoryIcon } from '../../../assets/BackupRecoveryCategoryIcon.svg';
+import { ReactComponent as CommunicationcategoryIcon } from '../../../assets/CommunicationCategoryIcon.svg';
+import { ReactComponent as ContentManagementcategoryIcon } from '../../../assets/ContentManagementCategoryIcon.svg';
+import { ReactComponent as CRMcategoryIcon } from '../../../assets/CRMCategoryIcon.svg';
+import { ReactComponent as DataProcessingcategoryIcon } from '../../../assets/DataProcessingCategoryIcon.svg';
+import { ReactComponent as DevelopmentDevopscategoryIcon } from '../../../assets/DevelopmentDevopsCategoryIcon.svg';
+import { ReactComponent as EcommercecategoryIcon } from '../../../assets/EcommerceCategoryIcon.svg';
+import { ReactComponent as ERPcategoryIcon } from '../../../assets/ERPCategoryIcon.svg';
+import { ReactComponent as FilescategoryIcon } from '../../../assets/FilesCategoryIcon.svg';
+import { ReactComponent as FintechcategoryIcon } from '../../../assets/FintechCategoryIcon.svg';
+import { ReactComponent as HumanResourcecategoryIcon } from '../../../assets/HumanResourceCategoryIcon.svg';
+import { ReactComponent as ImportCategoryIcon } from '../../../assets/ImportCategoryIcon.svg';
+import { ReactComponent as IntegrationSynccategoryIcon } from '../../../assets/IntegrationSyncCategoryIcon.svg';
+import { ReactComponent as LogisticscategoryIcon } from '../../../assets/LogisticsCategoryIcon.svg';
+import { ReactComponent as MarketingcategoryIcon } from '../../../assets/MarketingCategoryIcon.svg';
+import { ReactComponent as MeetingscategoryIcon } from '../../../assets/MeetingsCategoryIcon.svg';
+import { ReactComponent as NotificationAlertscategoryIcon } from '../../../assets/NotificationAlertsCategoryIcon.svg';
+import { ReactComponent as QualityAssurancecategoryIcon } from '../../../assets/QualityAssuranceCategoryIcon.svg';
+import { ReactComponent as SecurityMonitoringcategoryIcon } from '../../../assets/SecurityMonitoringCategoryIcon.svg';
+import { ReactComponent as SocialMediacategoryIcon } from '../../../assets/SocialMediaCategoryIcon.svg';
+import { ReactComponent as SystemMonitoringcategoryIcon } from '../../../assets/SystemMonitoringCategoryIcon.svg';
+import { ReactComponent as WorkflowApprovalcategoryIcon } from '../../../assets/WorkflowApprovalCategoryIcon.svg';
 import LocationTooltip from "../../type/LocationTooltip";
 import PhoneTooltip from "../../type/PhoneTooltip";
 import WebTooltip from "../../type/WebTooltip";
@@ -77,7 +102,8 @@ const SortableItem = ({ parameter,
   setCurrentLocalParameter = null,
   canEdit,
   canDelete,
-  onDeleteParameterWithCode = null
+  onDeleteParameterWithCode = null,
+  onContextMenu = null
 }) => {
   const {
     attributes,
@@ -96,6 +122,37 @@ const SortableItem = ({ parameter,
   const [showVariableTooltip, setShowVariableTooltip] = useState(false);
   const firstInputRef = useRef(null);
   const dispatch = useDispatch();
+
+
+  const categoryIcons = {
+    'AdministrationAndLegal': <AdministrationAndLegaldcategoryIcon />,
+    'AIAndMachineLearning': <AIAndMachineLearningcategoryIcon />,
+    'AnalyticsAndReports': <AnalitycsReportscategoryIcon />,
+    'BackupRecovery': <BackupRecoverycategoryIcon />,
+    'Communications': <CommunicationcategoryIcon />,
+    'contentManagement': <ContentManagementcategoryIcon />,
+    'CRM': <CRMcategoryIcon />,
+    'DataProcessing': <DataProcessingcategoryIcon />,
+    'DevelopmentAndDevops': <DevelopmentDevopscategoryIcon />,
+    'Ecommerce': <EcommercecategoryIcon />,
+    'ERP': <ERPcategoryIcon />,
+    'Files': <FilescategoryIcon />,
+    'Fintech': <FintechcategoryIcon />,
+    'HR': <HumanResourcecategoryIcon />,
+    'Import': <ImportCategoryIcon />,
+    'integrationAndSync': <IntegrationSynccategoryIcon />,
+    'Logistics': <LogisticscategoryIcon />,
+    'MarketingAndSeo': <MarketingcategoryIcon />,
+    'Meetings': <MeetingscategoryIcon />,
+    'notificationsAndAlerts': <NotificationAlertscategoryIcon />,
+    'QualityAssurance': <QualityAssurancecategoryIcon />,
+    'SecurityMonitoring': <SecurityMonitoringcategoryIcon />,
+    'SocialNetworks': <SocialMediacategoryIcon />,
+    'systemMonitoring': <SystemMonitoringcategoryIcon />,
+    'workflowAndApproval': <WorkflowApprovalcategoryIcon />,
+  }
+
+
   useEffect(() => {
     if (isEditing && firstInputRef.current) {
       firstInputRef.current.focus();
@@ -452,6 +509,14 @@ const SortableItem = ({ parameter,
     );
   }
   else if (father == "homeExplorerTable") {
+    const handleContextMenu = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (onContextMenu) {
+        onContextMenu(e, parameter, tableData);
+      }
+    };
+
     return (
       <li
         ref={setNodeRef}
@@ -461,6 +526,7 @@ const SortableItem = ({ parameter,
         onMouseLeave={() => {
           ;
         }}
+        onContextMenu={handleContextMenu}
       >
         <div className={styles.menuSections} >
           {canEdit && (
@@ -479,13 +545,19 @@ const SortableItem = ({ parameter,
             onMouseEnter={(e) => isHover(e, tableData.name)}
             onMouseLeave={(e) => isHover(null)}
           >
-            <div className={`${styles.menuItemIcon} ${styles.iconTable}`} style={{ color: tableData.color }}>
+          <div className={styles.iconContainer}>
+          <div className={`${styles.menuItemIcon} ${styles.iconTable}`} style={{ color: tableData.color }}>
               {typeIcons[tableData.type] || typeIcons['contacts']}
               {(parameter.rowCount - 1) > 0 && isOpen && (
                 <label>{(parameter.rowCount - 1)}</label>
               )}
             </div>
+               <div className={styles.categoryIcon}>
+              {categoryIcons[tableData.category]}
+              </div>
+          </div>
             {!isOpen && tableData.name ? <TruncatedText text={tableData.name} customClientWidth={15} /> : <div className={styles.noneNameTable}>{'No tiene nombre'}</div>}
+
             {(parameter.rowCount - 1) > 0 && (
               <label>{(parameter.rowCount - 1)}</label>
             )}

@@ -12,6 +12,31 @@ import { createTableData, refreshTableInfo, exportTable, updateTableData, getTab
 import { formatAgoDate } from '../../../../../../../utils/agoDateUtil';
 import { usePermissions } from '../../../../../../../utils/usePermissions';
 import useExcelFile from "../../../../../../../hooks/useExcelFile";
+import { ReactComponent as AdministrationAndLegaldcategoryIcon } from '../../../../../assets/AdministrationAndLegal.svg';
+import { ReactComponent as AIAndMachineLearningcategoryIcon } from '../../../../../assets/AIAndMachineLearning.svg';
+import { ReactComponent as AnalitycsReportscategoryIcon } from '../../../../../assets/AnalitycsReportsCategoryIcon.svg';
+import { ReactComponent as BackupRecoverycategoryIcon } from '../../../../../assets/BackupRecoveryCategoryIcon.svg';
+import { ReactComponent as CommunicationcategoryIcon } from '../../../../../assets/CommunicationCategoryIcon.svg';
+import { ReactComponent as ContentManagementcategoryIcon } from '../../../../../assets/ContentManagementCategoryIcon.svg';
+import { ReactComponent as CRMcategoryIcon } from '../../../../../assets/CRMCategoryIcon.svg';
+import { ReactComponent as DataProcessingcategoryIcon } from '../../../../../assets/DataProcessingCategoryIcon.svg';
+import { ReactComponent as DevelopmentDevopscategoryIcon } from '../../../../../assets/DevelopmentDevopsCategoryIcon.svg';
+import { ReactComponent as EcommercecategoryIcon } from '../../../../../assets/EcommerceCategoryIcon.svg';
+import { ReactComponent as ERPcategoryIcon } from '../../../../../assets/ERPCategoryIcon.svg';
+import { ReactComponent as FilescategoryIcon } from '../../../../../assets/FilesCategoryIcon.svg';
+import { ReactComponent as FintechcategoryIcon } from '../../../../../assets/FintechCategoryIcon.svg';
+import { ReactComponent as HumanResourcecategoryIcon } from '../../../../../assets/HumanResourceCategoryIcon.svg';
+import { ReactComponent as ImportCategoryIcon } from '../../../../../assets/ImportCategoryIcon.svg';
+import { ReactComponent as IntegrationSynccategoryIcon } from '../../../../../assets/IntegrationSyncCategoryIcon.svg';
+import { ReactComponent as LogisticscategoryIcon } from '../../../../../assets/LogisticsCategoryIcon.svg';
+import { ReactComponent as MarketingcategoryIcon } from '../../../../../assets/MarketingCategoryIcon.svg';
+import { ReactComponent as MeetingscategoryIcon } from '../../../../../assets/MeetingsCategoryIcon.svg';
+import { ReactComponent as NotificationAlertscategoryIcon } from '../../../../../assets/NotificationAlertsCategoryIcon.svg';
+import { ReactComponent as QualityAssurancecategoryIcon } from '../../../../../assets/QualityAssuranceCategoryIcon.svg';
+import { ReactComponent as SecurityMonitoringcategoryIcon } from '../../../../../assets/SecurityMonitoringCategoryIcon.svg';
+import { ReactComponent as SocialMediacategoryIcon } from '../../../../../assets/SocialMediaCategoryIcon.svg';
+import { ReactComponent as SystemMonitoringcategoryIcon } from '../../../../../assets/SystemMonitoringCategoryIcon.svg';
+import { ReactComponent as WorkflowApprovalcategoryIcon } from '../../../../../assets/WorkflowApprovalCategoryIcon.svg';
 
 export default function DatabaseTableCard({
   tableName = "Nombre de la Tabla",
@@ -72,6 +97,34 @@ export default function DatabaseTableCard({
     });
     return uniqueByType.map(header => ({ name: header.title, type: header.type }));
   })();
+
+  const categoryIcons = {
+    'AdministrationAndLegal': <AdministrationAndLegaldcategoryIcon />,
+    'AIAndMachineLearning': <AIAndMachineLearningcategoryIcon />,
+    'AnalyticsAndReports': <AnalitycsReportscategoryIcon />,
+    'BackupRecovery': <BackupRecoverycategoryIcon />,
+    'Communications': <CommunicationcategoryIcon />,
+    'contentManagement': <ContentManagementcategoryIcon />,
+    'CRM': <CRMcategoryIcon />,
+    'DataProcessing': <DataProcessingcategoryIcon />,
+    'DevelopmentAndDevops': <DevelopmentDevopscategoryIcon />,
+    'Ecommerce': <EcommercecategoryIcon />,
+    'ERP': <ERPcategoryIcon />,
+    'Files': <FilescategoryIcon />,
+    'Fintech': <FintechcategoryIcon />,
+    'HR': <HumanResourcecategoryIcon />,
+    'Import': <ImportCategoryIcon />,
+    'integrationAndSync': <IntegrationSynccategoryIcon />,
+    'Logistics': <LogisticscategoryIcon />,
+    'MarketingAndSeo': <MarketingcategoryIcon />,
+    'Meetings': <MeetingscategoryIcon />,
+    'notificationsAndAlerts': <NotificationAlertscategoryIcon />,
+    'QualityAssurance': <QualityAssurancecategoryIcon />,
+    'SecurityMonitoring': <SecurityMonitoringcategoryIcon />,
+    'SocialNetworks': <SocialMediacategoryIcon />,
+    'systemMonitoring': <SystemMonitoringcategoryIcon />,
+    'workflowAndApproval': <WorkflowApprovalcategoryIcon />,
+  }
 
   const OperatorsOptions = [
     {
@@ -185,6 +238,7 @@ export default function DatabaseTableCard({
 
   const handleExportTable = () => {
     dispatch(exportTable(table))
+    console.log('exportando', table)
   }
 
   const handleImportClick = () => {
@@ -258,6 +312,9 @@ export default function DatabaseTableCard({
             <div className={styles.flexContainerHeader}>
               <div className={styles.iconContainer} style={{ backgroundColor: table.color }}>
                 {typeIcons[table.type]}
+              <div className={styles.categoryIcon}>
+              {categoryIcons[table.category]}
+              </div>
               </div>
 
               <div className={styles.infoSection}>
@@ -279,24 +336,7 @@ export default function DatabaseTableCard({
                   </div>
                   <div className={styles.storageSection}>
                     <div className={styles.storageText}>
-                      <p style={{ margin: '0px' }}>{(() => {
-                        const columns = table?.headers?.length || 0;
-                        const rows = (rowCount || 0) - 1; // Restar 1 como solicitaste
-                        const bytes = columns * rows * 8; // 8 KB por celda
-                        
-                        // Función para convertir bytes a unidad legible
-                        const formatBytes = (bytes) => {
-                          if (bytes === 0) return '0 B';
-                          
-                          const k = 1024;
-                          const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
-                          const i = Math.floor(Math.log(bytes) / Math.log(k));
-                          
-                          return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-                        };
-                        
-                        return formatBytes(bytes);
-                      })()}</p>
+                      <p style={{ margin: '0px' }}>{table?.tableWeight || '0 B'}</p>
                     </div>
                     <div className={styles.storageText}>
                       <p style={{ margin: '0px' }}>{`${t("variables")} (${table.headers.length} ${table.headers.length > 1 ? t("columns") : t("column")})`}</p>
@@ -420,6 +460,14 @@ export default function DatabaseTableCard({
                       }
                       }>
                       {t("import")}
+                    </div>
+                    <div
+                      onClick={() => {
+                        // handleImportClick()
+
+                      }
+                      }>
+                      {t("talkToAI")}
                     </div>
                   </div>
                 )}

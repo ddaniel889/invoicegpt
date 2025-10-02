@@ -41,7 +41,7 @@
   position: relative;
   box-sizing: border-box;
 }
-  
+
 
 
 .activeSection {
@@ -71,6 +71,9 @@
   min-width: 250px;
   box-sizing: border-box;
   margin: 0;
+
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 
   &::-webkit-scrollbar {
     display: none;

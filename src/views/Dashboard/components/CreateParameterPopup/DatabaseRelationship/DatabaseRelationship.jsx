@@ -211,6 +211,7 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
             {typeVariable[parameterData.FormulaType]
               ? React.createElement(typeVariable[parameterData.FormulaType], {})
               : React.createElement(typeVariable.formula, {})}
+              {t(parameterData.FormulaType || t("formula"))}
           </span>
           <FaChevronDown
             className={styles.dropdownArrow}

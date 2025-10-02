@@ -58,7 +58,8 @@
         overflow-y: auto;
         box-sizing: border-box;
         padding-bottom: 140px;
-
+        scrollbar-width: none;
+        -ms-overflow-style: none;
         &::-webkit-scrollbar {
             display: none;
         }

@@ -130,7 +130,11 @@
   -ms-border-radius: 12px;
   -o-border-radius: 12px;
   scrollbar-width: none;
-
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  
   >div {
     display: flex;
     flex-direction: column;
@@ -166,9 +170,7 @@
     }
   }
 
-  &::-webkit-scrollbar {
-    display: none;
-  }
+  
 }
 
 

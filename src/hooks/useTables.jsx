@@ -26,7 +26,7 @@ import {
 } from "../actions/user";
 import optionDots from "../views/Dashboard/assets/optionDots.svg";
 import emptyImage from "../views/Dashboard/assets/ImageEmpty.svg";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useCallback } from "react";
 // import AmountTransaction from "../views/Dashboard/components/AmountTransaction/AmountTransaction";
 import {
   setContact,
@@ -40,7 +40,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import OptionsPopup from "../views/Dashboard/components/OptionsPopup/OptionsPopup";
 import { ReactComponent as IconContact } from "../views/Dashboard/components/PanelTemplate/HomeExplorer/assets/icon-contact.svg";
 import { ReactComponent as IconDocument } from "../views/Dashboard/components/PanelTemplate/HomeExplorer/assets/icon-document.svg";
-import { ReactComponent as IconTables } from "../views/Dashboard/components/PanelTemplate/HomeExplorer/assets/icon-tables.svg";
+import { ReactComponent as IconTables } from "../views/Dashboard/components/PanelTemplate/HomeExplorer/assets/dbIcon.svg";
 import { ReactComponent as IconAsset } from "../views/Dashboard/components/PanelTemplate/HomeExplorer/assets/icon-asset.svg";
 import { ReactComponent as StarPlus } from "../views/Dashboard/assets/starPlus.svg";
 import { ReactComponent as IconFolder } from "../views/Dashboard/assets/folderClosed.svg";
@@ -129,8 +129,9 @@ export default function useTables({ id, styles }) {
     parameters: [],
   })
   const { canCreateTables, permissionsUserInWorkspace, isLoadingPermissions } = usePermissions();
+  const navigate = useNavigate();
   
-  const createNewTable = async () => {
+  const createNewTable = useCallback(async () => {
     if (canCreateTables) {
       dispatch(setShowModal('newTable'))
       const res = await dispatch(getTablesWithCounts());
@@ -138,7 +139,7 @@ export default function useTables({ id, styles }) {
         navigate("/admin/tables");
       }
     }
-  };
+  }, [canCreateTables, dispatch, id, navigate]);
   const [stats, setStats] = useState([
     { title: "docs", total: 0 },
     { title: "contacts", total: 0 },
@@ -150,22 +151,22 @@ export default function useTables({ id, styles }) {
     }
   ]);
 
-  // useEffect(() => {
-  //   setStats(prevStats => {
-  //     const newStats = [...prevStats];
-  //     const newTableIndex = newStats.findIndex(item => item.title === "newTable");
+  useEffect(() => {
+    setStats(prevStats => {
+      const newStats = [...prevStats];
+      const newTableIndex = newStats.findIndex(item => item.title === "newTable");
 
-  //     if (newTableIndex !== -1) {
-  //       newStats[newTableIndex] = {
-  //         ...newStats[newTableIndex],
-  //         action: createNewTable,
-  //         disabled: isLoadingPermissions || !canCreateTables
-  //       };
-  //     }
+      if (newTableIndex !== -1) {
+        newStats[newTableIndex] = {
+          ...newStats[newTableIndex],
+          action: createNewTable,
+          disabled: isLoadingPermissions || !canCreateTables
+        };
+      }
 
-  //     return newStats;
-  //   });
-  // }, [canCreateTables, isLoadingPermissions, createNewTable]);
+      return newStats;
+    });
+  }, [canCreateTables, isLoadingPermissions, createNewTable]);
 
 
   const [selectedAgent, setSelectedAgent] = useState(false);
@@ -202,7 +203,6 @@ export default function useTables({ id, styles }) {
   const { tables, tableDataMap, totalPaginationTables,
      currentTableNew, tablesSidebar, tableDataMain } =
     useSelector((state) => state.user);
-  const navigate = useNavigate();
   const [selectedElements, setSelectedElements] = useState({
 
   });

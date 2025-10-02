@@ -7,7 +7,7 @@ import { ReactComponent as AssetIconColor } from "../../../../../assets/assetIco
 import { ReactComponent as ContactIconColor } from "../../../../../assets/contactIconColor.svg";
 import { ReactComponent as DocIconColor } from "../../../../../assets/docIconColor.svg";
 import { ReactComponent as IconSearch } from './assets/icon-search.svg'
-import { ReactComponent as TableIconColor } from "../../../../../assets/tableIconColor.svg";
+import { ReactComponent as TableIconColor } from "../../../../../assets/tablesIcon.svg";
 import { getTables } from '../../../../../../../actions/user';
 import { useVariableTablesSelector } from '../../../../../../../hooks/useVariableTablesSelector';
 

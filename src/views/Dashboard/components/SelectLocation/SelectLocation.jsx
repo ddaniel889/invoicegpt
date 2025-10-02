@@ -21,6 +21,8 @@ import { setShowModal } from "../../../../slices/userSlices";
 import { handleFileUpload } from "../../../../utils/pdfUtils";
 import useCloseOnEsc from "../../../../utils/useClose";
 import { filterImageGpt } from "../../../../actions/automate";
+import { Folder } from "lucide-react";
+
 
 const SelectLocation = ({
   onClose,
@@ -97,12 +99,14 @@ const SelectLocation = ({
     if (!folderStructure || Object.keys(folderStructure).length === 0 && !showNewFolder) {
       return (<div
         onClick={() => {
-          existCreateFolder ? handleClose() :
-            setShowCreateFolderModal(true);
+          existCreateFolder ? handleClose() : setShowCreateFolderModal(true);
         }}
         className={styles.newFolderButton}
       >
-        {t('newFolder')}
+        <div className={styles.locNewFolderWrap}>
+          <Folder className={styles.locNewFolderIcon} />
+          <span className={styles.locNewFolderText}>{t("newFolder")}</span>
+        </div>
       </div>)
     }
 
