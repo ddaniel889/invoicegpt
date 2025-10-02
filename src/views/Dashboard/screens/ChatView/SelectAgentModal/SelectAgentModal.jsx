@@ -18,6 +18,7 @@ import { setGlobalSearch } from "../../../../../slices/userSlices";
 import { setSelectedAgent } from "../../../../../slices/chatSlices";
 import { formatAgoDate } from "../../../../../utils/agoDateUtil";
 import useFocusShortcut from "../../../../../utils/useFocusShortcut";
+import { ReactComponent as AgentIcon } from "../../../../../assets/Agent/Agenticon.svg";
 
 const SelectAgentModal = ({
   close,
@@ -139,9 +140,47 @@ const SelectAgentModal = ({
         width: "340px",
       }}
     >
-      <HeaderCard title={t("itIsNecessarySelectAgent")} setState={setState}>
-        <Button action={() => navigate(`/admin/bot`)}>{t("new")}</Button>
-      </HeaderCard>
+      <div className={styles.headerRow}>
+        <button className={styles.backBtn} onClick={close}>
+          ←
+        </button>
+
+        <h3 className={styles.headerTitle}>
+          {t("itIsNecessarySelectAgent", "Select agent")}
+        </h3>
+
+        <div className={styles.actions}>
+          <button className={styles.cancelBtn} onClick={close}>
+            {t("cancel", "Cancel")}
+          </button>
+          <button
+            className={styles.newBtn}
+            onClick={() => navigate(`/admin/bot`)}
+          >
+            {t("newAgent", "New Agent")}
+          </button>
+        </div>
+      </div>
+
+      {filteredAgents.length === 0 && (
+        <div className={styles.emptyState}>
+          <div className={styles.emptyDashGreen}>
+            <div className={styles.emptyIcon}>
+              <AgentIcon className={styles.emptyIconSvg} />
+            </div>
+
+            <p className={styles.emptyText}>
+              {t("thereAreNoAgents", "There are no agents in your workspace yet,")}
+              <br />
+              {t("addFirstToStart", "add the first one to get started")}
+            </p>
+          </div>
+        </div>
+      )}
+
+
+
+
       <div className={styles.headerFilter}>
         <SearchIconWithIcon
           searchTerm={searchTerm}
