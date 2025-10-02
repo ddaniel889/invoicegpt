@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { IMAGE_ACTIONS, REGENERATION_SERVICES } from './imageConfig';
+import { IMAGE_ACTIONS, REGENERATION_SERVICES } from '../imageConfig';
 
 /**
  * Hook personalizado para manejar la lógica de mejora de imágenes
@@ -23,14 +23,14 @@ export const useImageImprovement = (imageData, sendMessage) => {
         mask: improveOption.mask,
         option: improveOption.option,
         prompt: improveOption.prompt,
-        model: selectedModel,
+        model: improveOption.model,
         imageId: imageData.imageId,
       },
       null,
     );
 
     setIsLoading(true);
-  }, [imageData, sendMessage, selectedModel]);
+  }, [imageData, sendMessage]);
 
   /**
    * Maneja la regeneración con un servicio específico

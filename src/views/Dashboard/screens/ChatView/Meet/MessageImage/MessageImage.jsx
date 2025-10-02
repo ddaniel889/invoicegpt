@@ -159,6 +159,14 @@ const MessageImage = ({ message, insertMessage }) => {
 		);
 	};
 
+	const handleReload = () => {
+		
+			setIsImageLoading(true);
+			setIsImageError(false);
+			setUrl(url);
+			
+	}
+
 	return messageType === "image" ? (
 		<div className={styles.imageWrapper}>
 			<div className={styles.imageFrame}>
@@ -231,7 +239,12 @@ const MessageImage = ({ message, insertMessage }) => {
 									}}
 								>
 									<div className={styles.connectionError}>
-										Error al cargar la imagen {url}
+										<span>
+											Error al cargar la imagen: <a href={url}>{url}</a>
+										</span>
+										<button onClick={handleReload} type="button" className={styles.buttonReload}>
+											Reintentar
+										</button>
 									</div>
 								</div>
 							)}
@@ -300,9 +313,6 @@ const MessageImage = ({ message, insertMessage }) => {
 				url={url}
 				isOpen={isOpenImageView}
 				onClose={() => setIsOpenImageView(false)}
-				sendMessage={sendMessage}
-				originPrompt={prompt}
-				currentModel={model}
 			/>
 		</div>
 	) : messageType === "image-improve" ? (
@@ -330,11 +340,18 @@ const MessageImage = ({ message, insertMessage }) => {
 				<div className={styles.mediaIcon}>📄</div>
 				<div className={styles.mediaText}>
 					<h4>Contenido Media</h4>
-					<p>Este mensaje contiene contenido multimedia que no pudo ser procesado automáticamente.</p>
+					<p>
+						Este mensaje contiene contenido multimedia que no pudo ser procesado
+						automáticamente.
+					</p>
 					{message?.text && (
 						<details className={styles.mediaDetails}>
 							<summary>Ver contenido original</summary>
-							<pre>{typeof message.text === 'string' ? message.text : JSON.stringify(message.text, null, 2)}</pre>
+							<pre>
+								{typeof message.text === "string"
+									? message.text
+									: JSON.stringify(message.text, null, 2)}
+							</pre>
 						</details>
 					)}
 				</div>
@@ -346,7 +363,10 @@ const MessageImage = ({ message, insertMessage }) => {
 				<div className={styles.errorIcon}>⚠️</div>
 				<div className={styles.errorText}>
 					<h4>No se pudo procesar el mensaje</h4>
-					<p>No se reconoce el tipo de mensaje. Esto puede deberse a un problema técnico o formato no compatible.</p>
+					<p>
+						No se reconoce el tipo de mensaje. Esto puede deberse a un problema
+						técnico o formato no compatible.
+					</p>
 				</div>
 				<div className={styles.errorActions}>
 					<button
@@ -356,8 +376,20 @@ const MessageImage = ({ message, insertMessage }) => {
 							setMessageType("media");
 						}}
 					>
-						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-							<path d="M12 2L13.09 8.26L19 7L14.89 12.59L21 15L13.09 15.74L12 22L10.91 15.74L3 15L9.11 12.59L5 7L10.91 8.26L12 2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+						<svg
+							width="16"
+							height="16"
+							viewBox="0 0 24 24"
+							fill="none"
+							xmlns="http://www.w3.org/2000/svg"
+						>
+							<path
+								d="M12 2L13.09 8.26L19 7L14.89 12.59L21 15L13.09 15.74L12 22L10.91 15.74L3 15L9.11 12.59L5 7L10.91 8.26L12 2Z"
+								stroke="currentColor"
+								strokeWidth="2"
+								strokeLinecap="round"
+								strokeLinejoin="round"
+							/>
 						</svg>
 						Mostrar como Media Genérico
 					</button>
@@ -365,18 +397,34 @@ const MessageImage = ({ message, insertMessage }) => {
 						className={styles.supportButton}
 						onClick={() => {
 							// Muestra información de debug
-							console.log('Debug info:', { message, messageType });
-							alert('Información de debug enviada a consola. Revisa las herramientas de desarrollo.');
+							console.log("Debug info:", { message, messageType });
+							alert(
+								"Información de debug enviada a consola. Revisa las herramientas de desarrollo.",
+							);
 						}}
 					>
-						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-							<path d="M9 12L11 14L15 10M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+						<svg
+							width="16"
+							height="16"
+							viewBox="0 0 24 24"
+							fill="none"
+							xmlns="http://www.w3.org/2000/svg"
+						>
+							<path
+								d="M9 12L11 14L15 10M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z"
+								stroke="currentColor"
+								strokeWidth="2"
+								strokeLinecap="round"
+								strokeLinejoin="round"
+							/>
 						</svg>
 						Debug Info
 					</button>
 				</div>
 				<div className={styles.errorDetails}>
-					<small>Revisa las herramientas de desarrollo para más detalles técnicos.</small>
+					<small>
+						Revisa las herramientas de desarrollo para más detalles técnicos.
+					</small>
 				</div>
 			</div>
 		</div>

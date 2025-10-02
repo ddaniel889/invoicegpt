@@ -6,7 +6,7 @@ const useImageChat = (insertMessage, imageId, messageType = "bot") => {
 	const [isLoading, setIsLoading] = useState(false);
 	const { agentId, chatId } = useParams();
 
-	const sendMessage = async (text, file = null) => {
+	const sendMessage = async (text, file = null, onFinish) => {
 		if (!agentId || !chatId) {
 			console.error("agentId y chatId son requeridos");
 			return;
@@ -88,25 +88,28 @@ const useImageChat = (insertMessage, imageId, messageType = "bot") => {
 				}
 			}
 
-			if (accumulated.trim() && false) {
-				try {
-					const chunk = JSON.parse(accumulated);
-					if (insertMessage)
-						insertMessage({
-							...chunk.data,
-							type: "bot",
-							isImage: true,
-							timestamp: new Date().toISOString(),
-						});
-				} catch (e) {
-					console.error("Error parsing remaining chunk:", e);
-				}
-			}
+			// if (accumulated.trim()) {
+			// 	try {
+			// 		const chunk = JSON.parse(accumulated);
+			// 		if (insertMessage)
+			// 			insertMessage({
+			// 				...chunk.data,
+			// 				type: "bot",
+			// 				isImage: true,
+			// 				timestamp: new Date().toISOString(),
+			// 			});
+			// 	} catch (e) {
+			// 		console.error("Error parsing remaining chunk:", e);
+			// 	}
+			// }
 		} catch (error) {
 			console.error("Error al enviar el mensaje:", error);
 			throw error;
 		} finally {
 			setIsLoading(false);
+			if (onFinish && typeof onFinish === "function") {
+				onFinish();
+			}
 		}
 	};
 

@@ -80,7 +80,7 @@ const improvementOptions = {
   character: {
     label: 'Personaje',
     mask: "person",
-    model: "replicate-apis",
+    model: "google/nano-banana",
     icon: Person,
     options: [
       { id: 'clothes', label: 'Ropa', icon: Clothing, prompt: 'Crea una versión del personaje con nuevas ropas, manteniendo proporciones y estilo' },
@@ -92,7 +92,7 @@ const improvementOptions = {
   hairStyle: {
     label: 'Cabello',
     mask: "hair",
-    model: "replicate-apis",
+    model: "google/nano-banana",
     icon: HairStyleIcon,
     options: [
       { id: 'hairstyle', label: 'Estilo del Peinado', icon: Hairstyle, prompt: 'Crea una versión del personaje con un nuevo estilo de peinado, manteniendo proporciones y estilo' },
@@ -105,7 +105,7 @@ const improvementOptions = {
   clothing: {
     label: 'Ropa',
     mask: "clothing",
-    model: "replicate-apis",
+    model: "google/nano-banana",
     icon: ClothingIcon,
     options: [
       { id: 'clothingType', label: 'Tipo de Ropa', icon: Clothing, prompt: 'Crea una versión del personaje con un nuevo tipo de ropa, manteniendo proporciones y estilo' },
@@ -117,7 +117,7 @@ const improvementOptions = {
   accessories: {
     label: 'Accesorios',
     mask: "accessories",
-    model: "replicate-apis",
+    model: "google/nano-banana",
     icon: AccessoriesIcon,
     options: [
       { id: 'glasses', label: 'Gafas', icon: Glasses, prompt: 'Crea una versión del personaje con nuevas gafas, manteniendo proporciones y estilo' },
@@ -128,7 +128,7 @@ const improvementOptions = {
   facialExpression: {
     label: 'Expresión Facial',
     mask: "face",
-    model: "replicate-apis",
+    model: "google/nano-banana",
     icon: FacialExpressionIcon,
     options: [
       { id: 'happy', label: 'Feliz', icon: Happy, prompt: 'Crea una versión del personaje con una nueva expresión facial feliz, manteniendo proporciones y estilo' },
@@ -140,7 +140,7 @@ const improvementOptions = {
   age: {
     label: 'Edad',
     mask: "person",
-    model: "replicate-apis",
+    model: "google/nano-banana",
     icon: AgeIcon,
     options: [
       { id: 'infant', label: 'Infante', icon: Infant, prompt: 'Crea una versión infantil del personaje, manteniendo proporciones y estilo' },
@@ -152,7 +152,7 @@ const improvementOptions = {
   gender: {
     label: 'Género',
     mask: "person",
-    model: "replicate-apis",
+    model: "google/nano-banana",
     icon: GenderIcon,
     options: [
       { id: 'male', label: 'Hombre', icon: Male, prompt: 'Crea una versión masculina del personaje, manteniendo proporciones y estilo' },
@@ -163,7 +163,7 @@ const improvementOptions = {
   gaze: {
     label: 'Dirección de Mirada',
     mask: "eyes",
-    model: "replicate-apis",
+    model: "google/nano-banana",
     icon: GazeIcon,
     options: [
       { id: 'lookingUp', label: 'Mirando arriba', icon: LookingUp, prompt: 'Crea una versión del personaje mirando arriba, manteniendo proporciones y estilo' },
@@ -174,7 +174,7 @@ const improvementOptions = {
   landscape: {
     label: 'Paisaje',
     mask: "landscape",
-    model: "rembg-api",
+    model: "bria/generate-background",
     icon: LandscapeIcon,
     options: [
       { id: 'changeBackground', label: 'Cambiar Fondo', icon: ChangeBackground, prompt: 'Crea una versión del paisaje con un nuevo fondo, manteniendo proporciones y estilo' },
@@ -185,7 +185,7 @@ const improvementOptions = {
   scenario: {
     label: 'Escenario',
     mask: "landscape",
-    model: "rembg-api",
+    model: "bria/generate-background",
     icon: ScenarioIcon,
     options: [
       { id: 'urban', label: 'Urbano', icon: Urban, prompt: 'Crea una versión del paisaje con un nuevo escenario urbano, manteniendo proporciones y estilo' },
@@ -197,7 +197,7 @@ const improvementOptions = {
   weather: {
     label: 'Clima',
     mask: "landscape",
-    model: "rembg-api",
+    model: "google/nano-banana",
     icon: WeatherIcon,
     options: [
       { id: 'sunny', label: 'Soleado', icon: Sunny, prompt: 'Crea una versión del paisaje con un nuevo clima soleado, manteniendo proporciones y estilo' },
@@ -210,7 +210,7 @@ const improvementOptions = {
   lightTone: {
     label: 'Tonalidad de Luz',
     mask: "landscape",
-    model: "rembg-api",
+    model: "google/nano-banana",
     icon: LightToneIcon,
     options: [
       { id: 'softLight', label: 'Luz Suave', icon: SoftLight, prompt: 'Crea una versión del paisaje con una nueva tonalidad de luz suave, manteniendo proporciones y estilo' },
@@ -223,7 +223,7 @@ const improvementOptions = {
   imageFilter: {
     label: 'Filtro de Imagen',
     mask: "landscape",
-    model: "rembg-api",
+    model: "google/nano-banana",
     icon: ImageFilterIcon,
     options: [
       { id: 'retro', label: 'Retro', icon: Retro, prompt: 'Crea una versión del paisaje con un nuevo filtro retro, manteniendo proporciones y estilo' },
@@ -235,7 +235,7 @@ const improvementOptions = {
   proportions: {
     label: 'Cambiar Proporciones',
     mask: "person",
-    model: "replicate-apis",
+    model: "google/nano-banana",
     icon: ProportionsIcon,
     options: [
       { id: 'head', label: 'Cabeza', icon: Head, prompt: 'Crea una versión del personaje con nuevas proporciones de cabeza, manteniendo proporciones y estilo' },
@@ -246,7 +246,7 @@ const improvementOptions = {
   artStyle: {
     label: 'Estilo Artístico',
     mask: "person",
-    model: "replicate-apis",
+    model: "google/nano-banana",
     icon: ArtStyleIcon,
     options: [
       { id: 'realistic', label: 'Realista', icon: Realistic, prompt: 'Crea una versión del personaje con un nuevo estilo artístico realista, manteniendo proporciones y estilo' },
@@ -258,7 +258,7 @@ const improvementOptions = {
   mask: {
     label: 'Máscara',
     mask: "landscape",
-    model: "rembg-api",
+    model: "bria/generate-background",
     icon: MaskIcon,
     options: [
       { id: 'changeColor', label: 'Cambiar Color', icon: ChangeColor, prompt: 'Crea una versión del paisaje con un nuevo color, manteniendo proporciones y estilo' },

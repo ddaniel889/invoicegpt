@@ -56,6 +56,10 @@ const MessageImageAIEstudio = ({ insertMessage, onClose }) => {
     });
   };
 
+  const onFinish = () => {
+       
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!prompt.trim() && selectedFiles.length === 0) {
@@ -81,7 +85,7 @@ const MessageImageAIEstudio = ({ insertMessage, onClose }) => {
         messageData.files = base64Files;
       }
 
-      await sendMessage(messageData);
+      await sendMessage(messageData, null, onFinish);
       
       setPrompt("");
       setSelectedFiles([]);
@@ -100,7 +104,7 @@ const MessageImageAIEstudio = ({ insertMessage, onClose }) => {
         {selectedFiles.length === 0 ? (
           <div className={styles.placeholder}>
             <IoImageOutline size={48} />
-            <p>Tu imagen generada aparecerá aquí</p>
+            <p>Las imagenes seleccionadas se mostrarán aquí</p>
           </div>
         ) : (
           <div className={styles.imagePreview}>

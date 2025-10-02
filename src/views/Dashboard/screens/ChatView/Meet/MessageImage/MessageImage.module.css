@@ -575,7 +575,26 @@
 .connectionError{
 	font-size: small;
 	color: red;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-direction: column;
+	gap: 4px;
 
+}
+
+.buttonReload{
+	font-size: small;
+	padding: 4px;
+	border: none;
+	border-radius: 2px;
+	background-color: rgba(255,255,255,0.5);
+	cursor: pointer;
+	transition: background-color 0.2s;
+}
+
+.buttonReload:hover{
+	background-color: rgba(255,255,255,0.8);
 }
 
 /* Error Container - Mensaje de error mejorado */
