@@ -12,7 +12,8 @@ import CustomDropdown from '../../../CustomDropdown/CustomDropdown';
 import DeleteButton from '../../../DeleteButton/DeleteButton';
 import NewTag from '../../../NewTag/NewTag';
 import OptionsSwitchComponent from '../../../OptionsSwichComponent/OptionsSwitchComponent';
-import { createTableData, refreshTableInfo, getTableDataFiltered, updateTableData, getTableDataMain } from '../../../../../../actions/user';
+import { createTableData, refreshTableInfo, getTableDataFiltered, updateTableData, getTableDataMain, getTablesWithCounts } from '../../../../../../actions/user';
+import CategoryDropdown from '../../../CategoryDropdown/CategoryDropdown';
 
 export default function HeaderSecondPart({ table,
   handleTableAccessPermitTypeUpdate,
@@ -162,10 +163,22 @@ export default function HeaderSecondPart({ table,
 
         </div>
         <div className={styles.row}>
-          <input style={{ width: '100%', border: 'none', background: '#f5f5f5', height: '30px' }} type="text" placeholder='Categoría'
+        <CategoryDropdown
+              selectedValue={category}
+              onSelect={(option) => {
+                setCategory(option.value)
+                
+              }}
+              maxHeight="240px"
+              placeholder={t('allCategories')}
+              showCount={false}
+              countLabel={t('automate')}
+              className={styles.customDropdownCategory}
+            />
+          {/* <input style={{ width: '100%', border: 'none', background: '#f5f5f5', height: '30px' }} type="text" placeholder='Categoría'
             onChange={(e) => setCategory(e.target.value)}
             value={category}
-          />
+          /> */}
         </div>
 
       </div>

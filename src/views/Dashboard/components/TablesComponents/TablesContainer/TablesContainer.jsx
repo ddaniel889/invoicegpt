@@ -69,6 +69,7 @@ export default function TablesContainer({
   setFeedBackIsOpen,
   tableDataMain,
   tablesContainerRef,
+  setCurrentParameter,
 }) {
   const dropdownOptions = [
     { value: "", label: "Seleccione categoría" },
@@ -81,6 +82,7 @@ export default function TablesContainer({
   // console.log(`\n tables ${JSON.stringify(tableDataMap)}`);
 
   const { user } = useSelector((state) => state.user);
+  const { filtersTable } = useSelector((state) => state.user);
   const { editingTableId, setEditingTableId } = toggleEditTableProps;
   const [showDeleteTableModal, setShowDeleteTableModal] = useState(null);
   const [editTable, setEditTable] = useState(null);
@@ -152,112 +154,138 @@ export default function TablesContainer({
 
 
   // console.log(`\n tableDataMapArray ${JSON.stringify(tableDataMapArray)}`);
-  console.log('tableSidebar', tablesSidebar)
-
-  return tableDataMapArray.map((table, index) => (
+  // console.log('tableSidebar', tablesSidebar)
+return (
+  <>
+  {
+   tableDataMapArray.map((table, index) => (
     <div key={index} className={styles.tableWrapper} ref={tableHeaderRef} >
-      <div className={styles.tableHeader} >
-        {editTable != index &&
-          <div className={styles.fadeInUp} style={{ width: '100%' }}>
-            <App table={table}
-              rowCount={tablesSidebar?.find(tableSidebar => tableSidebar._id === table.tableId)?.rowCount}
-              processTableSelection={processTableSelection}
-              processTableSelectionProps={processTableSelectionProps}
-              dispatch={dispatch}
-              activeSelectIndex={activeSelectIndex}
-              setActiveSelectIndex={setActiveSelectIndex}
-              index={index}
-              deleteTableAndUpdateView={deleteTableAndUpdateView}
-              deleteTableAndUpdateViewProps={deleteTableAndUpdateViewProps}
-              selectRef={selectRef}
-              t={t}
-              setShowDeleteTableModal={setShowDeleteTableModal}
-              setEditTable={setEditTable}
-              setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
-              setCurrentTableId={setCurrentTableId}
-              setInitialParameterType={setInitialParameterType}
-              userName={user.nombre}
-              selectedTags={selectedTags}
-              setSelectedTags={setSelectedTags}
-              tags={tags}
-              setTags={setTags}
-              setShowAddTags={setShowAddTags}
-              setTagsChanges={setTagsChanges}
-              tagsChanges={tagsChanges}
-              setWaitingForTags={setWaitingForTags}
-              setFeedBackIsOpen={setFeedBackIsOpen}
-              typeIcons={typeIcons}
-            />
-          </div>}
-        {editTable == index &&
-          <HeaderSecondPart table={table}
-            handleTableAccessPermitTypeUpdate={handleTableAccessPermitTypeUpdate}
-            handleChangeColor={handleChangeColor}
-            tableSelectedColor={tableSelectedColor}
-            setTableSelectedColor={setTableSelectedColor}
-            handleTableTypedUpdate={handleTableTypedUpdate}
-            handleTableTypedUpdateProps={handleTableTypedUpdateProps}
-            optionsDropdown={optionsDropdown}
-            optionSelected={optionSelected}
-            dropdownOptions={dropdownOptions}
-            typeIcons={typeIcons}
-            editedTableName={editedTableName}
-            setEditedTableName={setEditedTableName}
-            handleSaveName={handleSaveName}
-            inputRefs={inputRefs}
-            editingTableId={editingTableId}
-            toggleEditTable={toggleEditTable}
-            toggleEditTableProps={toggleEditTableProps}
-            setEditingTableId={setEditingTableId}
-            handleUpdateTable={handleUpdateTable}
-            setShowDeleteTableModal={setShowDeleteTableModal}
+    <div className={styles.tableHeader} style={{zIndex: filtersTable && "0"}} >
+      {editTable != index &&
+        <div className={styles.fadeInUp} style={{ width: '100%' }}>
+          <App table={table}
+            rowCount={tablesSidebar?.find(tableSidebar => tableSidebar._id === table.tableId)?.rowCount}
+            processTableSelection={processTableSelection}
+            processTableSelectionProps={processTableSelectionProps}
+            dispatch={dispatch}
+            activeSelectIndex={activeSelectIndex}
+            setActiveSelectIndex={setActiveSelectIndex}
             index={index}
+            deleteTableAndUpdateView={deleteTableAndUpdateView}
+            deleteTableAndUpdateViewProps={deleteTableAndUpdateViewProps}
+            selectRef={selectRef}
+            t={t}
+            setShowDeleteTableModal={setShowDeleteTableModal}
             setEditTable={setEditTable}
-            editTable={editTable}
-            setShowAddRelationModal={setShowAddRelationModal}
-            setShowAddTags={setShowAddTags}
+            setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
+            setCurrentTableId={setCurrentTableId}
+            setInitialParameterType={setInitialParameterType}
+            userName={user.nombre}
             selectedTags={selectedTags}
             setSelectedTags={setSelectedTags}
             tags={tags}
             setTags={setTags}
+            setShowAddTags={setShowAddTags}
+            setTagsChanges={setTagsChanges}
+            tagsChanges={tagsChanges}
+            setWaitingForTags={setWaitingForTags}
             setFeedBackIsOpen={setFeedBackIsOpen}
+            typeIcons={typeIcons}
           />
-        }
-        <HeaderThirdPart options={options} getTableWithFilter={getTableWithFilter} table={table}
-          readOnly={showDeleteTableModal !== null}
-          feedBackIsOpen={feedBackIsOpen}
-          scrollTargetRef={tableHeaderRef}
-          {...typedTableProps} />
-
-
-      </div>
-
-
-      <TypedTable table={table} {...typedTableProps} styles={styles} tablesFiltered={tablesFiltered} index={index} feedBackIsOpen={feedBackIsOpen} />
-
-      {showDeleteTableModal == index && (
-        <DeleteChatAgents
-          user={user}
-          variant={'confirm'}
-          type={'table'}
-          table={table}
-          deleteTableAndUpdateViewProps={deleteTableAndUpdateViewProps}
-          deleteTableAndUpdateView={deleteTableAndUpdateView}
+        </div>}
+      {editTable == index &&
+        <HeaderSecondPart table={table}
+          handleTableAccessPermitTypeUpdate={handleTableAccessPermitTypeUpdate}
+          handleChangeColor={handleChangeColor}
+          tableSelectedColor={tableSelectedColor}
+          setTableSelectedColor={setTableSelectedColor}
+          handleTableTypedUpdate={handleTableTypedUpdate}
+          handleTableTypedUpdateProps={handleTableTypedUpdateProps}
+          optionsDropdown={optionsDropdown}
+          optionSelected={optionSelected}
+          dropdownOptions={dropdownOptions}
+          typeIcons={typeIcons}
+          editedTableName={editedTableName}
+          setEditedTableName={setEditedTableName}
+          handleSaveName={handleSaveName}
+          inputRefs={inputRefs}
+          editingTableId={editingTableId}
+          toggleEditTable={toggleEditTable}
+          toggleEditTableProps={toggleEditTableProps}
+          setEditingTableId={setEditingTableId}
+          handleUpdateTable={handleUpdateTable}
           setShowDeleteTableModal={setShowDeleteTableModal}
-
-        />
-      )}
-
-      {showAddTags === index && (
-        <NewTag
-          setShowNewTagModal={() => setShowAddTags(null)}
+          index={index}
+          setEditTable={setEditTable}
+          editTable={editTable}
+          setShowAddRelationModal={setShowAddRelationModal}
+          setShowAddTags={setShowAddTags}
+          selectedTags={selectedTags}
           setSelectedTags={setSelectedTags}
-          selectedTags={waitingForTags ? table.selectedTags : selectedTags || []}
+          tags={tags}
           setTags={setTags}
-          tags={waitingForTags ? table.tags : tags || []}
+          setFeedBackIsOpen={setFeedBackIsOpen}
         />
-      )}
+      }
+      <HeaderThirdPart options={options} getTableWithFilter={getTableWithFilter} table={table}
+        readOnly={showDeleteTableModal !== null}
+        feedBackIsOpen={feedBackIsOpen}
+        scrollTargetRef={tableHeaderRef}
+        {...typedTableProps} />
+
 
     </div>
-  ))
+
+
+    <TypedTable table={table} {...typedTableProps} styles={styles}
+     tablesFiltered={tablesFiltered}
+      index={index}
+       feedBackIsOpen={feedBackIsOpen}
+       setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
+        setCurrentTableId={setCurrentTableId}
+        setInitialParameterType={setInitialParameterType}
+        setCurrentParameter={setCurrentParameter}
+        options={options} 
+        id={id}
+        />
+{/* 
+    {showDeleteTableModal == index && (
+      <DeleteChatAgents
+        user={user}
+        variant={'confirm'}
+        type={'table'}
+        table={table}
+        deleteTableAndUpdateViewProps={deleteTableAndUpdateViewProps}
+        deleteTableAndUpdateView={deleteTableAndUpdateView}
+        setShowDeleteTableModal={setShowDeleteTableModal}
+
+      />
+    )} */}
+
+    {showAddTags === index && (
+      <NewTag
+        setShowNewTagModal={() => setShowAddTags(null)}
+        setSelectedTags={setSelectedTags}
+        selectedTags={waitingForTags ? table.selectedTags : selectedTags || []}
+        setTags={setTags}
+        tags={waitingForTags ? table.tags : tags || []}
+      />
+    )}
+
+  </div>
+   ))}
+        {showDeleteTableModal !== null && (
+          <DeleteChatAgents
+            user={user}
+            variant={'confirm'}
+            type={'table'}
+            table={tableDataMapArray[showDeleteTableModal]}
+            deleteTableAndUpdateViewProps={deleteTableAndUpdateViewProps}
+            deleteTableAndUpdateView={deleteTableAndUpdateView}
+            setShowDeleteTableModal={setShowDeleteTableModal}
+            closeModal={() => setShowDeleteTableModal(null)}
+          />
+        )}
+  </>
+)
 };

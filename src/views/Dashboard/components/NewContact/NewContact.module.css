@@ -412,9 +412,13 @@ input[type="checkbox"] {
   }
 
   h5 {
-    color: #666;
-    margin: 16px 0px;
-    
+    display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--_10a37f-background);
+        font-size: 20px;
+        margin: 10px 0px;
+        text-wrap: nowrap;
   }
 
   .infoLabel,
@@ -1123,6 +1127,9 @@ input[type="checkbox"] {
   display: flex;
   align-items: center;
   gap: 10px;
+  color: var(--_10a37f-background);
+        font-size: 20px;
+        margin: 10px 0px;
   
   svg{
     width: 16px;
@@ -1253,9 +1260,13 @@ input[type="checkbox"] {
   .documentsAssociated{
 
     h5{
-      color: #666;
-      margin: 10px 0px 20px;
-      font-size: 14px;
+      display: flex;
+          align-items: center;
+          gap: 10px;
+          color: var(--_10a37f-background);
+          font-size: 20px;
+          margin: 10px 0px;
+          text-wrap: nowrap;
     }
 
     .searchContainer{

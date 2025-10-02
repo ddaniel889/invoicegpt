@@ -54,11 +54,22 @@
   min-width: 40px;
   align-items: center;
   justify-content: center;
+  position: relative;
 
-  svg {
+  .categoryIcon{
+    position: absolute;
+    bottom: -10px;
+    right: -10px;
+    svg{
+      border-radius: 999px;
+    }
+  }
+
+  > svg {
     width: 22px;
     height: 22px;
     fill: white;
+    color: white;
   }
 }
 
@@ -736,7 +747,7 @@
   }
 
   button {
-    background-color: transparent !important;
+    background-color: transparent ;
     border: none;
     cursor: pointer;
   }
@@ -933,5 +944,15 @@
     font-size: 12px;
     font-weight: 700;
     color: rgba(0, 0, 0, 0.55);
+  }
+}
+
+.addTagButtonActive {
+  background-color: #10a37f20 !important;
+ border: none !important;
+  color: #10a37f;
+
+  svg{
+    stroke: #10a37f;
   }
 }

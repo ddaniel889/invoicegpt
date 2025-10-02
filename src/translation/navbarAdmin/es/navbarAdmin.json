@@ -408,5 +408,7 @@
  "private": "Privado",
  "public": "Público",
  "waitingForAcceptance": "Esperando por confirmación",
- "AnyoneWithAccessTo": "Cualquiera con acceso"
+ "AnyoneWithAccessTo": "Cualquiera con acceso",
+ "shareTable": "Compartir tabla",
+ "sharedTablewithWorkspaces": "Compartir con otros workspaces"
 }
