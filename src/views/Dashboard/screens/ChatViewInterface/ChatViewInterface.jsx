@@ -931,8 +931,8 @@ const Status = ({ view }) => {
 const Qr = ({ view }) => {
   if (!view.qr) return null;
 
-  const { chatId } = useWrapperChat();
-  const url = chatId ? `https://facturagpt.com/admin/ide/connect/${encodeURIComponent(chatId)}` : null;
+  const { pluginId } = useWrapperChat();
+  const url = pluginId ? `https://facturagpt.com/admin/ide/connect/${encodeURIComponent(pluginId)}` : null;
 
   return (
     <div className={styles.qr}>

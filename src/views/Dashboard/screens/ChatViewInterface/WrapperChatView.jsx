@@ -18,12 +18,12 @@ const WrapperChatView = ({ children, ...props }) => {
 
   const navigate = useNavigate();
 
-  const [chatId, setChatId] = useState(null);
+  // const [chatId, setChatId] = useState(null);
 
   const clientIdRef = useRef(null);
   if (!clientIdRef.current) {
     try {
-      const key = `fgpt_client_id_${chatId}`;
+      const key = `fgpt_client_id_${pluginId}`;
       let cid = sessionStorage.getItem(key);
       if (!cid) {
         // Prefer crypto.randomUUID when available
@@ -133,10 +133,10 @@ const WrapperChatView = ({ children, ...props }) => {
   };
 
   const emitBotUpdate = (payload) => {
-    if (!ws || !wsConnected || !chatId) return;
+    if (!ws || !wsConnected || !pluginId) return;
     if (isApplyingRemoteUpdateRef.current) return;
     try {
-      ws.send(JSON.stringify({ type: 'bot_update', roomId: chatId, payload, user: clientUser }));
+      ws.send(JSON.stringify({ type: 'bot_update', roomId: pluginId, payload, user: clientUser }));
     } catch (e) { }
   };
 
@@ -158,8 +158,8 @@ const WrapperChatView = ({ children, ...props }) => {
 
   const handleClone = async () => {
     try {
-      if (!workspaceId || !chatId) return;
-      const res = await fetch(`/api/ide/${workspaceId}/chats/${chatId}/clone`, { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+      if (!workspaceId || !pluginId) return;
+      const res = await fetch(`/api/ide/${workspaceId}/chats/${pluginId}/clone`, { method: 'POST', headers: { 'Content-Type': 'application/json' } });
       const data = await res.json();
       if (data && data.newId) {
         navigate(`/ide/${data.newId}`);
@@ -175,8 +175,8 @@ const WrapperChatView = ({ children, ...props }) => {
 
   const handleDelete = async () => {
     try {
-      if (!workspaceId || !chatId) return;
-      await fetch(`/api/ide/${workspaceId}/chats/${chatId}`, { method: 'DELETE' });
+      if (!workspaceId || !pluginId) return;
+      await fetch(`/api/ide/${workspaceId}/chats/${pluginId}`, { method: 'DELETE' });
     } catch (e) { }
     setActions([]);
     setStates([]);
@@ -202,8 +202,8 @@ const WrapperChatView = ({ children, ...props }) => {
 
   const loadChatFromDB = async () => {
     try {
-      if (!workspaceId || !chatId) return;
-      const res = await fetch(`/api/ide/${workspaceId}/chats/${chatId}`);
+      if (!workspaceId || !pluginId) return;
+      const res = await fetch(`/api/ide/${workspaceId}/chats/${pluginId}`);
       if (!res.ok) return;
       const data = await res.json();
       if (data?.messages) setMessages(data.messages);
@@ -213,8 +213,8 @@ const WrapperChatView = ({ children, ...props }) => {
 
   const saveChatToDB = async (nextMessages, nextLogs) => {
     try {
-      if (!workspaceId || !chatId) return;
-      await fetch(`/api/ide/${workspaceId}/chats/${chatId}`, {
+      if (!workspaceId || !pluginId) return;
+      await fetch(`/api/ide/${workspaceId}/chats/${pluginId}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages: nextMessages, logs: nextLogs })
@@ -241,7 +241,7 @@ const WrapperChatView = ({ children, ...props }) => {
       if (!workspaceId || !id) return;
       await fetch(`/api/ide/${workspaceId}/chats/${id}`, { method: 'DELETE' });
       await listChatsFromDB();
-      if (id === chatId) navigate('/ide');
+      if (id === pluginId) navigate('/ide');
     } catch (e) { }
   };
 
@@ -249,11 +249,11 @@ const WrapperChatView = ({ children, ...props }) => {
 
   // Emit typing: send once on start, extend timer with each keystroke, stop after 3000ms inactivity
   const emitTyping = () => {
-    if (!ws || !wsConnected || !chatId) return;
+    if (!ws || !wsConnected || !pluginId) return;
     const wasTyping = isTypingRef.current === true;
     if (!wasTyping) {
       isTypingRef.current = true;
-      try { ws.send(JSON.stringify({ type: 'typing', roomId: chatId, user: clientUser })); } catch (e) { }
+      try { ws.send(JSON.stringify({ type: 'typing', roomId: pluginId, user: clientUser })); } catch (e) { }
       // immediately reflect local typing in UI
       try {
         const key = clientUser.id || clientUser.name || clientUser.clientId || 'anon';
@@ -274,7 +274,7 @@ const WrapperChatView = ({ children, ...props }) => {
     clearTimeout(typingTimeoutRef.current);
     typingTimeoutRef.current = setTimeout(() => {
       isTypingRef.current = false;
-      try { ws.send(JSON.stringify({ type: 'stop_typing', roomId: chatId, user: clientUser })); } catch (e) { }
+      try { ws.send(JSON.stringify({ type: 'stop_typing', roomId: pluginId, user: clientUser })); } catch (e) { }
       // clear local typing reflection after inactivity
       try {
         const key = clientUser.id || clientUser.name || clientUser.clientId || 'anon';
@@ -298,7 +298,7 @@ const WrapperChatView = ({ children, ...props }) => {
   /* */
 
   const handleSendTextMessage = (props) => {
-    console.log('handleSendTextMessage-ws', ws, wsConnected, chatId)
+    console.log('handleSendTextMessage-ws', ws, wsConnected, pluginId)
     if (!ws || !wsConnected || !chatId) return;
     console.log('handleSendTextMessage', message)
 
@@ -336,13 +336,13 @@ const WrapperChatView = ({ children, ...props }) => {
       try { saveChatToDB(next, logs); } catch (_) { }
       return next;
     });
-    ws.send(JSON.stringify({ type: 'message', roomId: chatId, messageId, payload, user: clientUser }));
+    ws.send(JSON.stringify({ type: 'message', roomId: pluginId, messageId, payload, user: clientUser }));
     setMessage('');
   };
 
   // Send a UI message (dangerouslySetInnerHTML will render on the receiver side)
   const handleSendUI = (uiOrLabel) => {
-    if (!ws || !wsConnected || !chatId) return;
+    if (!ws || !wsConnected || !pluginId) return;
     const findBy = (val) => (val || '').toString().trim().toLowerCase();
     const pick = (item) => item && typeof item === 'object' ? item : null;
     let item = null;
@@ -369,14 +369,14 @@ const WrapperChatView = ({ children, ...props }) => {
       try { saveChatToDB(next, logs); } catch (_) { }
       return next;
     });
-    ws.send(JSON.stringify({ type: 'message', roomId: chatId, messageId, payload, user: clientUser }));
+    ws.send(JSON.stringify({ type: 'message', roomId: pluginId, messageId, payload, user: clientUser }));
   };
 
   const handleSendRealMessage = () => {
-    if (!ws || !wsConnected || !chatId) return;
+    if (!ws || !wsConnected || !pluginId) return;
     const messageId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
     const payload = { text: message || 'Hello, world!', timestamp: Date.now(), userId: clientUser.id, userName: clientUser.name };
-    ws.send(JSON.stringify({ type: 'message', roomId: chatId, messageId, payload, user: clientUser }));
+    ws.send(JSON.stringify({ type: 'message', roomId: pluginId, messageId, payload, user: clientUser }));
   };
 
 
@@ -384,8 +384,8 @@ const WrapperChatView = ({ children, ...props }) => {
 
   const removeLogin = () => {
     try {
-      if (ws && wsConnected && chatId) {
-        ws.send(JSON.stringify({ type: 'logout', roomId: chatId, user: clientUser }));
+      if (ws && wsConnected && pluginId) {
+        ws.send(JSON.stringify({ type: 'logout', roomId: pluginId, user: clientUser }));
       }
     } catch (_) { }
     try { ws && ws.close(4001, 'logout'); } catch (_) { }
@@ -393,7 +393,7 @@ const WrapperChatView = ({ children, ...props }) => {
   };
 
   const handleSendConnectionMessage = (text) => {
-    if (!ws || !wsConnected || !chatId) return;
+    if (!ws || !wsConnected || !pluginId) return;
     const messageId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
     const now = Date.now();
     const payload = { text: text || '', timestamp: now, userId: clientUser.id, userName: clientUser.name, type: 'connection', meta: { scope: 'ide_connection' } };
@@ -404,7 +404,7 @@ const WrapperChatView = ({ children, ...props }) => {
       return next;
     });
     try {
-      ws.send(JSON.stringify({ type: 'message', roomId: chatId, messageId, payload, user: clientUser }));
+      ws.send(JSON.stringify({ type: 'message', roomId: pluginId, messageId, payload, user: clientUser }));
     } catch (_) { }
   };
 
@@ -433,13 +433,13 @@ const WrapperChatView = ({ children, ...props }) => {
       navigate(`/ide/${newId}`, { replace: true });
       return;
     }
-    setChatId(idFromRoute);
+    // setChatId(idFromRoute);
   }, [pluginId]);
 
 
   /* */
   useEffect(() => {
-    if (!chatId) return;
+    if (!pluginId) return;
     if (initializedRef.current) return;
     initializedRef.current = true;
     console.log('useEffect-chatId', chatId)
@@ -642,19 +642,19 @@ const WrapperChatView = ({ children, ...props }) => {
     };
 
     return () => socket.close();
-  }, [chatId]);
+  }, [pluginId]);
 
   // Track page visibility and notify server
   useEffect(() => {
     const onVisibility = () => {
-      if (!ws || !wsConnected || !chatId) return;
+      if (!ws || !wsConnected || !pluginId) return;
       try {
         ws.send(JSON.stringify({ type: 'visibility', roomId: chatId, payload: { visible: !document.hidden }, user: clientUser }));
       } catch (e) { }
     };
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);
-  }, [ws, wsConnected, chatId]);
+  }, [ws, wsConnected, pluginId]);
 
 
 
@@ -703,7 +703,7 @@ const WrapperChatView = ({ children, ...props }) => {
     setUis,
     handleSendUI,
     // expose ids
-    chatId,
+    pluginId,
   };
 
   return (
