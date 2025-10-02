@@ -12,21 +12,30 @@ const pluginsRouter = Router();
 const {
     fnTest,
 
-    getChat,
-    postChat,
-    deleteChat,
-    cloneChat
-    getPlugin
+    // getChat,
+    // postChat,
+    // deleteChat,
+    // cloneChat,
+    // getPlugin,
+    getPlugins,
+    getPlugin,
+    postPlugin,
+    deletePlugin,
+    clonePlugin,
+    getChatPlugin,
+
+
 } = require("../controllers/plugins");
 
 
 pluginsRouter.get("/test", authenticateToken, catchedAsync(fnTest))
 
-pluginsRouter.get("/chat/:chatId", authenticateToken, catchedAsync(getChat))
-pluginsRouter.post("/chat/:chatId", authenticateToken, catchedAsync(postChat))
-pluginsRouter.delete("/chat/:chatId", authenticateToken, catchedAsync(deleteChat))
-pluginsRouter.post("/chat/:chatId/clone", authenticateToken, catchedAsync(cloneChat))
-pluginsRouter.get("/plugin/:pluginId", authenticateToken, catchedAsync(getPlugin))
+pluginsRouter.get("/:workspaceId/chats", authenticateToken, catchedAsync(getPlugins))
+pluginsRouter.get("/:workspaceId/chats/:chatId", authenticateToken, catchedAsync(getPlugin))
+pluginsRouter.post("/:workspaceId/chats/:chatId", authenticateToken, catchedAsync(postPlugin))
+pluginsRouter.delete("/:workspaceId/chats/:chatId", authenticateToken, catchedAsync(deletePlugin))
+pluginsRouter.post("/:workspaceId/chats/:chatId/clone", authenticateToken, catchedAsync(clonePlugin))
+pluginsRouter.get("/:userId/:chatId/:appId", authenticateToken, catchedAsync(getChatPlugin))
 
 
 
