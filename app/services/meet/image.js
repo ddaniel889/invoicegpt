@@ -5,8 +5,6 @@ const { v4: uuidv4 } = require("uuid");
 const sharp = require("sharp");
 require("dotenv").config();
 
-const REMBG_API = "http://localhost:7000/api/remove";
-
 const { connectDB } = require("../../controllers/utils.js");
 
 const AWS = require("aws-sdk");
@@ -81,7 +79,6 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 			type !== "media" &&
 			action !== "regenerate-image"
 		) {
-			// TODO: Modificar por image-generate en vez de image
 			throw new Error(
 				"No se encontró una imagen de referencia. Por favor, genera una imagen primero.",
 			);
@@ -97,7 +94,6 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 				action = "regenerate-image";
 			}
 
-			// Solo procesar si tenemos una imagen válida o si es image-ai-studio
 			if (imageDoc || targetImageId === "image-ai-studio") {
 				switch (action) {
 					case "analyze-image":
@@ -158,78 +154,26 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 						}
 						break;
 
-					case "edit-image":
-						{
-							if (!imageDoc) {
-								throw new Error("Se requiere una imagen para editar");
-							}
-
-							const data = {
-								model: prompt.model,
-								prompt: prompt.prompt,
-								imageUrl: imageDoc.url,
-							};
-
-							const imageData = await getImageFromActionEdit(data);
-
-							if(imageData){
-								console.log({imageData})
-								return await sendImage(imageData, data.model)
-							}else{
-								return await sendText("Error al editar imagen")
-							}
-							
-
-							// switch (model) {
-							// 	case "dall-e-2": {
-							// 		const imageData = await editImage({
-							// 			token,
-							// 			image: imageDoc.data,
-							// 			mask: imageDoc.mask,
-							// 			systemPrompt,
-							// 			prompt,
-							// 		});
-							// 		await sendImage(imageData);
-
-							// 		break;
-							// 	}
-
-							// 	case "google/nano-banana": {
-							// 		const imageData = await editImageWithGoogleNanoBanana(
-							// 			[imageDoc.url],
-							// 			sysPrompt,
-							// 		);
-							// 		await sendImage(imageData);
-
-							// 		break;
-							// 	}
-
-							// 	case "bria/generate-background": {
-							// 		const imageData = await editImageFromBriaGenerateBackground(
-							// 			sysPrompt,
-							// 			imageDoc.url,
-							// 		);
-							// 		await sendImage(imageData, "bria/generate-background");
-
-							// 		break;
-							// 	}
-
-							// 	case "media": {
-							// 		return await sendTextData({
-							// 			res,
-							// 			data: {
-							// 				type: "image-ai-studio",
-							// 				url: imageDoc.url,
-							// 				prompt: sysPrompt,
-							// 				model: model,
-							// 				imageId: imageDoc.imageId,
-							// 			},
-							// 			type: "image",
-							// 		});
-							// 	}
-							// }
+					case "edit-image": {
+						if (!imageDoc) {
+							throw new Error("Se requiere una imagen para editar");
 						}
 
+						const data = {
+							model: prompt.model,
+							prompt: prompt.prompt,
+							imageUrl: imageDoc.url,
+						};
+
+						const imageData = await getImageFromActionEdit(data);
+
+						if (imageData) {
+							console.log(imageData);
+							return await sendImage(imageData, data.model);
+						} else {
+							return await sendText("Error al editar imagen");
+						}
+					}
 
 					case "image-save":
 						{
@@ -609,152 +553,23 @@ const normalizeImageToBase64 = async (image) => {
 };
 
 const getImageFromActionEdit = async (data) => {
-	console.log("getImageFromActionEdit", data);
 	if (typeof data === "string") {
 	} else {
 		const { model, prompt, imageUrl } = data;
 
 		switch (model) {
 			case "google/nano-banana": {
-				return await editImageWithGoogleNanoBanana(
-					[imageUrl],
-					prompt,
-				);
+				return await editImageWithGoogleNanoBanana([imageUrl], prompt);
 			}
 
 			case "bria/generate-background": {
-				return await editImageFromBriaGenerateBackground(
-					prompt,
-					imageUrl,
-				);
+				return await editImageFromBriaGenerateBackground(prompt, imageUrl);
 			}
 
 			default: {
-				return false
+				return false;
 			}
 		}
-	}
-};
-
-const editImage = async ({ token, image, mask, sysPrompt, prompt }) => {
-	const { getPromptCompletionFromText } = sendToOpenAI(
-		token,
-		"gpt-4o-mini",
-		500,
-	);
-
-	let model, maskArea, originPrompt;
-
-	let isBot = false;
-
-	if (typeof prompt !== "string") {
-		model = prompt.model;
-		maskArea = prompt.mask;
-		originPrompt = prompt.prompt;
-		isBot = true;
-	}
-
-	try {
-		const prePrompt = `
-        Analiza el prompt proporcionado por el usuario (${prompt}) y determina qué parte de la imagen el usuario quiere editar.
-        Si el usuario quiere editar el cabello, por ejemplo, debes identificar que el usuario quiere editar el cabello y que quiere hacer con con el cabello.
-
-		Debuelve un JSON con el sigiente formato:
-
-		{
-		action: "rembg-api" | "replicate-apis",
-		optimizedPrompt: "prompt optimizado"
-		}
-
-		# action:
-
-		- rembg-api: Si se trata de modificar elementos de fondo (prority 7/10)
-		- replicate-apis: Se se trata de modificar objetos en primer plano (prority 3/10)
-
-
-		- Si el usuario no indica explictamente una
-		- Devuelve unicamente json valido, sin markdown, sin explicaciones adicionales, sin saltos de linea.
-      `;
-
-		let systemPrompt;
-
-		if (isBot) {
-			systemPrompt = {
-				action: model,
-				optimizedPrompt: originPrompt,
-			};
-		} else {
-			systemPrompt = await getPromptCompletionFromText(prePrompt);
-		}
-
-		const { action, optimizedPrompt } =
-			typeof systemPrompt === "string"
-				? JSON.parse(systemPrompt)
-				: systemPrompt;
-
-		const base64Data = await normalizeImageToBase64(image);
-
-		let imageMask;
-
-		if (action === "replicate-apis") {
-			imageMask = await getImageMask({
-				token,
-				imageBase64: base64Data,
-				prompt: optimizedPrompt,
-				maskArea,
-			});
-		} else {
-			imageMask = await removeBackgroundBase64(base64Data);
-		}
-
-		const maskBufferPng = await sharp(Buffer.from(imageMask, "base64"))
-			.resize(1024, 1024, {
-				fit: "contain",
-				background: { r: 0, g: 0, b: 0, alpha: 0 },
-			})
-			.png()
-			.toBuffer();
-
-		const imageBufferPng = await sharp(Buffer.from(base64Data, "base64"))
-			.resize(1024, 1024, {
-				fit: "contain",
-				background: { r: 0, g: 0, b: 0, alpha: 0 },
-			})
-			.png()
-			.toBuffer();
-
-		const maskBlob = new Blob([maskBufferPng], {
-			type: "image/png",
-		});
-
-		const imageBlob = new Blob([imageBufferPng], {
-			type: "image/png",
-		});
-
-		const formData = new FormData();
-		formData.append("image", imageBlob, "image.png");
-		formData.append("mask", maskBlob);
-		formData.append("prompt", optimizedPrompt);
-		formData.append("model", "dall-e-2");
-		formData.append("size", "1024x1024");
-		formData.append("n", "1");
-
-		const response = await axios.post(
-			"https://api.openai.com/v1/images/edits",
-			formData,
-			{
-				headers: {
-					Authorization: `Bearer ${token}`,
-				},
-			},
-		);
-
-		return response.data.data[0].url;
-	} catch (error) {
-		return {
-			success: false,
-			text: "Error al editar la imagen",
-		};
 	}
 };
 
@@ -789,62 +604,6 @@ const getImageVariation = async ({ token, image }) => {
 	} catch (error) {
 		throw error;
 	}
-};
-
-/**
- *
- * @deprecated
- * Esta funcion sera reemplasada por la api de edicion de google nano banana
- */
-const getImageMask = async ({ token, imageBase64, prompt, maskArea }) => {
-	try {
-		if (maskArea) {
-			const imageMask = await getMaskFromReplicate(imageBase64, maskArea);
-
-			return imageMask;
-		}
-
-		const systemPrompt = `
-		Analiza el prompt proporcionado por el usuario (${prompt}) y determina qué parte de la imagen el usuario quiere editar.
-		Devuelve uno de los siguientes valores:
-			["character","hairStyle","clothing","accessories","facialExpression","age","gender","gaze","landscape","scenario","weather","lightTone","imageFilter","proportions","artStyle","mask"]
-		`;
-		const { getPromptCompletionFromText } = sendToOpenAI(
-			token,
-			"gpt-4o-mini",
-			100,
-		);
-
-		const maskAreaFromPrompt = await getPromptCompletionFromText(systemPrompt);
-
-		const imageMask = await getMaskFromReplicate(
-			imageBase64,
-			maskAreaFromPrompt,
-		);
-
-		return imageMask;
-	} catch (error) {
-		throw error;
-	}
-};
-
-/**
- *
- * @deprecated Esta funcion será reemplazada por la api de replicate
- *
- */
-const removeBackgroundBase64 = async (base64Image) => {
-	const formData = new FormData();
-	const imageBlob = new Blob([Buffer.from(base64Image, "base64")], {
-		type: "image/png",
-	});
-	formData.append("file", imageBlob, "image.png");
-
-	const response = await axios.post(REMBG_API, formData, {
-		responseType: "arraybuffer",
-	});
-
-	return Buffer.from(response.data, "binary").toString("base64");
 };
 
 async function storeVideo({
@@ -1286,20 +1045,6 @@ const MODEL_CONFIGS = {
 	},
 };
 
-const getMaskFromReplicate = async (imageUrl, prompt) => {
-	if (!imageUrl.startsWith("data:image")) {
-		imageUrl = `data:image/png;base64,${imageUrl}`;
-	}
-
-	const maskUrl = await callReplicateAPI("schananas/grounded_sam", {
-		image: imageUrl,
-		mask_prompt: prompt,
-	});
-
-	const imageMaskBase64 = await convertMaskToPNGBase64(maskUrl);
-	return imageMaskBase64;
-};
-
 const getImageFromGPTImage1 = async (token, prompt) => {
 	return await callReplicateAPI("openai/gpt-image-1", {
 		prompt: prompt,
@@ -1386,6 +1131,7 @@ const generateVideoWithBytedanceSeedance1Pro = async (prompt, image) => {
 };
 
 const editImageWithGoogleNanoBanana = async (image, prompt) => {
+	console.log("Editing image with Google Nano Banana", { image, prompt });
 	return await callReplicateAPI("google/nano-banana", {
 		prompt: prompt,
 		image_input: image,

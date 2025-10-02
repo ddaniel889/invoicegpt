@@ -46,6 +46,10 @@ export const useImageImprovement = (imageData, sendMessage) => {
         prompt: imageData.prompt,
       },
       null,
+    ()=>{
+      setIsLoading(false);
+      alert("Imagen editada correctamente");
+    }
     );
 
     setIsLoading(true);
