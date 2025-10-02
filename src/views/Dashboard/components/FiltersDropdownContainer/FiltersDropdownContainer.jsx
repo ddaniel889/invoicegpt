@@ -16,7 +16,9 @@ const FiltersDropdownContainer = ({
   customFilterSort,
   customDropdownContainer,
   customDropdownOptions,
-  bottomNext
+  bottomNext,   
+  updateParentPosition
+
 }) => {
   const [t] = useTranslation('Contacts')
   const location = useLocation()
@@ -75,6 +77,7 @@ const FiltersDropdownContainer = ({
 }
 
   const handleDropdownToggle = () => {
+    updateParentPosition && updateParentPosition();
     setIsOpen(!isOpen);
     setSelectedCategory(null);
     setShowCustomInput(false);

@@ -110,56 +110,56 @@ export default function HeaderThirdPart({options, table,
           }}
           type="white"
           action={() => {
-            if (scrollTargetRef && scrollTargetRef.current) {
-              // Espera un frame por si los filtros cambian alturas
-              requestAnimationFrame(() => {
-                const provided = scrollTargetRef.current;
+            // if (scrollTargetRef && scrollTargetRef.current) {
+            //   // Espera un frame por si los filtros cambian alturas
+            //   requestAnimationFrame(() => {
+            //     const provided = scrollTargetRef.current;
           
-                // 1) Si el ref ya es el contenedor que scrollea, úsalo directamente
-                if (provided.scrollHeight > provided.clientHeight) {
-                  provided.scrollTo({ top: 0, behavior: 'smooth' });
-                  return;
-                }
+            //     // 1) Si el ref ya es el contenedor que scrollea, úsalo directamente
+            //     if (provided.scrollHeight > provided.clientHeight) {
+            //       provided.scrollTo({ top: 0, behavior: 'smooth' });
+            //       return;
+            //     }
           
-                // 2) Si no scrollea, busca el ancestro scrollable más cercano
-                const getScrollableAncestor = (el) => {
-                  let node = el.parentElement;
-                  while (node && node !== document.body && node !== document.documentElement) {
-                    const style = window.getComputedStyle(node);
-                    if ((style.overflowY === 'auto' || style.overflowY === 'scroll') && node.scrollHeight > node.clientHeight) {
-                      return node;
-                    }
-                    node = node.parentElement;
-                  }
-                  return null;
-                };
+            //     // 2) Si no scrollea, busca el ancestro scrollable más cercano
+            //     const getScrollableAncestor = (el) => {
+            //       let node = el.parentElement;
+            //       while (node && node !== document.body && node !== document.documentElement) {
+            //         const style = window.getComputedStyle(node);
+            //         if ((style.overflowY === 'auto' || style.overflowY === 'scroll') && node.scrollHeight > node.clientHeight) {
+            //           return node;
+            //         }
+            //         node = node.parentElement;
+            //       }
+            //       return null;
+            //     };
           
-                const target = provided.parentElement || provided; // wrapper de la tabla
-                const scroller = getScrollableAncestor(target);
+            //     const target = provided.parentElement || provided; // wrapper de la tabla
+            //     const scroller = getScrollableAncestor(target);
           
-                if (scroller) {
-                  const scrollerRect = scroller.getBoundingClientRect();
-                  const targetRect = target.getBoundingClientRect();
-                  scroller.scrollTo({ top: targetRect.top - scrollerRect.top + scroller.scrollTop, behavior: 'smooth' });
-                } else {
-                  const top = target.getBoundingClientRect().top + (document.scrollingElement?.scrollTop || window.pageYOffset);
-                  window.scrollTo({ top, behavior: 'smooth' });
-                }
-              });
-            }
+            //     if (scroller) {
+            //       const scrollerRect = scroller.getBoundingClientRect();
+            //       const targetRect = target.getBoundingClientRect();
+            //       scroller.scrollTo({ top: targetRect.top - scrollerRect.top + scroller.scrollTop, behavior: 'smooth' });
+            //     } else {
+            //       const top = target.getBoundingClientRect().top + (document.scrollingElement?.scrollTop || window.pageYOffset);
+            //       window.scrollTo({ top, behavior: 'smooth' });
+            //     }
+            //   });
+            // }
             searchInputRef.current && searchInputRef.current.focus();
           }}
         >
           K
         </Button>
 
-        <FiltersDropdownContainer
+        {/* <FiltersDropdownContainer
           setSelectedFilters={setSelectedOption}
           selectedFilters={selectedOption}
           options={options}
           father={"tables"}
           customDropdownContainer={{position: feedBackIsOpen && "initial"}}
-          />
+          /> */}
       </>
         </SearchIconWithIcon>
 

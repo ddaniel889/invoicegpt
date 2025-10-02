@@ -3360,7 +3360,9 @@ const createTableController = async (req, res) => {
         type: variable.type,
         title: variable.name,
         selected: false,
-      }));
+        id: variable.id,
+      }
+    });
 
     const dbTables = `db_${selectedWorkspace}_table_${tableIdToUse}`;
     const dbTable = await connectDB(dbTables);
@@ -3987,9 +3989,6 @@ const updateTableDataController = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split('_').pop();
 
-    console.log('data', data)
-    console.log('tableId', tableId)
-
     try {
       const userPermissions = await checkUserPermissions(user);
 
@@ -4053,6 +4052,85 @@ const updateTableDataController = async (req, res) => {
     return res.status(500).json({ error: 'Error interno del servidor' });
   }
 };
+
+const updateWidthColumnController = async (req, res) => {
+  try {
+    const { tableId, data } = req.body;
+    const user = req.user;
+    const idFormated = user._id.split('_').pop();
+
+    console.log('data', data)
+    console.log('tableId', tableId)
+
+    try {
+      const userPermissions = await checkUserPermissions(user);
+
+      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
+        return res.status(403).json({
+          error: "No tienes permisos para editar datos de tablas",
+          canEditTableData: false
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({
+        error: "Error verificando permisos del usuario",
+        canEditTableData: false
+      });
+    }
+
+    if (!tableId) {
+      return res.status(400).json({ error: 'Faltan datos requeridos: tableId' });
+    }
+
+    if (!data || !data.id) {
+      console.log('entra en el if de data o data._id')
+      console.log('data._id', data.id)
+      return res.status(400).json({ error: 'Faltan datos requeridos: data o data.id' });
+    }
+
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    // console.log('selectedWorkspace', selectedWorkspace)
+
+    const dbName = `db_${selectedWorkspace}_table_${tableId}`;
+
+    // console.log('dbName', dbName)
+
+    const db = await connectDB(dbName);
+    // console.log('db', db)
+
+
+
+
+    
+    // Verificar que el documento existe antes de intentar obtenerlo
+    let doc;
+    try {
+      doc = await db.find({selector: {main: true}});
+      console.log('doc', doc)
+    } catch (getError) {
+      console.error('Error obteniendo documento:', getError);
+      return res.status(404).json({ error: 'Documento no encontrado' });
+    }
+    doc = doc.docs[0]
+    console.log('doc.headers', doc.headers)
+    const newHeader = doc.headers.map(header => header.id === data.id ? {...header, width: data.width} : header)
+    doc.headers = newHeader
+    const updatedDoc = { ...doc };
+    console.log('updatedDoc', updatedDoc.headers)
+
+    await db.insert(updatedDoc);
+
+    return res.status(201).json({ message: 'Fila actualizada exitosamente', data: updatedDoc });
+
+  } catch (error) {
+    console.error('Error al actualizar fila de tabla:', error);
+    return res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};
+
+
 
 
 const getTableData = async (req, res) => {
@@ -5109,6 +5187,7 @@ const updateVariableTableDataController = async (req, res) => {
         selected: false,
         title: variable.name,
         type: "",
+        id: variable.id,
       }))
       doc.headers = newHeaders
 
@@ -5158,7 +5237,7 @@ const updateVariableTableDataController = async (req, res) => {
 
         newHeaders = doc.headers.map(header => {
 
-          if (header.key == variableToEdit.name) {
+          if (header.id == variableToEdit.id) {
             return {
               ...header,
               label: data.editParameter.name,
@@ -5307,6 +5386,7 @@ const updateVariableTableDataController = async (req, res) => {
             selected: false,
             title: variable.name,
             type: "",
+            id: variable.id,
           }
 
         })
@@ -5974,6 +6054,7 @@ module.exports = {
   getTablesController: catchedAsync(getTablesController),
   createTableDataController: catchedAsync(createTableDataController),
   updateTableDataController: catchedAsync(updateTableDataController),
+  updateWidthColumnController: catchedAsync(updateWidthColumnController),
   getTableData: catchedAsync(getTableData),
   getTableDataMain: catchedAsync(getTableDataMain),
   getTableDataById: catchedAsync(getTableDataById),

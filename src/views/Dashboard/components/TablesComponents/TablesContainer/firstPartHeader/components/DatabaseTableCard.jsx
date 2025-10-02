@@ -55,7 +55,7 @@ export default function DatabaseTableCard({
 
   const { canCreateTables, permissionsUserInWorkspace, canDeleteTables } = usePermissions();
   const { handleExcelFile } = useExcelFile();
-console.log('table', table)
+// console.log('table', table)
 
   const [selectedOption, setSelectedOption] = useState(null);
   const [optionsDropdown, setOptionsDropdown] = useState([]);
@@ -435,7 +435,7 @@ console.log('table', table)
             onClick={() => {
               setShowFilterLine(!showFilterLine);
             }} 
-            className={styles.addTagButton}
+            className={`${styles.addTagButton} ${showFilterLine && styles.addTagButtonActive}`}
             
             >
               {t("addFilter")} <AddFilterIcon />
@@ -585,6 +585,9 @@ console.log('table', table)
             customSelectedOption={{
               fontSize: "13px",
               fontWeight: "500",
+              display: "flex",
+              alignItems: "center",
+              gap: "5px",
             }}
             customdropdownContainerStyles={{
               width: "200px",
@@ -599,6 +602,9 @@ console.log('table', table)
             customSelectedOption={{
               fontSize: "13px",
               fontWeight: "500",
+              display: "flex",
+              alignItems: "center",
+              gap: "5px",
             }}
             setSelectedOption={(options) => {
               setSelectedOptionOperator(options)
