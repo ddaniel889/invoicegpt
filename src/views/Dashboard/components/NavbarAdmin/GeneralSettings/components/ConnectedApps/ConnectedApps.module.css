@@ -3,7 +3,8 @@
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  margin: 20px 0;
+  flex-direction: column;
+
 
   p {
     margin: 0;
@@ -184,6 +185,14 @@
   }
 }
 
+.headerConnectedApps {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin: 20px 0;
+}
+
 
 .buttonsContainer {
   display: flex;
@@ -209,7 +218,7 @@
     }
   
     .buttonActive {
-      background-color: var(--db-background);
+      background-color: var(--ed-background);
     }
   
     button:hover {
@@ -221,5 +230,22 @@
     gap: 10px;
     justify-content: flex-end;
     margin-top: 10px;
+    button {
+      padding: 0px;
+      border: 1px solid var(--db-background);
+      background-color: transparent;
+      outline: none;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      width: 30px;
+      svg {
+        width: 22px;
+        height: 22px;
+      }
+    }
   }
 }

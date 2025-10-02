@@ -131,7 +131,8 @@
   flex-shrink: 0;
   align-items: center;
   overflow-x: scroll;
-
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   &::-webkit-scrollbar {
     display: none;
   }
@@ -358,7 +359,8 @@
   color: #333;
   position: relative;
   z-index: 1;
-
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   &::-webkit-scrollbar {
     display: none;
   }

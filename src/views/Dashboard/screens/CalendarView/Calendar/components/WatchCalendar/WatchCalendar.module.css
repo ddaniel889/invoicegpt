@@ -3,6 +3,7 @@
 	flex-direction: column;
 	gap: 6px;
 	width: 100%;
+
 	.header {
 		background: var(--white-color);
 		border: 1px solid var(--border-color);
@@ -11,14 +12,17 @@
 		justify-content: space-between;
 		width: 100%;
 		padding: 8px;
+
 		.title {
 			display: inline-flex;
 			flex-direction: column;
 			gap: 2px;
+
 			p {
 				font-size: 18px;
 				font-weight: 600;
 			}
+
 			a {
 				font-size: 14px;
 				text-decoration: underline;
@@ -27,6 +31,7 @@
 				margin-bottom: 8px;
 			}
 		}
+
 		.share {
 			display: inline-flex;
 			align-items: center;
@@ -37,23 +42,27 @@
 			padding: 4px 10px;
 			border-radius: 6px;
 			gap: 8px;
+
 			svg {
 				color: var(--_073f31-color);
 				width: 14px;
 			}
 		}
 	}
+
 	.subHeader {
 		display: inline-flex;
 		gap: 40px;
 		align-items: flex-start;
 		padding: 4px 10px 8px;
+
 		.left {
 			min-width: 310px;
 			width: 310px;
 			display: inline-flex;
 			gap: 8px;
-			> div {
+
+			>div {
 				min-width: 40px;
 				min-height: 40px;
 				width: 40px;
@@ -68,29 +77,35 @@
 				font-weight: 500;
 				line-height: 0px;
 			}
+
 			p {
 				font-size: 26px;
 				font-weight: 600;
 				color: var(--_374151-color);
 			}
 		}
+
 		.right {
 			width: 600px;
 			display: inline-flex;
 			flex-direction: column;
 			align-items: flex-start;
+
 			b {
 				font-size: 22px;
 				font-weight: 500;
 			}
+
 			ul {
 				display: inline-flex;
 				flex-direction: column;
 				gap: 2px;
+
 				li {
 					display: inline-flex;
 					align-items: center;
 					gap: 4px;
+
 					svg {
 						width: 20px;
 						height: 20px;
@@ -102,6 +117,7 @@
 			}
 		}
 	}
+
 	.calendar {
 		display: inline-flex;
 		align-items: flex-start;
@@ -109,25 +125,30 @@
 		padding: 10px;
 		border-top: 1px solid var(--border-color);
 		background: var(--white-color);
+
 		.left {
 			min-width: 280px;
 			width: 280px;
 			display: inline-flex;
 			flex-direction: column;
 			gap: 6px;
+
 			.title {
 				font-size: 26px;
 			}
+
 			.date {
 				width: 100%;
 				display: inline-flex;
 				align-items: center;
 				gap: 2px;
 				justify-content: space-between;
-				> div {
+
+				>div {
 					display: inline-flex;
 					align-items: center;
 					gap: 4px;
+
 					button {
 						min-width: 20px;
 						min-height: 20px;
@@ -136,6 +157,7 @@
 						display: inline-flex;
 						align-items: center;
 						justify-content: center;
+
 						svg {
 							width: 12px;
 						}
@@ -145,14 +167,17 @@
 		}
 	}
 }
+
 .miniCalendar {
 	width: 100%;
 	background: transparent;
 	border-radius: 10px;
 	padding: 4px;
 	padding-bottom: 6px;
+
 	table {
 		width: 100%;
+
 		td,
 		th {
 			width: calc(100vh / 7);
@@ -162,6 +187,7 @@
 		}
 	}
 }
+
 .liText {
 	font-size: 12px;
 }
@@ -173,6 +199,7 @@
 	background-color: var(--f5-background);
 	height: calc(100vh - 112px);
 	overflow: scroll;
+
 	table {
 		width: 100%;
 
@@ -202,6 +229,7 @@
 
 		&.calendarDay {
 			min-width: 750px;
+
 			th,
 			td {
 				width: 7%;
@@ -246,15 +274,18 @@
 
 		&.calendarWeek {
 			min-width: 750px;
+
 			th,
 			td {
 				width: 11vw !important;
 				min-height: 40px;
 				height: 40px;
 			}
+
 			tbody {
 				background-color: var(--f5-background);
 			}
+
 			th:nth-child(1),
 			td:nth-child(1) {
 				position: relative;
@@ -287,6 +318,7 @@
 
 		&.calendarMonth {
 			min-width: 750px;
+
 			th,
 			td {
 				width: calc(100% / 7);
@@ -363,9 +395,13 @@
 								padding: 2px 4px;
 								text-wrap: nowrap;
 								cursor: pointer;
+								scrollbar-width: none;
+								-ms-overflow-style: none;
+
 								&::-webkit-scrollbar {
 									display: none;
 								}
+
 								&:hover {
 									background: var(--f5-background);
 								}
@@ -389,6 +425,7 @@
 
 		&.schedule {
 			min-width: 750px;
+
 			th {
 				border-color: var(--_073f31-color);
 				background: var(--_073f31-color);
@@ -448,6 +485,7 @@
 
 		&.timeLine {
 			min-width: 750px;
+
 			thead {
 				th:nth-child(1) {
 					font-size: 14px;
@@ -497,6 +535,7 @@
 	justify-content: center;
 	height: 100%;
 	width: 100%;
+
 	.left {
 		display: inline-flex;
 		flex-direction: column;
@@ -508,14 +547,18 @@
 		background: var(--white-color);
 		border: 1px solid var(--border-color);
 		overflow-x: hidden;
+		scrollbar-width: none;
+		-ms-overflow-style: none;
 		&::-webkit-scrollbar {
 			display: none;
 		}
+
 		.title {
 			display: inline-flex;
 			flex-direction: column;
 			gap: 2px;
 			align-items: flex-end;
+
 			input {
 				width: 100%;
 				background: var(--f5-background);
@@ -525,16 +568,19 @@
 				font-size: 18px;
 				font-family: inherit;
 			}
+
 			span {
 				font-size: 14px;
 				color: var(--text-color-secondary);
 			}
 		}
+
 		.options {
 			b {
 				font-size: 16px;
 				font-weight: 700;
 			}
+
 			ul {
 				flex-direction: column;
 				display: inline-flex;
@@ -542,12 +588,14 @@
 				gap: 8px;
 				width: 100%;
 				margin: 10px 0px;
+
 				li {
 					display: inline-flex;
 					align-items: center;
 					gap: 12px;
 					font-size: 14px;
 					font-weight: 500;
+
 					input {
 						width: 20px;
 						height: 20px;
@@ -557,26 +605,30 @@
 				}
 			}
 		}
+
 		.color {
-			b {
-			}
+			b {}
+
 			ul {
 				width: 100%;
 				margin: 10px 0px;
 				display: grid;
 				grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr 1fr;
+
 				li {
 					width: 30px;
 					height: 30px;
 					display: inline-flex;
 					align-items: center;
 					justify-content: center;
+
 					.color {
 						min-width: 20px;
 						min-height: 20px;
 						border-radius: 50%;
 						background: var(--border-color);
 						position: relative;
+
 						span {
 							display: none;
 						}
@@ -584,10 +636,12 @@
 				}
 			}
 		}
+
 		.border {
 			display: inline-flex;
 			align-items: center;
 			gap: 6px;
+
 			input {
 				width: 20px;
 				height: 20px;
@@ -595,12 +649,14 @@
 				border: 1px solid var(--border-color);
 			}
 		}
+
 		.form {
 			ul {
 				display: inline-flex;
 				flex-direction: column;
 				gap: 6px;
 				width: 100%;
+
 				li {
 					display: flex;
 					flex-direction: column;
@@ -613,9 +669,11 @@
 					label {
 						font-size: 12px;
 					}
+
 					span {
 						font-size: 15px;
 					}
+
 					svg {
 						position: absolute;
 						top: 10px;
@@ -625,6 +683,7 @@
 						width: 20px;
 						height: 20px;
 					}
+
 					ul {
 						display: none;
 						width: 100%;
@@ -632,12 +691,13 @@
 						top: 0px;
 						left: 0px;
 						background: var(--white-color);
-						li {
-						}
+
+						li {}
 					}
 				}
 			}
 		}
+
 		.shows {
 			b {
 				font-size: 16px;
@@ -645,6 +705,7 @@
 			}
 		}
 	}
+
 	.right {
 		padding: 20px;
 		display: inline-flex;
@@ -652,6 +713,7 @@
 		flex-direction: column;
 		gap: 10px;
 		overflow-y: scroll;
+
 		.input {
 			display: inline-flex;
 			flex-direction: column;
@@ -661,12 +723,15 @@
 			padding: 7px;
 			border: 1px solid var(--border-color);
 			border-radius: 4px;
+
 			label {
 				font-size: 12px;
 			}
+
 			input {
 				font-size: 14px;
 			}
+
 			svg {
 				position: absolute;
 				min-width: 14px;
@@ -675,15 +740,18 @@
 				top: 0px;
 			}
 		}
-		small {
-		}
+
+		small {}
+
 		.preview {
 			display: inline-flex;
 			flex-direction: column;
 			gap: 2px;
+
 			.header {
 				display: flex;
 				flex-direction: column;
+
 				.title {
 					display: inline-flex;
 					align-items: center;
@@ -694,21 +762,25 @@
 					font-size: 18px;
 					font-weight: 600;
 				}
-				> div {
+
+				>div {
 					display: inline-flex;
 					align-items: center;
 					gap: 4px;
 					justify-content: space-between;
 					padding: 4px 10px;
-					> div {
+
+					>div {
 						display: inline-flex;
 						align-items: center;
 						gap: 4px;
 					}
+
 					.buttonsNavs {
 						display: inline-flex;
 						align-items: center;
 						gap: 4px;
+
 						button {
 							width: 25px;
 							height: 25px;
@@ -716,16 +788,19 @@
 							align-items: center;
 							justify-content: center;
 							border: 1px solid var(--border-color);
+
 							svg {
 								width: 16px;
 								color: var(--_10a37f-background);
 							}
 						}
 					}
+
 					.buttons {
 						display: inline-flex;
 						gap: 4px;
 						align-items: center;
+
 						button {
 							padding: 3px 10px;
 							border-radius: 3px;
@@ -737,6 +812,7 @@
 							cursor: pointer;
 							background: var(--_073f31-color);
 							color: var(--_10a37f-background);
+
 							&:hover {
 								background: var(--_073f31-color);
 							}
@@ -744,18 +820,22 @@
 					}
 				}
 			}
+
 			.calendar {
 				background: var(--white-color);
 			}
+
 			.footer {
 				display: inline-flex;
 				align-items: center;
 				padding: 9px;
 				gap: 12px;
+
 				p {
 					font-size: 12px;
 					font-weight: 500;
 				}
+
 				div {
 					display: flex;
 					align-items: center;
@@ -776,10 +856,12 @@
 	align-items: center;
 	margin-right: 5px;
 	justify-content: space-between;
+
 	b {
 		font-size: 12px;
 		font-weight: 600;
 	}
+
 	div {
 		display: flex;
 		align-items: center;
@@ -800,6 +882,7 @@
 			background: var(--_073f31-color);
 			color: var(--_10a37f-background);
 			border-radius: 4px;
+
 			&:hover {
 				background: var(--_073f31-color);
 				transform: scale(1.05);
@@ -809,6 +892,7 @@
 				background: var(--_10a37f-background);
 				transform: scale(0.95);
 			}
+
 			svg {
 				width: 11px;
 				height: 11px;
@@ -832,6 +916,7 @@
 	font-size: 14px;
 	margin-right: 5px;
 }
+
 .actualToday {
 	background: var(--_10a37f-background);
 	border: none;

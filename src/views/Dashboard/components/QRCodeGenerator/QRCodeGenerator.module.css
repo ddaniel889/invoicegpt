@@ -120,7 +120,8 @@
   margin-top: 10px;
   overflow-y: scroll;
   justify-content: center;
-
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   &::-webkit-scrollbar {
     display: none;
   }

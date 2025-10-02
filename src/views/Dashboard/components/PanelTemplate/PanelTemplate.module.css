@@ -6,7 +6,12 @@
   width: 100%;
   height: 100vh;
   overflow-y: scroll;
-
+  scrollbar-width: none;
+    -ms-overflow-style: none;
+  &::-webkit-scrollbar,
+  &::-moz-scrollbar {
+    display: none;
+  }
 }
 
 .container {

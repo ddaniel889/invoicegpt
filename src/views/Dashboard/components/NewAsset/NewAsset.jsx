@@ -503,7 +503,7 @@ await dispatch(updateVariableTableData({
         ...prev,
         ...tableDataMap[tableId]?.find(tab => tab._id === userData._id)
       }))
-      setReloadVariable(false)
+      // setReloadVariable(false)
     }
   }, [reloadVariable])
 

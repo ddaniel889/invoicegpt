@@ -21,6 +21,7 @@ Plataforma de automatización contable con IA: centraliza documentos, extrae dat
 ## Requisitos e instalación
 1) Node.js 18+ y npm
 2) CouchDB accesible
+https://help.clouding.io/hc/es/articles/360011341320-C%C3%B3mo-instalar-CouchDB-con-Let-s-Encrypt-en-Ubuntu-20-04-LTS
 3) Clona el repo e instala dependencias:
 ```bash
 npm install --legacy-peer-deps
