@@ -72,6 +72,8 @@
     gap: 14px;
     max-height: 60vh;
     overflow-y: scroll;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     &::-webkit-scrollbar {
       width: 10px;
     }

@@ -2713,7 +2713,7 @@ const createVariable = async (req, res) => {
     }
 
   } catch (error) {
-    console.error("Error en createVariable:");
+    // console.error("Error en createVariable:");
     return res.status(500).json({ error: "Error al crear o actualizar la variable" });
   }
 };
@@ -3987,6 +3987,7 @@ const updateTableDataController = async (req, res) => {
     const { tableId, data } = req.body;
     const user = req.user;
     const idFormated = user._id.split('_').pop();
+
 
     try {
       const userPermissions = await checkUserPermissions(user);

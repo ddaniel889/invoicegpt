@@ -211,7 +211,6 @@ const processFormulaComparison = (formulaString, tableData) => {
 const processFormula = async (req, res) => {
   try {
     const { formulaData } = req.body;
-    console.log('formulaData', formulaData)
     // Validar que se reciba formulaData
     if (!formulaData) {
       return res.status(400).json({

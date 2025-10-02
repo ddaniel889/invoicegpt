@@ -204,7 +204,8 @@
   -webkit-animation: scaleUp 300ms ease-out forwards;
   flex: 1;
   min-width: 400px;
-
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   &::-webkit-scrollbar {
     display: none;
   }
@@ -361,7 +362,8 @@ margin: 0 !important;
   overflow: scroll;
   padding-bottom: 100px;
   box-sizing: border-box;
-
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   &::-webkit-scrollbar {
     display: none;
   }

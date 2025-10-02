@@ -1402,6 +1402,12 @@
       height: 100%;
       padding: 0 2px;
       position: relative;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
 
       .messageDragAgentItemClose {
         display: none;
@@ -1491,12 +1497,6 @@
           display: inline-flex;
         }
       }
-
-      &::-webkit-scrollbar {
-        display: none;
-      }
-
-
 
 
       .messageDragAgentItemAlert {

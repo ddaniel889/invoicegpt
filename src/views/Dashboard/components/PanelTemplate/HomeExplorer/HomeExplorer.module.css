@@ -11,6 +11,8 @@
     background: var(--f5-background);
     border-left: none;
 
+    scrollbar-width: none;
+    -ms-overflow-style: none;
 
     &::-webkit-scrollbar {
         display: none;

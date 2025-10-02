@@ -166,6 +166,24 @@ padding-bottom: 20px ;
 
 .headerWorkspaceRight{
   position: relative;
+
+  .optionsDots{
+    padding: 0px;
+    border: 1px solid var(--db-background);
+    background-color: transparent;
+    outline: none;
+    border-radius: 6px;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    svg{
+      width: 22px;
+      height: 22px;
+    }
+  }
 }
 
 .dropdownMenu{

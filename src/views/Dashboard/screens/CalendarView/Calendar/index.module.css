@@ -43,6 +43,8 @@
 	width: 100%;
 	justify-content: space-between;
 	padding: 2px 0px;
+	scrollbar-width: none;
+	-ms-overflow-style: none;
 
 	&::-webkit-scrollbar {
 		display: none;
@@ -53,7 +55,7 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 6px;
-		width: 100%;	
+		width: 100%;
 
 		.buttons {
 			display: inline-flex;
@@ -115,7 +117,7 @@
 			width: 77px;
 			min-width: 77px;
 			background-color: var(--_073f31-color);
-			color: var(--_10a37f-background);	
+			color: var(--_10a37f-background);
 			padding: 2px 10px;
 			width: max-content;
 			border-radius: 4px;
@@ -668,6 +670,8 @@
 								padding: 2px 4px;
 								text-wrap: nowrap;
 								cursor: pointer;
+								scrollbar-width: none;
+								-ms-overflow-style: none;
 
 								&::-webkit-scrollbar {
 									display: none;
@@ -868,7 +872,7 @@
 	justify-content: center;
 	height: 34px;
 	font-weight: 400 !important;
-	background-color:var(--_16c09821-background);
+	background-color: var(--_16c09821-background);
 	color: var(--_10a37f-background);
 }
 
@@ -925,7 +929,8 @@
 		bottom: 73px;
 		position: absolute;
 		left: 0px;
-
+		scrollbar-width: none;
+		-ms-overflow-style: none;
 		&::-webkit-scrollbar {
 			display: none;
 		}
@@ -1175,7 +1180,7 @@
 	border-radius: 0px 3px 3px 0px;
 	cursor: pointer;
 	position: fixed;
-	right: 27px;	
+	right: 27px;
 	height: 33px;
 
 	z-index: 50000;

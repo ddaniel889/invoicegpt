@@ -11,6 +11,8 @@
   box-sizing: border-box;
   background-color: var(--white-color);
   border: 1px solid var(--db-background);
+  scrollbar-width: none;
+    -ms-overflow-style: none;
   &::-webkit-scrollbar {
     display: none;
   }

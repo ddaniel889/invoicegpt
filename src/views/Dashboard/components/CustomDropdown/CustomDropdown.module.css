@@ -63,6 +63,7 @@
   box-shadow: 0px 4px 8px var(--_00000033-background);
   z-index: 1000;
   overflow: hidden;
+  padding: 4px;
 }
 
 .dropdownOptionsTelematel {
@@ -108,8 +109,9 @@
 }
 
 .dropdownOption:hover {
-  background-color: var(--db-background);
+  background-color: var(--white);
 }
+
 
 .dropdownOptionHover {
   padding: 8px;

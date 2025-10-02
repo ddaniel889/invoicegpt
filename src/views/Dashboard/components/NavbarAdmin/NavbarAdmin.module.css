@@ -1039,7 +1039,8 @@
     flex-direction: column;
     gap: 2px;
     z-index: 1000;
-
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     &::-webkit-scrollbar {
       display: none;
     }
@@ -1053,7 +1054,8 @@
       display: inline-flex;
       flex-direction: column;
       gap: 4px;
-
+      scrollbar-width: none;
+      -ms-overflow-style: none;
       &::-webkit-scrollbar {
         display: none;
       }
