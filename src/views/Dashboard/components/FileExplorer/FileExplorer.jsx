@@ -392,31 +392,37 @@ export default function FileExplorer({
   const [popupPosition, setPopupPosition] = useState(null);
 
   const handleOptionsClick = (index, event) => {
+  event.stopPropagation();
 
-    event.stopPropagation();
+  const ref = optionsButtonRefs.current[index];
+  if (!ref) return;
 
-    const ref = optionsButtonRefs.current[index];
-    if (!ref) return;
+  const rect = ref.getBoundingClientRect();
 
-    const rect = ref.getBoundingClientRect();
-    const popupHeight = 120;
-    const padding = 0;
 
-    let top;
+  const popupWidth  = 185;
+  const popupHeight = 180;
+  const gap = 8;
 
-    if (rect.bottom + popupHeight > window.innerHeight) {
-      top = rect.top - popupHeight + 15;
-    } else {
-      top = rect.top + rect.height;
-    }
 
-    setPopupPosition({
-      top,
-      left: rect.left,
-    });
+  let top = rect.bottom + gap;
+  let left = rect.left;
 
-    setActivePopup(prev => (prev !== index ? index : null));
-  };
+
+  if (top + popupHeight > window.innerHeight) {
+    top = rect.top - popupHeight - gap;
+  }
+
+ 
+  if (left + popupWidth > window.innerWidth - 8) {
+    left = window.innerWidth - popupWidth - 8;
+  }
+  if (left < 8) left = 8;
+
+  setPopupPosition({ top, left });
+  setActivePopup(prev => (prev !== index ? index : null));
+};
+
 
   useEffect(() => {
     if (user && !currentPath) {
@@ -465,6 +471,25 @@ export default function FileExplorer({
 
     return fileIcon;
   };
+
+  useEffect(() => {
+  const onKeyDown = (e) => {
+    if (e.key === 'Escape') {
+
+      if (activePopup !== null) setActivePopup(null);
+
+      if (contextMenu.visible) closeContextMenu();
+
+      setShowSelectCurrencyPopup(false);
+      setShowLocationModal(false);
+      SetonChangeColorLabel(false);
+    }
+  };
+
+  window.addEventListener('keydown', onKeyDown);
+  return () => window.removeEventListener('keydown', onKeyDown);
+}, [activePopup, contextMenu.visible]);
+
 
   const getBackground = (key) => {
     if (key.endsWith("/")) {
