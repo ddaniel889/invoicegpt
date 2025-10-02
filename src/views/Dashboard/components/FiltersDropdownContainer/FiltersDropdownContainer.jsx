@@ -6,6 +6,7 @@ import styles from "./FiltersDropdownContainer.module.css";
 import { ReactComponent as BlackCircleChecked } from "../../assets/blackCircleChecked.svg";
 import { ReactComponent as FilterIcon } from "../../assets/S3/filterIconBars.svg";
 import { ReactComponent as GrayArrow } from "../../assets/grayArrow2.svg";
+import { ReactComponent as AddFilterIcon } from "../../assets/addFilterIcon.svg";
 
 const FiltersDropdownContainer = ({
   selectedFilters = {},
@@ -17,7 +18,8 @@ const FiltersDropdownContainer = ({
   customDropdownContainer,
   customDropdownOptions,
   bottomNext,   
-  updateParentPosition
+  updateParentPosition,
+  headerIcon
 
 }) => {
   const [t] = useTranslation('Contacts')
@@ -181,7 +183,12 @@ const FiltersDropdownContainer = ({
           onClick={handleDropdownToggle}
           ref={dropdownRef}
         >
-          {width <= 768 ? (
+          {headerIcon ? (
+            <div className={styles.filterIcon}>
+              <AddFilterIcon />
+            </div>
+          )
+          : width <= 768 ? (
             <>
               <div className={styles.searchIconsWrappers}>
                 <FilterIcon />

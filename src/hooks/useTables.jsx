@@ -21,7 +21,8 @@ import {
   updateVariableTableData,
   getTableDataById,
   getTableDataMain,
-  updateWidthColumn
+  updateWidthColumn,
+  updateOrderColumn
 } from "../actions/user";
 import optionDots from "../views/Dashboard/assets/optionDots.svg";
 import emptyImage from "../views/Dashboard/assets/ImageEmpty.svg";
@@ -1412,70 +1413,13 @@ export default function useTables({ id, styles }) {
   };
 
 
-  const setOrderedTable = async (orderedColumns, key, id, activeId, overId) => {
-    if (key) {
-
-      await dispatch(
-        createVariable({
-          variableData: {
-            category: "tableView",
-            title: "tableView",
-            type: "tableView",
-            tables: { ...tableView.tables, [id]: orderedColumns },
-            parametersTables: {
-              ...tableView.parametersTables,
-              [id]: tableView?.parametersTables?.[id]?.map((item, i) =>
-                item.name === key
-                  ? (() => {
-                    const { hidden, ...rest } = item;
-                    return { ...rest, delete: false };
-                  })()
-                  : item
-              ),
-            },
-          },
-        })
-      );
-      fnTableView();
-    } else {
-
-
-      const reorderedColumns = reorderParametersFromTableView(tableView?.parametersTables?.[id], orderedColumns, activeId, overId);
-
-      await dispatch(
-        createVariable({
-          variableData: {
-            category: "tableView",
-            title: "tableView",
-            type: "tableView",
-            tables: { ...tableView.tables, [id]: orderedColumns },
-            parametersTables: {
-              ...tableView.parametersTables,
-              [id]: reorderedColumns,
-            },
-          },
-        })
-      );
-      fnTableView();
-    }
+  const setOrderedTable = async ({activeIndex, overIndex, tableId, type}) => {
+    await dispatch(updateOrderColumn({ tableId, activeIndex, overIndex, type }))
+    await dispatch(getTableDataFiltered({ tableId }))
   };
 
   const setWidthColumn = async (columnWidths, id) => {
-
-    console.log('columnWidths', columnWidths)
-    console.log('id', id)
     await dispatch(updateWidthColumn({ tableId: id, data: columnWidths }))
-    // await dispatch(
-    //   createVariable({
-    //     variableData: {
-    //       category: "tableView",
-    //       title: "tableView",
-    //       type: "tableView",
-    //       widthTables: { ...tableView?.widthTables, [id]: columnWidths },
-    //     },
-    //   })
-    // );
-    // fnTableView();
   };
 
 

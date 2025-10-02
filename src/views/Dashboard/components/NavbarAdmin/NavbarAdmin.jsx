@@ -1833,7 +1833,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
                           <ProfileModalTemplate
                             type={'navbarAdmin'}
                             image={item.image}
-                            handleContactData={console.log("")}
+                            // handleContactData={console.log("")}
                             id={item._id}
                             sticky={true}
                             customStyle={{
@@ -1873,7 +1873,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
                           <ProfileModalTemplate
                             type={'navbarAdmin'}
                             image={item.image}
-                            handleContactData={console.log("")}
+                            // handleContactData={console.log("")}
                             id={item._id}
                             sticky={true}
                             customStyle={{

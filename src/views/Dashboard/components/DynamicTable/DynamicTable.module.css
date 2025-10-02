@@ -507,11 +507,6 @@ input[type="checkbox"] {
   cursor: pointer; 
 }
 
-.thPointer:hover {
-  background-color: #d9d9d9 !important;
-  transition: background-color .2s ease;
-}
-
 .thWithInitial {
   cursor: pointer;
   position: initial
@@ -566,7 +561,7 @@ input[type="checkbox"] {
   align-items: center;
 
   span {
-    color: var(--black);
+    color: var(--_67-color);
     display: flex;
     align-items: center;
     gap: 3px;
@@ -596,6 +591,10 @@ input[type="checkbox"] {
   div {
     text-decoration: underline;
   }
+}
+
+.thPointer:hover span{
+  color: black;
 }
 
 .thPointer:hover .icon {
