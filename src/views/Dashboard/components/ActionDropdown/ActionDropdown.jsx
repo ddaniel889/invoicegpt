@@ -5,9 +5,9 @@ import styles from './ActionDropdown.module.css'
 import { ReactComponent as AssetIconColor } from "../../assets/assetIconColor.svg";
 import { ReactComponent as ContactIconColor } from "../../assets/contactIconColor.svg";
 import { ReactComponent as DocIconColor } from "../../assets/docIconColor.svg";
-import { ReactComponent as IconClock } from "../../assets/ClockTimerIcon.svg";
+import { ReactComponent as TablesIcon } from "../../assets/tablesIcon.svg";
 import IconFacturagpt from "../../assets/icon/facturagpt.png";
-import { ReactComponent as TableIconColor } from "../../assets/tableIconColor.svg";
+import { ReactComponent as TableIconColor } from "../../assets/tablesIcon.svg";
 import OptionContent from '../CreateParameterPopup/DatabaseRelationship/RelationshipsFormulas/OptionContent';
 import AutomateDataComponent from '../../screens/Automate/utils/automatesJson';
 import { ReactComponent as IconSearch } from "../../assets/searchGray.svg";
@@ -316,7 +316,7 @@ const ActionDropdown = ({
       return
     }
 
-    return typeIcons[selectedVariable?.tableType] || <IconClock style={{ fill: "#fff", height: "20px", width: "20px" }} />;
+    return typeIcons[selectedVariable?.tableType] || <TablesIcon style={{ fill: "#fff", height: "100%", width: "100%" }} />;
   };
 // console.log('selectedVariable',selectedVariable)
   const containerClassName = type === 'workflow' && selectedAutomation
@@ -373,7 +373,7 @@ const ActionDropdown = ({
                 <div className={styles.breadcrumbs}>
                   <div onClick={handleBackToAgents} className={styles.breadcrumbsItem} style={{ cursor: 'pointer' }}>
                     <div className={styles.icon}>
-                      <IconClock style={{ fill: "#10a37f", height: "16px", width: "16px" }} />
+                      <TablesIcon style={{ fill: "#10a37f", height: "100%", width: "100%" }} />
                     </div>
                     <b>{selectedAgentId ? agents?.agents?.find(agent => agent._id === selectedAgentId)?.name || agents?.agents?.find(agent => agent._id === selectedAgentId)?.title || 'Agente' : 'Agentes'}</b>
                   </div>

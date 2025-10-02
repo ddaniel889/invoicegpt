@@ -371,7 +371,7 @@
 
 .customDropdownCategory {
   font-size: 12px;
-  height: 24px;
+  /* height: 24px; */
   display: flex;
   align-items: center;
   gap: 5px;
@@ -386,6 +386,11 @@
   background-color: #F3F3F5;
   position: relative;
   color: #0A0A0A;
+  input{
+    background-color: transparent;
+    border: none;
+    outline: none;
+  }
 }
 
 .categoryLabel {

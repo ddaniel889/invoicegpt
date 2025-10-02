@@ -744,6 +744,7 @@ if (!hasTableAccess && !shouldShowTables) {
           deleteParameterDB={deleteParameterDB}
           showDeleteTableModal={showDeleteTableModalParameter}
           setShowDeleteTableModal={setShowDeleteTableModalParameter}
+          closeModal={() => setShowDeleteTableModalParameter(null)}
         />
       )}
 

@@ -35,6 +35,7 @@ const OptionContent = React.memo(({
   const containerRef = useRef(null);
   const [calculatedPosition, setCalculatedPosition] = useState(position);
   const [useBottom, setUseBottom] = useState(false);
+  const [contentHeight, setContentHeight] = useState(300);
 
   const handleOperatorSelect = (optionType, operatorData) => {
     // Agregar al JSON de fórmula
@@ -83,82 +84,76 @@ const OptionContent = React.memo(({
     };
   }, [onClose]);
 
-  useEffect(() => {
-    if (triggerElement) {
-      const rect = triggerElement.getBoundingClientRect();
-      const viewportHeight = window.innerHeight;
-      const viewportWidth = window.innerWidth;
-      const componentHeight = 300; 
-      const componentWidth = 400; 
-      
-      let topPosition = rect.bottom + window.scrollY;
-      let leftPosition = rect.left + window.scrollX;
-      let shouldUseBottom = false;
-      
-      const spaceBelow = viewportHeight - rect.bottom;
-      const spaceAbove = rect.top;
-      
-      if (spaceBelow < componentHeight && spaceAbove >= componentHeight) {
-        const bottomPosition = viewportHeight - rect.top + componentHeight;
-        topPosition = bottomPosition;
-        shouldUseBottom = true;
-      } else if (spaceBelow < componentHeight && spaceAbove < componentHeight) {
-        topPosition = window.scrollY + (viewportHeight - componentHeight) / 2;
-        shouldUseBottom = false;
-      }
-      
-      if (leftPosition + componentWidth > viewportWidth) {
-        leftPosition = viewportWidth - componentWidth - 10; 
-      }
-      
-      if (leftPosition < 10) {
-        leftPosition = 10; 
-      }
-      
-      setCalculatedPosition({
-        top: topPosition,
-        left: leftPosition
-      });
-      setUseBottom(shouldUseBottom);
-    } else {
+  // Función para calcular la posición basada en la altura real del contenido
+  const calculatePosition = (actualHeight) => {
+    if (!triggerElement) {
       setCalculatedPosition(position);
       setUseBottom(false);
+      return;
     }
-  }, [triggerElement, position]);
 
+    const rect = triggerElement.getBoundingClientRect();
+    const viewportHeight = window.innerHeight;
+    const viewportWidth = window.innerWidth;
+    const componentWidth = 400; 
+    
+    let topPosition = rect.bottom + window.scrollY;
+    let leftPosition = rect.left + window.scrollX;
+    let shouldUseBottom = false;
+    
+    const spaceBelow = viewportHeight - rect.bottom;
+    const spaceAbove = rect.top;
+    
+    // Usar la altura real del contenido para los cálculos
+    if (spaceBelow < actualHeight && spaceAbove >= actualHeight) {
+      // Mostrar arriba del trigger
+      topPosition = rect.top + window.scrollY - actualHeight;
+      shouldUseBottom = false;
+    } else if (spaceBelow < actualHeight && spaceAbove < actualHeight) {
+      // Centrar en la ventana si no hay espacio suficiente arriba o abajo
+      topPosition = window.scrollY + (viewportHeight - actualHeight) / 2;
+      shouldUseBottom = false;
+    } else {
+      // Mostrar debajo del trigger (comportamiento por defecto)
+      topPosition = rect.bottom + window.scrollY;
+      shouldUseBottom = false;
+    }
+    
+    // Ajustar posición horizontal
+    if (leftPosition + componentWidth > viewportWidth) {
+      leftPosition = viewportWidth - componentWidth - 10; 
+    }
+    
+    if (leftPosition < 10) {
+      leftPosition = 10; 
+    }
+    
+    setCalculatedPosition({
+      top: topPosition,
+      left: leftPosition
+    });
+    setUseBottom(shouldUseBottom);
+  };
+
+  // Efecto inicial para calcular posición con altura estimada
   useEffect(() => {
-    if (containerRef.current && triggerElement) {
-      const rect = triggerElement.getBoundingClientRect();
-      const viewportHeight = window.innerHeight;
+    calculatePosition(contentHeight);
+  }, [triggerElement, position, contentHeight]);
+
+  // Efecto para medir la altura real del contenido y recalcular posición
+  useEffect(() => {
+    if (containerRef.current) {
       const componentRect = containerRef.current.getBoundingClientRect();
       const actualHeight = componentRect.height;
       
-      if (Math.abs(actualHeight - 300) > 50) {
-        const spaceBelow = viewportHeight - rect.bottom;
-        const spaceAbove = rect.top;
-        
-        let topPosition = calculatedPosition.top;
-        let shouldUseBottom = useBottom;
-        
-        if (spaceBelow < actualHeight && spaceAbove >= actualHeight) {
-          const bottomPosition = viewportHeight - rect.top + actualHeight;
-          topPosition = bottomPosition;
-          shouldUseBottom = true;
-        } else if (spaceBelow < actualHeight && spaceAbove < actualHeight) {
-          topPosition = window.scrollY + (viewportHeight - actualHeight) / 2;
-          shouldUseBottom = false;
-        }
-        
-        if (topPosition !== calculatedPosition.top || shouldUseBottom !== useBottom) {
-          setCalculatedPosition(prev => ({
-            ...prev,
-            top: topPosition
-          }));
-          setUseBottom(shouldUseBottom);
-        }
+      // Solo recalcular si la altura real es significativamente diferente
+      if (Math.abs(actualHeight - contentHeight) > 10) {
+        setContentHeight(actualHeight);
+        // Recalcular posición con la altura real
+        calculatePosition(actualHeight);
       }
     }
-  }, [triggerElement, calculatedPosition, useBottom]);
+  }, [selectedOption]); // Solo recalcular cuando cambie el contenido
 
   useEffect(() => {
     
@@ -319,7 +314,10 @@ const OptionContent = React.memo(({
           left: 0,
           minWidth: '300px',
           maxWidth: '400px',
-          pointerEvents: 'auto'
+          pointerEvents: 'auto',
+          height: 'fit-content',
+          maxHeight: '400px', // Aumentamos el maxHeight para dar más espacio
+          overflowY: 'auto' // Agregamos scroll si el contenido es muy alto
         }}
       >
         {renderCustomContent()}
