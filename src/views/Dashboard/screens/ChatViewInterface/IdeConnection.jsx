@@ -2,9 +2,19 @@ import React, { useMemo, useState } from 'react';
 import styles from './ChatViewInterface.module.css';
 import WrapperChatView, { useWrapperChat } from './WrapperChatView';
 
-const IdeConnectionInner = () => {
+
+const ConenctionView = () => {
+  return (
+    <WrapperChatView>
+      <ConectionContent />
+    </WrapperChatView>
+  );
+};
+
+
+const ConectionContent = () => {
   const {
-    chatId,
+    pluginId,
     wsConnected,
     wsError,
     connections,
@@ -46,7 +56,7 @@ const IdeConnectionInner = () => {
           }}
         >
           <span>room:</span>
-          <code>{chatId}</code>
+          <code>{pluginId}</code>
           <span>ws:</span>
           <span
             style={{ color: wsConnected ? '#10b981' : '#ef4444' }}
@@ -123,14 +133,7 @@ const IdeConnectionInner = () => {
   );
 };
 
-const IdeConnection = () => {
-  return (
-    <WrapperChatView>
-      <IdeConnectionInner />
-    </WrapperChatView>
-  );
-};
 
-export default IdeConnection;
+export default ConenctionView;
 
 

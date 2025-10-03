@@ -8,11 +8,35 @@ import ModalBlackBgTemplate from '../../components/ModalBlackBgTemplate/ModalBla
 import { fetchQRConfigurations } from '@src/actions/docs';
 import { useAuth } from '../../../../hooks/useAuth';
 
-const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig, littleSize, disabled }) => {  const dispatch = useDispatch();
+const copyToClipboard = async (text) => {
+  try {
+    if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+
+    const textArea = document.createElement('textarea');
+    textArea.value = text;
+    textArea.setAttribute('readonly', '');
+    textArea.style.position = 'fixed';
+    textArea.style.left = '-999999px';
+    document.body.appendChild(textArea);
+    textArea.select();
+    const successful = document.execCommand('copy');
+    document.body.removeChild(textArea);
+    return successful;
+  } catch (error) {
+    console.error('Failed to copy to clipboard', error);
+    return false;
+  }
+};
+
+const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig, littleSize, disabled }) => {
+  const dispatch = useDispatch();
   const { user, loading } = useAuth();
   // const { savedConfigs } = useSelector(state => state.qrCode);
   const savedConfigs = []
-  
+
   const [isHovered, setIsHovered] = useState(false);
   const [showEditor, setShowEditor] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -58,9 +82,9 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig, littleSize, di
     setTimeout(() => {
       setIsAnimating(false);
       setShowEditor(false);
-    }, 300); 
+    }, 300);
   };
-  
+
 
   if (loading) {
     return <div className={styles.container}>Loading...</div>;
@@ -71,7 +95,7 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig, littleSize, di
   }
 
   return (
-    <div 
+    <div
       className={`${styles.container} ${littleSize && styles.littleSize}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -92,8 +116,8 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig, littleSize, di
             size={'100%'}
             style={{ width: '100%', height: 'auto' }}
           />
-        )}       
-         {isHovered && user?.id && !disabled && (
+        )}
+        {isHovered && user?.id && !disabled && (
           <button
             className={styles.editButton}
             onClick={() => {
@@ -104,32 +128,38 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig, littleSize, di
             Edit
           </button>
         )}
-        <div className={ littleSize && styles.littleSizeCopyContainer}>
-          <IconCopy />
+        <div className={littleSize && styles.littleSizeCopyContainer}>
+          <button
+            onClick={() => {
+              copyToClipboard(url);
+            }}
+          >
+            <IconCopy />
+          </button>
           <b>
-          ····
+            ····
           </b>
           485
-          
+
         </div>
       </div>
-      
+
       {savedConfigs && savedConfigs.length > 0 && (
         <div className={styles.savedConfigsContainer}>
           <div className={styles.savedConfigsList} >
             {savedConfigs.map((config, index) => (
-              <div 
-                key={config.id} 
+              <div
+                key={config.id}
                 className={`${styles.savedConfigItem} ${selectedConfig?.id === config.id ? styles.selectedConfig : ''}`}
                 onClick={!disabled ? () => handleSelectConfig(config) : undefined}
-                style={{ 
+                style={{
                   filter: index === 0 ? 'grayscale(0)' : 'grayscale(1)',
                   backgroundColor: config.bgColor || '#ffffff',
-                  borderColor: config.fgColor || '#000000' 
+                  borderColor: config.fgColor || '#000000'
                 }}
               >
-                <div 
-                  className={styles.colorPreview} 
+                <div
+                  className={styles.colorPreview}
                   style={{ backgroundColor: config.fgColor || '#000000' }}
                 />
                 <span className={styles.savedConfigItemText} style={{ color: config.fgColor || '#000000' }}>
@@ -138,8 +168,8 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig, littleSize, di
               </div>
             ))}
           </div>
-        </div>      )}      
-        {showEditor && (
+        </div>)}
+      {showEditor && (
         <ModalBlackBgTemplate
           close={!disabled ? handleCloseEditor : undefined}
           isAnimating={isAnimating}
@@ -149,8 +179,8 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig, littleSize, di
             padding: 0
           }}
         >
-          <div className={styles.editorContent}>           
-             {/* <FacturaCustomizer 
+          <div className={styles.editorContent}>
+            {/* <FacturaCustomizer 
               onClose={!disabled ? handleCloseEditor : undefined}
               initialConfig={selectedConfig}
               onSave={handleSaveConfig}

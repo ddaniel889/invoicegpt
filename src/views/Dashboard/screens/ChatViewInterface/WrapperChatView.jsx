@@ -46,17 +46,14 @@ const WrapperChatView = ({ children, ...props }) => {
   const workspaceId = (workspaceSelected && (workspaceSelected._id || workspaceSelected.id)) || user?.id || 'default';
 
   const [view, setView] = useState({
-    logs: true,
-    connection: false,
+    // logs: true,
+    // connection: false,
     qr: false,
     ui: false,
     actions: false,
     docs: false,
     status: false,
-
-    progressUI: false,
-    progressDebug: false,
-    progressPerformance: false,
+    debug: false,
   });
 
 
@@ -67,7 +64,6 @@ const WrapperChatView = ({ children, ...props }) => {
     uses: 0,
     downloads: 0,
     tests: 0,
-    documentation: 0,
   })
 
 
@@ -141,28 +137,13 @@ const WrapperChatView = ({ children, ...props }) => {
   };
 
 
-  const handleClean = () => {
-    setLogs({
-      messages: 0,
-      responses: 0,
-      errors: 0,
-      uses: 0,
-      downloads: 0,
-      tests: 0,
-      documentation: 0,
-    });
-    setActions([]);
-    setStates([]);
-    setMessages([]);
-  }
-
   const handleClone = async () => {
     try {
       if (!workspaceId || !pluginId) return;
       const res = await fetch(`/api/ide/${workspaceId}/chats/${pluginId}/clone`, { method: 'POST', headers: { 'Content-Type': 'application/json' } });
       const data = await res.json();
       if (data && data.newId) {
-        navigate(`/ide/${data.newId}`);
+        navigate(`/admin/ide/${data.newId}`);
       }
     } catch (e) { }
   }
@@ -182,7 +163,7 @@ const WrapperChatView = ({ children, ...props }) => {
     setStates([]);
     setMessages([]);
     try {
-      navigate('/ide');
+      navigate('/admin/ide');
     } catch (_) { }
   }
 
@@ -224,7 +205,7 @@ const WrapperChatView = ({ children, ...props }) => {
 
   const openChatIdFromList = (id) => {
     if (!id) return;
-    navigate(`/ide/${id}`);
+    navigate(`/admin/ide/${id}`);
   };
 
   const cloneChatIdFromList = async (id) => {
@@ -232,7 +213,7 @@ const WrapperChatView = ({ children, ...props }) => {
       if (!workspaceId || !id) return;
       const res = await fetch(`/api/ide/${workspaceId}/chats/${id}/clone`, { method: 'POST', headers: { 'Content-Type': 'application/json' } });
       const data = await res.json();
-      if (data?.newId) navigate(`/ide/${data.newId}`);
+      if (data?.newId) navigate(`/admin/ide/${data.newId}`);
     } catch (e) { }
   };
 
@@ -241,7 +222,7 @@ const WrapperChatView = ({ children, ...props }) => {
       if (!workspaceId || !id) return;
       await fetch(`/api/ide/${workspaceId}/chats/${id}`, { method: 'DELETE' });
       await listChatsFromDB();
-      if (id === pluginId) navigate('/ide');
+      if (id === pluginId) navigate('/admin/ide');
     } catch (e) { }
   };
 
@@ -298,9 +279,9 @@ const WrapperChatView = ({ children, ...props }) => {
   /* */
 
   const handleSendTextMessage = (props) => {
-    console.log('handleSendTextMessage-ws', ws, wsConnected, pluginId)
-    if (!ws || !wsConnected || !chatId) return;
-    console.log('handleSendTextMessage', message)
+      console.log('handleSendTextMessage-ws', ws, wsConnected, pluginId)
+      if (!ws || !wsConnected || !pluginId) return;
+      console.log('handleSendTextMessage', message)
 
     let sendMessage = message;
     if (props) {
@@ -427,10 +408,10 @@ const WrapperChatView = ({ children, ...props }) => {
   // Sync chatId with route param; generate if missing
   useEffect(() => {
     const idFromRoute = pluginId || chat;
+    console.log('idFromRoute', idFromRoute)
     if (!idFromRoute) {
       let newId = uuidv4();
-      // try { newId = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`; } catch { newId = `${Date.now()}-${Math.random().toString(36).slice(2)}`; }
-      navigate(`/ide/${newId}`, { replace: true });
+      navigate(`/admin/ide/${newId}`);
       return;
     }
     // setChatId(idFromRoute);
@@ -442,7 +423,7 @@ const WrapperChatView = ({ children, ...props }) => {
     if (!pluginId) return;
     if (initializedRef.current) return;
     initializedRef.current = true;
-    console.log('useEffect-chatId', chatId)
+    console.log('useEffect-chatId', pluginId)
     // const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
     // const socketUrl = `${protocol}://${window.location.host}/ws`;
     // const socket = new WebSocket(socketUrl);
@@ -553,7 +534,7 @@ const WrapperChatView = ({ children, ...props }) => {
         // Auto-mark as read if incoming and tab is visible
         try {
           if (data.userId !== clientUser.id && !document.hidden) {
-            ws && ws.send(JSON.stringify({ type: 'read', roomId: chatId, messageId, user: clientUser }));
+            ws && ws.send(JSON.stringify({ type: 'read', roomId: pluginId, messageId, user: clientUser }));
           }
         } catch (_) { }
         return;
@@ -611,14 +592,14 @@ const WrapperChatView = ({ children, ...props }) => {
       setWsConnected(true);
       setWsError(null);
       try {
-        if (chatId) {
-          currentRoomIdRef.current = chatId;
-          socket.send(JSON.stringify({ type: 'join', roomId: chatId, user: clientUser }));
+        if (pluginId) {
+          currentRoomIdRef.current = pluginId;
+          socket.send(JSON.stringify({ type: 'join', roomId: pluginId, user: clientUser }));
         }
       } catch (e) { }
       // send visibility state on connect
       try {
-        socket.send(JSON.stringify({ type: 'visibility', roomId: chatId, payload: { visible: !document.hidden }, user: clientUser }));
+        socket.send(JSON.stringify({ type: 'visibility', roomId: pluginId, payload: { visible: !document.hidden }, user: clientUser }));
       } catch (e) { }
       try { loadChatFromDB(); } catch (_) { }
       try { listChatsFromDB(); } catch (_) { }
@@ -649,7 +630,7 @@ const WrapperChatView = ({ children, ...props }) => {
     const onVisibility = () => {
       if (!ws || !wsConnected || !pluginId) return;
       try {
-        ws.send(JSON.stringify({ type: 'visibility', roomId: chatId, payload: { visible: !document.hidden }, user: clientUser }));
+        ws.send(JSON.stringify({ type: 'visibility', roomId: pluginId, payload: { visible: !document.hidden }, user: clientUser }));
       } catch (e) { }
     };
     document.addEventListener('visibilitychange', onVisibility);
@@ -694,7 +675,6 @@ const WrapperChatView = ({ children, ...props }) => {
     handleSendTextMessage,
     handleSendRealMessage,
     handleSendConnectionMessage,
-    handleClean,
     handleClone,
     handleDownload,
     handleDelete,
