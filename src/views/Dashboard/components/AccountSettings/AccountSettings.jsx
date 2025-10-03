@@ -190,27 +190,28 @@ const AccountSettings = ({
           />
         </div>
       )}
+
       {userData && (
-        <div className={styles.profile}>
-          <div >
-          <ProfileModalTemplate
-            image={userData.profileImage}
-            handleContactData={handleChange}
-            id={userData._id}
-            initials={true}
-              letters={userData?.nombre.split(" ").map((letter) => letter[0])}
-              customStyle={{
-                height:"60px",
-                width:"60px"
-              }}
-              camStyles={{
-                padding:"0"
-              }}
-          />
-          </div>
-          <label style={{
-            width:"100%"
-          }}>
+        <>
+          <div className={styles.profile}>
+            <div>
+              <ProfileModalTemplate
+                image={userData.profileImage}
+                handleContactData={handleChange}
+                id={userData._id}
+                initials={true}
+                letters={userData?.nombre.split(" ").map((letter) => letter[0])}
+                customStyle={{
+                  height:"60px",
+                  width:"60px"
+                }}
+                camStyles={{
+                  padding:"0"
+                }}
+              />
+            </div>
+
+            <label style={{width:"100%"}}>
               <EditableInput
                 label={t("fullName")}
                 value={userData?.nombre}
@@ -220,14 +221,9 @@ const AccountSettings = ({
                 customStyles={styles.noPadding}
               />
             </label>
-        </div>
-      )}
+          </div>
 
-      {userData && (
-        <div>
           <div className={styles.form}>
-       
-
             <label className={styles.label}>
               <div className={styles.row}>
                 <p>{t("phone")}</p>
@@ -249,7 +245,6 @@ const AccountSettings = ({
               <div className={styles.phoneContainer}>
                 {addingPhone ? (
                   <>
-                    
                     <DropdownFlags
                       selectedCountry={userData?.countryCode}
                       setSelectedCountry={changeCountry}
@@ -284,13 +279,21 @@ const AccountSettings = ({
               </div>
             </label>
 
-      <PayMethod userData={userData} setUserData={setUserData} setShowAddPayMethodPopup={setShowAddPayMethodPopup} setDeletePayMethods={setDeletePayMethods} setDefaultPayMethod={setDefaultPayMethod}/>
-      <DetailsBillLabel
-            user={userData}
-            billingDetails={billingDetails}
-            setBillingDetails={setBillingDetails}
-            handleSave={handleSaveUpgrade}
-          />
+            <PayMethod 
+              userData={userData} 
+              setUserData={setUserData}
+              setShowAddPayMethodPopup={setShowAddPayMethodPopup}
+              setDeletePayMethods={setDeletePayMethods}
+              setDefaultPayMethod={setDefaultPayMethod}
+            />
+
+            <DetailsBillLabel
+                user={userData}
+                billingDetails={billingDetails}
+                setBillingDetails={setBillingDetails}
+                handleSave={handleSaveUpgrade}
+            />
+
             <label>
               <EditableInput
                 placeholder={t("unknow")}
@@ -314,6 +317,7 @@ const AccountSettings = ({
                 customStyles={styles.noPadding}
               />
             </label>
+
             <LogoSelector
               buttonDown={false}
               text={t("corporateLogo")}
@@ -344,11 +348,8 @@ const AccountSettings = ({
               fileInputRef={signatureFileInputRef}
               onFileChange={(e) => handleFileChange(e, "signatureImages")}
             />
-
-           
-           
           </div>
-        </div>
+        </>
       )}
     </div>
   );
