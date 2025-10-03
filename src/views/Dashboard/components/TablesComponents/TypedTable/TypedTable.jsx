@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import emptyImage from "../../../assets/ImageEmpty.svg"; 
 import DynamicTable from "../../DynamicTable/DynamicTable";
@@ -36,9 +37,12 @@ export default function TypedTable ({
   setInitialParameterType,
   setCurrentParameter,
   options,
-  id
+  id,
+  tableDataMain,
+  searchResult
 }) {
   const { t } = useTranslation(["Contacts", "Assets"]);
+  const location  = useLocation();
   const { tableDataMapWithoutMain,globalSearch } = useSelector((state) => state.user);
   const [isDragOver, setIsDragOver] = useState(false);
   const [isProcessingExcel, setIsProcessingExcel] = useState(false);
@@ -49,6 +53,7 @@ export default function TypedTable ({
   const [newData, setNewData] = useState([]);
   const dragCounterRef = useRef(0);
   const dropZoneRef = useRef(null);
+  const [tableHeaders, setTableHeaders] = useState([]);
 const dispatch = useDispatch();
 
   const handleDragEnter = useCallback((e) => {
@@ -123,11 +128,12 @@ const dispatch = useDispatch();
   }, [tableDataMapWithoutMain])
 
   useEffect(() => {
+
     if(globalSearch && globalSearch.length > 0 && id === table.tableId) {
+
       const fn = async () => {
         const res = await dispatch(getTableDataFiltered({ tableId: table?.tableId, search: globalSearch, father: "navbarAdmin" }))
       // const res = await dispatch(getTableDataById({ tableId: table?.tableId, rowId: table?._id, search: globalSearch }))
-      console.log('res', res)
         setNewData(res.payload.data)
       }
       fn()
@@ -135,7 +141,6 @@ const dispatch = useDispatch();
       dispatch(getTableDataFiltered({ tableId: table?.tableId }))
       setNewData(tableDataMapWithoutMain[table.tableId])
     }
-
   }, [globalSearch])
 
   // Función para procesar las fórmulas
@@ -177,11 +182,23 @@ const dispatch = useDispatch();
     }
   }, []);
 
+  useEffect(() => {
+    setNewData(tableDataMapWithoutMain[table.tableId])
+    setTableHeaders(table.headers)
+  }, [table])
+
+  useEffect(() => {
+    if(searchResult && searchResult.tableId === table.tableId) {
+      setNewData(searchResult.data || [])
+    }
+  }, [searchResult])
+
+
   
   const commonProps = {
-    columns: table.headers,
+    columns: tableHeaders || table.headers,
     ref: dynamicTableRef,
-    data: processedData || [...newData || []] || [],
+    data: processedData || newData  || [],
     selectedIds: contactSelected?.[table?.tableId],
     onSelectAll: selectAllContacts,
     onSelect: toggleSelection,
@@ -215,7 +232,7 @@ const dispatch = useDispatch();
        </div>
     );
   }
-  return renderRow && tableDataMap[table.tableId] && newData?.length > 0 ? (
+  return renderRow && tableDataMap[table.tableId] && commonProps.data?.length > 0 ? (
     <DynamicTable father={"tables"}
       {...commonProps}
       renderRow={renderRow}
