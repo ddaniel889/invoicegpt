@@ -11,15 +11,15 @@ const Footer = () => {
                         <div className={styles.tagline}>Automatiza tu facturación con IA</div>
                     </div>
                     <ul className={styles.quickLinks}>
-                        <li><a href="/legal/privacidad">Privacidad</a></li>
-                        <li><a href="/legal/terminos">Términos</a></li>
-                        <li><a href="/soporte">Soporte</a></li>
-                        <li><a href="/empresa">Empresa</a></li>
+                        <li><a href="/admin/help/privacity">Privacidad</a></li>
+                        <li><a href="/admin/help/terms">Términos</a></li>
+                        <li><a href="/admin/help/support">Soporte</a></li>
+                        <li><a href="/admin/help/company">Empresa</a></li>
                     </ul>
                 </div>
 
                 <div className={styles.meta}>
-                    <span className={styles.madeWith}>Hecho con ❤️ y @ChatGPT</span>
+                    <span className={styles.madeWith}>Hecho con ❤️ y @FacturaGPT</span>
                     <span className={styles.copyright}>© {new Date().getFullYear()} FacturaGPT. Todos los derechos reservados.</span>
                 </div>
             </div>
