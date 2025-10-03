@@ -285,17 +285,18 @@ const Tables = () => {
       });
   }, [selectedRowIndex]);
 
-  useEffect(() => {
-    if (selectedAgent?._id) {
-      navigate(`/admin/chat/${selectedAgent._id}`, {
-        state: {
-          rowId:
-            "Necesito más información sobre el asset @" + talkToAIAssetInfo._id,
-          selectedAgentState: selectedAgent,
-        },
-      });
-    }
-  }, [selectedAgent._id]);
+  // Este useEffect se removió porque el SelectAgentModal ya maneja la navegación
+  // useEffect(() => {
+  //   if (selectedAgent?._id) {
+  //     navigate(`/admin/chat/${selectedAgent._id}`, {
+  //       state: {
+  //         rowId:
+  //           "Necesito más información sobre el asset @" + talkToAIAssetInfo._id,
+  //         selectedAgentState: selectedAgent,
+  //       },
+  //     });
+  //   }
+  // }, [selectedAgent._id]);
 
   useEffect(() => {
     return () => {
@@ -323,7 +324,6 @@ const Tables = () => {
   }, [tables]);
 
   const { shouldShowTables } = usePermissions();
-  console.log('!currentUserWorkspaceInfo?.tableAccess?.includes(id)',currentUserWorkspaceInfo?.tableAccess?.includes(id))
 const hasTableAccess = currentUserWorkspaceInfo?.tableAccess?.includes(id);
 
 if (!hasTableAccess && !shouldShowTables) {
@@ -462,6 +462,10 @@ if (!hasTableAccess && !shouldShowTables) {
             tableDataMain={tableDataMain}
             tablesContainerRef={tablesContainerRef}
             setCurrentParameter={setCurrentParameter}
+            talkToAi={talkToAi}
+            setShowSelectAgent={setShowSelectAgent}
+            talkToAIAssetInfo={talkToAIAssetInfo}
+            setTalkToAIAssetInfo={setTalkToAIAssetInfo}
           />}
 
 
@@ -752,6 +756,12 @@ if (!hasTableAccess && !shouldShowTables) {
         <SelectAgentModal
           setState={setShowSelectAgent}
           setSelectedAgent={setSelectedAgent}
+          close={() => setShowSelectAgent(false)}
+          finalTranscript={talkToAIAssetInfo ? 
+            (talkToAIAssetInfo._id && talkToAIAssetInfo.name ? 
+              `Necesito más información sobre la tabla ${talkToAIAssetInfo._id}` : 
+              `Necesito más información sobre el registro ${talkToAIAssetInfo._id}`) : 
+            ""}
         />
       )}
 

@@ -69,6 +69,8 @@ const GeneralSettings = ({
   workspaceData,
   setWorkspaceData,
   secondaryColor,
+  presetColors,
+  setPresetColors,
 }) => {
   const [t] = useTranslation("accountSetting");
   const dispatch = useDispatch();
@@ -195,6 +197,8 @@ const GeneralSettings = ({
         configuration={configuration}
         setConfiguration={setConfiguration}
         secondaryColor={secondaryColor}
+        presetColors={presetColors}
+        setPresetColors={setPresetColors}
       />
     ),
     account: () => (

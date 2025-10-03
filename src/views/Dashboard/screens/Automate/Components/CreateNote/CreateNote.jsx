@@ -43,7 +43,7 @@ const CreateNote = ({ configuration, handleConfigurationChange, showCirclesColor
           checked={isChecked}
           onChange={handleCheckboxChange}
         />
-        <div className={`${styles.tag} ${styles[noteColor]}`} onClick={() => setShowColorPicker(true)} style={{
+        <div className={`${styles.tag} ${styles[noteColor]}`} onClick={() => setShowColorPicker && setShowColorPicker(true)} style={{
           background: colorNote
         }}></div>
         <div >
