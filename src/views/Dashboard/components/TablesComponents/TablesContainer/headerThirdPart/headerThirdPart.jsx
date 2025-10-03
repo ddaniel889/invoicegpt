@@ -24,7 +24,9 @@ export default function HeaderThirdPart({options, table,
     onSkeletonFormulaApply = null,
     readOnly = false,
     feedBackIsOpen = false,
-    scrollTargetRef = null
+    scrollTargetRef = null,
+    setSearchResult = null,
+    searchResult = null
 }) {
     const dispatch = useDispatch();
     const {totalDataTables} = useSelector((state) => state.user);
@@ -56,15 +58,12 @@ export default function HeaderThirdPart({options, table,
             search: searchTerm,
             limit,
             skip: page * limit,
-            sortAlpha: selectedOption["Orden Alfabético"],
-            statusFilter: selectedOption.Estado,
-            sortDate: selectedOption.dateFilter,
-            sortQuantity: selectedOption.Generado,
-            dateOrder: selectedOption.dateOrder,
+            father: "navbarAdmin"
           })
         );
 
         setTotalData(response?.payload?.total -1 || 0)
+        setSearchResult({tableId, data: response?.payload?.dataWithoutMain})
       };
 
     useEffect(() => {  

@@ -3389,6 +3389,18 @@ const createTableController = async (req, res) => {
       tableId: tableIdToUse
     });
 
+    // try {
+    //   await dbTable.createIndex({
+    //     index: { fields: ['createdAt', '_id'] },
+    //     name: 'createdAt_id_idx',
+    //     type: 'json'
+    //   });
+    // } catch (e) {
+    //   console.log('Error creando índice:', e);
+    // }
+
+
+
     return res.status(201).json({ 
       message: 'Tabla creada con éxito', 
       tableId: tableIdToUse
@@ -3813,7 +3825,6 @@ const createTableDataController = async (req, res) => {
           await db.insert(newData);
         } else {
           await db.insert(newData);
-
         }
       }
     }
@@ -4420,6 +4431,9 @@ const getTableDataFiltered = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split("_").pop();
 
+    console.log('tableId', tableId)
+    console.log('search', search)
+
     try {
       const userPermissions = await checkUserPermissions(user);
 
@@ -4468,6 +4482,7 @@ const getTableDataFiltered = async (req, res) => {
 
 
    let headersKeys = [];
+   let orConditionsSearch = [];
     if (search) {
       let docMain = await db.find({
         selector: { main: true },
@@ -4475,7 +4490,6 @@ const getTableDataFiltered = async (req, res) => {
        docMain = docMain.docs[0];
       const headers = docMain.headers;
       console.log('headers', headers)
-      const orConditionsSearch = [];
       
       headers.forEach(header => {
         const headerKey = header.key;
@@ -4493,7 +4507,44 @@ const getTableDataFiltered = async (req, res) => {
               } 
             } 
           });
-        } else {
+        } else if (headerType === 'location') {
+          orConditionsSearch.push({
+            [headerKey]: {
+              $elemMatch: {
+                $or: [
+                  { province: { $regex: `(?i)${search}` } },
+                  { zipCode: { $regex: `(?i)${search}` } },
+                  { population: { $regex: `(?i)${search}` } },
+                  { country: { $regex: `(?i)${search}` } },
+                  { address: { $regex: `(?i)${search}` } },
+                  { adress: { $regex: `(?i)${search}` } },
+                ]
+              }
+            }
+          });
+        } else if (headerType === 'phone') {
+          orConditionsSearch.push({
+            [headerKey]: {
+              $elemMatch: {
+                $or: [
+                  { code: { $regex: `(?i)${search}` } },
+                  { number: { $regex: `(?i)${search}` } },
+                  { country: { $regex: `(?i)${search}` } },
+                ]
+
+              }
+            }
+          });
+
+        } else if (headerType === 'email') {
+          orConditionsSearch.push({
+            [headerKey]: {
+              $elemMatch: {
+                email: { $regex: `(?i)${search}` } 
+              }
+            }
+          });
+      }else {
           // Para otros tipos: búsqueda normal por defecto
           orConditionsSearch.push({ [headerKey]: { $regex: `(?i)${search}` } });
         }
@@ -4504,7 +4555,7 @@ const getTableDataFiltered = async (req, res) => {
     }
 
     if (orConditions.length > 0) {
-      selector["$or"] = orConditions;
+      selector["$and"] = orConditions;
     }
 
     if (statusFilter && statusFilter !== "Todos") {
@@ -4514,17 +4565,20 @@ const getTableDataFiltered = async (req, res) => {
     let assets
     let totalAssets
     if (search || sortDate) {
+
       console.log('selector', selector)
       totalAssets = await db.find({
         selector,
         limit: 999999,
       });
-      console.log('totalAssets', totalAssets)
       assets = await db.find({
         selector,
         limit: parseInt(limit),
         skip: parseInt(skip),
       });
+
+      console.log('totalAssets', totalAssets)
+      console.log('assets', assets)
 
     }
     else if (selector.status) {
@@ -4654,17 +4708,26 @@ const getTableDataFiltered = async (req, res) => {
       ]
     };
     if (selector && Object.keys(selector).length > 0) {
-      selectorWithoutMain = { $and: [selector, excludeMainSelector] };
+      // console.log('selector', selector)
+      // console.log('excludeMainSelector', excludeMainSelector)
+      // console.log('localSkip', localSkip)
+      // console.log('limit', limit)
+
+    selectorWithoutMain = { $and: [ selector, excludeMainSelector ] };
+
+
     } else {
       selectorWithoutMain = excludeMainSelector;
     }
 
     let assetsWithoutMain;
+
     try {
+
       assetsWithoutMain = await db.find({
         selector: selectorWithoutMain,
         limit: parseInt(limit),
-        skip: parseInt(localSkip),
+        // skip: parseInt(localSkip),
       });
 
      assetsWithoutMain = assetsWithoutMain.docs;

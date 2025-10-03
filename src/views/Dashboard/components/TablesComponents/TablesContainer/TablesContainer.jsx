@@ -100,13 +100,11 @@ export default function TablesContainer({
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
   const [tagsChanges, setTagsChanges] = useState(false);
+  const [backupGlobalSearch, setBackupGlobalSearch] = useState('');
+  const [searchResult, setSearchResult] = useState('');
 
   const tableHeaderRef = useRef(null);
   let tableDataMapArray = tableDataMain;
-  //  Object.values(tableDataMap);
-  // tableDataMapArray = tableDataMapArray.map(table => {
-  //   return (table?.filter(tab => (tab?.hasOwnProperty("main"))))[0]
-  // }).filter(table => table?.main === true);
 
   if (id) {
     tableDataMapArray = tableDataMapArray.filter(table => table?.tableId === id)
@@ -156,29 +154,33 @@ export default function TablesContainer({
     }
   }, [editTable])
 
-  // Verificar si no hay tablas después de declarar todos los hooks
-  if (!tables || tables.length === 0) return null;
+
 
   useEffect(() => {
-    console.log('globalSearch', globalSearch)
     if(globalSearch && globalSearch.length > 0 && location.pathname == '/admin/tables') {
+      setBackupGlobalSearch(true)
       const fn = async () => {
         const res = await dispatch(getTableDataMain(globalSearch))    
       }
       fn()
-    } else {
+    } else if(backupGlobalSearch && location.pathname == '/admin/tables') {
       dispatch(getTableDataMain())
+      setBackupGlobalSearch(false)
     }
   }, [globalSearch])
 
   // console.log(`\n tableDataMapArray ${JSON.stringify(tableDataMapArray)}`);
   // console.log('tableSidebar', tablesSidebar)
+
+  // Verificar si no hay tablas después de declarar todos los hooks
+  if (!tables || tables.length === 0) return null;
+
 return (
   <>
   {
    tableDataMapArray.map((table, index) => (
 
-    <div key={index} className={styles.tableWrapper} ref={tableHeaderRef} >
+    <div key={index} className={styles.tableWrapper} ref={tableHeaderRef} style={{zIndex: filtersTable && "initial"}} >
     <div className={styles.tableHeader} style={{zIndex: filtersTable && "0"}} >
       {editTable != index &&
         <div className={styles.fadeInUp} style={{ width: '100%' }}>
@@ -254,6 +256,8 @@ return (
         readOnly={showDeleteTableModal !== null}
         feedBackIsOpen={feedBackIsOpen}
         scrollTargetRef={tableHeaderRef}
+        setSearchResult={setSearchResult}
+        searchResult={searchResult}
         {...typedTableProps} />
 
 
@@ -270,6 +274,8 @@ return (
         setCurrentParameter={setCurrentParameter}
         options={options} 
         id={id}
+        tableDataMain={tableDataMain}
+        searchResult={searchResult}
         />
 {/* 
     {showDeleteTableModal == index && (
