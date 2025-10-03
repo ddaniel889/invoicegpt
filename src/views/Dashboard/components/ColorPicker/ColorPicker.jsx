@@ -1,7 +1,7 @@
 import { SketchPicker } from "react-color";
 import { useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import styles from "./ColorPicker.module.css";
 import Button from "../Button/Button";
 import HeaderCard from "../HeaderCard/HeaderCard";
@@ -18,6 +18,15 @@ const ColorPicker = ({
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch()
   const [tempColor, setTempColor] = useState(color);
+  const [tempPresetColors, setTempPresetColors] = useState(presetColors || []);
+
+  useEffect(() => {
+    setTempColor(color);
+  }, [color]);
+
+  useEffect(() => {
+    setTempPresetColors(presetColors || []);
+  }, [presetColors]);
 
   const handleColorChange = (newColor) => {
     const { r, g, b, a } = newColor.rgb; 
@@ -25,33 +34,44 @@ const ColorPicker = ({
   };
 
   const confirmColorSelection = () => {
-    if (!presetColors.includes(tempColor)) {
-      setPresetColors([...presetColors, tempColor]); 
+    if (!tempPresetColors.includes(tempColor)) {
+      const newPresetColors = [...tempPresetColors, tempColor];
+      setTempPresetColors(newPresetColors);
+      if (setPresetColors) {
+        setPresetColors(newPresetColors);
+      }
     }
-    
+  };
+
+  const handleSelect = () => {
+    if (setColor) {
+      setColor(tempColor);
+    }
+    if (setShowColorPicker) {
+      setShowColorPicker();
+    }
   };
 
   return (
     <ModalBlackBgTemplate
+      close={() => setShowColorPicker && setShowColorPicker()}
       customStyle={{ width: "fit-content",minHeight:"200px" }}
-      close={() => setShowColorPicker(false)}
     >
       <div className={styles.NewCategoryContainer}>
         <HeaderCard
           setState={() => {
-            setShowColorPicker(false);
+            if (setShowColorPicker) {
+              setShowColorPicker();
+            }
           }}
         >
        
+          <Button action={confirmColorSelection}>{t('acept')}</Button>
           <Button
-            action={() => {
-              setShowColorPicker(false);
-              setColor(tempColor);
-            }}
+            action={handleSelect}
           >
             {t('select')}
           </Button>
-          <Button action={confirmColorSelection}>{t('acept')}</Button>
         </HeaderCard>
 
         <div
@@ -63,7 +83,7 @@ const ColorPicker = ({
           <SketchPicker
             color={tempColor} 
             onChange={handleColorChange} 
-            presetColors={presetColors} 
+            presetColors={tempPresetColors} 
             styles={{
               default: {
                 picker: {

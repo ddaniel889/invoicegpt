@@ -31,6 +31,10 @@ export default function App({
   setWaitingForTags,
   setFeedBackIsOpen,
   typeIcons,
+  talkToAi,
+  setShowSelectAgent,
+  talkToAIAssetInfo,
+  setTalkToAIAssetInfo,
 }) {
   const handleEdit = () => {
     console.log('Editar tabla');
@@ -97,6 +101,10 @@ export default function App({
           setWaitingForTags={setWaitingForTags}
           setFeedBackIsOpen={setFeedBackIsOpen}
           typeIcons={typeIcons}
+          talkToAi={talkToAi}
+          setShowSelectAgent={setShowSelectAgent}
+          talkToAIAssetInfo={talkToAIAssetInfo}
+          setTalkToAIAssetInfo={setTalkToAIAssetInfo}
         />
     </div>
   );

@@ -10,8 +10,8 @@ import { ReactComponent as TorkGreenIcon } from "../../../../assets/TorkGreenIco
 import { ReactComponent as TorkWhiteIcon } from "../../../../assets/TorkWhiteIcon.svg";
 import { ReactComponent as WhiteFolder } from "../../../../assets/whiteFolder.svg";
 import Advertency from "../Advertency/Advertency";
-import ColorPicker from "../../../ColorPicker/ColorPicker";
 import CreateNote from "../CreateNote/CreateNote";
+import { openColorPicker } from "../../../../slices/colorPickerSlices";
 import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 import DeleteButton from "../../../DeleteButton/DeleteButton";
@@ -34,9 +34,9 @@ const FileInputImport = ({
   setShowVariableModal,
 }) => {
   const [t] = useTranslation("AutomatesComponent");
+  const dispatch = useDispatch();
 
   const [dataCategoryConcept, setDataCategoryConcept] = useState([]);
-  const [showColorPicker, setShowColorPicker] = useState(false)
   const [presetColors, setPresetColors] = useState([]);
 
   const [showContent, setShowContent] = useState({
@@ -260,17 +260,24 @@ const FileInputImport = ({
                     setShowVariableModal={setShowVariableModal}
                   />
                 </div>
-                <CreateNote configuration={configuration} handleConfigurationChange={handleConfigurationChange} showCirclesColor={false} setShowColorPicker={setShowColorPicker} colorNote={configuration.colorNote} />
-
-                {showColorPicker && (
-                  <ColorPicker
-                    setShowColorPicker={() => setShowColorPicker(null)}
-                    color={configuration.colorNote}
-                    setColor={(newColor) => handleConfigurationChange('colorNote', newColor)}
-                    presetColors={presetColors}
-                    setPresetColors={setPresetColors}
-                  />
-                )}
+                <CreateNote 
+                  configuration={configuration} 
+                  handleConfigurationChange={handleConfigurationChange} 
+                  showCirclesColor={false} 
+                  setShowColorPicker={(show) => {
+                    if (show) {
+                      dispatch(openColorPicker({
+                        color: configuration.colorNote,
+                        setColor: (newColor) => handleConfigurationChange('colorNote', newColor),
+                        presetColors: presetColors,
+                        setPresetColors: setPresetColors,
+                        onConfirm: () => {},
+                        onCancel: () => {}
+                      }));
+                    }
+                  }} 
+                  colorNote={configuration.colorNote} 
+                />
               </div>
             </CustomAutomationsWrapper>
           </>

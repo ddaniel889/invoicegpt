@@ -86,6 +86,10 @@ const DynamicTable = forwardRef(({
     setColumnOrder(initialOrder)
   }, [id]);
 
+  useEffect(() => {
+    setColumnOrder(initialOrder)
+  }, [columns])
+
   const [activeId, setActiveId] = useState(null)
   const [overId, setOverId] = useState(null)
 

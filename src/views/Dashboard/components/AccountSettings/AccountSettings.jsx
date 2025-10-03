@@ -190,14 +190,15 @@ const AccountSettings = ({
           />
         </div>
       )}
+
       {userData && (
-        <div className={styles.profile}>
-          <div >
-          <ProfileModalTemplate
-            image={userData.profileImage}
-            handleContactData={handleChange}
-            id={userData._id}
-            initials={true}
+        <>
+          <div className={`${styles.profile} ${styles.section}`}>
+            <ProfileModalTemplate
+              image={userData.profileImage}
+              handleContactData={handleChange}
+              id={userData._id}
+              initials={true}
               letters={userData?.nombre.split(" ").map((letter) => letter[0])}
               customStyle={{
                 height:"60px",
@@ -206,29 +207,23 @@ const AccountSettings = ({
               camStyles={{
                 padding:"0"
               }}
-          />
-          </div>
-          <label style={{
-            width:"100%"
-          }}>
+            />
+
+            <label style={{width:"100%"}}>
               <EditableInput
                 label={t("fullName")}
                 value={userData?.nombre}
                 name="nombre"
                 onSave={handleChange}
                 placeholder={t("name")}
-                customStyles={styles.noPadding}
+                customLabel={{paddingLeft: 4, fontSize: "1.1rem"}}
+                customInput={{fontSize: "0.9rem"}}
               />
             </label>
-        </div>
-      )}
+          </div>
 
-      {userData && (
-        <div>
           <div className={styles.form}>
-       
-
-            <label className={styles.label}>
+            <label className={`${styles.label} ${styles.section}`}>
               <div className={styles.row}>
                 <p>{t("phone")}</p>
                 <div
@@ -249,7 +244,6 @@ const AccountSettings = ({
               <div className={styles.phoneContainer}>
                 {addingPhone ? (
                   <>
-                    
                     <DropdownFlags
                       selectedCountry={userData?.countryCode}
                       setSelectedCountry={changeCountry}
@@ -272,38 +266,45 @@ const AccountSettings = ({
                     />
                   </>
                 ) : (
-                  <span
-                    style={{
-                      color: "#71717a",
-                      marginTop: "10px",
-                    }}
-                  >
+                  <span style={{ color: "#71717a" }}>
                     {t("unknown")}
                   </span>
                 )}
               </div>
             </label>
 
-      <PayMethod userData={userData} setUserData={setUserData} setShowAddPayMethodPopup={setShowAddPayMethodPopup} setDeletePayMethods={setDeletePayMethods} setDefaultPayMethod={setDefaultPayMethod}/>
-      <DetailsBillLabel
-            user={userData}
-            billingDetails={billingDetails}
-            setBillingDetails={setBillingDetails}
-            handleSave={handleSaveUpgrade}
-          />
-            <label>
+            <div className={styles.section}>
+              <PayMethod 
+                userData={userData} 
+                setUserData={setUserData}
+                setShowAddPayMethodPopup={setShowAddPayMethodPopup}
+                setDeletePayMethods={setDeletePayMethods}
+                setDefaultPayMethod={setDefaultPayMethod}
+              />
+            </div>
+
+            <div className={styles.section}>
+              <DetailsBillLabel
+                user={userData}
+                billingDetails={billingDetails}
+                setBillingDetails={setBillingDetails}
+                handleSave={handleSaveUpgrade}
+              />
+            </div>
+
+            <label className={styles.section}>
               <EditableInput
                 placeholder={t("unknow")}
                 label={t("taxNumber")}
                 value={userData?.fiscalNumber}
                 name="fiscalNumber"
                 onSave={handleChange}
-                oneRow={true}
-                customStyles={styles.noPadding}
+                customLabel={{fontSize: "1rem"}}
+                customInput={{paddingLeft: 0, fontSize: "0.9rem"}}
               />
             </label>
 
-            <label>
+           <label className={styles.section}>
               <EditableInput
                 placeholder={t("unknow")}
                 label={t("corporativeWebsite")}
@@ -311,44 +312,47 @@ const AccountSettings = ({
                 value={userData?.userDomain}
                 name="userDomain"
                 onSave={handleChange}
-                customStyles={styles.noPadding}
+                customLabel={{fontSize: "1rem"}}
+                customInput={{paddingLeft: 0, fontSize: "0.9rem"}}
               />
             </label>
-            <LogoSelector
-              buttonDown={false}
-              text={t("corporateLogo")}
-              logos={userData?.corporativeLogos}
-              selectedLogo={userData?.selectedCorporativeLogo}
-              onAddLogo={() => handleAddImageClick("corporativeLogos")}
-              onDeleteLogo={(url) => handleDeleteLogo(url,'corporativeLogos')}
-              onSelectLogo={(logo) =>
-                handleChange({
-                  name: "selectedCorporativeLogo",
-                  newValue: logo,
-                })
-              }
-              fileInputRef={corporativeFileInputRef}
-              onFileChange={(e) => handleFileChange(e, "corporativeLogos")}
-            />
 
-            <LogoSelector
-              buttonDown={false}
-              text={t("signature")}
-              logos={userData?.signatureImages}
-              selectedLogo={userData?.selectedSignatureImage}
-              onAddLogo={() => handleAddImageClick("signatureImages")}
-              onDeleteLogo={(url) => handleDeleteLogo(url,'signatureImages')}
-              onSelectLogo={(logo) =>
-                handleChange({ name: "selectedSignatureImage", newValue: logo })
-              }
-              fileInputRef={signatureFileInputRef}
-              onFileChange={(e) => handleFileChange(e, "signatureImages")}
-            />
+            <div className={styles.section}>
+              <LogoSelector
+                buttonDown={false}
+                text={t("corporateLogo")}
+                logos={userData?.corporativeLogos}
+                selectedLogo={userData?.selectedCorporativeLogo}
+                onAddLogo={() => handleAddImageClick("corporativeLogos")}
+                onDeleteLogo={(url) => handleDeleteLogo(url,'corporativeLogos')}
+                onSelectLogo={(logo) =>
+                  handleChange({
+                    name: "selectedCorporativeLogo",
+                    newValue: logo,
+                  })
+                }
+                fileInputRef={corporativeFileInputRef}
+                onFileChange={(e) => handleFileChange(e, "corporativeLogos")}
+              />
+            </div>
 
-           
-           
+            <div className={styles.section}>
+              <LogoSelector
+                buttonDown={false}
+                text={t("signature")}
+                logos={userData?.signatureImages}
+                selectedLogo={userData?.selectedSignatureImage}
+                onAddLogo={() => handleAddImageClick("signatureImages")}
+                onDeleteLogo={(url) => handleDeleteLogo(url,'signatureImages')}
+                onSelectLogo={(logo) =>
+                  handleChange({ name: "selectedSignatureImage", newValue: logo })
+                }
+                fileInputRef={signatureFileInputRef}
+                onFileChange={(e) => handleFileChange(e, "signatureImages")}
+              />
+            </div>
           </div>
-        </div>
+        </>
       )}
     </div>
   );

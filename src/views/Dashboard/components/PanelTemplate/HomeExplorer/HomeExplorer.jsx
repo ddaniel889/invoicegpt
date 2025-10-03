@@ -468,6 +468,7 @@ const HomeExplorer = ({
     const [isHoverPoint, setIsHoverPoint] = useState(null);
     const [selectedOption, setSelectedOption] = useState(null);
     const [showDeleteTableModal, setShowDeleteTableModal] = useState(null);
+    const [selectedTableId, setSelectedTableId] = useState(null);
 
 
 
@@ -1075,13 +1076,10 @@ const HomeExplorer = ({
                     </li>
                     <li
                         onClick={(e) => {
-                            console.log('tableDataMain', tableDataMain)
-                            const tableData = tableDataMain.find(data => data.tableId === selectedOption.table._id);
-                            console.log('talkToAI', tableData)
-                            e.stopPropagation();
-                            talkToAi(); 
-                            setSelectedRowIndex(null);
-                            setTalkToAIAssetInfo(tableData);
+                            console.log('dandole click a talkToAI')
+                            // Capturar el ID de la tabla antes de abrir el modal
+                            setSelectedTableId(selectedOption.table._id);
+                            setShowSelectAgent(true);
                         }}
                     >
                         {t("talkToAI")}
@@ -1089,12 +1087,6 @@ const HomeExplorer = ({
                 </ul>
             )}
 
-    {showSelectAgent && (
-        <SelectAgentModal
-          setState={setShowSelectAgent}
-          setSelectedAgent={setSelectedAgent}
-        />
-      )}
 
 
             {showDeleteTableModal && (
@@ -1112,6 +1104,22 @@ const HomeExplorer = ({
                     deleteTableAndUpdateView={deleteTableAndUpdateView}
                     setShowDeleteTableModal={setShowDeleteTableModal}
                     closeModal={() => setShowDeleteTableModal(null)}
+                />
+            )}
+
+            {showSelectAgent && (
+                <SelectAgentModal
+                    close={() => {
+                        setShowSelectAgent(false);
+                        setSelectedTableId(null);
+                    }}
+                    setState={(value) => {
+                        setShowSelectAgent(value);
+                        if (!value) {
+                            setSelectedTableId(null);
+                        }
+                    }}
+                    finalTranscript={`Necesito más información sobre la tabla ${selectedTableId}`}
                 />
             )}
           

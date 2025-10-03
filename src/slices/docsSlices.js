@@ -52,6 +52,10 @@ const docsSlices = createSlice({
     globalInfoBill: null,
     isLoadingLocationNewBill: false,
     existCreateFolderNewBill: false,
+    selectedCategoryItem: {
+      category: null,
+      item: null
+    },
   },
   reducers: {
     setDoc: (state, action) => {
@@ -187,6 +191,15 @@ const docsSlices = createSlice({
     setExistCreateFolderNewBill: (state, action) => {
       state.existCreateFolderNewBill = action.payload;
     },
+    setSelectedCategoryItem: (state, action) => {
+      state.selectedCategoryItem = action.payload;
+    },
+    clearSelectedCategoryItem: (state) => {
+      state.selectedCategoryItem = {
+        category: null,
+        item: null
+      };
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -270,6 +283,8 @@ export const {
    clearGlobalInfoBill,
    setIsLoadingLocationNewBill,
    setExistCreateFolderNewBill,
+   setSelectedCategoryItem,
+   clearSelectedCategoryItem,
 } = docsSlices.actions;
 
 export default docsSlices.reducer;

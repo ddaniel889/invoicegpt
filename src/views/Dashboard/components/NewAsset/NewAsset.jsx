@@ -2108,7 +2108,7 @@ await dispatch(updateVariableTableData({
                         onSave={(e) => {
                           setUserData({
                             ...userData,
-                            referenceUrl: e.newValue,
+                            referenceUrl: [e.newValue],
                           });
                         }}
                         onClick={() =>

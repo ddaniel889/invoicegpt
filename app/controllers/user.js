@@ -2081,7 +2081,12 @@ const uploadFileController = async (req, res) => {
     const id = user._id.split("_").pop();
 
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
-    const { location, nameDoc, contactId, type, infoBill, currentPath } = req.body;
+    const { location, nameDoc, contactId, type, infoBill, currentPath, selectedCategoryItem } = req.body;
+    
+    // Parsear selectedCategoryItem si viene como string JSON
+    const parsedSelectedCategoryItem = typeof selectedCategoryItem === 'string' 
+      ? JSON.parse(selectedCategoryItem) 
+      : selectedCategoryItem;
 
     const docId = uuidv4();
 
@@ -2137,7 +2142,7 @@ const uploadFileController = async (req, res) => {
       bgColor: "#FFB6C1",
       createdAt,
       path: currentPath,
-
+      selectedCategoryItem: parsedSelectedCategoryItem,
       ...(contactId && { contactId })
     };
 
@@ -3839,7 +3844,6 @@ const createTableDataController = async (req, res) => {
           await db.insert(newData);
         } else {
           await db.insert(newData);
-
         }
       }
     }
@@ -4530,6 +4534,7 @@ const getTableDataFiltered = async (req, res) => {
 
 
    let headersKeys = [];
+   let orConditionsSearch = [];
     if (search) {
       let docMain = await db.find({
         selector: { main: true },
@@ -4537,7 +4542,6 @@ const getTableDataFiltered = async (req, res) => {
        docMain = docMain.docs[0];
       const headers = docMain.headers;
       console.log('headers', headers)
-      const orConditionsSearch = [];
       
       headers.forEach(header => {
         const headerKey = header.key;
@@ -4555,7 +4559,44 @@ const getTableDataFiltered = async (req, res) => {
               } 
             } 
           });
-        } else {
+        } else if (headerType === 'location') {
+          orConditionsSearch.push({
+            [headerKey]: {
+              $elemMatch: {
+                $or: [
+                  { province: { $regex: `(?i)${search}` } },
+                  { zipCode: { $regex: `(?i)${search}` } },
+                  { population: { $regex: `(?i)${search}` } },
+                  { country: { $regex: `(?i)${search}` } },
+                  { address: { $regex: `(?i)${search}` } },
+                  { adress: { $regex: `(?i)${search}` } },
+                ]
+              }
+            }
+          });
+        } else if (headerType === 'phone') {
+          orConditionsSearch.push({
+            [headerKey]: {
+              $elemMatch: {
+                $or: [
+                  { code: { $regex: `(?i)${search}` } },
+                  { number: { $regex: `(?i)${search}` } },
+                  { country: { $regex: `(?i)${search}` } },
+                ]
+
+              }
+            }
+          });
+
+        } else if (headerType === 'email') {
+          orConditionsSearch.push({
+            [headerKey]: {
+              $elemMatch: {
+                email: { $regex: `(?i)${search}` } 
+              }
+            }
+          });
+      }else {
           // Para otros tipos: búsqueda normal por defecto
           orConditionsSearch.push({ [headerKey]: { $regex: `(?i)${search}` } });
         }
@@ -4586,14 +4627,43 @@ const getTableDataFiltered = async (req, res) => {
       selector.status = statusFilter;
     }
 
+    let assets
+    let totalAssets
+    if (search || sortDate) {
 
-    let assets;
-    let totalAssets;
-    if (search || sortDate || (statusFilter && statusFilter !== "Todos")) {
-      totalAssets = await db.find({ selector, limit: 999999 });
-      assets = await db.find({ selector, limit: parseInt(limit), skip: parseInt(skip) });
-    } else {
-      assets = await db.find({ selector, limit: parseInt(limit), skip: parseInt(skip) });
+      console.log('selector', selector)
+      totalAssets = await db.find({
+        selector,
+        limit: 999999,
+      });
+      assets = await db.find({
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      });
+
+      console.log('totalAssets', totalAssets)
+      console.log('assets', assets)
+
+    }
+    else if (selector.status) {
+      totalAssets = await db.find({
+        selector,
+        limit: 999999,
+      });
+
+      assets = await db.find({
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      });
+    }
+    else {
+      assets = await db.find({
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      });
     }
 
     let filteredAssets = assets?.docs || [];
@@ -4709,18 +4779,27 @@ const getTableDataFiltered = async (req, res) => {
         { main: { $ne: true } }
       ]
     };
+    if (selector && Object.keys(selector).length > 0) {
+      // console.log('selector', selector)
+      // console.log('excludeMainSelector', excludeMainSelector)
+      // console.log('localSkip', localSkip)
+      // console.log('limit', limit)
 
-    let selectorWithoutMain = excludeMainSelector;
-    if (Object.keys(selector).length > 0) {
-      selectorWithoutMain = { $and: [selector, excludeMainSelector] };
+    selectorWithoutMain = { $and: [ selector, excludeMainSelector ] };
+
+
+    } else {
+      selectorWithoutMain = excludeMainSelector;
     }
 
-    let assetsWithoutMain = { docs: [] };
+    let assetsWithoutMain;
+
     try {
+
       assetsWithoutMain = await db.find({
         selector: selectorWithoutMain,
         limit: parseInt(limit),
-        skip: localSkip,
+        // skip: parseInt(localSkip),
       });
 
      assetsWithoutMain = assetsWithoutMain.docs;

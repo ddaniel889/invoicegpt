@@ -8,10 +8,6 @@ import QRCodeGenerator from '../../components/QRCodeGenerator/QRCodeGenerator.js
 
 
 const ChatView = () => {
-
-
-
-
   return (
     <WrapperChatView>
       <ChatContent />
@@ -20,6 +16,8 @@ const ChatView = () => {
 };
 
 export default ChatView;
+
+
 const ChatContent = () => {
   const {
     handleView,
@@ -29,7 +27,6 @@ const ChatContent = () => {
     wsConnected,
     wsError,
     auth,
-    handleClean,
     handleClone,
     handleDownload,
     handleDelete,
@@ -58,170 +55,128 @@ const ChatContent = () => {
 
   return (
     <>
-      {!auth?.authorized && (
-        <div className={styles.unauthorizedBox}>
-          <div className={styles.unauthorizedTitle}>No tienes permisos</div>
-          <div className={styles.unauthorizedDesc}>Tu sesión no está autorizada para ver este chat. {auth?.reason ? `(${auth.reason})` : ''}</div>
-        </div>
-      )}
-
-<div className={styles.tabs}>
-        <label>
-          Pro
-        </label>
-        <button onClick={() => handleClean()}>
-          Clean
-        </button>
-        <button onClick={() => handleClone()}>
-          Clonar
-        </button>
-        <button onClick={() => handleDownload()}>
-          Descargar
-        </button>
-        <button onClick={() => handleDelete()}>
-          Borrar
-        </button>
-        
-        ---
-
-  
-        <button
-          onClick={() => setView({ ...view, actions: !view.actions })}
-          className={view.actions ? styles.active : ''}
-        >
-          Actions
-        </button>
-        <button
-          onClick={() => setView({ ...view, status: !view.status })}
-          className={view.status ? styles.active : ''}
-        >
-          Status
-        </button>
-        <button
-          onClick={() => setView({ ...view, ui: !view.ui })}
-          className={view.ui ? styles.active : ''}
-        >
-          UI
-        </button>
-      
-      --
-      --
-        <button
-          className={view.progressUI ? styles.active : ''}
-        >
-          Historial 
-        </button>
-        <button
-          onClick={() => setView({ ...view, progressDebug: !view.progressDebug })}
-          className={view.progressDebug ? styles.active : ''}
-        >
-          Debug 
-        </button>
-        <button
-          onClick={() => setView({ ...view, progressPerformance: !view.progressPerformance })}
-          className={view.progressPerformance ? styles.active : ''}
-        >
-          Performance
-        </button>
-
-        --
-
-        <button onClick={() => {
-          // try {
-          //   const chat = (view && view.chatId) ? view.chatId : null;
-          //   const url = chat ? `/admin/ide-connection/${chat}` : window.location.pathname.replace('/admin/ide', '/admin/ide-connection');
-          //   window.location.href = url;
-          // } catch (_) {
-          //   window.location.href = '/admin/ide-connection';
-          // }
-
-          // setView({ ...view, qr: !view.qr });
-          handleView('qr');
-        }}>
-          QR
-        </button>
-        <button onClick={() => {
-          // setView({ ...view, connection: !view.connection });
-          handleView('connection');
-        }}>
-          Connection
-        </button>
-
-        <button
-          onClick={() => {
-            // setView({ ...view, docs: !view.docs });
-            handleView('docs');
-          }}
-          className={view.docs ? styles.active : ''}
-        >
-          Docs
-        </button>
-      </div>
-
-      {view.logs && (
-        <div className={styles.logsStatus}>
-          {wsError && (
-            <div>
-              setWsError: {JSON.stringify(wsError)}
+      <div className={styles.chatViewInterface}>
+        <div className={styles.left}>
+          {!auth?.authorized && (
+            <div className={styles.unauthorizedBox}>
+              <div className={styles.unauthorizedTitle}>No tienes permisos</div>
+              <div className={styles.unauthorizedDesc}>Tu sesión no está autorizada para ver este chat. {auth?.reason ? `(${auth.reason})` : ''}</div>
             </div>
           )}
-          <div className={styles.logs}>
-            {wsConnected ? (
-              <div>
-                icono exito
-                Se ha conectado con exito
-              </div>
-            ) : (
-              <div>
-                icono false
-                No se ha conectado con exito
-                icono refresh
-              </div>
-            )}
-            <div>
-              Mensajes en el chat
-              <span>{logs.messages || 0}</span>
-            </div>
-            <div>
-              Respuestas programadas:
-              <span>{logs.responses || 0}</span>
-            </div>
-            <div>
-              Errores:
-              <span>{logs.errors || 0}</span>
-            </div>
-            <div>
-              Usos:
-              <span>{logs.uses || 0}</span>
-            </div>
-            <div>
-              Descargadas:
-              <span>{logs.downloads || 0}</span>
-            </div>
-            <div>
-              Tests:
-              <span>{logs.tests || 0}</span>
-            </div>
-            <div>
-              Documentacion:
-              <span>{logs.documentation || 0}</span>
-            </div>
+
+          <div className={styles.tabs}>
+  
+            <button onClick={() => handleClone()}>
+              Clonar
+            </button>
+            <button onClick={() => handleDownload()}>
+              Descargar
+            </button>
+            <button onClick={() => handleDelete()}>
+              Borrar
+            </button>
+            -
+            <button
+              onClick={() => setView({ ...view, ui: !view.ui })}
+              className={view.ui ? styles.active : ''}
+            >
+              UI
+            </button>
+            <button
+              // onClick={() => setView({ ...view, actions: !view.actions })}
+              onClick={() => handleView('actions')}
+              className={view.actions ? styles.active : ''}
+            >
+              Actions
+            </button>
+            <button
+              // onClick={() => setView({ ...view, status: !view.status })}
+              onClick={() => handleView('status')}
+              className={view.status ? styles.active : ''}
+            >
+              Status
+            </button>
+            -
+            <button
+              onClick={() => handleView('debug')}
+              className={view.debug ? styles.active : ''}
+            >
+              Debug
+            </button>
+            <button
+              onClick={() => {
+                // setView({ ...view, docs: !view.docs });
+                handleView('docs');
+              }}
+              className={view.docs ? styles.active : ''}
+            >
+              Docs
+            </button>
           </div>
+
+         
+          <Messages />
+          <Ui view={view} />
+          <Status view={view} />
+          <Actions view={view} />
         </div>
-      )}
-
-
-      <Messages />
-      <Connection view={view} />
-      <Status view={view} />
-      <Docs view={view} />
-      <Ui view={view} />
-      <Actions view={view} />
-      <Qr view={view} />
-
-
-      <Progress view={view} />
-
+        <div className={styles.right}>
+        {/* {view.logs && ( */}
+        {(Object.values(view).filter(v => v == true).length == 0 ||
+        view.status == true || view.actions == true || view.ui == true) && (
+            <div className={styles.logsStatus}>
+              {wsError && (
+                <div>
+                  setWsError: {JSON.stringify(wsError)}
+                </div>
+              )}
+              <div className={styles.logs}>
+                {wsConnected ? (
+                  <div>
+                    icono exito
+                    Connected
+                  </div>
+                ) : (
+                  <div>
+                    icono false
+                    Disconnected
+                    icono refresh
+                  </div>
+                )}
+                <div>
+                  Mensajes
+                  <span>{logs.messages || 0}</span>
+                </div>
+                <div>
+                  Respuestas:
+                  <span>{logs.responses || 0}</span>
+                </div>
+                <div>
+                  Errores:
+                  <span>{logs.errors || 0}</span>
+                </div>
+                <div>
+                  Usos:
+                  <span>{logs.uses || 0}</span>
+                </div>
+                <div>
+                  Descargadas:
+                  <span>{logs.downloads || 0}</span>
+                </div>
+                <div>
+                  Tests:
+                  <span>{logs.tests || 0}</span>
+                </div>
+              </div>
+              <Connection view={view} />
+            </div>
+          )}
+          <Debug view={view} />
+         
+          <Docs view={view} />
+         
+        </div>
+      </div>
       <Footer />
     </>
   );
@@ -256,6 +211,7 @@ const Ui = ({ view }) => {
   const {
     setUis,
     uis,
+    handleSendUI,
   } = useWrapperChat();
 
 
@@ -329,6 +285,11 @@ const Ui = ({ view }) => {
 const Docs = ({ view }) => {
   if (!view.docs) return null;
 
+  const { pluginId } = useWrapperChat();
+  const url = pluginId ? `http://212.47.251.48:3005/admin/ide/connect/${encodeURIComponent(pluginId)}` : null;
+
+
+
   return (
     <section className={styles.docs}>
       <div className={styles.docsHeader}>
@@ -339,6 +300,16 @@ const Docs = ({ view }) => {
           <span className={styles.badge}>Flow</span>
           <span className={styles.badge}>Data</span>
         </div>
+      </div>
+      <div>
+        {url ? (
+          <QRCodeGenerator
+            url={url}
+            littleSize={true}
+          />
+        ) : (
+          <p>QR</p>
+        )}
       </div>
       <div className={styles.docsBody}>
         <p>
@@ -403,14 +374,16 @@ const Docs = ({ view }) => {
 }
 
 const Connection = ({ view }) => {
-  if (!view.connection) return null;
-
 
   const {
     connections,
     typingUsers,
     removeLogin,
   } = useWrapperChat();
+
+  console.log('connections', connections)
+  console.log('typingUsers', typingUsers)
+
 
   return (
     <div>
@@ -438,6 +411,7 @@ const Connection = ({ view }) => {
 
 const Messages = ({ }) => {
   const {
+    setView,
     message,
     setMessage,
     messages,
@@ -447,7 +421,7 @@ const Messages = ({ }) => {
     emitTyping,
   } = useWrapperChat();
 
-  
+
   const { user } = useSelector((state) => state.user);
 
   const formatTime = (ts) => {
@@ -509,9 +483,9 @@ const Messages = ({ }) => {
             <div className={styles.daySeparator}><span className={styles.dayLabel}>{section.day}</span></div>
             <div className={styles.chatList}>
               {section.items.map((group, gi) => (
-                <div 
-                key={`g-${si}-${gi}`}
-                className={styles.chatList}
+                <div
+                  key={`g-${si}-${gi}`}
+                  className={styles.chatList}
                 >
                   {group.messages.map((m, mi) => {
                     const isFirst = mi === 0;
@@ -572,6 +546,13 @@ const Messages = ({ }) => {
             setMessage(e.target.value);
             if (e.target.value && e.target.value.trim().length > 0) {
               emitTyping();
+              setView((prev) => {
+                const newState = {};
+                for (const key in prev) {
+                  newState[key] = false;
+                }
+                return newState;
+              });
             }
           }}
           onKeyDown={(e) => {
@@ -791,165 +772,149 @@ const Status = ({ view }) => {
 
   return (
     <>
-    <div className={styles.status}>
-      <label>
-        Plugin - Status
-      </label>
-      <div className={styles.statusChat}>
-        <div >
-          <span >Editor de estados</span>
-          <button onClick={addStatus}>Añadir estado</button>
-        </div>
-        <ul >
-          {statusesEditor.map((s) => (
-            <li
-              key={s.id}
-              draggable
-              onDragStart={(e) => onDragStartStatus(s.id, e)}
-              onDragOver={onDragOverStatus}
-              onDrop={(e) => onDropStatus(s.id, e)}
+      <div className={styles.status}>
+        <label>
+          Plugin - Status
+        </label>
+        <div className={styles.statusChat}>
+          <div >
+            <span >Editor de estados</span>
+            <button onClick={addStatus}>Añadir estado</button>
+          </div>
+          <ul >
+            {statusesEditor.map((s) => (
+              <li
+                key={s.id}
+                draggable
+                onDragStart={(e) => onDragStartStatus(s.id, e)}
+                onDragOver={onDragOverStatus}
+                onDrop={(e) => onDropStatus(s.id, e)}
 
-            >
-              <div className={styles.top}>
-                <input
-                  type="text"
-                  value={s.title}
-                  onChange={(e) => updateStatusField(s.id, 'title', e.target.value)}
-                  placeholder="Título"
-                  style={{ flex: 1 }}
-                />
-                <span>{s.label}</span>
-                <button onClick={() => removeStatus(s.id)} title="Eliminar">Eliminar</button>
-              </div>
-              <div className={styles.description}>
-                <textarea
-                  value={s.description}
-                  onChange={(e) => updateStatusField(s.id, 'description', e.target.value)}
-                  onInput={autoResizeTextarea}
-                  placeholder="Descripción"
-                  rows={1}
-                />
-              </div>
-              <div className={styles.variables}>
-                <div className={styles.variablesTop}>
-                  <span >Variables</span>
-                  <select onChange={(e) => { addVariable(s.id, e.target.value); e.target.value = '__select__'; }} defaultValue="__select__">
-                    <option value="__select__" disabled>Elegir tipo para añadir…</option>
-                    <option value="texto">texto</option>
-                    <option value="string">string</option>
-                    <option value="numero">numero</option>
-                  </select>
+              >
+                <div className={styles.top}>
+                  <input
+                    type="text"
+                    value={s.title}
+                    onChange={(e) => updateStatusField(s.id, 'title', e.target.value)}
+                    placeholder="Título"
+                    style={{ flex: 1 }}
+                  />
+                  <span>{s.label}</span>
+                  <button onClick={() => removeStatus(s.id)} title="Eliminar">Eliminar</button>
                 </div>
-                {s.variables.length === 0 ? (
-                  <div className={styles.variablesEmpty}>Sin variables</div>
-                ) : (
-                  <div className={styles.variablesList}>
-                    {s.variables.map((v) => (
-                      <div key={v.id}
-                        className={styles.variablesItem}
-                      >
-                        <input
-                          type="text"
-                          value={v.name}
-                          onChange={(e) => updateVariable(s.id, v.id, 'name', e.target.value)}
-                          placeholder="Nombre de variable"
-                        />
-                        <select
-                          value={v.type}
-                          onChange={(e) => updateVariable(s.id, v.id, 'type', e.target.value)}
+                <div className={styles.description}>
+                  <textarea
+                    value={s.description}
+                    onChange={(e) => updateStatusField(s.id, 'description', e.target.value)}
+                    onInput={autoResizeTextarea}
+                    placeholder="Descripción"
+                    rows={1}
+                  />
+                </div>
+                <div className={styles.variables}>
+                  <div className={styles.variablesTop}>
+                    <span >Variables</span>
+                    <select onChange={(e) => { addVariable(s.id, e.target.value); e.target.value = '__select__'; }} defaultValue="__select__">
+                      <option value="__select__" disabled>Elegir tipo para añadir…</option>
+                      <option value="texto">texto</option>
+                      <option value="string">string</option>
+                      <option value="numero">numero</option>
+                    </select>
+                  </div>
+                  {s.variables.length === 0 ? (
+                    <div className={styles.variablesEmpty}>Sin variables</div>
+                  ) : (
+                    <div className={styles.variablesList}>
+                      {s.variables.map((v) => (
+                        <div key={v.id}
+                          className={styles.variablesItem}
                         >
-                          <option value="texto">texto</option>
-                          <option value="string">string</option>
-                          <option value="numero">numero</option>
-                        </select>
-                        {v.type === 'numero' ? (
-                          <input
-                            type="number"
-                            value={Number(v.value) || 0}
-                            onChange={(e) => updateVariable(s.id, v.id, 'value', e.target.value)}
-                            placeholder="Valor"
-                          />
-                        ) : (
                           <input
                             type="text"
-                            value={`${v.value ?? ''}`}
-                            onChange={(e) => updateVariable(s.id, v.id, 'value', e.target.value)}
-                            placeholder="Valor"
+                            value={v.name}
+                            onChange={(e) => updateVariable(s.id, v.id, 'name', e.target.value)}
+                            placeholder="Nombre de variable"
                           />
-                        )}
-                        <button
-                          onClick={() => removeVariable(s.id, v.id)} title="Eliminar variable"
-                        >
-                          Eliminar
-                        </button>
-                        <div className={styles.variablesItems}>
-                          {v.label}
+                          <select
+                            value={v.type}
+                            onChange={(e) => updateVariable(s.id, v.id, 'type', e.target.value)}
+                          >
+                            <option value="texto">texto</option>
+                            <option value="string">string</option>
+                            <option value="numero">numero</option>
+                          </select>
+                          {v.type === 'numero' ? (
+                            <input
+                              type="number"
+                              value={Number(v.value) || 0}
+                              onChange={(e) => updateVariable(s.id, v.id, 'value', e.target.value)}
+                              placeholder="Valor"
+                            />
+                          ) : (
+                            <input
+                              type="text"
+                              value={`${v.value ?? ''}`}
+                              onChange={(e) => updateVariable(s.id, v.id, 'value', e.target.value)}
+                              placeholder="Valor"
+                            />
+                          )}
+                          <button
+                            onClick={() => removeVariable(s.id, v.id)} title="Eliminar variable"
+                          >
+                            Eliminar
+                          </button>
+                          <div className={styles.variablesItems}>
+                            {v.label}
+                          </div>
                         </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </li>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className={styles.statusItems}>
+
+          {status.map((item) => (
+            <button
+              key={item.status}
+              onClick={() => handleStatus(item)}
+              className={
+                item.status === 'connected' ? styles.active : ''
+              }
+            >
+              status ${JSON.stringify(item)}
+            </button>
           ))}
-        </ul>
+        </div>
       </div>
-      <div className={styles.statusItems}>
-        
-      {status.map((item) => (
-        <button
-          key={item.status}
-          onClick={() => handleStatus(item)}
-          className={
-            item.status === 'connected' ? styles.active : ''
-          }
-        >
-          status ${JSON.stringify(item)}
-        </button>
-      ))}
+      <div className={styles.tabs}>
+        <label>
+          Plugin - States
+        </label>
+        {states.map((item) => (
+          <button key={item}>
+            state ${JSON.stringify(item)}
+          </button>
+        ))}
       </div>
-    </div>
-    <div className={styles.tabs}>
-      <label>
-        Plugin - States
-      </label>
-      {states.map((item) => (
-        <button key={item}>
-          state ${JSON.stringify(item)}
-        </button>
-      ))}
-    </div>
     </>
   )
 
 
- 
+
 
 
 }
 
-const Qr = ({ view }) => {
-  if (!view.qr) return null;
 
-  const { pluginId } = useWrapperChat();
-  const url = pluginId ? `https://facturagpt.com/admin/ide/connect/${encodeURIComponent(pluginId)}` : null;
+const Debug = ({ view }) => {
 
-  return (
-    <div className={styles.qr}>
-      {url ? (
-        <QRCodeGenerator url={url} littleSize={true} />
-      ) : (
-        <p>QR</p>
-      )}
-    </div>
-  )
-}
-
-
-const Progress = ({ view }) => {
-
-  if (view.progressUI) {
+  if (view.debug) {
     return (
+      <>
       <div className={styles.progressUI}>
         <p>
           Indica el progreso del chat
@@ -987,9 +952,6 @@ const Progress = ({ view }) => {
           </div>
         </div>
       </div>
-    )
-  } else if (view.progressDebug) {
-    return (
       <div className={styles.debugUI}>
         <p>
           Debuga todo el codigo para crear un contexto perfecto
@@ -1019,9 +981,6 @@ const Progress = ({ view }) => {
           </li>
         </ul>
       </div>
-    )
-  } else if (view.progressPerformance) {
-    return (
       <div className={styles.performanceUI}>
         <span>
           Indica el rendimiento del chat
@@ -1061,9 +1020,8 @@ const Progress = ({ view }) => {
           </li>
         </ul>
       </div>
+      </>
     )
-  } else {
-    return (null)
   }
 
 }

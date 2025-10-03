@@ -35,7 +35,7 @@ import {
 } from "../slices/contactsSlices";
 import { setPaginationSlice } from "../slices/paginationSlices";
 import { setAsset, setFatherNewAsset } from "../slices/assetsSlices";
-import { setFatherNewBill, setShowModal } from "../slices/userSlices";
+import { setFatherNewBill, setShowModal, setFiltersTable } from "../slices/userSlices";
 import { useLocation, useNavigate } from "react-router-dom";
 import OptionsPopup from "../views/Dashboard/components/OptionsPopup/OptionsPopup";
 import { ReactComponent as IconContact } from "../views/Dashboard/components/PanelTemplate/HomeExplorer/assets/icon-contact.svg";
@@ -58,7 +58,8 @@ import e from "cors";
 import { usePermissions } from "../utils/usePermissions";
 import { v4 as uuidv4 } from "uuid";
 import { validateFormulaBasic } from "../actions/formulas";
-
+import EmailTooltip from "../views/Dashboard/components/type/EmailTooltip";
+import PhoneTooltip from "../views/Dashboard/components/type/PhoneTooltip";
 export default function useTables({ id, styles }) {
   const dispatch = useDispatch();
   const { user, tableView, typeOfAsset } = useSelector((state) => state.user);
@@ -125,6 +126,7 @@ export default function useTables({ id, styles }) {
   const [selectedAgentInTable, setSelectedAgentInTable] = useState(false);
   const [talkToAIAssetInfoInTable, setTalkToAIAssetInfoInTable] = useState("");
   const [showDeleteBillInTable, setShowDeleteBillInTable] = useState(false);
+  const [showVariableTooltip, setShowVariableTooltip] = useState(false);
   const [state, setState] = useState({
     parameters: [],
   })
@@ -540,8 +542,9 @@ export default function useTables({ id, styles }) {
   };
 
 
-  const talkToAi = () => {
+  const talkToAi = (rowId) => {
     setShowSelectAgent(true);
+    // El rowId se pasará al modal a través del finalTranscript
   };
 
 
@@ -579,6 +582,37 @@ export default function useTables({ id, styles }) {
 
     setContactSelected((prevItem) => ({ ...prevItem, [tableId]: [] }));
   };
+
+              const parentRef = useRef(null);
+              const [parentRect, setParentRect] = useState(null);
+            
+              const updateParentPosition = () => {
+                if (parentRef.current) {
+                  const rect = parentRef.current.getBoundingClientRect();
+                  setParentRect({
+                    top: rect.top,
+                    left: rect.left,
+                    right: rect.right,
+                    bottom: rect.bottom,
+                    width: rect.width,
+                    height: rect.height
+                  });
+                }
+              };
+            
+              useEffect(() => {
+                updateParentPosition();
+
+                
+                // Actualizar posición si cambia el scroll o redimensiona
+                window.addEventListener('scroll', updateParentPosition);
+                window.addEventListener('resize', updateParentPosition);
+                
+                return () => {
+                  window.removeEventListener('scroll', updateParentPosition);
+                  window.removeEventListener('resize', updateParentPosition);
+                };
+              }, []);
 
 
   const contactRenderRow = (
@@ -718,7 +752,7 @@ export default function useTables({ id, styles }) {
                   label: <div className={styles.highlighted} > <StarPlus />{`${t("talkToAI")}`} </div>,
                   onClick: (e) => {
                     e.stopPropagation();
-                    talkToAi();
+                    talkToAi(row._id);
                     setSelectedRowIndex(null);
                     setTalkToAIAssetInfo(row);
                   },
@@ -739,55 +773,76 @@ export default function useTables({ id, styles }) {
       </td>
       {orderedColumns
         .filter((col) => !col.hidden)
-        .map(({ key, createdAt }, index) => {
+        .map(({ key, createdAt, type }, index) => {
           const value =
-            key === "paymethod" ? (
-              row.paymethod?.map((method, i) => (
-                <span key={i}>
-                  {method.bank} - {method.accountNumber} ({method.currency})
-                </span>
-              ))
-            ) : key === "createdAt" ? (
-              row.createdAt ? (
-                formatAgoDate({ dateString: row.createdAt, t })
-              ) : (
-                ""
-              )
-            ) : key === "companyPhoneNumber" ? (
-              `${row?.companyPhoneNumber?.[0]?.code || ""}${row?.companyPhoneNumber?.[0]?.number || ""}`
-            ) : key === "contactName" ? (
+             key === "name" ? (
               <div className={styles.name}>
                 <img src={row.image || emptyImage} alt="" />
                 <div>
-                  <span>{row?.contactName}</span>
+                  <span>{row?.name}</span>
                   <span>{row?.type}</span>
                 </div>
               </div>
-            ) : key === "transactions" ? (
-              <div className={styles.transacciones}>
-                <a
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    dispatch(clearDoc());
-                    dispatch(
-                      setPaginationSlice({
-                        contactLimitSlice: limit,
-                        contactPageSlice: page,
-                      })
-                    );
-                    handleGetOneContact(row);
-                  }}
-                >
-                  {t("see")}
-                </a>
-                <div>
-                  {row?.totalDocs ? <span>{row?.totalDocs}</span> : <span>0</span>}
-                </div>
-                {/* <AmountTransaction row={row} /> */}
+            ) : type === "phone" ?   (
+              row?.[key]?.length > 1 ?
+              <div className={styles.variableContainer}
+              ref={parentRef}
+              onMouseEnter={() => {
+                setShowVariableTooltip("phone")
+                dispatch(setFiltersTable(true))
+                updateParentPosition()
+              }}
+              onMouseLeave={() => {
+                setShowVariableTooltip(false)
+                dispatch(setFiltersTable(false))
+              }}> <span>
+                {  `${row?.[key]?.[0]?.code || ""}${row?.[key]?.[0]?.number || ""}`}
+              </span>
+              <span className={styles.variableContainerPlus}>
+                +
+              </span>
+              {showVariableTooltip && showVariableTooltip === "phone" && <div className={styles.tooltip} style={{ position: "fixed", top: parentRect?.bottom + 8, left: parentRect?.left, maxWidth: "200px" }}><PhoneTooltip
+                data={ row?.[key] ? row?.[key] : []}
+                array={true}
+                className={"contactAssetNavigation"}
+              /></div>}
               </div>
-            ) : (
-              key.split(".").reduce((acc, part) => acc?.[part], row) || ""
-            );
+             : (row?.[key]?.length === 1) ?
+              `${row?.[key]?.[0]?.code || ""}${row?.[key]?.[0]?.number || ""}`
+             : ""
+            ): type === "email" ? (
+             row?.[key]?.length > 1 ?
+             <div className={styles.variableContainer}
+              ref={parentRef}
+             onMouseEnter={() => {
+              setShowVariableTooltip("email")
+              dispatch(setFiltersTable(true))
+              updateParentPosition()
+            }}
+            onMouseLeave={() => {
+              setShowVariableTooltip(false)
+              dispatch(setFiltersTable(false))
+            }}> <span>
+              {  `${row?.[key]?.[0]?.email}`}
+                </span>
+                <span className={styles.variableContainerPlus}>
+                 +
+                </span>
+                {showVariableTooltip && showVariableTooltip === "email" && <div className={styles.tooltip} style={{ position: "fixed", top: parentRect?.bottom + 8, left: parentRect?.left, maxWidth: "200px" }}><EmailTooltip
+            data={ row?.[key] ? row?.[key] : []}
+            array={true}
+            className={"contactAssetNavigation"}
+          /></div>}
+                </div>
+               : (row?.[key]?.length === 1) ?
+                `${row?.[key]?.[0]?.email}`
+               : ""
+            ) : type === "location" ? (
+              `${row?.companyAddress?.[0]?.address || ""}`
+            ) : type === "number" ? (
+              `${row?.taxNumber?.[0]?.taxNumber || ""}`
+            ) :  (
+              `${row?.preferredCurrency?.[0]?.preferredCurrency || ""}`)
           return (
             <td
               key={key}
@@ -800,7 +855,7 @@ export default function useTables({ id, styles }) {
                     : "transparent",
               }}
             >
-              {(row[key] && typeof row[key] === "string") || !(row[key]) ? value : "ver variable"}
+              {(row[key]) ? value : ""}
             </td>
           );
         })}
@@ -948,7 +1003,7 @@ export default function useTables({ id, styles }) {
                   label: `${t("talkToAI")}`,
                   onClick: (e) => {
                     e.stopPropagation();
-                    talkToAi();
+                    talkToAi(row._id);
                     setSelectedRowIndex(null);
                     setTalkToAIAssetInfo(row);
                   },
@@ -1197,7 +1252,7 @@ export default function useTables({ id, styles }) {
                       label: `${t("talkToAI")}`,
                       onClick: (e) => {
                         e.stopPropagation();
-                        talkToAi();
+                        talkToAi(row._id);
                         setSelectedRowIndex(null);
                         setTalkToAIAssetInfo(row);
                       },

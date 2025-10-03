@@ -1,7 +1,7 @@
 .footer{
-    background: var(--ed-background);
-    border-top: 1px solid #e5e7eb;
+    background: var(--f5-background);
     color: #374151;
+    border-radius: 10px;
 
     .container{
         max-width: 1080px;

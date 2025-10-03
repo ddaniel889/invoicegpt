@@ -332,7 +332,7 @@ const getTableWithFilter = async (tableId) => {
           {t(label)}{" "}
         </span>
 
-          {options && options.length > 0 && (
+          {setShowCreateParameterFromPopup && options && options.length > 0 && (
             <div ref={parentRef}>
         <FiltersDropdownContainer
           selectedFilters={selectedFilters}

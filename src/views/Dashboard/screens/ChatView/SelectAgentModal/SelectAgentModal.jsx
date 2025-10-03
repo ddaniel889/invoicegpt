@@ -44,6 +44,8 @@ const SelectAgentModal = ({
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedOption, setSelectedOption] = useState({});
 
+  console.log("finalTranscript", finalTranscript);
+
   const fetchImages = async (agentIds) => {
     try {
       const response = await dispatch(getImagesAgents({ agentIds }));

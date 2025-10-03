@@ -234,7 +234,7 @@ const Layout = () => {
           {/* <Route path="/ide/:pluginId" element={<PanelTemplateWrapper isOpenChat={true}><PrivateComponent /></PanelTemplateWrapper>} /> */}
           <Route path="/ide" element={<PanelTemplateWrapper isOpenChat={true}><ChatViewInterface /></PanelTemplateWrapper>} />
           <Route path="/ide/:pluginId" element={<PanelTemplateWrapper isOpenChat={true}><ChatViewInterface /></PanelTemplateWrapper>} />
-          <Route path="/ide/connect/:chat" element={<IdeConnection />} />
+          <Route path="/ide/connect/:pluginId" element={<IdeConnection />} />
 
           <Route path="/tables/settings/*" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
           <Route path="/tables" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
