@@ -40,8 +40,10 @@ const SelectLocation = ({
 }) => {
   const dispatch = useDispatch();
   const [t] = useTranslation("InvoiceForm");
-
+  const { selectedCategoryItem } = useSelector((state) => state.docs);
   const { userFiles } = useSelector((state) => state.scaleway);
+
+  console.log('selectedCategoryItem', selectedCategoryItem)
 
   const [isClosing, setIsClosing] = useState(false);
   const [expandedPaths, setExpandedPaths] = useState(new Set());
@@ -241,7 +243,7 @@ const SelectLocation = ({
         const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
 
 
-        if(true) {
+        if(false) {
           const response = await dispatch(
             filterImageGpt({
               file: file,
@@ -251,7 +253,7 @@ const SelectLocation = ({
        
         }else {
 
-          await handleFileUpload(file, location, "", "", "", "", selectedLocation);
+          await handleFileUpload(file, location, "", "", "", "", selectedLocation,selectedCategoryItem);
           await dispatch(getUserFiles({}));
           dispatch(setFromHome(true))
           await dispatch(getUserFiles({})).unwrap();

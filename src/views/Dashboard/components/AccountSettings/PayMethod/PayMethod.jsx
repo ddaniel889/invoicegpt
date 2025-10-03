@@ -131,7 +131,7 @@ const PayMethod = ({
       </div>
  
       {payMethods.length === 0 && (
-        <span style={{ color: "#71717a", marginTop: "10px" }}>
+        <span style={{ color: "#71717a", fontSize: "0.9rem" }}>
           {t("unknown")}
         </span>
       )}

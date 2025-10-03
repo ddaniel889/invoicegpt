@@ -31,6 +31,7 @@ import { ReactComponent as TextBoxIcon } from "../../../assets/TextBoxIcon.svg";
 import { ReactComponent as UnitOfMeasurementIcon } from "../../../assets/UnitOfMeasurementIcon.svg";
 import { ReactComponent as UrlIcon } from "../../../assets/UrlIcon.svg";
 import { ReactComponent as VoiceRecorderIcon } from "../../../assets/VoiceRecorderIcon.svg";
+import { ReactComponent as AddFilterIcon } from '../../../assets/addFilterIcon.svg';
 import { createVariable } from "../../../../../actions/user";
 import { setFirstTimeContacts, setFirstTimeAssets, setFirstTimeDocs, setFiltersTable } from "../../../../../slices/userSlices";
 import { CSS } from "@dnd-kit/utilities";
@@ -65,7 +66,6 @@ const ColumnHeader = ({ column,
   setCurrentTableId,
   setInitialParameterType,
   setCurrentParameter,
-  options
 
  }) => {
 
@@ -97,7 +97,7 @@ const ColumnHeader = ({ column,
           return true
         }
       })
-      setOrderedTable && setOrderedTable(newOrderedColumns, column.key,tableId,column.id);
+      setOrderedTable && setOrderedTable({activeIndex: index, overIndex: index, tableId, type: "deleted"})
       hasLogged.current = true;
 
       setWait(true)
@@ -120,14 +120,9 @@ const ColumnHeader = ({ column,
   useEffect(() => {
     if (db === null) return;
 
-    console.log('db', db)
-    console.log('tableId', tableId)
-
-    console.log('column.id', column.id)
-
     const timeout = setTimeout(() => {
       setWidthColumn({id: column.id, width: db[column.id]}, tableId);
-    },1000);
+    },500);
 
     return () => clearTimeout(timeout); 
   }, [db]);
@@ -139,6 +134,9 @@ const ColumnHeader = ({ column,
 }, [columnWidths]);
 
 const getTableWithFilter = async (tableId) => {
+  console.log('entra en la función de la orden alfabética')
+  console.log('selectedFilters', selectedFilters)
+  console.log('column', column)
   const response = await dispatch(
        getTableDataFiltered({
          tableId,
@@ -150,6 +148,7 @@ const getTableWithFilter = async (tableId) => {
          sortDate: selectedFilters.dateFilter,
          sortQuantity: selectedFilters.Generado,
          dateOrder: selectedFilters.dateOrder,
+         currentColumn: column.key,
        })
      );
    };
@@ -164,8 +163,6 @@ const getTableWithFilter = async (tableId) => {
    }, [ selectedFilters]);
 
   const handleMouseDown = (e, key) => {
-    console.log('key', key)
-    console.log('column.key', column.key)
     e.preventDefault();
     const startX = e.clientX;
     const startWidth = e.target.parentElement.offsetWidth;
@@ -173,13 +170,14 @@ const getTableWithFilter = async (tableId) => {
     
 
     const handleMouseMove = (e) => {
-      const newWidth = startWidth + (e.clientX - startX);
+      let newWidth = startWidth + (e.clientX - startX);
 
       const currentWidth = tableView
 
        setColumnWidths((prev) => {
     const current = prev[key];
-
+    if( newWidth < 100) newWidth = 100;
+    if( newWidth > 400) newWidth = 400;
     const newValue = `${newWidth}px`;
     if (current === newValue) return prev;
 
@@ -269,6 +267,25 @@ const getTableWithFilter = async (tableId) => {
                 };
               }, []);
 
+              const options = [
+                {
+                  name: "Orden Alfabético",
+                  label: t("alphabeticOrder"),
+                  subOptions: [
+                    { display: "A-Z", value: "A-Z" },
+                    { display: "Z-A", value: "Z-A" },
+                  ],
+                },
+                {
+                  name: "dateOrder",
+                  label: t("dateOrder"),
+                  subOptions: [
+                    { display: t("ascendant"), value: "ascendant" },
+                    { display: t("falling"), value: "falling" },
+                  ],
+                },
+              ];
+
 
   return (
     <th className={label !== t('articles') &&
@@ -283,7 +300,7 @@ const getTableWithFilter = async (tableId) => {
       ref={setNodeRef}
       style={{
         ...style,
-        width:  columnWidths[column.key] || column.key == "nameOrDescription" ? "180px": documentAssociated ? "120px" : "100px",
+        width:  (columnWidths[column.id] ? columnWidths[column.id] : column.width ? column.width : column.key == "nameOrDescription" ? "180px": documentAssociated ? "120px" : "100px"),
         position: feedBackIsOpen ? "initial" : "relative", 
         background: tableType &&  recient(column.createdAt) && currentTableNew.find(id => id == tableId ) ? "#e4fff9" :  "transparent"
       }}
@@ -294,7 +311,7 @@ const getTableWithFilter = async (tableId) => {
         setShowCreateParameterFromPopup(true)
         setCurrentTableId(tableId)
         setInitialParameterType(column.type)
-        setCurrentParameter({name: column.key, id: column.id, type: column.type})
+        setCurrentParameter({name: column.key, id: column.id, type: column.type, rowId: "newRow"})
         }
       }}
     >
@@ -315,26 +332,7 @@ const getTableWithFilter = async (tableId) => {
           {t(label)}{" "}
         </span>
 
-        {/* {label !== t('articles') &&
-          label !== t('transactions') &&
-          column.key != undefined && sortConfig.key === sortKey && sortConfig.count === 2 ?
-          <FaChevronDown size={12} className={styles.chevronIcon} style={{ opacity: 0 }} /> :
-          label !== t('articles') &&
-          label !== t('transactions') &&
-          column.key != undefined &&
-          (sortConfig.key === sortKey ?
-            (
-              sortConfig.isAscending ? (
-                <FaChevronUp size={12} className={styles.chevronIcon} style={{ opacity: 1 }} />
-              ) : (
-                <FaChevronDown size={12} className={styles.chevronIcon} style={{ opacity: 1 }} />
-              )
-            ) : (
-              <FaChevronDown size={12} className={styles.chevronIcon} />
-            ))} */}
-
-
-          {options && options.length > 0 && (
+          {setShowCreateParameterFromPopup && options && options.length > 0 && (
             <div ref={parentRef}>
         <FiltersDropdownContainer
           selectedFilters={selectedFilters}
@@ -344,6 +342,8 @@ const getTableWithFilter = async (tableId) => {
             left: parentRect?.left, maxWidth: "200px"}}
           bottomNext={true}
           updateParentPosition={updateParentPosition}
+          headerIcon={true}
+          father={"tables"}
         />
         </div>
       )}

@@ -47,9 +47,10 @@ import { selectDocument, setGlobalSearch } from "../../../../slices/userSlices";
 import TruncatedText from "./TruncatedText/TruncatedText";
 import { getAssetsByTags } from "../../../../actions/assets";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
-import ColorPicker from "../ColorPicker/ColorPicker";
 import { getDocsBGColor, updateDocBGColorAction } from "../../../../actions/docs";
 import useColors from "../../../../hooks/NavbarAdmin/useColors";
+import { openColorPicker, closeColorPicker } from "../../../../slices/colorPickerSlices";
+import ColorPicker from "../ColorPicker/ColorPicker";
 export default function FileExplorer({
   isOpen,
   swiped,
@@ -62,6 +63,7 @@ export default function FileExplorer({
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading, fromHome } = useSelector((state) => state.scaleway);
+  const { showColorPicker, colorPickerProps } = useSelector((state) => state.colorPicker);
 
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [activePopup, setActivePopup] = useState(null);
@@ -82,7 +84,6 @@ export default function FileExplorer({
   const [filtersCount, setFiltersCount] = useState(0)
   const [iconSkeleton, setIconSkeleton] = useState(false);
   const [onChangeColorLabel, SetonChangeColorLabel] = useState(false);
-  const [showColorPicker, setShowColorPicker] = useState(false)
   const [colorPk, setColor] = useState("");
   const [selectedFileKey, setSelectedFileKey] = useState(null);
 
@@ -1071,6 +1072,31 @@ export default function FileExplorer({
     getBGDocs()
   }, [currentPath, userFilters,])
 
+  // Manejar apertura del color picker
+  useEffect(() => {
+    if (onChangeColorLabel && selectedFileKey) {
+      dispatch(openColorPicker({
+        selectedFileKey: selectedFileKey.Key,
+        color: customColors[selectedFileKey?.Key] || getBackground(selectedFileKey?.Key),
+        setColor: async (newColor) => {
+          await dispatch(updateDocBGColorAction({ bgColor: newColor, etag: selectedFileKey?.ETag?.replace(/^"|"$/g, '') || selectedFileKey?.Key }))
+          getBGDocs()
+          SetonChangeColorLabel(null);
+        },
+        presetColors: presetColors,
+        setPresetColors: setPresetColors,
+        onConfirm: () => {
+          SetonChangeColorLabel(null)
+          setSelectedFileKey(null)
+        },
+        onCancel: () =>{
+          SetonChangeColorLabel(null)
+          setSelectedFileKey(null)
+        }
+      }));
+    }
+  }, [onChangeColorLabel, selectedFileKey]);
+
   useEffect(() => {
     const fetchCouchDocs = async () => {
       if (userFiles && userFiles.length > 0) {
@@ -1394,20 +1420,6 @@ export default function FileExplorer({
                             }}
                           />
                         ))}
-                      {onChangeColorLabel && selectedFileKey && (
-                        <ColorPicker
-                          selectedFileKey={selectedFileKey.Key}
-                          setShowColorPicker={() => SetonChangeColorLabel(null)}
-                          color={customColors[selectedFileKey?.Key] || getBackground(selectedFileKey?.Key)}
-                          setColor={async (newColor) => {
-                            await dispatch(updateDocBGColorAction({ bgColor: newColor, etag: selectedFileKey?.ETag?.replace(/^"|"$/g, '') || selectedFileKey?.Key }))
-                            getBGDocs()
-                            SetonChangeColorLabel(null);
-                          }}
-                          presetColors={presetColors}
-                          setPresetColors={setPresetColors}
-                        />
-                      )}
                     </div>
                   );
 

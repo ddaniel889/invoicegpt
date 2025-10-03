@@ -534,7 +534,7 @@ const SortableItem = ({ parameter,
               ref={setActivatorNodeRef}
               {...listeners}
               {...attributes}
-              style={{ cursor: "grab", margin: "0 10px", outline: "none", display: isOpen && "none" }}
+              style={{ cursor: "grab", margin: "0 5px", outline: "none", display: isOpen && "none", minWidth: "10px" }}
             />
           )}
 
@@ -556,7 +556,8 @@ const SortableItem = ({ parameter,
               {categoryIcons[tableData.category]}
               </div>
           </div>
-            {!isOpen && tableData.name ? <TruncatedText style={{ width: "100%" }} text={tableData.name} /> : <div className={styles.noneNameTable}>{'No tiene nombre'}</div>}
+            {!isOpen && tableData.name ? <TruncatedText text={tableData.name} customClientWidth={15} /> : <div className={styles.noneNameTable}>{'No tiene nombre'}</div>}
+
             {(parameter.rowCount - 1) > 0 && (
               <label>{(parameter.rowCount - 1)}</label>
             )}

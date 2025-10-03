@@ -106,6 +106,7 @@ getTokensController,
   addMemberInvitationUrl,
   getDeviceInformationController,
   updateWidthColumnController,
+  updateOrderColumnController,
 } = require("../controllers/user");
 
 
@@ -217,9 +218,10 @@ userManagerRouter
   .put("/create-variable-table-data", authenticateToken, createVariableTableDataController)
   .put("/delete-variable-table-data", authenticateToken, deleteVariableTableDataController)
   .put("/update-width-column", authenticateToken, updateWidthColumnController)
+  .put("/update-order-column", authenticateToken, updateOrderColumnController)
   .get("/get-table-data/:tableId/:rowId", authenticateToken, getTableDataById )
   .get("/get-table-data/:tableId", authenticateToken, getTableData )
-  .get("/get-table-data-main", authenticateToken, getTableDataMain )
+  .get("/get-table-data-main/:search", authenticateToken, getTableDataMain )
   .post("/get-table-data-filtered", authenticateToken, getTableDataFiltered )
   
   .post("/create-table-with-initial-data", authenticateToken, createTableWithInitialDataController )

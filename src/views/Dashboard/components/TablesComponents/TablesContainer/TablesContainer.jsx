@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
+import { useLocation } from "react-router-dom";
 import { ReactComponent as HorizontalDots } from "../../../assets/S3/horizontalDots.svg";
 import { ReactComponent as PencilEdit } from "../../../assets/pencilEdit.svg";
 import { ReactComponent as TableLockClose } from "../../../assets/tableLockClose.svg";
@@ -16,6 +17,8 @@ import TypedTable from "../TypedTable/TypedTable";
 import { updateTableType } from "../../../../../actions/user";
 import HeaderSecondPart from "./secondPartHeader/headerSecondPart";
 import HeaderThirdPart from "./headerThirdPart/headerThirdPart";
+import { getTableDataMain } from "../../../../../actions/user";
+import { getTableDataFiltered } from "../../../../../actions/user";
 
 export default function TablesContainer({
   tables,
@@ -70,6 +73,10 @@ export default function TablesContainer({
   tableDataMain,
   tablesContainerRef,
   setCurrentParameter,
+  talkToAi,
+  setShowSelectAgent,
+  talkToAIAssetInfo,
+  setTalkToAIAssetInfo,
 }) {
   const dropdownOptions = [
     { value: "", label: "Seleccione categoría" },
@@ -80,9 +87,9 @@ export default function TablesContainer({
   ]
 
   // console.log(`\n tables ${JSON.stringify(tableDataMap)}`);
-
+  const location = useLocation();
   const { user } = useSelector((state) => state.user);
-  const { filtersTable } = useSelector((state) => state.user);
+  const { filtersTable, globalSearch } = useSelector((state) => state.user);
   const { editingTableId, setEditingTableId } = toggleEditTableProps;
   const [showDeleteTableModal, setShowDeleteTableModal] = useState(null);
   const [editTable, setEditTable] = useState(null);
@@ -93,6 +100,8 @@ export default function TablesContainer({
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
   const [tagsChanges, setTagsChanges] = useState(false);
+  const [backupGlobalSearch, setBackupGlobalSearch] = useState('');
+  const [searchResult, setSearchResult] = useState('');
 
   const tableHeaderRef = useRef(null);
   let tableDataMapArray = tableDataMain.length > 0 ? tableDataMain : tables;
@@ -107,6 +116,9 @@ export default function TablesContainer({
   if (id) {
     tableDataMapArray = tableDataMapArray.filter(table => table?.tableId === id)
   }
+
+
+
   tableDataMapArray = tableDataMapArray.slice().sort((a, b) => {
     const aMissing = a?.order === undefined || a?.order === null || a?.order === '';
     const bMissing = b?.order === undefined || b?.order === null || b?.order === '';
@@ -148,18 +160,34 @@ export default function TablesContainer({
       setTags(tableDataMapArray[editTable]?.tags?.length > 0 ? tableDataMapArray[editTable].tags : []);
     }
   }, [editTable])
-  console.log(tables, "tablesnotiene")
-  // Verificar si no hay tablas después de declarar todos los hooks
-  if (!tables || tables.length === 0) return null;
 
+
+
+  useEffect(() => {
+    if(globalSearch && globalSearch.length > 0 && location.pathname == '/admin/tables') {
+      setBackupGlobalSearch(true)
+      const fn = async () => {
+        const res = await dispatch(getTableDataMain(globalSearch))    
+      }
+      fn()
+    } else if(backupGlobalSearch && location.pathname == '/admin/tables') {
+      dispatch(getTableDataMain())
+      setBackupGlobalSearch(false)
+    }
+  }, [globalSearch])
 
   // console.log(`\n tableDataMapArray ${JSON.stringify(tableDataMapArray)}`);
   // console.log('tableSidebar', tablesSidebar)
+
+  // Verificar si no hay tablas después de declarar todos los hooks
+  if (!tables || tables.length === 0) return null;
+
 return (
   <>
   {
    tableDataMapArray.map((table, index) => (
-    <div key={index} className={styles.tableWrapper} ref={tableHeaderRef} >
+
+    <div key={index} className={styles.tableWrapper} ref={tableHeaderRef} style={{zIndex: filtersTable && "initial"}} >
     <div className={styles.tableHeader} style={{zIndex: filtersTable && "0"}} >
       {editTable != index &&
         <div className={styles.fadeInUp} style={{ width: '100%' }}>
@@ -191,6 +219,10 @@ return (
             setWaitingForTags={setWaitingForTags}
             setFeedBackIsOpen={setFeedBackIsOpen}
             typeIcons={typeIcons}
+            talkToAi={talkToAi}
+            setShowSelectAgent={setShowSelectAgent}
+            talkToAIAssetInfo={talkToAIAssetInfo}
+            setTalkToAIAssetInfo={setTalkToAIAssetInfo}
           />
         </div>}
       {editTable == index &&
@@ -231,6 +263,8 @@ return (
         readOnly={showDeleteTableModal !== null}
         feedBackIsOpen={feedBackIsOpen}
         scrollTargetRef={tableHeaderRef}
+        setSearchResult={setSearchResult}
+        searchResult={searchResult}
         {...typedTableProps} />
 
 
@@ -247,6 +281,8 @@ return (
         setCurrentParameter={setCurrentParameter}
         options={options} 
         id={id}
+        tableDataMain={tableDataMain}
+        searchResult={searchResult}
         />
 {/* 
     {showDeleteTableModal == index && (

@@ -86,6 +86,10 @@ const DynamicTable = forwardRef(({
     setColumnOrder(initialOrder)
   }, [id]);
 
+  useEffect(() => {
+    setColumnOrder(initialOrder)
+  }, [columns])
+
   const [activeId, setActiveId] = useState(null)
   const [overId, setOverId] = useState(null)
 
@@ -97,17 +101,16 @@ const DynamicTable = forwardRef(({
     const activeIndex = columnOrder.indexOf(active.id);
     const overIndex = columnOrder.indexOf(over.id);
 
-
-
-
     if (activeIndex === -1 || overIndex === -1) return;
 
     if (active.id !== over.id) {
       setActiveId(active.id)
       setOverId(over.id)
       setColumnOrder((items) => arrayMove(items, activeIndex, overIndex));
+      setOrderedTable({activeIndex, overIndex, tableId, type: "reordered"})
     }
   };
+
 
 
 

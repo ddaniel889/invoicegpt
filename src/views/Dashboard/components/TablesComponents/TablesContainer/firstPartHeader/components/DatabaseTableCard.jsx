@@ -75,6 +75,10 @@ export default function DatabaseTableCard({
   setWaitingForTags,
   setFeedBackIsOpen,
   typeIcons,
+  talkToAi,
+  setShowSelectAgent,
+  talkToAIAssetInfo,
+  setTalkToAIAssetInfo,
 }) {
   const [currentTags, setCurrentTags] = useState(table?.tagsSection?.length > 0 ? table.tagsSection.map(tag => tag.name) : tags);
 
@@ -463,8 +467,9 @@ export default function DatabaseTableCard({
                     </div>
                     <div
                       onClick={() => {
-                        // handleImportClick()
-
+                        talkToAi(table._id);
+                        setTalkToAIAssetInfo(table);
+                        setShowSelectAgent(true);
                       }
                       }>
                       {t("talkToAI")}

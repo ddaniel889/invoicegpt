@@ -649,11 +649,22 @@ const NewContact = ({
   });
   const handleContactData = (field, value) => {
     const formattedValue =
-      field === "cardNumber" ? formatCardNumber(value) : value;
+      field === "cardNumber" ? formatCardNumber(value) :
+       field === "webSite" ? formatWebSite(value) :
+        field === "companyEmail" ? formatCompanyEmail(value) :
+        value;
     setContactData((prev) => ({
       ...prev,
       [field]: formattedValue,
     }));
+  };
+
+  const formatWebSite = (value) => {
+    return [value];
+  };
+
+  const formatCompanyEmail = (value) => {
+    return [{email: value}];
   };
 
   useEffect(() => {

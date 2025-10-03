@@ -17,9 +17,7 @@ background-color: white;
   background-color: var(--white-color);
   height: 100%;
   z-index: 99;
-  border-bottom: 1px solid var(--ed-background);
-  padding-bottom: 10px;
-  margin-bottom: 20px;
+
   p {
     color: var(--black);
     margin: 0;
@@ -55,7 +53,7 @@ background-color: white;
       color: var(--black) !important;
       margin: 0;
       font-weight: 500;
-      font-size: 14px;
+      font-size: 1rem;
     }
   }
   .button,
@@ -103,9 +101,8 @@ background-color: white;
     display: flex;
     flex-direction: column;
     color: var(--_67-color);
-    gap: 5px;
-    border-bottom: 1px solid var(--ed-background);
-    padding-bottom: 10px; 
+    gap: 10px;
+
     input,
     select,
     option {
@@ -397,6 +394,11 @@ background-color: white;
   font-weight: 600;
 }
 
+.section{
+  border-bottom: 1px solid var(--ed-background);
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+}
 
 @media (width <= 658px) {
   .form {

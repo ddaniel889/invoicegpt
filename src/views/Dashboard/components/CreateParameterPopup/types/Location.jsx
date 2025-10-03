@@ -174,8 +174,11 @@ const Location = ({
   };
 
   useEffect(() => {
-    setInfoBillMap(modifiedInfoBill || (data?.infoBill ? data?.infoBill : parameterData?.infoBill))
-  }, [modifiedInfoBill, data, parameterData])
+    // setInfoBillMap(modifiedInfoBill || (data?.infoBill ? data?.infoBill : parameterData?.infoBill))
+    setInfoBillMap(modifiedInfoBill || parameterData?.infoBill)
+  }, [modifiedInfoBill
+    // ,data
+     , parameterData])
 
   return (
     <div className={styles.newContactForm}>

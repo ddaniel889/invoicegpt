@@ -128,3 +128,15 @@
     margin-left: 5px;
   }
 }
+
+.filterIcon {
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 3px;
+  display: flex
+;
+    justify-content: center;
+    align-items: center;
+}

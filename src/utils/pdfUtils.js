@@ -1,6 +1,6 @@
 import apiBackend from "../apiBackend"; 
 
-export const handleFileUpload = async (file, location,nameDoc,id,type,infoBill,currentPath) => {
+export const handleFileUpload = async (file, location,nameDoc,id,type,infoBill,currentPath,selectedCategoryItem) => {
 
 
   const formData = new FormData();
@@ -12,7 +12,7 @@ export const handleFileUpload = async (file, location,nameDoc,id,type,infoBill,c
   formData.append("type", type);
   formData.append("infoBill", JSON.stringify(infoBill));
   formData.append("currentPath", currentPath);
-
+  formData.append("selectedCategoryItem", JSON.stringify(selectedCategoryItem));
 
   try {
     const user = localStorage.getItem("user");

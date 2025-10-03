@@ -2081,7 +2081,12 @@ const uploadFileController = async (req, res) => {
     const id = user._id.split("_").pop();
 
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
-    const { location, nameDoc, contactId, type, infoBill, currentPath } = req.body;
+    const { location, nameDoc, contactId, type, infoBill, currentPath, selectedCategoryItem } = req.body;
+    
+    // Parsear selectedCategoryItem si viene como string JSON
+    const parsedSelectedCategoryItem = typeof selectedCategoryItem === 'string' 
+      ? JSON.parse(selectedCategoryItem) 
+      : selectedCategoryItem;
 
     const docId = uuidv4();
 
@@ -2137,7 +2142,7 @@ const uploadFileController = async (req, res) => {
       bgColor: "#FFB6C1",
       createdAt,
       path: currentPath,
-
+      selectedCategoryItem: parsedSelectedCategoryItem,
       ...(contactId && { contactId })
     };
 
@@ -3839,7 +3844,6 @@ const createTableDataController = async (req, res) => {
           await db.insert(newData);
         } else {
           await db.insert(newData);
-
         }
       }
     }
@@ -4042,27 +4046,21 @@ const updateTableDataController = async (req, res) => {
     }
 
     if (!data || !data._id) {
-      console.log('entra en el if de data o data._id')
-      console.log('data._id', data._id)
       return res.status(400).json({ error: 'Faltan datos requeridos: data o data._id' });
     }
 
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    console.log('selectedWorkspace', selectedWorkspace)
 
     const dbName = `db_${selectedWorkspace}_table_${tableId}`;
 
-    console.log('dbName', dbName)
 
     const db = await connectDB(dbName);
-    console.log('db', db)
     
     // Verificar que el documento existe antes de intentar obtenerlo
     let doc;
     try {
       doc = await db.get(data._id);
-      console.log('doc', doc)
     } catch (getError) {
       console.error('Error obteniendo documento:', getError);
       return res.status(404).json({ error: 'Documento no encontrado' });
@@ -4070,11 +4068,9 @@ const updateTableDataController = async (req, res) => {
 
     const { _rev, ...dataWithoutRev } = data;
     const updatedDoc = { ...doc, ...dataWithoutRev };
-    console.log('updatedDoc', updatedDoc)
 
     await db.insert(updatedDoc);
 
-    console.log('updatedDoc', updatedDoc)
 
     return res.status(201).json({ message: 'Fila actualizada exitosamente', data: updatedDoc });
 
@@ -4089,9 +4085,6 @@ const updateWidthColumnController = async (req, res) => {
     const { tableId, data } = req.body;
     const user = req.user;
     const idFormated = user._id.split('_').pop();
-
-    console.log('data', data)
-    console.log('tableId', tableId)
 
     try {
       const userPermissions = await checkUserPermissions(user);
@@ -4122,34 +4115,22 @@ const updateWidthColumnController = async (req, res) => {
 
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    // console.log('selectedWorkspace', selectedWorkspace)
-
     const dbName = `db_${selectedWorkspace}_table_${tableId}`;
 
-    // console.log('dbName', dbName)
-
     const db = await connectDB(dbName);
-    // console.log('db', db)
 
-
-
-
-    
     // Verificar que el documento existe antes de intentar obtenerlo
     let doc;
     try {
       doc = await db.find({selector: {main: true}});
-      console.log('doc', doc)
     } catch (getError) {
       console.error('Error obteniendo documento:', getError);
       return res.status(404).json({ error: 'Documento no encontrado' });
     }
     doc = doc.docs[0]
-    console.log('doc.headers', doc.headers)
     const newHeader = doc.headers.map(header => header.id === data.id ? {...header, width: data.width} : header)
     doc.headers = newHeader
     const updatedDoc = { ...doc };
-    console.log('updatedDoc', updatedDoc.headers)
 
     await db.insert(updatedDoc);
 
@@ -4161,54 +4142,48 @@ const updateWidthColumnController = async (req, res) => {
   }
 };
 
-
-
-
-const getTableData = async (req, res) => {
+const updateOrderColumnController = async (req, res) => {
   try {
-    const { tableId } = req.params;
+    const { tableId, activeIndex, overIndex, type } = req.body;
     const user = req.user;
+    const idFormated = user._id.split('_').pop();
 
-    if (!tableId) {
-      return res.status(400).json({ error: "Se requiere el ID de la tabla" });
-    }
+    console.log('activeIndex', activeIndex)
+    console.log('overIndex', overIndex)
+    console.log('type', type)
 
-    let userPermissions;
     try {
-      userPermissions = await checkUserPermissions(user);
+      const userPermissions = await checkUserPermissions(user);
+
+      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
+        return res.status(403).json({
+          error: "No tienes permisos para editar datos de tablas",
+          canEditTableData: false
+        });
+      }
     } catch (permissionError) {
       console.error("Error verificando permisos:", permissionError);
       return res.status(403).json({
         error: "Error verificando permisos del usuario",
-        canViewTableData: false
+        canEditTableData: false
       });
     }
 
-    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace';
-
-
-    const hasGeneralViewPermission = hasPermission(userPermissions, 'manageTables', PERMISSIONS.VIEW);
-    const tableAccess = Array.isArray(userPermissions.tableAccess) ? userPermissions.tableAccess : [];
-    const hasTableAccessDefined = tableAccess.length > 0;
-
-    let hasAccess = false;
-
-    if (hasGeneralViewPermission && !hasTableAccessDefined) {
-      hasAccess = true;
-    } else {
-
-      hasAccess = tableAccess.includes(tableId);
+    if (!tableId) {
+      return res.status(400).json({ error: 'Faltan datos requeridos: tableId' });
     }
 
-    if (!hasAccess) {
-      return res.status(403).json({
-        error: "No tienes permisos para acceder a los datos de esta tabla",
-        canViewTableData: false
-      });
+    if ( !type) {
+      console.log('activeIndex', activeIndex)
+      console.log('overIndex', overIndex)
+      console.log('type', type)
+      return res.status(400).json({ error: 'Faltan datos requeridos: activeIndex o overIndex o type' });
     }
 
-    console.log(tableId,'tableId')
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
     const db = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
+ 
 
     const [result, resultWithoutMain] = await Promise.all([
       db.find({ selector: {} }),
@@ -4236,7 +4211,9 @@ const getTableData = async (req, res) => {
 const getTableDataMain = async (req, res) => {
   try {
     const user = req.user;
+    const { search } = req.params;
 
+    console.log('search', search)
 
     try {
       const userPermissions = await checkUserPermissions(user);
@@ -4267,7 +4244,12 @@ const getTableDataMain = async (req, res) => {
     const rows = await Promise.all(tableIds.map(async (tableId) => {
       try {
         const dbTableData = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
-        const mainDocQuery = await dbTableData.find({ selector: { main: true }, limit: 1 });
+        const dataSelector = search !== "undefined" && search.length > 0
+          ? { main: true, name: { $regex: `(?i)${search}` } }
+          : { main: true };
+
+          console.log('dataSelector', dataSelector)
+        const mainDocQuery = await dbTableData.find({ selector: dataSelector, limit: 1 });
         const mainDoc = mainDocQuery.docs && mainDocQuery.docs[0];
         if (!mainDoc) return null;
         
@@ -4413,51 +4395,132 @@ const getTableDataFiltered = async (req, res) => {
 
     const orConditions = [];
 
-    if (limitDate) {
+    if (limitDate) {   
       orConditions.push(
         { createdAt: { "$gt": limitDate.toISOString() } },
         { updatedAt: { "$gt": limitDate.toISOString() } }
       );
     }
 
+
+   let headersKeys = [];
+   let orConditionsSearch = [];
     if (search) {
-      orConditions.push(
-        { name: { $regex: `(?i)${search}` } },
-        { description: { $regex: `(?i)${search}` } },
-        { contactName: { $regex: `(?i)${search}` } },
-        { documentTitle: { $regex: `(?i)${search}` } }
-      );
+      let docMain = await db.find({
+        selector: { main: true },
+      });
+       docMain = docMain.docs[0];
+      const headers = docMain.headers;
+      console.log('headers', headers)
+      
+      headers.forEach(header => {
+        const headerKey = header.key;
+        const headerType = header.type;
+        
+        if (headerType === 'textBox') {
+          // Para textBox: búsqueda normal con regex
+          orConditionsSearch.push({ [headerKey]: { $regex: `(?i)${search}` } });
+        } else if (headerType === 'url') {
+          // Para url: buscar dentro del array usando $elemMatch
+          orConditionsSearch.push({ 
+            [headerKey]: { 
+              $elemMatch: { 
+                $regex: `(?i)${search}` 
+              } 
+            } 
+          });
+        } else if (headerType === 'location') {
+          orConditionsSearch.push({
+            [headerKey]: {
+              $elemMatch: {
+                $or: [
+                  { province: { $regex: `(?i)${search}` } },
+                  { zipCode: { $regex: `(?i)${search}` } },
+                  { population: { $regex: `(?i)${search}` } },
+                  { country: { $regex: `(?i)${search}` } },
+                  { address: { $regex: `(?i)${search}` } },
+                  { adress: { $regex: `(?i)${search}` } },
+                ]
+              }
+            }
+          });
+        } else if (headerType === 'phone') {
+          orConditionsSearch.push({
+            [headerKey]: {
+              $elemMatch: {
+                $or: [
+                  { code: { $regex: `(?i)${search}` } },
+                  { number: { $regex: `(?i)${search}` } },
+                  { country: { $regex: `(?i)${search}` } },
+                ]
+
+              }
+            }
+          });
+
+        } else if (headerType === 'email') {
+          orConditionsSearch.push({
+            [headerKey]: {
+              $elemMatch: {
+                email: { $regex: `(?i)${search}` } 
+              }
+            }
+          });
+      }else {
+          // Para otros tipos: búsqueda normal por defecto
+          orConditionsSearch.push({ [headerKey]: { $regex: `(?i)${search}` } });
+        }
+      });
+
+
+      orConditions.push({ $or: orConditionsSearch });
     }
 
     if (orConditions.length > 0) {
-      const dateConditions = orConditions.filter(cond => 
-        cond.createdAt || cond.updatedAt
-      );
-      const textConditions = orConditions.filter(cond => 
-        cond.name || cond.description || cond.contactName || cond.documentTitle
-      );
-
-      selector["$and"] = [];
-      if (dateConditions.length > 0) {
-        selector["$and"].push({ "$or": dateConditions });
-      }
-      if (textConditions.length > 0) {
-        selector["$and"].push({ "$or": textConditions });
-      }
+      selector["$and"] = orConditions;
     }
 
     if (statusFilter && statusFilter !== "Todos") {
       selector.status = statusFilter;
     }
 
+    let assets
+    let totalAssets
+    if (search || sortDate) {
 
-    let assets;
-    let totalAssets;
-    if (search || sortDate || (statusFilter && statusFilter !== "Todos")) {
-      totalAssets = await db.find({ selector, limit: 999999 });
-      assets = await db.find({ selector, limit: parseInt(limit), skip: parseInt(skip) });
-    } else {
-      assets = await db.find({ selector, limit: parseInt(limit), skip: parseInt(skip) });
+      console.log('selector', selector)
+      totalAssets = await db.find({
+        selector,
+        limit: 999999,
+      });
+      assets = await db.find({
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      });
+
+      console.log('totalAssets', totalAssets)
+      console.log('assets', assets)
+
+    }
+    else if (selector.status) {
+      totalAssets = await db.find({
+        selector,
+        limit: 999999,
+      });
+
+      assets = await db.find({
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      });
+    }
+    else {
+      assets = await db.find({
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      });
     }
 
     let filteredAssets = assets?.docs || [];
@@ -4573,27 +4636,67 @@ const getTableDataFiltered = async (req, res) => {
         { main: { $ne: true } }
       ]
     };
+    if (selector && Object.keys(selector).length > 0) {
+      // console.log('selector', selector)
+      // console.log('excludeMainSelector', excludeMainSelector)
+      // console.log('localSkip', localSkip)
+      // console.log('limit', limit)
 
-    let selectorWithoutMain = excludeMainSelector;
-    if (Object.keys(selector).length > 0) {
-      selectorWithoutMain = { $and: [selector, excludeMainSelector] };
+    selectorWithoutMain = { $and: [ selector, excludeMainSelector ] };
+
+
+    } else {
+      selectorWithoutMain = excludeMainSelector;
     }
 
     let assetsWithoutMain = { docs: [] };
     try {
+
       assetsWithoutMain = await db.find({
         selector: selectorWithoutMain,
         limit: parseInt(limit),
-        skip: localSkip,
+        // skip: parseInt(localSkip),
       });
+
+     assetsWithoutMain = assetsWithoutMain.docs;
+
+     if (sortAlpha) {
+      assetsWithoutMain.sort((a, b) => {
+        const fieldA = a[currentColumn]?.toLowerCase() || "";
+        const fieldB = b[currentColumn]?.toLowerCase() || "";
+
+        if (sortAlpha === "A-Z") {
+          return fieldA.localeCompare(fieldB);
+        } else if (sortAlpha === "Z-A") {
+          return fieldB.localeCompare(fieldA);
+        }
+        return 0;
+      });
+    }
+
+    if (dateOrder) {
+      assetsWithoutMain.sort((a, b) => {
+        const fieldA = a.createdAt?.toLowerCase() || "";
+        const fieldB = b.createdAt?.toLowerCase() || "";
+
+        if (dateOrder === "falling") {
+          return fieldA.localeCompare(fieldB);
+        } else if (dateOrder === "ascendant") {
+          return fieldB.localeCompare(fieldA);
+        }
+        return 0;
+      });
+    }
+      
     } catch (e) {
       console.error('Error fetching rowWithoutMain:', e?.message || e);
     }
 
+
     return res.status(200).json({
       success: true,
       row: filteredAssets,
-      rowWithoutMain: assetsWithoutMain.docs,
+      rowWithoutMain: assetsWithoutMain,
       total: localTotal,
       limit: parseInt(limit),
       skip: localSkip,
@@ -5185,6 +5288,8 @@ const updateVariableTableDataController = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split('_').pop();
 
+    console.log('data', data)
+
     try {
       const userPermissions = await checkUserPermissions(user);
 
@@ -5274,7 +5379,7 @@ const updateVariableTableDataController = async (req, res) => {
     else if (data.hasOwnProperty("editParameter")) {
       let newHeaders = [...doc.headers]
       const variableToEdit = doc.variables.find(variable => variable.id === data.editParameter.id)
-
+      console.log('data.editParameter', data.editParameter)
 
       if (variableToEdit?.hasOwnProperty("category") && variableToEdit?.hidden === false) {
 
@@ -5286,6 +5391,7 @@ const updateVariableTableDataController = async (req, res) => {
               label: data.editParameter.name,
               key: data.editParameter.name,
               title: data.editParameter.name,
+              type: data.editParameter?.parameter?.type,
             }
           }
           return header
@@ -5308,7 +5414,7 @@ const updateVariableTableDataController = async (req, res) => {
 
 
 
-      if(data.editParameter.hasOwnProperty("parameter") && data.editParameter.parameter.hasOwnProperty("rowId")){
+      if(data.editParameter.hasOwnProperty("parameter") && data.editParameter.parameter.hasOwnProperty("rowId") && data.editParameter.parameter.rowId !== "newRow"){
         const doc = await db.get(data.editParameter.parameter.rowId);
         if (data.editParameter.parameter.type === "dateAndHour") {
           if (data.editParameter.parameter.dateAndHourRange) {
@@ -5328,6 +5434,17 @@ const updateVariableTableDataController = async (req, res) => {
           doc[data.editParameter.parameter.name] = data.editParameter.parameter[data.editParameter.parameter.type] || ""
         }
         await db.insert(doc);
+      } else if(data.editParameter.hasOwnProperty("parameter") && data.editParameter.parameter.hasOwnProperty("rowId") && data.editParameter.parameter.rowId === "newRow"){
+
+        newData = {
+          _id: uuidv4(),
+          tableId: doc.tableId,
+          createdAt: new Date().toISOString(),
+          type: doc.type,
+        };
+
+        newData[data.editParameter.parameter.name] = data.editParameter.parameter[data.editParameter.parameter.type] || ""
+        await db.insert(newData);
       }
 
       doc.headers = newHeaders
@@ -6182,6 +6299,7 @@ module.exports = {
   createTableDataController: catchedAsync(createTableDataController),
   updateTableDataController: catchedAsync(updateTableDataController),
   updateWidthColumnController: catchedAsync(updateWidthColumnController),
+  updateOrderColumnController: catchedAsync(updateOrderColumnController),
   getTableData: catchedAsync(getTableData),
   getTableDataMain: catchedAsync(getTableDataMain),
   getTableDataById: catchedAsync(getTableDataById),
