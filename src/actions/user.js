@@ -1162,6 +1162,29 @@ export const updateWidthColumn = createAsyncThunk(
     }
   }
 );
+export const updateOrderColumn = createAsyncThunk(
+  "user/update-order-column",
+  async ({ tableId, activeIndex, overIndex, type }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.put(`/user/update-order-column`, {
+        tableId, activeIndex, overIndex, type
+      }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+    }
+  }
+);
 
 
 export const createTableWithInitialData = createAsyncThunk(
@@ -1385,12 +1408,12 @@ export const getTableData = createAsyncThunk(
 
 export const getTableDataMain = createAsyncThunk(
   "user/get-table-data-main",
-  async (_, { rejectWithValue }) => {
+  async ( search, { rejectWithValue }) => {
     try {
       const user = JSON.parse(localStorage.getItem("user"));
       const token = user.accessToken;
 
-      const response = await apiBackend.get(`/user/get-table-data-main`, {
+      const response = await apiBackend.get(`/user/get-table-data-main/${search}`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -1431,12 +1454,12 @@ export const getTableDataById = createAsyncThunk(
 
 export const getTableDataFiltered = createAsyncThunk(
   "user/get-table-data-filtered",
-  async ({ tableId, search = "", limit = 20, skip = 0, sortAlpha, statusFilter, sortQuantity, sortDate, dateOrder, father}, { rejectWithValue }) => {
+  async ({ tableId, search = "", limit = 20, skip = 0, sortAlpha, statusFilter, sortQuantity, sortDate, dateOrder, father, currentColumn}, { rejectWithValue }) => {
     try {
       const user = JSON.parse(localStorage.getItem("user"));
       const token = user.accessToken;
       const response = await apiBackend.post(`/user/get-table-data-filtered?search=${search}&limit=${limit}&skip=${skip}`,
-        { sortAlpha, statusFilter, sortQuantity, sortDate, dateOrder, tableId }, {
+        { sortAlpha, statusFilter, sortQuantity, sortDate, dateOrder, tableId, currentColumn }, {
         headers: {
           Authorization: `Bearer ${token}`
         }

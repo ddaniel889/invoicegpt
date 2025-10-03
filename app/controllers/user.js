@@ -4042,27 +4042,21 @@ const updateTableDataController = async (req, res) => {
     }
 
     if (!data || !data._id) {
-      console.log('entra en el if de data o data._id')
-      console.log('data._id', data._id)
       return res.status(400).json({ error: 'Faltan datos requeridos: data o data._id' });
     }
 
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    console.log('selectedWorkspace', selectedWorkspace)
 
     const dbName = `db_${selectedWorkspace}_table_${tableId}`;
 
-    console.log('dbName', dbName)
 
     const db = await connectDB(dbName);
-    console.log('db', db)
     
     // Verificar que el documento existe antes de intentar obtenerlo
     let doc;
     try {
       doc = await db.get(data._id);
-      console.log('doc', doc)
     } catch (getError) {
       console.error('Error obteniendo documento:', getError);
       return res.status(404).json({ error: 'Documento no encontrado' });
@@ -4070,11 +4064,9 @@ const updateTableDataController = async (req, res) => {
 
     const { _rev, ...dataWithoutRev } = data;
     const updatedDoc = { ...doc, ...dataWithoutRev };
-    console.log('updatedDoc', updatedDoc)
 
     await db.insert(updatedDoc);
 
-    console.log('updatedDoc', updatedDoc)
 
     return res.status(201).json({ message: 'Fila actualizada exitosamente', data: updatedDoc });
 
@@ -4089,9 +4081,6 @@ const updateWidthColumnController = async (req, res) => {
     const { tableId, data } = req.body;
     const user = req.user;
     const idFormated = user._id.split('_').pop();
-
-    console.log('data', data)
-    console.log('tableId', tableId)
 
     try {
       const userPermissions = await checkUserPermissions(user);
@@ -4122,38 +4111,150 @@ const updateWidthColumnController = async (req, res) => {
 
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    // console.log('selectedWorkspace', selectedWorkspace)
-
     const dbName = `db_${selectedWorkspace}_table_${tableId}`;
 
-    // console.log('dbName', dbName)
-
     const db = await connectDB(dbName);
-    // console.log('db', db)
 
-
-
-
-    
     // Verificar que el documento existe antes de intentar obtenerlo
     let doc;
     try {
       doc = await db.find({selector: {main: true}});
-      console.log('doc', doc)
     } catch (getError) {
       console.error('Error obteniendo documento:', getError);
       return res.status(404).json({ error: 'Documento no encontrado' });
     }
     doc = doc.docs[0]
-    console.log('doc.headers', doc.headers)
     const newHeader = doc.headers.map(header => header.id === data.id ? {...header, width: data.width} : header)
     doc.headers = newHeader
     const updatedDoc = { ...doc };
-    console.log('updatedDoc', updatedDoc.headers)
 
     await db.insert(updatedDoc);
 
     return res.status(201).json({ message: 'Fila actualizada exitosamente', data: updatedDoc });
+
+  } catch (error) {
+    console.error('Error al actualizar fila de tabla:', error);
+    return res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};
+
+const updateOrderColumnController = async (req, res) => {
+  try {
+    const { tableId, activeIndex, overIndex, type } = req.body;
+    const user = req.user;
+    const idFormated = user._id.split('_').pop();
+
+    console.log('activeIndex', activeIndex)
+    console.log('overIndex', overIndex)
+    console.log('type', type)
+
+    try {
+      const userPermissions = await checkUserPermissions(user);
+
+      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
+        return res.status(403).json({
+          error: "No tienes permisos para editar datos de tablas",
+          canEditTableData: false
+        });
+      }
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({
+        error: "Error verificando permisos del usuario",
+        canEditTableData: false
+      });
+    }
+
+    if (!tableId) {
+      return res.status(400).json({ error: 'Faltan datos requeridos: tableId' });
+    }
+
+    if ( !type) {
+      console.log('activeIndex', activeIndex)
+      console.log('overIndex', overIndex)
+      console.log('type', type)
+      return res.status(400).json({ error: 'Faltan datos requeridos: activeIndex o overIndex o type' });
+    }
+
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const dbName = `db_${selectedWorkspace}_table_${tableId}`;
+
+    const db = await connectDB(dbName);
+
+    // Verificar que el documento existe antes de intentar obtenerlo
+    let doc;
+    try {
+      doc = await db.find({selector: {main: true}});
+    } catch (getError) {
+      console.error('Error obteniendo documento:', getError);
+      return res.status(404).json({ error: 'Documento no encontrado' });
+    }
+    doc = doc.docs[0]
+   
+    if (type === "reordered") {
+      // Obtener los objetos de headers en las posiciones activeIndex y overIndex
+      const activeHeader = doc.headers[activeIndex];
+      const overHeader = doc.headers[overIndex];
+      
+      if (!activeHeader || !overHeader) {
+        return res.status(400).json({ error: 'Índices de headers no válidos' });
+      }
+
+      // Crear una copia de headers para reordenar
+      const newHeaders = [...doc.headers];
+      
+      // Remover el elemento active de su posición original
+      const [movedHeader] = newHeaders.splice(activeIndex, 1);
+      
+      const insertIndex = activeIndex < overIndex ? overIndex : overIndex;
+      newHeaders.splice(insertIndex, 0, movedHeader);
+        
+        // Actualizar headers en el documento
+      doc.headers = newHeaders;
+    
+      // Actualizar variables: reordenar posiciones
+      if (doc.variables && doc.variables.length > 0) {
+        const newVariables = [...doc.variables];
+        
+        // Actualizar las posiciones de todas las variables según el nuevo orden de headers
+        const variableActiveIndex = newVariables.findIndex(v => v.id === activeHeader.id);
+        const variableOverIndex = newVariables.findIndex(v => v.id === overHeader.id);
+        const variableOverCategory = newVariables.find(v => v.id === overHeader.id).category;
+        const [movedVariable] = newVariables.splice(variableActiveIndex, 1);
+        movedVariable.category = variableOverCategory;
+
+        const insertIndex = variableActiveIndex < variableOverIndex ? variableOverIndex : variableOverIndex;
+        newVariables.splice(insertIndex, 0, movedVariable);
+
+        
+        doc.variables = newVariables;
+      }
+    } else if (type === "deleted") {
+      const activeHeader = doc.headers[activeIndex];
+
+      if (!activeHeader ) {
+        return res.status(400).json({ error: 'Índices de headers no válidos' });
+      }
+
+      const newHeaders = [...doc.headers];
+
+
+      newHeaders.splice(activeIndex, 1);
+      doc.headers = newHeaders;
+
+      if (doc.variables && doc.variables.length > 0) {
+        const newVariables = [...doc.variables];
+        const variableActiveIndex = newVariables.findIndex(v => v.id === activeHeader.id);
+        newVariables.splice(variableActiveIndex, 1);
+        doc.variables = newVariables;
+      }
+
+    }
+
+    await db.insert(doc);
+
+    return res.status(201).json({ message: 'Columna reordenada exitosamente', data: doc });
 
   } catch (error) {
     console.error('Error al actualizar fila de tabla:', error);
@@ -4236,7 +4337,9 @@ const getTableData = async (req, res) => {
 const getTableDataMain = async (req, res) => {
   try {
     const user = req.user;
+    const { search } = req.params;
 
+    console.log('search', search)
 
     try {
       const userPermissions = await checkUserPermissions(user);
@@ -4267,7 +4370,12 @@ const getTableDataMain = async (req, res) => {
     const rows = await Promise.all(tableIds.map(async (tableId) => {
       try {
         const dbTableData = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
-        const mainDocQuery = await dbTableData.find({ selector: { main: true }, limit: 1 });
+        const dataSelector = search !== "undefined" && search.length > 0
+          ? { main: true, name: { $regex: `(?i)${search}` } }
+          : { main: true };
+
+          console.log('dataSelector', dataSelector)
+        const mainDocQuery = await dbTableData.find({ selector: dataSelector, limit: 1 });
         const mainDoc = mainDocQuery.docs && mainDocQuery.docs[0];
         if (!mainDoc) return null;
         
@@ -4413,20 +4521,48 @@ const getTableDataFiltered = async (req, res) => {
 
     const orConditions = [];
 
-    if (limitDate) {
+    if (limitDate) {   
       orConditions.push(
         { createdAt: { "$gt": limitDate.toISOString() } },
         { updatedAt: { "$gt": limitDate.toISOString() } }
       );
     }
 
+
+   let headersKeys = [];
     if (search) {
-      orConditions.push(
-        { name: { $regex: `(?i)${search}` } },
-        { description: { $regex: `(?i)${search}` } },
-        { contactName: { $regex: `(?i)${search}` } },
-        { documentTitle: { $regex: `(?i)${search}` } }
-      );
+      let docMain = await db.find({
+        selector: { main: true },
+      });
+       docMain = docMain.docs[0];
+      const headers = docMain.headers;
+      console.log('headers', headers)
+      const orConditionsSearch = [];
+      
+      headers.forEach(header => {
+        const headerKey = header.key;
+        const headerType = header.type;
+        
+        if (headerType === 'textBox') {
+          // Para textBox: búsqueda normal con regex
+          orConditionsSearch.push({ [headerKey]: { $regex: `(?i)${search}` } });
+        } else if (headerType === 'url') {
+          // Para url: buscar dentro del array usando $elemMatch
+          orConditionsSearch.push({ 
+            [headerKey]: { 
+              $elemMatch: { 
+                $regex: `(?i)${search}` 
+              } 
+            } 
+          });
+        } else {
+          // Para otros tipos: búsqueda normal por defecto
+          orConditionsSearch.push({ [headerKey]: { $regex: `(?i)${search}` } });
+        }
+      });
+
+
+      orConditions.push({ $or: orConditionsSearch });
     }
 
     if (orConditions.length > 0) {
@@ -4586,6 +4722,37 @@ const getTableDataFiltered = async (req, res) => {
         limit: parseInt(limit),
         skip: localSkip,
       });
+
+     assetsWithoutMain = assetsWithoutMain.docs;
+
+     if (sortAlpha) {
+      assetsWithoutMain.sort((a, b) => {
+        const fieldA = a[currentColumn]?.toLowerCase() || "";
+        const fieldB = b[currentColumn]?.toLowerCase() || "";
+
+        if (sortAlpha === "A-Z") {
+          return fieldA.localeCompare(fieldB);
+        } else if (sortAlpha === "Z-A") {
+          return fieldB.localeCompare(fieldA);
+        }
+        return 0;
+      });
+    }
+
+    if (dateOrder) {
+      assetsWithoutMain.sort((a, b) => {
+        const fieldA = a.createdAt?.toLowerCase() || "";
+        const fieldB = b.createdAt?.toLowerCase() || "";
+
+        if (dateOrder === "falling") {
+          return fieldA.localeCompare(fieldB);
+        } else if (dateOrder === "ascendant") {
+          return fieldB.localeCompare(fieldA);
+        }
+        return 0;
+      });
+    }
+      
     } catch (e) {
       console.error('Error fetching rowWithoutMain:', e?.message || e);
     }
@@ -4593,7 +4760,7 @@ const getTableDataFiltered = async (req, res) => {
     return res.status(200).json({
       success: true,
       row: filteredAssets,
-      rowWithoutMain: assetsWithoutMain.docs,
+      rowWithoutMain: assetsWithoutMain,
       total: localTotal,
       limit: parseInt(limit),
       skip: localSkip,
@@ -5185,6 +5352,8 @@ const updateVariableTableDataController = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split('_').pop();
 
+    console.log('data', data)
+
     try {
       const userPermissions = await checkUserPermissions(user);
 
@@ -5274,7 +5443,7 @@ const updateVariableTableDataController = async (req, res) => {
     else if (data.hasOwnProperty("editParameter")) {
       let newHeaders = [...doc.headers]
       const variableToEdit = doc.variables.find(variable => variable.id === data.editParameter.id)
-
+      console.log('data.editParameter', data.editParameter)
 
       if (variableToEdit?.hasOwnProperty("category") && variableToEdit?.hidden === false) {
 
@@ -5286,6 +5455,7 @@ const updateVariableTableDataController = async (req, res) => {
               label: data.editParameter.name,
               key: data.editParameter.name,
               title: data.editParameter.name,
+              type: data.editParameter?.parameter?.type,
             }
           }
           return header
@@ -5308,7 +5478,7 @@ const updateVariableTableDataController = async (req, res) => {
 
 
 
-      if(data.editParameter.hasOwnProperty("parameter") && data.editParameter.parameter.hasOwnProperty("rowId")){
+      if(data.editParameter.hasOwnProperty("parameter") && data.editParameter.parameter.hasOwnProperty("rowId") && data.editParameter.parameter.rowId !== "newRow"){
         const doc = await db.get(data.editParameter.parameter.rowId);
         if (data.editParameter.parameter.type === "dateAndHour") {
           if (data.editParameter.parameter.dateAndHourRange) {
@@ -5328,6 +5498,17 @@ const updateVariableTableDataController = async (req, res) => {
           doc[data.editParameter.parameter.name] = data.editParameter.parameter[data.editParameter.parameter.type] || ""
         }
         await db.insert(doc);
+      } else if(data.editParameter.hasOwnProperty("parameter") && data.editParameter.parameter.hasOwnProperty("rowId") && data.editParameter.parameter.rowId === "newRow"){
+
+        newData = {
+          _id: uuidv4(),
+          tableId: doc.tableId,
+          createdAt: new Date().toISOString(),
+          type: doc.type,
+        };
+
+        newData[data.editParameter.parameter.name] = data.editParameter.parameter[data.editParameter.parameter.type] || ""
+        await db.insert(newData);
       }
 
       doc.headers = newHeaders
@@ -6182,6 +6363,7 @@ module.exports = {
   createTableDataController: catchedAsync(createTableDataController),
   updateTableDataController: catchedAsync(updateTableDataController),
   updateWidthColumnController: catchedAsync(updateWidthColumnController),
+  updateOrderColumnController: catchedAsync(updateOrderColumnController),
   getTableData: catchedAsync(getTableData),
   getTableDataMain: catchedAsync(getTableDataMain),
   getTableDataById: catchedAsync(getTableDataById),
