@@ -98,72 +98,71 @@ const DetailsBillLabel = ({
 
   return (
     <div className={styles.label}>
-      <div>
-        <div className={styles.detailsBill}>
-          <div className={styles.optionsDetailsBill}>
-            <Button type="white" headerStyle={{borderRadius:"999px"}} action={handleAddBillingDetail}>
-              {t("add")}
-            </Button>
-            <Button  action={handleSave}>
-              {t("save")}
-            </Button>
-          </div>
+      <div className={styles.detailsBill}>
+        <p>{t("billingDetails")}</p>
+        <div className={styles.optionsDetailsBill}>
+          <Button type="white" headerStyle={{borderRadius:"999px"}} action={handleAddBillingDetail}>
+            {t("add")}
+          </Button>
+          <Button  action={handleSave}>
+            {t("save")}
+          </Button>
         </div>
-        <div className={styles.infoBill}>
-          {billingDetails?.length > 0 ? (
-            billingDetails
-              .sort((a, b) => (b.default === true) - (a.default === true))
-              .map((bill, index) => (
-                <div key={index} style={{ width: "100%" }}>
-                  <div
-                    className={styles.infoBillContainer}
-                    style={{ flexDirection: "row" }}
-                  >
-                    <div className={styles.info}>
-                      <p>
-                        <span> {bill.address || t("address")},</span>
-                        <span> {bill.population || t("population")},</span>
-                        <span> {bill.province || t("province")},</span>
-                        <span>{bill.zipCode || t("zipCode")},</span>
-                        <span> {bill.country || t("country")}</span>
-                      </p>
-                      <div
-                        className={styles.button}
-                        type="button"
-                        onClick={() => {
-                          selectedBillIndex === index
-                            ? handleSaveBillingDetail()
-                            : handleEditBillingDetail(index);
-                        }}
-                      >
-                        {selectedBillIndex === index ? t("save") : t("edit")}
-                      </div>
+      </div>
+      <div className={styles.infoBill}>
+        {billingDetails?.length > 0 ? (
+          billingDetails
+            .sort((a, b) => (b.default === true) - (a.default === true))
+            .map((bill, index) => (
+              <div key={index} style={{ width: "100%" }}>
+                <div
+                  className={styles.infoBillContainer}
+                  style={{ flexDirection: "row" }}
+                >
+                  <div className={styles.info}>
+                    <p>
+                      <span> {bill.address || t("address")},</span>
+                      <span> {bill.population || t("population")},</span>
+                      <span> {bill.province || t("province")},</span>
+                      <span>{bill.zipCode || t("zipCode")},</span>
+                      <span> {bill.country || t("country")}</span>
+                    </p>
+                    <div
+                      className={styles.button}
+                      type="button"
+                      onClick={() => {
+                        selectedBillIndex === index
+                          ? handleSaveBillingDetail()
+                          : handleEditBillingDetail(index);
+                      }}
+                    >
+                      {selectedBillIndex === index ? t("save") : t("edit")}
                     </div>
-                    <DeleteButton
-                      action={() => handleDeleteBillingDetail(bill._id)}
-                    />
                   </div>
-                  {selectedBillIndex === index && (
-                    <DetailsBillInputs
-                    type="bill"
-                    address={currentBill.address || ""}
-                      population={currentBill.population || ""}
-                      province={currentBill.province || ""}
-                      zipCode={currentBill.zipCode || ""}
-                      country={currentBill.country || ""}
-                      defaultInput={currentBill.default}
-                      handleChange={(key, value) =>
-                        handleBillingDetailChange(key, value)
-                      }
-                      showCheckbox={true}
-                    />
-                  )}
+                  <DeleteButton
+                    action={() => handleDeleteBillingDetail(bill._id)}
+                  />
                 </div>
-              ))
-          ) : (
-            <span>{t('noBillingDetails')}</span>
-          )}
-        </div>
+                {selectedBillIndex === index && (
+                  <DetailsBillInputs
+                  type="bill"
+                  address={currentBill.address || ""}
+                    population={currentBill.population || ""}
+                    province={currentBill.province || ""}
+                    zipCode={currentBill.zipCode || ""}
+                    country={currentBill.country || ""}
+                    defaultInput={currentBill.default}
+                    handleChange={(key, value) =>
+                      handleBillingDetailChange(key, value)
+                    }
+                    showCheckbox={true}
+                  />
+                )}
+              </div>
+            ))
+        ) : (
+          <span>{t('noBillingDetails')}</span>
+        )}
       </div>
     </div>
   );

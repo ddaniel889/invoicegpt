@@ -9,20 +9,18 @@
   flex-direction: column;
   color: #717171;
   gap: 5px;
-  border-bottom: 1px solid #ebebeb;
-  padding-bottom: 10px;
+
   .row {
     width: 100%;
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
-    padding-top: 10px;
+    align-items: center;
     p {
       margin: 5px 0;
       color:var(--black) !important;
       margin: 0;
       font-weight: 500;
-      font-size: 14px;
+      font-size: 1rem;
     }
   }
   .button,
