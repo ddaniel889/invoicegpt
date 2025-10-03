@@ -1,7 +1,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import styles from './TruncatedText.module.css'; 
 
-const TruncatedText = ({ text }) => {
+const TruncatedText = ({ text, customClientWidth }) => {
   const containerRef = useRef(null);
   const measureRef = useRef(null);
   const [truncatedText, setTruncatedText] = useState(text);
@@ -23,11 +23,10 @@ const TruncatedText = ({ text }) => {
         return;
       }
 
-      for (let i = text.length; i > 0; i--) {
+      for (let i = text.length ; i > 0; i--) {
         const attempt = text.slice(0, i) + '..';
         measure.textContent = attempt;
-
-        if (measure.scrollWidth <= container.clientWidth) {
+        if (measure.scrollWidth <= container.clientWidth - (customClientWidth || 0)) {
           setTruncatedText(attempt);
           return;
         }

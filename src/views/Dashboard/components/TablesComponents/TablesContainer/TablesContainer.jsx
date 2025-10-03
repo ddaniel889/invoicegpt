@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
+import { useLocation } from "react-router-dom";
 import { ReactComponent as HorizontalDots } from "../../../assets/S3/horizontalDots.svg";
 import { ReactComponent as PencilEdit } from "../../../assets/pencilEdit.svg";
 import { ReactComponent as TableLockClose } from "../../../assets/tableLockClose.svg";
@@ -16,6 +17,8 @@ import TypedTable from "../TypedTable/TypedTable";
 import { updateTableType } from "../../../../../actions/user";
 import HeaderSecondPart from "./secondPartHeader/headerSecondPart";
 import HeaderThirdPart from "./headerThirdPart/headerThirdPart";
+import { getTableDataMain } from "../../../../../actions/user";
+import { getTableDataFiltered } from "../../../../../actions/user";
 
 export default function TablesContainer({
   tables,
@@ -84,9 +87,9 @@ export default function TablesContainer({
   ]
 
   // console.log(`\n tables ${JSON.stringify(tableDataMap)}`);
-
+  const location = useLocation();
   const { user } = useSelector((state) => state.user);
-  const { filtersTable } = useSelector((state) => state.user);
+  const { filtersTable, globalSearch } = useSelector((state) => state.user);
   const { editingTableId, setEditingTableId } = toggleEditTableProps;
   const [showDeleteTableModal, setShowDeleteTableModal] = useState(null);
   const [editTable, setEditTable] = useState(null);
@@ -105,12 +108,12 @@ export default function TablesContainer({
   //   return (table?.filter(tab => (tab?.hasOwnProperty("main"))))[0]
   // }).filter(table => table?.main === true);
 
-
-
-
   if (id) {
     tableDataMapArray = tableDataMapArray.filter(table => table?.tableId === id)
   }
+
+
+
   tableDataMapArray = tableDataMapArray.slice().sort((a, b) => {
     const aMissing = a?.order === undefined || a?.order === null || a?.order === '';
     const bMissing = b?.order === undefined || b?.order === null || b?.order === '';
@@ -156,6 +159,17 @@ export default function TablesContainer({
   // Verificar si no hay tablas después de declarar todos los hooks
   if (!tables || tables.length === 0) return null;
 
+  useEffect(() => {
+    console.log('globalSearch', globalSearch)
+    if(globalSearch && globalSearch.length > 0 && location.pathname == '/admin/tables') {
+      const fn = async () => {
+        const res = await dispatch(getTableDataMain(globalSearch))    
+      }
+      fn()
+    } else {
+      dispatch(getTableDataMain())
+    }
+  }, [globalSearch])
 
   // console.log(`\n tableDataMapArray ${JSON.stringify(tableDataMapArray)}`);
   // console.log('tableSidebar', tablesSidebar)
@@ -163,6 +177,7 @@ return (
   <>
   {
    tableDataMapArray.map((table, index) => (
+
     <div key={index} className={styles.tableWrapper} ref={tableHeaderRef} >
     <div className={styles.tableHeader} style={{zIndex: filtersTable && "0"}} >
       {editTable != index &&

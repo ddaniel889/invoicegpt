@@ -1,6 +1,7 @@
 import { useDispatch, useSelector } from 'react-redux';
 import React, { useState, useEffect } from 'react';
 import styles from './Device.module.css';
+import { useTranslation } from 'react-i18next';
 import { ReactComponent as IconArrowDown } from './assets/icon-arrow-down.svg';
 import { ReactComponent as IconDesktop } from './assets/icon-desktop.svg';
 import { ReactComponent as IconLaptop } from './assets/icon-laptop.svg';

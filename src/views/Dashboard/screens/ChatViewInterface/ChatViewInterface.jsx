@@ -211,7 +211,7 @@ const ChatContent = () => {
       )}
 
 
-      <Messages view={view} />
+      <Messages />
       <Connection view={view} />
       <Status view={view} />
       <Docs view={view} />
@@ -231,19 +231,11 @@ const ChatContent = () => {
 const Actions = ({ view }) => {
   if (!view.actions) return null;
 
-  const [actions, setActions] = useState([{
-    action: 'action 1',
-    message: 'Action 1',
-    timestamp: new Date().toISOString(),
-  }, {
-    action: 'action 2',
-    message: 'Action 2',
-    timestamp: new Date().toISOString(),
-  }, {
-    action: 'action 3',
-    message: 'Action 3',
-    timestamp: new Date().toISOString(),
-  }]);
+  const {
+    actions,
+  } = useWrapperChat();
+
+
   return (
     <div className={styles.tabs}>
       <label>
@@ -415,9 +407,6 @@ const Connection = ({ view }) => {
 
 
   const {
-    ws,
-    wsConnected,
-    wsError,
     connections,
     typingUsers,
     removeLogin,
@@ -447,7 +436,7 @@ const Connection = ({ view }) => {
   )
 }
 
-const Messages = ({ view }) => {
+const Messages = ({ }) => {
   const {
     message,
     setMessage,
@@ -457,6 +446,8 @@ const Messages = ({ view }) => {
     handleSendRealMessage,
     emitTyping,
   } = useWrapperChat();
+
+  
   const { user } = useSelector((state) => state.user);
 
   const formatTime = (ts) => {
@@ -470,7 +461,6 @@ const Messages = ({ view }) => {
     return `https://facturagpt.com/api/user/avatar/${userId}`;
   };
 
-  if (!view.messages) return null;
 
   const isSameDay = (a, b) => {
     const da = new Date(a), db = new Date(b);
@@ -489,6 +479,7 @@ const Messages = ({ view }) => {
 
   const list = Array.isArray(messages) ? messages : [];
   const sections = [];
+
   for (let i = 0; i < list.length; i++) {
     const m = list[i];
     const dayLabel = formatDay(m.timestamp || Date.now());
@@ -940,8 +931,8 @@ const Status = ({ view }) => {
 const Qr = ({ view }) => {
   if (!view.qr) return null;
 
-  const { chatId } = useWrapperChat();
-  const url = chatId ? `https://facturagpt.com/admin/ide/connect/${encodeURIComponent(chatId)}` : null;
+  const { pluginId } = useWrapperChat();
+  const url = pluginId ? `https://facturagpt.com/admin/ide/connect/${encodeURIComponent(pluginId)}` : null;
 
   return (
     <div className={styles.qr}>
@@ -1072,11 +1063,7 @@ const Progress = ({ view }) => {
       </div>
     )
   } else {
-    return (
-      <div>
-        hello world
-      </div>
-    )
+    return (null)
   }
 
 }

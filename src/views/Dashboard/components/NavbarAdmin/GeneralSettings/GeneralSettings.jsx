@@ -40,6 +40,7 @@ import {
 import { updateAccount } from "../../../../../actions/user";
 
 import { getAuths } from "../../../../../actions/automate";
+import isoType from "../../../../../assets/LogoFacturagpt/isotype.png"; 
 
 const GeneralSettings = ({
   setShowSidebar,
@@ -374,8 +375,14 @@ console.log(currentSetting,'currentSetting')
           ) : selectedOption === "devices" ? (
             <Device />
           ) : (
-            <div>
-              t("selectAnOption")
+
+
+            <div className={styles.logoContainer}>
+              <img
+                src={isoType}
+                alt="Facturagpt isotype"
+                className={styles.logoImage}
+              />
             </div>
           )}
         </div>
