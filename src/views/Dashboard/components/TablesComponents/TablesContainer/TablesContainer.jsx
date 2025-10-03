@@ -95,7 +95,7 @@ export default function TablesContainer({
   const [tagsChanges, setTagsChanges] = useState(false);
 
   const tableHeaderRef = useRef(null);
-  let tableDataMapArray = tableDataMain;
+  let tableDataMapArray = tableDataMain.length > 0 ? tableDataMain : tables;
   //  Object.values(tableDataMap);
   // tableDataMapArray = tableDataMapArray.map(table => {
   //   return (table?.filter(tab => (tab?.hasOwnProperty("main"))))[0]
@@ -148,7 +148,7 @@ export default function TablesContainer({
       setTags(tableDataMapArray[editTable]?.tags?.length > 0 ? tableDataMapArray[editTable].tags : []);
     }
   }, [editTable])
-
+  console.log(tables, "tablesnotiene")
   // Verificar si no hay tablas después de declarar todos los hooks
   if (!tables || tables.length === 0) return null;
 

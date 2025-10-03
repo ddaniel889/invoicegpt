@@ -430,6 +430,9 @@ input{
   flex-direction: column;
   gap: 15px;
   width: 100%;
+  input{
+    width: auto !important;
+  }
   .role{
     display: flex;
     align-items: center;

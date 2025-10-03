@@ -314,7 +314,6 @@ const Tables = () => {
     };
   }, []);
 
-
   const [tablesFiltered, setTablesFiltered] = useState(tables);
   const [initialParameterType, setInitialParameterType] = useState(null);
   const tablesContainerRef = useRef(null);
@@ -323,10 +322,8 @@ const Tables = () => {
   }, [tables]);
 
   const { shouldShowTables } = usePermissions();
-  console.log('!currentUserWorkspaceInfo?.tableAccess?.includes(id)',currentUserWorkspaceInfo?.tableAccess?.includes(id))
-const hasTableAccess = currentUserWorkspaceInfo?.tableAccess?.includes(id);
-
-if (!hasTableAccess && !shouldShowTables) {
+  const hasTableAccess = currentUserWorkspaceInfo?.tableAccess?.length;
+if (hasTableAccess == 0 && !shouldShowTables) {
   return (
     <DontHavePermissions 
       text={t("noTablesPermissions")} 

@@ -17,7 +17,7 @@ import HeaderCard from "../../HeaderCard/HeaderCard";
 import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import NewTag from "../../NewTag/NewTag";
 import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
-import { createTable, getTableDataFiltered, getTables, getTablesWithCounts, getTableDataMain, SendEmailInvitation, workspacesShareTable } from "../../../../../actions/user";
+import { createTable, getTableDataFiltered, getTables, getTablesWithCounts, getTableDataMain, SendEmailInvitation} from "../../../../../actions/user";
 import { setShowModal } from "../../../../../slices/userSlices";
 import { v4 as uuidv4 } from 'uuid';
 
@@ -161,23 +161,8 @@ console.log(selectedWorkspaces,'selectedWorkspaces')
         activateAlerts: tableData.activateAlerts,
         accessPermitType: tableData.AccessPermitType,
         selectedColumnOption: tableData.selectedColumnOption,
-        tags: tableData.tags
-      })
-    );
-    await dispatch(
-      workspacesShareTable({
+        tags: tableData.tags,
         workspacestotable: selectedWorkspaces,
-        tableid: tableData.id,
-        headers: tableData.columns,
-        name: tableData.name,
-        type: tableData.type.key,
-        color: tableData.color,
-        selectedTags: tableData.selectedTags,
-        userEmail: tableData.userEmail,
-        activateAlerts: tableData.activateAlerts,
-        accessPermitType: tableData.AccessPermitType,
-        selectedColumnOption: tableData.selectedColumnOption,
-        tags: tableData.tags
       })
     );
     let tables = [];
@@ -227,7 +212,7 @@ const handleSendInvitation = async () => {
           link: acceptUrl,
           email,
           workspaceId: selectedWorkspaceId,
-          tableId,
+          tableId : tableData.id,
         })
       )
     );

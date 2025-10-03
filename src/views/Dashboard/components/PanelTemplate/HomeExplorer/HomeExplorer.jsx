@@ -134,7 +134,8 @@ const HomeExplorer = ({
         tablesSidebar,
         tableDataMap
     } = useSelector((state) => state.user);
-
+    console.log(tablesSidebar, "tablesSidebar")
+    console.log(tableDataMap, "tableDataMap")
     const { workspaceSelected } = useSelector((state) => state.workspace)     
     const currentMember = workspaceSelected?.members?.find(
         (member) => member._id === user.id
@@ -689,7 +690,7 @@ const HomeExplorer = ({
 
         }
     };
-
+    console.log(tables, "tablesasd")
     return (
         <>
             <div className={`${styles.container} ${isOpen ? styles.activeTab : ""} ${isTransparent ? styles.isTransparent : ""}`} style={zIndex} >
