@@ -540,8 +540,9 @@ export default function useTables({ id, styles }) {
   };
 
 
-  const talkToAi = () => {
+  const talkToAi = (rowId) => {
     setShowSelectAgent(true);
+    // El rowId se pasará al modal a través del finalTranscript
   };
 
 
@@ -718,7 +719,7 @@ export default function useTables({ id, styles }) {
                   label: <div className={styles.highlighted} > <StarPlus />{`${t("talkToAI")}`} </div>,
                   onClick: (e) => {
                     e.stopPropagation();
-                    talkToAi();
+                    talkToAi(row._id);
                     setSelectedRowIndex(null);
                     setTalkToAIAssetInfo(row);
                   },
@@ -948,7 +949,7 @@ export default function useTables({ id, styles }) {
                   label: `${t("talkToAI")}`,
                   onClick: (e) => {
                     e.stopPropagation();
-                    talkToAi();
+                    talkToAi(row._id);
                     setSelectedRowIndex(null);
                     setTalkToAIAssetInfo(row);
                   },
@@ -1197,7 +1198,7 @@ export default function useTables({ id, styles }) {
                       label: `${t("talkToAI")}`,
                       onClick: (e) => {
                         e.stopPropagation();
-                        talkToAi();
+                        talkToAi(row._id);
                         setSelectedRowIndex(null);
                         setTalkToAIAssetInfo(row);
                       },

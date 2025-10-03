@@ -3,6 +3,7 @@ import assetsSlices from '../slices/assetsSlices';
 import automateSlices from '../slices/automateSlices';
 // import calendarSlice from '../slices/calendarSlices';
 import chatSlices from '../slices/chatSlices';
+import colorPickerSlices from '../slices/colorPickerSlices';
 import contactsSlices from '../slices/contactsSlices';
 import dashboardSlice from '../slices/dashboardSlices';
 import docsSlices from '../slices/docsSlices';
@@ -38,6 +39,7 @@ const store = configureStore({
     theme: themeSlices,
     dashboard: dashboardSlice,
     news: newsSlice,
+    colorPicker: colorPickerSlices,
     // qrCode: qrCodeSlice,
     // calendar: calendarSlice,
     // kanban: kanbanSlice,

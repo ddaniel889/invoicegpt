@@ -73,6 +73,10 @@ export default function TablesContainer({
   tableDataMain,
   tablesContainerRef,
   setCurrentParameter,
+  talkToAi,
+  setShowSelectAgent,
+  talkToAIAssetInfo,
+  setTalkToAIAssetInfo,
 }) {
   const dropdownOptions = [
     { value: "", label: "Seleccione categoría" },
@@ -206,6 +210,10 @@ return (
             setWaitingForTags={setWaitingForTags}
             setFeedBackIsOpen={setFeedBackIsOpen}
             typeIcons={typeIcons}
+            talkToAi={talkToAi}
+            setShowSelectAgent={setShowSelectAgent}
+            talkToAIAssetInfo={talkToAIAssetInfo}
+            setTalkToAIAssetInfo={setTalkToAIAssetInfo}
           />
         </div>}
       {editTable == index &&

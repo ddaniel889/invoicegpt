@@ -1,10 +1,11 @@
 import { useTranslation } from "react-i18next";
 import React, { useState, useCallback, useMemo, useEffect } from "react";
+import { useDispatch } from "react-redux";
 import styles from "./NewTag.module.css";
 import Button from "../Button/Button";
-import ColorPicker from "../ColorPicker/ColorPicker";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import HeaderCard from "../HeaderCard/HeaderCard";
+import { openColorPicker } from "../../../../slices/colorPickerSlices";
 
 const colorOptions = [
   "#222222",
@@ -33,9 +34,9 @@ const NewTag = ({
   customStyleNewTagContainer
 }) => {
   const { t } = useTranslation("navbarAdmin");
+  const dispatch = useDispatch();
   const [selectedColor, setSelectedColor] = useState("");
   const [tagName, setTagName] = useState("");
-  const [showColorPicker, setShowColorPicker] = useState(false);
   const [colorPk, setColor] = useState("");
   const [presetColors, setPresetColors] = useState([]);
   const [localSelectedTags, setLocalSelectedTags] = useState(selectedTags)
@@ -159,8 +160,14 @@ const NewTag = ({
                   }}
                   onClick={() => {
                     if (isGradient) {
-                      setShowColorPicker(true);
-                      handleColorSelect(colorPk);
+                      dispatch(openColorPicker({
+                        color: colorPk,
+                        setColor: setColor,
+                        presetColors: presetColors,
+                        setPresetColors: setPresetColors,
+                        onConfirm: () => handleColorSelect(colorPk),
+                        onCancel: () => {}
+                      }));
                     } else {
                       handleColorSelect(color);
                     }
@@ -204,15 +211,6 @@ const NewTag = ({
         </div>
       </div>
 
-      {showColorPicker && (
-        <ColorPicker
-          setShowColorPicker={setShowColorPicker}
-          color={colorPk}
-          setColor={setColor}
-          presetColors={presetColors}
-          setPresetColors={setPresetColors}
-        />
-      )}
     </div>
   );
 };

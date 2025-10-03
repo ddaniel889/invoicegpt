@@ -2081,7 +2081,12 @@ const uploadFileController = async (req, res) => {
     const id = user._id.split("_").pop();
 
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
-    const { location, nameDoc, contactId, type, infoBill, currentPath } = req.body;
+    const { location, nameDoc, contactId, type, infoBill, currentPath, selectedCategoryItem } = req.body;
+    
+    // Parsear selectedCategoryItem si viene como string JSON
+    const parsedSelectedCategoryItem = typeof selectedCategoryItem === 'string' 
+      ? JSON.parse(selectedCategoryItem) 
+      : selectedCategoryItem;
 
     const docId = uuidv4();
 
@@ -2137,7 +2142,7 @@ const uploadFileController = async (req, res) => {
       bgColor: "#FFB6C1",
       createdAt,
       path: currentPath,
-
+      selectedCategoryItem: parsedSelectedCategoryItem,
       ...(contactId && { contactId })
     };
 

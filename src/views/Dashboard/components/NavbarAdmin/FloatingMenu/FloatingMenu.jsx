@@ -89,7 +89,7 @@ export default function FloatingMenu({
       icon: <PaperClipWhite />,
       text: t('uploadDocument'),
       action: () => {
-        dispatch(setShowModal('location'))
+        dispatch(setShowModal('categoryDocument'))
       },
     },
     {

@@ -14,6 +14,7 @@ import { finishTutorial } from "../../../../../../actions/user";
 import { getAllInvoices, getLastPayment } from "../../../../../../actions/user";
 import { setShowModal, setTutorialAgain } from "../../../../../../slices/userSlices";
 import { setThemeColor, setTheme, defaultColor } from "../../../../../../slices/themeSlices";
+import { openColorPicker } from "../../../../../../slices/colorPickerSlices";
 
 const General = ({
   selectedCurrency,
@@ -24,7 +25,9 @@ const General = ({
   maxAccount,
   configuration,
   setConfiguration,
-  secondaryColor
+  secondaryColor,
+  presetColors,
+  setPresetColors
 }) => {
   const [showSelectCurrency, setShowSelectCurrency] = useState(false);
   const { t,i18n } = useTranslation("accountSetting");
@@ -252,9 +255,23 @@ const [symbolSelected, setSymbolSelected] = useState("$");
             <div
               className={styles.color}
               onClick={() => { 
-                themeColor === secondaryColor
-                  ? dispatch(setShowModal('colorPicker'))
-                  : dispatch(setThemeColor(secondaryColor))
+                if (themeColor === secondaryColor) {
+                  dispatch(openColorPicker({
+                    color: presetColors[presetColors.length - 1],
+                    setColor: (tempColor) => {
+                      dispatch(setThemeColor(tempColor))
+                      if (!presetColors.includes(tempColor)) {
+                        setPresetColors([...presetColors, tempColor]);
+                      }
+                    },
+                    presetColors: presetColors,
+                    setPresetColors: setPresetColors,
+                    onConfirm: () => {},
+                    onCancel: () => {}
+                  }));
+                } else {
+                  dispatch(setThemeColor(secondaryColor))
+                }
               }}
               style={{
                 background: secondaryColor,
