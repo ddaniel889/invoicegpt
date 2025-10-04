@@ -199,7 +199,7 @@ const AccountSettings = ({
               handleContactData={handleChange}
               id={userData._id}
               initials={true}
-              letters={userData?.nombre.split(" ").map((letter) => letter[0])}
+              letters={userData?.nombre?.split(" ").map((letter) => letter[0]) || []}
               customStyle={{
                 height:"60px",
                 width:"60px"
@@ -318,42 +318,38 @@ const AccountSettings = ({
             </label>
 
             <div className={styles.section}>
-              <div className={styles.logoBox}>
-                <LogoSelector
-                  buttonDown={false}
-                  text={t("corporateLogo")}
-                  logos={userData?.corporativeLogos}
-                  selectedLogo={userData?.selectedCorporativeLogo}
-                  onAddLogo={() => handleAddImageClick("corporativeLogos")}
-                  onDeleteLogo={(url) => handleDeleteLogo(url,'corporativeLogos')}
-                  onSelectLogo={(logo) =>
-                    handleChange({
-                      name: "selectedCorporativeLogo",
-                      newValue: logo,
-                    })
-                  }
-                  fileInputRef={corporativeFileInputRef}
-                  onFileChange={(e) => handleFileChange(e, "corporativeLogos")}
-                />
-              </div>
+              <LogoSelector
+                buttonDown={false}
+                text={t("corporateLogo")}
+                logos={userData?.corporativeLogos}
+                selectedLogo={userData?.selectedCorporativeLogo}
+                onAddLogo={() => handleAddImageClick("corporativeLogos")}
+                onDeleteLogo={(url) => handleDeleteLogo(url,'corporativeLogos')}
+                onSelectLogo={(logo) =>
+                  handleChange({
+                    name: "selectedCorporativeLogo",
+                    newValue: logo,
+                  })
+                }
+                fileInputRef={corporativeFileInputRef}
+                onFileChange={(e) => handleFileChange(e, "corporativeLogos")}
+              />
             </div>
 
             <div className={styles.section}>
-              <div className={styles.logoBox}>
-                <LogoSelector
-                  buttonDown={false}
-                  text={t("signature")}
-                  logos={userData?.signatureImages}
-                  selectedLogo={userData?.selectedSignatureImage}
-                  onAddLogo={() => handleAddImageClick("signatureImages")}
-                  onDeleteLogo={(url) => handleDeleteLogo(url,'signatureImages')}
-                  onSelectLogo={(logo) =>
-                    handleChange({ name: "selectedSignatureImage", newValue: logo })
-                  }
-                  fileInputRef={signatureFileInputRef}
-                  onFileChange={(e) => handleFileChange(e, "signatureImages")}
-                />
-              </div>
+              <LogoSelector
+                buttonDown={false}
+                text={t("signature")}
+                logos={userData?.signatureImages}
+                selectedLogo={userData?.selectedSignatureImage}
+                onAddLogo={() => handleAddImageClick("signatureImages")}
+                onDeleteLogo={(url) => handleDeleteLogo(url,'signatureImages')}
+                onSelectLogo={(logo) =>
+                  handleChange({ name: "selectedSignatureImage", newValue: logo })
+                }
+                fileInputRef={signatureFileInputRef}
+                onFileChange={(e) => handleFileChange(e, "signatureImages")}
+              />
             </div>
           </div>
         </>
