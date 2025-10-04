@@ -413,3 +413,10 @@ background-color: white;
 .noPadding{
   padding: 0;
 }
+
+.logoBox {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+}
