@@ -3630,7 +3630,8 @@ const getTablesController = async (req, res) => {
     }
 
     if (hasTableAccessDefined) {
-      selector._id = { $in: tableAccess };
+      const allowedTableIds = tableAccess.map(access => access.tableId);    
+      selector._id = { $in: allowedTableIds };
     }
 
     const result = await db.find({ selector });
@@ -3702,7 +3703,7 @@ const createTableDataController = async (req, res) => {
     const idFormated = user._id.split('_').pop();
     try {
       const userPermissions = await checkUserPermissions(user);
-
+      console.log("User Permissions:", userPermissions);
       if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
         return res.status(403).json({
           error: "No tienes permisos para crear datos de tablas",
@@ -4182,8 +4183,137 @@ const updateOrderColumnController = async (req, res) => {
 
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
+    const dbName = `db_${selectedWorkspace}_table_${tableId}`;
+
+    const db = await connectDB(dbName);
+
+    // Verificar que el documento existe antes de intentar obtenerlo
+    let doc;
+    try {
+      doc = await db.find({selector: {main: true}});
+    } catch (getError) {
+      console.error('Error obteniendo documento:', getError);
+      return res.status(404).json({ error: 'Documento no encontrado' });
+    }
+    doc = doc.docs[0]
+   
+    if (type === "reordered") {
+      // Obtener los objetos de headers en las posiciones activeIndex y overIndex
+      const activeHeader = doc.headers[activeIndex];
+      const overHeader = doc.headers[overIndex];
+      
+      if (!activeHeader || !overHeader) {
+        return res.status(400).json({ error: 'Índices de headers no válidos' });
+      }
+
+      // Crear una copia de headers para reordenar
+      const newHeaders = [...doc.headers];
+      
+      // Remover el elemento active de su posición original
+      const [movedHeader] = newHeaders.splice(activeIndex, 1);
+      
+      const insertIndex = activeIndex < overIndex ? overIndex : overIndex;
+      newHeaders.splice(insertIndex, 0, movedHeader);
+        
+        // Actualizar headers en el documento
+      doc.headers = newHeaders;
+    
+      // Actualizar variables: reordenar posiciones
+      if (doc.variables && doc.variables.length > 0) {
+        const newVariables = [...doc.variables];
+        
+        // Actualizar las posiciones de todas las variables según el nuevo orden de headers
+        const variableActiveIndex = newVariables.findIndex(v => v.id === activeHeader.id);
+        const variableOverIndex = newVariables.findIndex(v => v.id === overHeader.id);
+        const variableOverCategory = newVariables.find(v => v.id === overHeader.id).category;
+        const [movedVariable] = newVariables.splice(variableActiveIndex, 1);
+        movedVariable.category = variableOverCategory;
+
+        const insertIndex = variableActiveIndex < variableOverIndex ? variableOverIndex : variableOverIndex;
+        newVariables.splice(insertIndex, 0, movedVariable);
+
+        
+        doc.variables = newVariables;
+      }
+    } else if (type === "deleted") {
+      const activeHeader = doc.headers[activeIndex];
+
+      if (!activeHeader ) {
+        return res.status(400).json({ error: 'Índices de headers no válidos' });
+      }
+
+      const newHeaders = [...doc.headers];
+
+
+      newHeaders.splice(activeIndex, 1);
+      doc.headers = newHeaders;
+
+      if (doc.variables && doc.variables.length > 0) {
+        const newVariables = [...doc.variables];
+        const variableActiveIndex = newVariables.findIndex(v => v.id === activeHeader.id);
+        newVariables.splice(variableActiveIndex, 1);
+        doc.variables = newVariables;
+      }
+
+    }
+
+    await db.insert(doc);
+
+    return res.status(201).json({ message: 'Columna reordenada exitosamente', data: doc });
+
+  } catch (error) {
+    console.error('Error al actualizar fila de tabla:', error);
+    return res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};
+
+
+
+
+const getTableData = async (req, res) => {
+  try {
+    const { tableId } = req.params;
+    const user = req.user;
+
+    if (!tableId) {
+      return res.status(400).json({ error: "Se requiere el ID de la tabla" });
+    }
+
+    let userPermissions;
+    try {
+      userPermissions = await checkUserPermissions(user);
+    } catch (permissionError) {
+      console.error("Error verificando permisos:", permissionError);
+      return res.status(403).json({
+        error: "Error verificando permisos del usuario",
+        canViewTableData: false
+      });
+    }
+
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace';
+
+
+    const hasGeneralViewPermission = hasPermission(userPermissions, 'manageTables', PERMISSIONS.VIEW);
+    const tableAccess = Array.isArray(userPermissions.tableAccess) ? userPermissions.tableAccess : [];
+    const hasTableAccessDefined = tableAccess.length > 0;
+
+    let hasAccess = false;
+
+    if (hasGeneralViewPermission && !hasTableAccessDefined) {
+      hasAccess = true;
+    } else {
+      hasAccess = tableAccess.some(access => access.tableId === tableId);
+      // hasAccess = tableAccess.includes(tableId);
+    }
+
+    if (!hasAccess) {
+      return res.status(403).json({
+        error: "No tienes permisos para acceder a los datos de esta tabla",
+        canViewTableData: false
+      });
+    }
+
     const db = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
- 
 
     const [result, resultWithoutMain] = await Promise.all([
       db.find({ selector: {} }),
@@ -4213,18 +4343,11 @@ const getTableDataMain = async (req, res) => {
     const user = req.user;
     const { search } = req.params;
 
-    console.log('search', search)
+    console.log('search', search);
 
+    let userPermissions;
     try {
-      const userPermissions = await checkUserPermissions(user);
-
-
-      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.VIEW)) {
-        return res.status(403).json({
-          error: "No tienes permisos para ver datos de tablas",
-          canViewTableData: false
-        });
-      }
+      userPermissions = await checkUserPermissions(user);
     } catch (permissionError) {
       console.error("Error verificando permisos:", permissionError);
       return res.status(403).json({
@@ -4233,14 +4356,41 @@ const getTableDataMain = async (req, res) => {
       });
     }
 
-    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace';
+
+    const hasGeneralViewPermission = hasPermission(userPermissions, 'manageTables', PERMISSIONS.VIEW);
+    const tableAccess = Array.isArray(userPermissions.tableAccess) ? userPermissions.tableAccess : [];
+    const hasTableAccessDefined = tableAccess.length > 0;
+
+    let hasAccessToAnyTable = false;
+    let allowedTableIds = [];
+
+    if (hasGeneralViewPermission && !hasTableAccessDefined) {
+      hasAccessToAnyTable = true;
+      allowedTableIds = null;
+    } else {
+      allowedTableIds = tableAccess.map(access => access.tableId);
+      hasAccessToAnyTable = allowedTableIds.length > 0;
+    }
+
+    if (!hasAccessToAnyTable) {
+      return res.status(403).json({
+        error: "No tienes permisos para ver datos de tablas",
+        canViewTableData: false
+      });
+    }
+
     const dbTables = await connectDB(`db_${selectedWorkspace}_table`);
 
     // Obtener todos los _id de las tablas
     const tablesResult = await dbTables.find({ selector: {}, fields: ['_id'] });
-    const tableIds = (tablesResult?.docs || []).map(doc => doc._id).filter(Boolean);
+    let tableIds = (tablesResult?.docs || []).map(doc => doc._id).filter(Boolean);
 
-    // Para cada tabla, obtener el documento principal (main: true) y calcular el peso
+    // 🔒 Aplicar filtro de tableAccess SI está definido
+    if (allowedTableIds !== null) {
+      tableIds = tableIds.filter(id => allowedTableIds.includes(id));
+    }
+
     const rows = await Promise.all(tableIds.map(async (tableId) => {
       try {
         const dbTableData = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
@@ -4248,27 +4398,22 @@ const getTableDataMain = async (req, res) => {
           ? { main: true, name: { $regex: `(?i)${search}` } }
           : { main: true };
 
-          console.log('dataSelector', dataSelector)
+        console.log('dataSelector', dataSelector);
         const mainDocQuery = await dbTableData.find({ selector: dataSelector, limit: 1 });
         const mainDoc = mainDocQuery.docs && mainDocQuery.docs[0];
         if (!mainDoc) return null;
         
-        // Obtener el total de registros en la tabla (menos 1)
         const totalRecordsQuery = await dbTableData.find({ selector: {} });
         const totalRecords = (totalRecordsQuery.docs?.length || 0) - 1;
         
-        // Calcular el peso de la tabla
         const columns = mainDoc.headers?.length || 0;
-        const bytes = columns * totalRecords * 8; // 8 KB por celda
+        const bytes = columns * totalRecords * 8;
 
-        // Función para convertir bytes a unidad legible
         const formatBytes = (bytes) => {
           if (bytes === 0) return '0 B';
-          
           const k = 1024;
           const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
           const i = Math.floor(Math.log(bytes) / Math.log(k));
-          
           return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
         };
         
@@ -4283,10 +4428,8 @@ const getTableDataMain = async (req, res) => {
       }
     }));
 
-    // Filtrar nulos (tablas sin documento main)
     const filteredRows = rows.filter(Boolean);
-
-    return res.status(200).json( filteredRows);
+    return res.status(200).json(filteredRows);
   } catch (err) {
     console.error("Error al obtener datos de la tabla:", err);
     return res.status(500).json({ error: "Error interno del servidor" });
@@ -4337,7 +4480,7 @@ const getTableDataById = async (req, res) => {
 const getTableDataFiltered = async (req, res) => {
   try {
     const { limit = 10, skip = 0, search } = req.query;
-    const { sortAlpha, statusFilter, sortDate, dateOrder, tableId, sortQuantity } = req.body;
+    const { sortAlpha, statusFilter, sortDate, dateOrder, tableId, sortQuantity, currentColumn } = req.body;
     const user = req.user;
 
     if (!tableId) {
@@ -4366,7 +4509,7 @@ const getTableDataFiltered = async (req, res) => {
     if (hasGeneralViewPermission && !hasTableAccessDefined) {
       hasAccess = true;
     } else {
-      hasAccess = tableAccess.includes(tableId);
+      hasAccess = tableAccess.some(access => access.tableId === tableId);
     }
 
     if (!hasAccess) {
@@ -4566,17 +4709,41 @@ const getTableDataFiltered = async (req, res) => {
       console.error("Auto-clean cancelled >30d failed:", autoCleanErr);
     }
 
+
     if (sortAlpha) {
-      const fields = ['name', 'contactName', 'documentTitle'];
+
       filteredAssets.sort((a, b) => {
-        for (const field of fields) {
-          const fieldA = (a[field] || "").toLowerCase();
-          const fieldB = (b[field] || "").toLowerCase();
-          if (fieldA !== fieldB) {
-            return sortAlpha === "A-Z" 
-              ? fieldA.localeCompare(fieldB) 
-              : fieldB.localeCompare(fieldA);
-          }
+        const fieldA = a.name?.toLowerCase() || "";
+        const fieldB = b.name?.toLowerCase() || "";
+
+        if (sortAlpha === "A-Z") {
+          return fieldA.localeCompare(fieldB);
+        } else if (sortAlpha === "Z-A") {
+          return fieldB.localeCompare(fieldA);
+        }
+        return 0;
+      });
+
+      filteredAssets.sort((a, b) => {
+        const fieldA = a.contactName?.toLowerCase() || "";
+        const fieldB = b.contactName?.toLowerCase() || "";
+
+        if (sortAlpha === "A-Z") {
+          return fieldA.localeCompare(fieldB);
+        } else if (sortAlpha === "Z-A") {
+          return fieldB.localeCompare(fieldA);
+        }
+        return 0;
+      });
+
+      filteredAssets.sort((a, b) => {
+        const fieldA = a.documentTitle?.toLowerCase() || "";
+        const fieldB = b.documentTitle?.toLowerCase() || "";
+
+        if (sortAlpha === "A-Z") {
+          return fieldA.localeCompare(fieldB);
+        } else if (sortAlpha === "Z-A") {
+          return fieldB.localeCompare(fieldA);
         }
         return 0;
       });
@@ -4637,25 +4804,18 @@ const getTableDataFiltered = async (req, res) => {
       ]
     };
     if (selector && Object.keys(selector).length > 0) {
-      // console.log('selector', selector)
-      // console.log('excludeMainSelector', excludeMainSelector)
-      // console.log('localSkip', localSkip)
-      // console.log('limit', limit)
-
-    selectorWithoutMain = { $and: [ selector, excludeMainSelector ] };
-
-
+      selectorWithoutMain = { $and: [selector, excludeMainSelector] };
     } else {
       selectorWithoutMain = excludeMainSelector;
     }
 
-    let assetsWithoutMain = { docs: [] };
+    let assetsWithoutMain;
     try {
 
       assetsWithoutMain = await db.find({
         selector: selectorWithoutMain,
         limit: parseInt(limit),
-        // skip: parseInt(localSkip),
+        skip: parseInt(localSkip),
       });
 
      assetsWithoutMain = assetsWithoutMain.docs;
@@ -4873,7 +5033,6 @@ const getTablesWithCountsController = async (req, res) => {
     let userPermissions;
     try {
       userPermissions = await checkUserPermissions(user);
-      console.log('userPermissions', userPermissions)
     } catch (permissionError) {
       console.error("Error verificando permisos:", permissionError);
       return res.status(403).json({
@@ -4884,26 +5043,23 @@ const getTablesWithCountsController = async (req, res) => {
 
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace';
 
-
     const dbTables = await connectDB(`db_${selectedWorkspace}_table`);
     const allTables = await dbTables.list({ include_docs: true });
     const allTableDocs = allTables.rows.map(row => row.doc);
 
     let tablesToShow = [];
     const hasGeneralViewPermission = hasPermission(userPermissions, 'manageTables', PERMISSIONS.VIEW);
-    if (hasGeneralViewPermission && userPermissions.tableAccess.length == 0) {      
+    
+    const tableAccess = Array.isArray(userPermissions.tableAccess) ? userPermissions.tableAccess : [];
+    const hasTableAccessDefined = tableAccess.length > 0;
+
+    if (hasGeneralViewPermission && !hasTableAccessDefined) {
       tablesToShow = allTableDocs;
     } else {
-
-      const allowedTableIds = new Set(
-        Array.isArray(userPermissions.tableAccess) 
-          ? userPermissions.tableAccess 
-          : []
-      );
+      const allowedTableIds = new Set(tableAccess.map(access => access.tableId));
       tablesToShow = allTableDocs.filter(table => allowedTableIds.has(table._id));
-      
     }
-    
+
     const results = await Promise.all(
       tablesToShow.map(async (table) => {
         let rowCount = 0;
@@ -4921,7 +5077,7 @@ const getTablesWithCountsController = async (req, res) => {
           type: table.type,
           color: table.color,
           rowCount: rowCount,
-          order: table.order
+          order: table.order,
         };
       })
     );
@@ -5975,11 +6131,15 @@ const checkPinExists = async (req, res) => {
 };
 
 const SendEmailInvitation = async (req, res) => {
-  const { link, email, workspaceId, tableId } = req.body; 
+  const { link, email, workspaceId, tableId, permissionValue } = req.body;
 
-  
   if (!email || !link || !workspaceId) {
     return res.status(400).json({ message: "Faltan datos requeridos: email, link o workspaceId" });
+  }
+
+  // Validar permissionValue si se proporciona tableId
+  if (tableId && (permissionValue === undefined || permissionValue === null)) {
+    return res.status(400).json({ message: "Se requiere 'permissionValue' cuando se especifica 'tableId'" });
   }
 
   try {
@@ -6010,6 +6170,9 @@ const SendEmailInvitation = async (req, res) => {
     const alreadyInvited = existingMembers.some(m => m.email === email);
 
     if (!alreadyInvited) {
+      const tableAccess = tableId
+        ? [{ tableId, permissions: Number(permissionValue) }]
+        : [];
 
       const newMember = {
         _id: account?._id || null,
@@ -6020,8 +6183,7 @@ const SendEmailInvitation = async (req, res) => {
         role: { type: "member", permissions: '0000' },
         status: "pending",
         invitedAt: new Date().toISOString(),
-        tableAccess: tableId ? [tableId] : [],
-        // invitedToTableId: tableId || null,
+        tableAccess,
       };
 
       const updatedWorkspace = {
@@ -6065,7 +6227,7 @@ const SendEmailInvitation = async (req, res) => {
   }
 };
 const addMemberInvitationUrl = async (req, res) => {
-  const {email = "leitogonza1717@gmail.com", workspaceId, tableId } = req.body; 
+  const {email = "", workspaceId, tableId } = req.body; 
 
   console.log("backend2", email, workspaceId, tableId);
   try {

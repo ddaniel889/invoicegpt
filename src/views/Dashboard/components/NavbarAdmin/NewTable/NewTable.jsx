@@ -83,6 +83,21 @@ const NewTable = () => {
   const close = () => {
     dispatch(setShowModal(false));
   };
+
+  const [permissions, setPermissions] = useState({
+  read: true,
+  write: false
+});
+
+const permissionValue = (permissions.read ? 1 : 0) + (permissions.write ? 2 : 0);
+
+const handlePermissionChange = (type) => {
+  setPermissions(prev => ({
+    ...prev,
+    [type]: !prev[type]
+  }));
+};
+
   const closeWorkspace = () => {
     setWorkspacesShare(false);
   };
@@ -213,6 +228,7 @@ const handleSendInvitation = async () => {
           email,
           workspaceId: selectedWorkspaceId,
           tableId : tableData.id,
+          permissionValue
         })
       )
     );
@@ -370,7 +386,27 @@ const handleSendInvitation = async () => {
                   )}
               </div>
             </div>
-
+           <div className={styles.fieldContainer}>
+              <p className={styles.fieldLabel}>{t("permissions")}</p>
+              <div>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={permissions.read}
+                    onChange={() => handlePermissionChange('read')}
+                  />{' '}
+                  {t("lectura")}
+                </label>
+                <label style={{ marginLeft: '16px' }}>
+                  <input
+                    type="checkbox"
+                    checked={permissions.write}
+                    onChange={() => handlePermissionChange('write')}
+                  />{' '}
+                  {t("edición")}
+                </label>
+              </div>
+            </div>
             <Columns tableData={tableData} setTableData={setTableData} columnsOptions={columnsOptions} />
             <AccessPermit acceptUrl={acceptUrl} tableData={tableData} setTableData={setTableData} />
 

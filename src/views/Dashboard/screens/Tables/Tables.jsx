@@ -210,7 +210,6 @@ const Tables = () => {
     handleDeleteBillInTable,
     tableDataMain,
   } = useTables({ id, styles });
-
   const { currentUserWorkspaceInfo } = useSelector((state) => ({currentUserWorkspaceInfo: state.workspace.currentUserWorkspaceInfo,}),shallowEqual);
 
 

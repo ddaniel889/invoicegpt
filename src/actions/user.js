@@ -1359,7 +1359,7 @@ export const addMemberInvitationUrl = createAsyncThunk(
 
 export const SendEmailInvitation = createAsyncThunk(
   "user/send-email-invitation",
-  async ({ link, email, workspaceId, tableId }, { rejectWithValue }) => {
+  async ({ link, email, workspaceId, tableId, permissionValue }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -1367,7 +1367,7 @@ export const SendEmailInvitation = createAsyncThunk(
 
       const response = await apiBackend.post(
         "/user/send-email-invitation",
-        { link, email, workspaceId, tableId },
+        { link, email, workspaceId, tableId, permissionValue},
         {
           headers: {
             Authorization: `Bearer ${token}`,
