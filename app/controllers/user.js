@@ -4620,7 +4620,20 @@ const getTableDataFiltered = async (req, res) => {
     }
 
     if (orConditions.length > 0) {
-      selector["$and"] = orConditions;
+      const dateConditions = orConditions.filter(cond => 
+        cond.createdAt || cond.updatedAt
+      );
+      const textConditions = orConditions.filter(cond => 
+        cond.name || cond.description || cond.contactName || cond.documentTitle
+      );
+
+      selector["$and"] = [];
+      if (dateConditions.length > 0) {
+        selector["$and"].push({ "$or": dateConditions });
+      }
+      if (textConditions.length > 0) {
+        selector["$and"].push({ "$or": textConditions });
+      }
     }
 
     if (statusFilter && statusFilter !== "Todos") {
@@ -4815,7 +4828,7 @@ const getTableDataFiltered = async (req, res) => {
       assetsWithoutMain = await db.find({
         selector: selectorWithoutMain,
         limit: parseInt(limit),
-        skip: parseInt(localSkip),
+        // skip: parseInt(localSkip),
       });
 
      assetsWithoutMain = assetsWithoutMain.docs;

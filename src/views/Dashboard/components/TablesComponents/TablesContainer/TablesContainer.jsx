@@ -104,8 +104,6 @@ export default function TablesContainer({
   const [searchResult, setSearchResult] = useState('');
 
   const tableHeaderRef = useRef(null);
-  console.log(tables,"tables en tables container")
-  console.log(tableDataMain,"tableDataMain")
   let tableDataMapArray = tableDataMain.length > 0 ? tableDataMain : tables;
   //  Object.values(tableDataMap);
   // tableDataMapArray = tableDataMapArray.map(table => {
