@@ -16,12 +16,8 @@ import SearchIconWithIcon from "../../../../components/SearchIconWithIcon/Search
 import AutomateDataComponent from "../../../Automate/utils/automatesJson";
 import useFocusShortcut from "../../../../../../utils/useFocusShortcut";
 
-import {
-  deleteObject,
-} from "../../../../../../actions/scaleway";
 import { fetchMetadataPDF, fetchPDF, getPdfBase64 } from "../../../../../../utils/pdfUtils";
-import { setUserFiles } from "../../../../../../slices/scalewaySlices";
-import { selectDocument } from "../../../../../../slices/userSlices";
+import { useDocumentActions } from "../../../../../../hooks/useDocumentActions";
 
 const ButtonActionsWithText = ({
   children,
@@ -52,14 +48,18 @@ const ActionsPanel = ({
   const [loadingPdf, setLoadingPdf] = useState(false);
   const [errorLoadingPdf, setErrorLoadingPdf] = useState(false);
   const fileInputRef = useRef(null);
-  let documentoPDF;
 
-  try {
-    documentoPDF = require("../../../../assets/pdfs/document.pdf");
-  } catch (error) {
-    console.warn("El archivo document.pdf no existe:", error.message);
-    documentoPDF = null;
-  }
+  // Hook para las acciones de documentos
+  const {
+    handleShare,
+    handlePrint,
+    handleDownload,
+    handleCopy,
+    handleSendEmail,
+    handleMoveToFolder,
+    handleDeleteCurrent,
+    documentoPDF
+  } = useDocumentActions(setMailModal, setShowMovetoFolder, setShowSelectLocation);
 
   const fetchPdfAndSetId = async () => {
     setLoadingPdf(false);
@@ -92,77 +92,8 @@ const ActionsPanel = ({
     fetchPdfAndSetId();
   }, [currentId]);
 
-  const handleShare = () => {
-
-    const fileUrl = `${window.location.origin}/view/${id}`;
-
-    if (navigator.share) {
-      navigator
-        .share({
-          title: "Check out this file",
-          text: "Have a look at this file",
-          url: fileUrl,
-        })
-        .catch((err) => {
-          console.error("Error sharing:", err);
-        });
-    } else {
-      navigator.clipboard.writeText(fileUrl).then(
-        () => {
-          alert("Link copied to clipboard!");
-        },
-        (err) => {
-          console.error("Failed to copy link:", err);
-        }
-      );
-    }
-  };
-
   const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading } =
     useSelector((state) => state.scaleway);
-
-  function removeItemLocally(userFiles, item) {
-
-    const isFolder = item.Key.endsWith("/");
-    const sourceKey = item.Key;
-
-    if (!isFolder) {
-      return userFiles.filter((f) => f.Key !== sourceKey);
-    } else {
-      let folderKey = sourceKey;
-      if (!folderKey.endsWith("/")) {
-        folderKey += "/";
-      }
-      return userFiles.filter((f) => !f.Key.startsWith(folderKey));
-    }
-  }
-
-
-  const handleDelete = (item) => {
-
-
-
-    const oldUserFiles = userFiles;
-    const newUserFiles = removeItemLocally(oldUserFiles, item);
-
-    dispatch(setUserFiles(newUserFiles));
-
-    dispatch(deleteObject({ key: item.Key, isFolder: item.Key.endsWith("/") }))
-      .unwrap()
-      .catch((error) => {
-        console.error("Delete failed, reverting local change:", error);
-        dispatch(setUserFiles(oldUserFiles));
-      });
-
-
-    if (id === item.ETag?.replace(/^"|"$/g, '')) {
-      dispatch(selectDocument(null));
-
-      navigate("/admin/panel");
-    }
-
-
-  };
   const actions = [
     {
       text: t("addNote"),
@@ -177,75 +108,39 @@ const ActionsPanel = ({
       action: "Descargar",
       icon: PrintIcon,
       type: "small",
-      click: () => {
-        const printWindow = window.open(documentoPDF, "_blank");
-        printWindow.onload = () => {
-          printWindow.print();
-        };
-      },
+      click: handlePrint,
     },
     {
       text: t("duplicate"),
       icon: DoubleIcon,
-      click: async () => {
-        setShowSelectLocation(true);
-      },
+      click: handleCopy,
     },
     {
       text: t("download"),
       icon: DownloadIconUpdated,
-      click: () => {
-        const link = document.createElement("a");
-        link.href = documentoPDF;
-        link.download = "archivo.pdf";
-        link.click();
-      },
+      click: handleDownload,
     },
-  
-    
-  
     {
       text: t("sendMail"),
       icon: SendMail,
-      click: () => {
-        setMailModal(true);
-      },
+      click: handleSendEmail,
     },
-   
     {
       text: t("share"),
       icon: ShareDiagonalIcon,
-      click: () => {
-        handleShare();
-      },
+      click: handleShare,
     },
     {
       text: t("moveFolder"),
       icon: MoveToFolder,
       type: "default",
-      click: () => {
-        setShowMovetoFolder(true);
-      },
+      click: handleMoveToFolder,
     },
     {
       text: t("delete"),
       icon: PrintIcon,
       type: "small",
-      click: () => {
-        const cleanedId = id.trim();
-
-        const matchedFile = userFiles.find(file => {
-          const cleanedETag = file.ETag?.replace(/^"|"$/g, '');
-          return cleanedETag === cleanedId;
-        });
-
-        if (matchedFile) {
-          handleDelete(matchedFile);
-        } else {
-          console.warn('No se encontró el archivo con ETag igual a id:', id);
-        }
-      }
-
+      click: handleDeleteCurrent,
     },
   ];
 
@@ -289,10 +184,18 @@ const ActionsPanel = ({
             return action.componente;
           } else if (action.action === 'Descargar') {
             return (
-              <a href={pdfUrl && documentoPDF} download="Factura" key={action.text} className={!pdfUrl && styles.linkDisabled}>
-                <action.icon />
+              <button 
+                key={action.text} 
+                className={`${styles.btnWithText} ${styles.btnAutomation} ${!pdfUrl && styles.linkDisabled}`}
+                onClick={handlePrint}
+                disabled={!pdfUrl}
+              >
+                <action.icon style={{
+                  width: "15px",
+                  height: "15px",
+                }} />
                 {action.text}
-              </a>
+              </button>
             );
           } else {
             return (

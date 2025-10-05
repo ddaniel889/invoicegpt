@@ -98,12 +98,20 @@ const BeforeApprovingPopup = ({
             {t('cancel')}
           </Button>}
           <Button disabledOption={disabled} action={() => {
-            if(btoa(password) === user?.password) {
+            // Solo validar contraseña si hay un father que lo requiera
+            if (father === 'NewBIll' || father === 'newBillInTable') {
+              if(btoa(password) === user?.password) {
+                setPasswordError(false);
+                setBeforeApproveDocument(false);
+                handleFinalState("approveDocument");
+              } else {
+                setPasswordError(true);
+              }
+            } else {
+              // Si no hay father, ejecutar directamente sin validar contraseña
               setPasswordError(false);
               setBeforeApproveDocument(false);
-              handleFinalState("approveDocument");
-            } else {
-              setPasswordError(true);
+              // handleFinalState("approveDocument");
             }
           }}> {t('approve')} <div className={styles.approveDocumentIcon}><PadlockIcon /></div></Button>
         </HeaderCard>
