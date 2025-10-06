@@ -242,7 +242,7 @@
   display: flex;
   align-items: center;
   height: 26px;
-  width: 26px;
+  min-width: 26px;
   justify-content: center;
 }
 
