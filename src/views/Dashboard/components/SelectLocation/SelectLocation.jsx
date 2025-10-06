@@ -21,6 +21,8 @@ import { setShowModal } from "../../../../slices/userSlices";
 import { handleFileUpload } from "../../../../utils/pdfUtils";
 import useCloseOnEsc from "../../../../utils/useClose";
 import { filterImageGpt } from "../../../../actions/automate";
+import { Folder } from "lucide-react";
+
 
 const SelectLocation = ({
   onClose,
@@ -38,8 +40,10 @@ const SelectLocation = ({
 }) => {
   const dispatch = useDispatch();
   const [t] = useTranslation("InvoiceForm");
-
+  const { selectedCategoryItem } = useSelector((state) => state.docs);
   const { userFiles } = useSelector((state) => state.scaleway);
+
+  console.log('selectedCategoryItem', selectedCategoryItem)
 
   const [isClosing, setIsClosing] = useState(false);
   const [expandedPaths, setExpandedPaths] = useState(new Set());
@@ -97,12 +101,14 @@ const SelectLocation = ({
     if (!folderStructure || Object.keys(folderStructure).length === 0 && !showNewFolder) {
       return (<div
         onClick={() => {
-          existCreateFolder ? handleClose() :
-            setShowCreateFolderModal(true);
+          existCreateFolder ? handleClose() : setShowCreateFolderModal(true);
         }}
         className={styles.newFolderButton}
       >
-        {t('newFolder')}
+        <div className={styles.locNewFolderWrap}>
+          <Folder className={styles.locNewFolderIcon} />
+          <span className={styles.locNewFolderText}>{t("newFolder")}</span>
+        </div>
       </div>)
     }
 
@@ -237,7 +243,7 @@ const SelectLocation = ({
         const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
 
 
-        if(true) {
+        if(false) {
           const response = await dispatch(
             filterImageGpt({
               file: file,
@@ -247,7 +253,7 @@ const SelectLocation = ({
        
         }else {
 
-          await handleFileUpload(file, location, "", "", "", "", selectedLocation);
+          await handleFileUpload(file, location, "", "", "", "", selectedLocation,selectedCategoryItem);
           await dispatch(getUserFiles({}));
           dispatch(setFromHome(true))
           await dispatch(getUserFiles({})).unwrap();

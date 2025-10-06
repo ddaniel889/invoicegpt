@@ -947,6 +947,7 @@ const ContactAssetNavigation = ({
 
 
   const addParameterVisibleList = async (parameter) => {
+    console.log('parameter', parameter)
 
     const tableData = await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
     const tableDataMap = tableData.payload.data
@@ -1699,13 +1700,7 @@ const ContactAssetNavigation = ({
         >
           <ul>
             {parametersGlobals?.filter(item => item.name.toLowerCase().includes(searchTerm.toLowerCase())).map((parameter, index) => {
-              return <li key={parameter.id} className={styles.parameterItem} style={{
-                all: "unset",
-                padding: "4px",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-              }}>
+              return <li key={parameter.id} className={styles.parameterItem} >
 
                 <span>{parameter.name}</span>
                 <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>

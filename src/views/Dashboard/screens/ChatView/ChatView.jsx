@@ -2838,14 +2838,14 @@ export const ChatBody = ({
         <div className={`${styles.chatContainer} ${isAgentModal && styles.chatContainerAgent}   ${statusApp === 'expanded' ? 'expandedApp' : ''}`} >
           <div
             ref={messageContainerRef}
-            className={`${styles.messageContainer} ${typeChat == 'automate' && styles.typeChatAutomate}`}
+            className={`${styles.messageContainer} ${typeChat == 'automate' && styles.typeChatAutomate} ${typeChat == 'docConfiguration' && styles.typeChatDocConfiguration}`}
           >
             {activeDateLabel && (
               <div className={styles.stickyDateSeparator}>
                 <span>{activeDateLabel}</span>
               </div>
             )}
-            {(!agentId && typeChat == 'chat') ? (
+            {(!agentId && (typeChat == 'chat' && typeChat != 'docConfiguration')) ? (
               <div className={`${styles.initialMessage}`}>
                 {isAgentPopup ? (
                   <div>{t("testYourGpt")}</div>
@@ -2872,7 +2872,7 @@ export const ChatBody = ({
                   </div>
                 )}
               </div>
-            ) : (!chatId && typeChat == 'chat') ? (
+            ) : (!chatId && (typeChat == 'chat' || typeChat == 'docConfiguration')) ? (
               <div className={`${styles.initialMessage}`}>
                 <h2>{t("howCanHelpYou")}</h2>
               </div>
@@ -5013,16 +5013,16 @@ const ChatView = ({ typeChat = 'chat' }) => {
   useEffect(() => {
     if (location?.state?.rowId && selectedAgent?._id && !processedTranscriptRef.current) {
       processedTranscriptRef.current = true;
-
+console.log('location?.state',location?.state)
       const agentName = location?.state?.selectedAgentState?.name || selectedAgent?.name || 'Agente';
       let text = ''
       if (location.state.rowId && !location.state.auther) {
 
-        text = `Quiero que hagas una explicación de: ${defaultAgents?.[location.state.rowId]?.overview} \n
-${defaultAgents?.[location.state.rowId]?.helper.map(helper => `- ${helper}`).join('\n')} \n`
+        text = `Quiero que hagas una explicación de: ${defaultAgents?.[location.state.rowId]?.overview || location.state.rowId} \n
+${defaultAgents?.[location.state.rowId]?.length > 0 ? defaultAgents?.[location.state.rowId]?.helper.map(helper => `- ${helper}`).join('\n') : ''} \n`
       } else if (location.state.rowId && location.state.auther) {
         text = `Quiero que hagas una explicación para conectarte: \n
-  ${defaultAgents?.[location.state.rowId]?.auther.map(auther => `- ${auther}`).join('\n')} \n`
+  ${defaultAgents?.[location.state.rowId]?.auther.map(auther => `- ${auther}`).join('\n') || location.state.rowId} \n`
       }
 
 

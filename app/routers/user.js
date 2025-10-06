@@ -103,8 +103,12 @@ getTokensController,
   updateVariableTableDataController,
   createVariableTableDataController,
   deleteVariableTableDataController,
+  addMemberInvitationUrl,
   getDeviceInformationController,
-  
+  updateWidthColumnController,
+  updateOrderColumnController,
+  getTableAndDataByTypeController,
+  getTableVariablesByTypeController,
 } = require("../controllers/user");
 
 
@@ -122,6 +126,7 @@ userManagerRouter
   .post("/uploadBackup", uploadBackup)
   .post("/processBackupImport", processBackupImport)
   .post("/send-email-invitation", SendEmailInvitation)
+  .post("/add-member-invitation", addMemberInvitationUrl)
 
 
   .post("/user/addRandom", createRandomUser)
@@ -214,9 +219,11 @@ userManagerRouter
   .put("/update-variable-table-data", authenticateToken, updateVariableTableDataController)
   .put("/create-variable-table-data", authenticateToken, createVariableTableDataController)
   .put("/delete-variable-table-data", authenticateToken, deleteVariableTableDataController)
+  .put("/update-width-column", authenticateToken, updateWidthColumnController)
+  .put("/update-order-column", authenticateToken, updateOrderColumnController)
   .get("/get-table-data/:tableId/:rowId", authenticateToken, getTableDataById )
   .get("/get-table-data/:tableId", authenticateToken, getTableData )
-  .get("/get-table-data-main", authenticateToken, getTableDataMain )
+  .get("/get-table-data-main/:search", authenticateToken, getTableDataMain )
   .post("/get-table-data-filtered", authenticateToken, getTableDataFiltered )
   
   .post("/create-table-with-initial-data", authenticateToken, createTableWithInitialDataController )
@@ -231,6 +238,8 @@ userManagerRouter
   .get("/SearchHistoryInput", authenticateToken, SearchHistoryInput)
   .get("/get-lastPayment", authenticateToken, getAccountLastPaymentController )
 
-  .get('/device-information', authenticateToken, getDeviceInformationController);
+  .get('/device-information', authenticateToken, getDeviceInformationController)
+  .post('/get-table-and-data-by-type', authenticateToken, getTableAndDataByTypeController)
+  .post('/get-table-variables-by-type', authenticateToken, getTableVariablesByTypeController);
  
 module.exports = userManagerRouter;

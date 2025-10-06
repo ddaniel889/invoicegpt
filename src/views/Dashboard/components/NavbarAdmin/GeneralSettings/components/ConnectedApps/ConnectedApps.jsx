@@ -17,11 +17,11 @@ import SearchIconWithIcon from "../../../../SearchIconWithIcon/SearchIconWithIco
 import { AutomateDataComponent } from "../../../../../screens/Automate/utils/automatesJson";
 import useFocusShortcut from "../../../../../../../utils/useFocusShortcut";
 
-import { 
-  deleteAutomation, 
-  getAllUserAutomationsWithFilter, 
-  uploadAuths, 
-  downloadAuths, 
+import {
+  deleteAutomation,
+  getAllUserAutomationsWithFilter,
+  uploadAuths,
+  downloadAuths,
 } from "../../../../../../../actions/automate";
 import { updateAccount } from "../../../../../../../actions/user";
 
@@ -120,7 +120,7 @@ const ConnectedApps = ({ }) => {
         })
       )
 
-      if(localAutomations.payload) {
+      if (localAutomations.payload) {
         setLocalAutomations(localAutomations.payload.automations)
       }
     }
@@ -201,7 +201,7 @@ const ConnectedApps = ({ }) => {
     if (local.payload) {
       setLocalAutomations(local.payload.automations)
     }
-    
+
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
@@ -231,15 +231,15 @@ const ConnectedApps = ({ }) => {
       data: {
         ...auths,
         auths: [...auths?.auths?.map(tok => {
-          if (tok.token === tokenText) return { 
-            token: tok.token, 
-            active: true, 
-            type: tok.type 
+          if (tok.token === tokenText) return {
+            token: tok.token,
+            active: true,
+            type: tok.type
           }
-          else return { 
-            token: tok.token, 
-            active: false, 
-            type: tok.type 
+          else return {
+            token: tok.token,
+            active: false,
+            type: tok.type
           }
         }).sort((a, b) => {
           if (a.active === b.active) return 0;
@@ -270,29 +270,26 @@ const ConnectedApps = ({ }) => {
 
         </div>
       )}
-      <div style={{ color: "#666666", fontSize: "14px", marginBottom: "5%" }}>
-        <div>
-          <SearchIconWithIcon
-            searchTerm={searchTerm}
-            setSearchTerm={setSearchTerm}
-            ref={searchInputRef} >
-            <>
-              <div
-                style={{ marginLeft: "5px" }}
-                className={styles.searchIconsWrappers}
-              >
-                <img src={KIcon} alt="kIcon" />
-              </div>
+      <div className={styles.headerConnectedApps}>
+        <SearchIconWithIcon
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          ref={searchInputRef} >
+          <>
+            <div
+              style={{ marginLeft: "5px" }}
+              className={styles.searchIconsWrappers}
+            >
+              <img src={KIcon} alt="kIcon" />
+            </div>
 
-              <FiltersDropdownContainer
-                setSelectedFilters={setSelectedOption}
-                selectedFilters={selectedOption}
-                options={options}
-              />
-            </>
-          </SearchIconWithIcon>
-
-        </div>
+            <FiltersDropdownContainer
+              setSelectedFilters={setSelectedOption}
+              selectedFilters={selectedOption}
+              options={options}
+            />
+          </>
+        </SearchIconWithIcon>
         <div className={styles.buttonsContainer}>
           <div className={styles.buttonContainer}>
             <button

@@ -219,6 +219,7 @@
     font-size: 13px;
     height: 20px;
     position: relative;
+    height: 40px;
 
     overflow: hidden;
     text-overflow: ellipsis;
@@ -230,7 +231,7 @@
 
     &:first-of-type {
       display: inline-table;
-      margin-top: 13px;
+      /* margin-top: 13px; */
       min-width: 20px;
       width: 20px;
       max-width: 20px;
@@ -362,7 +363,8 @@ input[type="checkbox"] {
   -o-border-radius: 10px;
   animation: scaleUp 300ms ease-out forwards;
   -webkit-animation: scaleUp 300ms ease-out forwards;
-
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   &::-webkit-scrollbar {
     display: none;
   }
@@ -504,7 +506,7 @@ input[type="checkbox"] {
 
 
 .thPointer {
-  cursor: pointer;
+  cursor: pointer; 
 }
 
 .thWithInitial {
@@ -561,7 +563,7 @@ input[type="checkbox"] {
   align-items: center;
 
   span {
-    color: var(--black);
+    color: var(--_67-color);
     display: flex;
     align-items: center;
     gap: 3px;
@@ -591,6 +593,10 @@ input[type="checkbox"] {
   div {
     text-decoration: underline;
   }
+}
+
+.thPointer:hover span{
+  color: black;
 }
 
 .thPointer:hover .icon {
@@ -671,4 +677,9 @@ input[type="checkbox"] {
     fill: #fff;
     color: #fff;
   }
+}
+
+.thPointer:hover .columnTypeContainer{
+  background-color: #404040 !important;
+  transition: background-color .2s ease;
 }

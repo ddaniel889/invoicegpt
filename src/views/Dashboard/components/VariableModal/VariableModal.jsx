@@ -21,7 +21,10 @@ const VariableModal = ({
   configuration, 
   setConfiguration, 
   uniqueVariable, 
-  bgCustom = {} 
+  allowMultipleSelection = true,
+  bgCustom = {},
+  setSelectedVariable,
+  currentSelectedVariable,
 }) => {
   const dispatch = useDispatch();
   const [t] = useTranslation("InvoiceForm");
@@ -64,7 +67,7 @@ const VariableModal = ({
 
 
   const toggleSelected = (id, variable) => {
-    if (uniqueVariable) {
+    if (uniqueVariable || !allowMultipleSelection) {
       setSelectedIds(new Set([id]));
       setSelectedVariables([variable]);
     } else {
@@ -148,7 +151,13 @@ const VariableModal = ({
       }
       return null;
     });
-
+if(!allowMultipleSelection && (type === 'category' || type === 'concept')) {
+  console.log('selectedVariables', selectedVariables)
+  setSelectedVariable((prev) => ({
+    ...prev,
+    ...(type === 'category' ? { category: selectedVariables[0] } : { concept: selectedVariables[0] }),
+  }));
+}
     await Promise.all([...createPromises, ...updatePromises.filter(Boolean)]);
     dispatch(getVariable({ type }));
     setShowVariableModal(false);
@@ -169,10 +178,18 @@ const VariableModal = ({
     const backendVars = Array.isArray(variables.data) ? variables.data : [];
     setShowVariables(backendVars);
 
-    const preSelected = backendVars.filter((v) => v.selected).map((v) => v._id);
-    setSelectedIds(new Set(preSelected));
+    // Si hay una variable actualmente seleccionada y no se permite selección múltiple
+    if (currentSelectedVariable && !allowMultipleSelection && (type === 'category' || type === 'concept')) {
+      const currentId = currentSelectedVariable._id;
+      setSelectedIds(new Set([currentId]));
+      setSelectedVariables([currentSelectedVariable]);
+    } else {
+      // Comportamiento normal: preseleccionar las que están marcadas como selected
+      const preSelected = backendVars.filter((v) => v.selected).map((v) => v._id);
+      setSelectedIds(new Set(preSelected));
+    }
   }
-  }, [variables]);
+  }, [variables, currentSelectedVariable, allowMultipleSelection, type]);
 
 
   if (!VariableModal) {
@@ -288,7 +305,8 @@ const VariableModal = ({
                     <div className={styles.leftSideVariableItem}>
                       {type !== 'global' && (
                         <input
-                          type="checkbox"
+                          type={allowMultipleSelection ? "checkbox" : "radio"}
+                          name={allowMultipleSelection ? undefined : "variableSelection"}
                           checked={selectedIds.has(variable._id)}
                           onChange={() => toggleSelected(variable._id, variable)}
                         />

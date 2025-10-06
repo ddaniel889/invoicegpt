@@ -29,7 +29,7 @@
         font-family: "Inter", sans-serif;
         box-sizing: border-box;
         width: 100%;
-        field-sizing: content;
+        /* field-sizing: content; */
         min-height: 21px !important;
         padding: 8px 4px;
     }

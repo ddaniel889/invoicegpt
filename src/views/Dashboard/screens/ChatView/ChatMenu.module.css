@@ -258,7 +258,8 @@ li.disabled {
         padding: 0;
         margin: 0;
         max-height: 200px;
-
+        scrollbar-width: none;
+        -ms-overflow-style: none;
         &::-webkit-scrollbar {
             display: none;
         }

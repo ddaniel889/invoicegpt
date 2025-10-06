@@ -1069,14 +1069,14 @@ export const reorderedTable = createAsyncThunk(
 );
 export const createTable = createAsyncThunk(
   "user/create-table",
-  async ({ headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags }, { rejectWithValue }) => {
+  async ({ id,headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags, workspacestotable }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
       const response = await apiBackend.post(`/user/create-table`, {
-        headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags
+        id,headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags, workspacestotable
       }, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -1120,13 +1120,61 @@ export const updateTableData = createAsyncThunk(
   async ({ tableId, data }, { rejectWithValue }) => {
     try {
       console.log('tableId', tableId)
-      console.log('data', data)
+      const {parameters, ...rest} = data
+      console.log('data', rest)
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
       const response = await apiBackend.put(`/user/update-table-data`, {
         tableId, data
+      }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+    }
+  }
+);
+
+export const updateWidthColumn = createAsyncThunk(
+  "user/update-width-column",
+  async ({ tableId, data }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.put(`/user/update-width-column`, {
+        tableId, data
+      }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+    }
+  }
+);
+export const updateOrderColumn = createAsyncThunk(
+  "user/update-order-column",
+  async ({ tableId, activeIndex, overIndex, type }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.put(`/user/update-order-column`, {
+        tableId, activeIndex, overIndex, type
       }, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -1286,9 +1334,35 @@ export const getTablesWithCounts = createAsyncThunk(
     }
   }
 );
+export const addMemberInvitationUrl = createAsyncThunk(
+  "user/add-member-invitation",
+  async ({email, workspaceId, tableId }, { rejectWithValue }) => {
+    try {
+
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+      const response = await apiBackend.post(
+        "/user/add-member-invitation",
+        {email, workspaceId, tableId },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      return response.data;
+    } catch (error) {
+      console.error("Error sending email invitation:", error);
+      return rejectWithValue(error.response?.data || "Error al enviar la invitación");
+    }
+  }
+);
+
 export const SendEmailInvitation = createAsyncThunk(
   "user/send-email-invitation",
-  async ({ link, email, workspaceId }, { rejectWithValue }) => {
+  async ({ link, email, workspaceId, tableId, permissionValue }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -1296,7 +1370,7 @@ export const SendEmailInvitation = createAsyncThunk(
 
       const response = await apiBackend.post(
         "/user/send-email-invitation",
-        { link, email, workspaceId },
+        { link, email, workspaceId, tableId, permissionValue},
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -1335,15 +1409,69 @@ export const getTableData = createAsyncThunk(
   }
 );
 
-export const getTableDataMain = createAsyncThunk(
-  "user/get-table-data-main",
-  async (_, { rejectWithValue }) => {
-    console.log('getTableDataMain')
+export const getTableAndDataByType = createAsyncThunk(
+  "user/get-table-and-data-by-type",
+  async ({type,search}, { rejectWithValue }) => {
     try {
       const user = JSON.parse(localStorage.getItem("user"));
       const token = user.accessToken;
 
-      const response = await apiBackend.get(`/user/get-table-data-main`, {
+      const response = await apiBackend.post(
+        "/user/get-table-and-data-by-type",
+        { type, search },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+
+      return {
+        type,
+        data: response.data
+      };
+    } catch (error) {
+    }
+  }
+);
+
+export const getTableVariablesByType = createAsyncThunk(
+  "user/get-table-variables-by-type",
+  async ({type, selectedTableIds, search}, { rejectWithValue }) => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      const token = user.accessToken;
+
+      const response = await apiBackend.post(
+        "/user/get-table-variables-by-type",
+        { type, selectedTableIds, search },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      return {
+        type,
+        data: response.data
+      };
+    } catch (error) {
+      console.error("Error getting table variables:", error);
+      return rejectWithValue(error.response?.data || error.message);
+    }
+  }
+);
+
+export const getTableDataMain = createAsyncThunk(
+  "user/get-table-data-main",
+  async ( search, { rejectWithValue }) => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      const token = user.accessToken;
+
+      const response = await apiBackend.get(`/user/get-table-data-main/${search}`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -1384,12 +1512,12 @@ export const getTableDataById = createAsyncThunk(
 
 export const getTableDataFiltered = createAsyncThunk(
   "user/get-table-data-filtered",
-  async ({ tableId, search = "", limit = 20, skip = 0, sortAlpha, statusFilter, sortQuantity, sortDate, dateOrder, father}, { rejectWithValue }) => {
+  async ({ tableId, search = "", limit = 20, skip = 0, sortAlpha, statusFilter, sortQuantity, sortDate, dateOrder, father, currentColumn}, { rejectWithValue }) => {
     try {
       const user = JSON.parse(localStorage.getItem("user"));
       const token = user.accessToken;
       const response = await apiBackend.post(`/user/get-table-data-filtered?search=${search}&limit=${limit}&skip=${skip}`,
-        { sortAlpha, statusFilter, sortQuantity, sortDate, dateOrder, tableId }, {
+        { sortAlpha, statusFilter, sortQuantity, sortDate, dateOrder, tableId, currentColumn }, {
         headers: {
           Authorization: `Bearer ${token}`
         }

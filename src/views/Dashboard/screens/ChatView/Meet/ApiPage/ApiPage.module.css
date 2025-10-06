@@ -6,7 +6,8 @@
     background: transparent !important;
     border-radius: 8px !important;
     padding: 0px !important;
-
+    scrollbar-width: none;
+    -ms-overflow-style: none;
 
 
     &::-webkit-scrollbar {
@@ -282,7 +283,8 @@
         word-wrap: break-word;
         font-family: 'Courier New', monospace;
         margin: 8px auto;
-
+        scrollbar-width: none;
+        -ms-overflow-style: none;
 
 
         &::-webkit-scrollbar {

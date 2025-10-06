@@ -8,6 +8,10 @@ textarea::placeholder {
   color: var(--_67-color);
 }
 
+input[type="checkbox"] {
+  accent-color: var(--10b981-background);
+}
+
 *{
   box-sizing: border-box;
 }

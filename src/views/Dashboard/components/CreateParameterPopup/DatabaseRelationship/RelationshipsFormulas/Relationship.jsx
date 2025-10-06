@@ -11,7 +11,7 @@ import React, {
 
 import styles from "./RelationshipsFormulas.module.css";
 
-import { ReactComponent as IconClock } from "../../../../assets/ClockTimerIcon.svg";
+import { ReactComponent as TablesIcon } from "../../../../assets/tablesIcon.svg";
 import { ReactComponent as IconPlus } from "../../../../assets/addPlus.svg";
 import { ReactComponent as WhiteXCloseIcon } from "../../../../assets/WhiteXCloseIcon.svg";
 import { ReactComponent as IconGrab } from "../../../../assets/grabIcon.svg";
@@ -21,7 +21,7 @@ import { ReactComponent as IconConstants } from "../../../../assets/ConstantIcon
 import { ReactComponent as AssetIconColor } from "../../../../assets/assetIconColor.svg";
 import { ReactComponent as ContactIconColor } from "../../../../assets/contactIconColor.svg";
 import { ReactComponent as DocIconColor } from "../../../../assets/docIconColor.svg";
-import { ReactComponent as TableIconColor } from "../../../../assets/tableIconColor.svg";
+import { ReactComponent as TableIconColor } from "../../../../assets/tablesIcon.svg";
 import { ReactComponent as AmountIcon } from "../../../../assets/AmountIcon.svg";
 import { ReactComponent as AssessmentIcon } from "../../../../assets/AssessmentIcon.svg";
 import { ReactComponent as AssetIcon } from "../../../../assets/AssetIcon.svg";
@@ -600,7 +600,7 @@ const Relationship = React.memo(
                         }}
                       >
                         {typeVariable[localData?.comparasionData?.variableType] || typeIcons[localData?.comparasionData?.tableType] || (
-                          <IconClock />
+                          <TablesIcon />
                         )}
                       </div>
                     )}

@@ -154,14 +154,14 @@ const CheckedInput = ({
           }
           <span style={{fontSize: typeContainer !== "popup" ? "14px" : "12px"}}>{text}</span>
         </div>
-        {userData?.providerDefault?.length > 0 && 
-        type === "supplier"  && 
+        {userData?.providerDefault?.length > 0 &&
+        type === "supplier"  &&
         userData?.provider_default_checked &&
         <div className={styles.providerDefaultContainer}>
        { userData?.providerDefault?.map(provider => (
                           <div key={provider._id} className={styles.tableSelectedContainer}>
                             <div className={styles.tableSelectedContainerIcon}>
-                              {provider.image ? <img src={provider.image} alt={provider.name} /> 
+                              {provider.image ? <img src={provider.image} alt={provider.name} />
                               : <div className={styles.skeletonDefaultProvider}></div>}
                             </div>
                             <div>
@@ -172,7 +172,7 @@ const CheckedInput = ({
                             </button>
                           </div>
                         ))}
-                        
+
                         </div>
                         }
 
@@ -295,6 +295,7 @@ const NewProduct = ({
   const [parametersGlobals, setParametersGlobals] = useState([])
   const [dropdownTable, setDropdownTable] = useState(null)
   const [tableSelected, setTableSelected] = useState([])
+  const [tableSelectedDelete, setTableSelectedDelete] = useState([])
   const [searchTerm2, setSearchTerm2] = useState("")
   const [searchTerm3, setSearchTerm3] = useState("")
   const [searchTerm4, setSearchTerm4] = useState("")
@@ -324,9 +325,9 @@ const NewProduct = ({
   const { currentCode } = useSelector(state => state.variables)
   const customTableDataMap = Object.keys(tableDataMap).map(table => {
     let tableFiltered = tableDataMap[table]?.filter(tab => tab?.main)
-    
+
    return {
-    name: tableFiltered[0]?.name, 
+    name: tableFiltered[0]?.name,
     id: tableFiltered[0]?.tableId,
     type: tableFiltered[0]?.type,
     privacity: tableFiltered[0]?.accessPermitType
@@ -370,6 +371,20 @@ await dispatch(updateVariableTableData({
     }
     const response = await dispatch(getTableDataById({ tableId: userData.tableId, rowId: userData._id }))
     setUserData(response.payload.data[0])
+
+
+     if(userData?.tablesSelected?.length > 1){
+      console.log('entra en if para actualizar de parameter con varias tablas seleccionadas')
+      console.log('userData', userData)
+      console.log('userData?.tablesSelected', userData?.tablesSelected)
+      await dispatch(updateTableData({ tableId: userData?.tablesSelected?.[0]?.id, data: userData }));
+      userData?.tablesSelected?.forEach(async (table) => {
+        console.log('entra en forEach para actualizar de parameter con una tabla seleccionada')
+        console.log('table', table)
+        await dispatch(getTableDataFiltered({tableId: table?.id}));
+            await dispatch(refreshTableInfo({ tableId: table?.id }));
+      })
+    }
 
   }
 
@@ -457,12 +472,14 @@ await dispatch(updateVariableTableData({
 
 
   const handleOptionClickTable = (option) => {
+    console.log('option', option)
     if (tableSelected.find(tab => tab.id === option.id)) {
       setTableSelected(tableSelected.filter(tab => tab.id !== option.id))
       setUserData((prev) => ({
         ...prev,
         tablesSelected: tableSelected.filter(tab => tab.id !== option.id)
       }))
+      setTableSelectedDelete([...tableSelectedDelete, option.id])
     } else {
       setTableSelected([...tableSelected, option])
       setUserData((prev) => ({
@@ -486,6 +503,7 @@ await dispatch(updateVariableTableData({
       ...prev,
       tablesSelected: tableSelected.filter(tab => tab.id !== id)
     }))
+    setTableSelectedDelete([...tableSelectedDelete, id])
   }
 
 
@@ -555,7 +573,10 @@ await dispatch(updateVariableTableData({
         ...prev,
         ...tableDataMap[tableId]?.find(tab => tab._id === userData._id)
       }))
+
+
       setReloadVariable && setReloadVariable(false)
+
     }
   }, [reloadVariable])
 
@@ -905,41 +926,82 @@ await dispatch(updateVariableTableData({
   ]
 
   const handleCreateAsset = async () => {
+
+    console.log('entra en handleCreateAsset')
     if ((fatherNewAsset === "docs" && idFatherNewAsset?.id && idFatherNewAsset?.tableId) || (fatherNewAsset === "tables" && idFatherNewAsset?.type === "tables")) {
       let newDocData = { ...docData, localAssets: docData.localAssets.map((asset) => asset.id === userData.id ? userData : asset) }
       await dispatch(updateTableData({ tableId: idFatherNewAsset.tableId, data: newDocData }));
       await dispatch(getTableDataFiltered({ tableId: idFatherNewAsset.tableId }));
 
-    } else if (isGlobalTables) {
-      createData(tableId, headers, userData, 'assets');
-      setShowNewContact(false);
-    } else {
+    }else if(userData?.tablesSelected?.length > 0){
+
+      if (isGlobalTables) {
+        console.log('entra en if para crear asset con isGlobalTables')
+      createData(userData?.tablesSelected?.[0]?.id, headers, userData, 'assets');
+      setShowNewContact && setShowNewContact(false);
+    }
+
+    else if(userData?.tablesSelected?.length > 0 && !assetId && !asset){
+      console.log('entra en else para crear asset con tablesSelected')
+      const fnTableSelected = async (tableId) => {
+        await dispatch(createTableData({ tableId: tableId, headers, data: userData, type: 'assets' }));
+        if(userData?.tablesSelected?.length === 1){
+        await dispatch(getTableDataFiltered({tableId: tableId}));
+          await dispatch(refreshTableInfo({ tableId: tableId }));
+        }
+        else if(userData?.tablesSelected?.length > 1){
+          userData?.tablesSelected?.forEach(async (table) => {
+            await dispatch(getTableDataFiltered({tableId: table?.id}));
+            await dispatch(refreshTableInfo({ tableId: table?.id }));
+          })
+        }
+
+      }
+      fnTableSelected(userData?.tablesSelected?.[0]?.id);
+      setShowNewContact && setShowNewContact(false);
+    }
+     else{
+      console.log('entra en else para actualizar')
       let action;
       if (asset && Object.keys(asset).length > 0) {
-        action = updateAsset({
-          id: userData?._id,
-          assetData: userData,
-        });
-        await dispatch(updateTableData({ tableId: userData.tableId, data: userData }));
-        await dispatch(getTableDataFiltered({ tableId: userData.tableId }));
 
-
-      } else {
-        const fn = async () => {
-          await dispatch(
-            createTableData({ tableId: "", headers: [], data: userData, type: 'assets' })
-          ); 
-          const res = await dispatch(getTables())
-          let assetTable = res?.payload?.tables?.find((table) => table.type === "assets")
-          await dispatch(getTablesWithCounts())
-          await dispatch(getTableDataFiltered({tableId: assetTable._id, }));
-        }
-        fn()
+          await dispatch(updateTableData({ tableId: userData?.tablesSelected?.[0]?.id, data: userData }));
+          if(userData?.tablesSelected?.length === 1){
+            await dispatch(getTableDataFiltered({ tableId: userData?.tablesSelected?.[0]?.id }));
+          }
+          else if(userData?.tablesSelected?.length > 1){
+            userData?.tablesSelected?.forEach(async (table) => {
+              await dispatch(getTableDataFiltered({ tableId: table?.id }));
+            })
+          }
+          if(tableSelectedDelete?.length > 0){
+            console.log('entra en if para eliminar las tablas seleccionadas')
+            console.log('tableSelectedDelete', tableSelectedDelete)
+            tableSelectedDelete?.forEach(async (table) => {
+              await dispatch(deleteRowTable({ tableId: table, rowId: userData?._id }));
+              await dispatch(getTableDataFiltered({ tableId: table }));
+            })
+          }
       }
+      // else {
+      //   const fn = async () => {
+      //     await dispatch(
+      //       createTableData({ tableId: "", headers: [], data: userData, type: 'assets' })
+      //     );
+      //     const res = await dispatch(getTables())
+      //     let assetTable = res?.payload?.tables?.find((table) => table.type === "assets")
+      //     await dispatch(getTablesWithCounts())
+      //     await dispatch(getTableDataFiltered({tableId: assetTable._id, }));
+      //   }
+      //   fn()
+      // }
 
     }
 
     handleCloseNewClient();
+    } else {
+      alert("No se puede crear el asset porque no hay una tabla seleccionada")
+    }
   };
   const handleDelete = async () => {
     if(typeContainer == "popup"){
@@ -971,23 +1033,23 @@ await dispatch(updateVariableTableData({
   }
 
   useCloseOnEsc(handleCloseNewClient);
-  const searchDocsByAsset = async () => {
-    const response = await dispatch(
-      getAllDocsByContact({
-        contactId: asset?.contactId,
-        search: "",
-        limit: 10,
-        skip: 0,
-      })
-    );
+  // const searchDocsByAsset = async () => {
+  //   const response = await dispatch(
+  //     getAllDocsByContact({
+  //       contactId: asset?.contactId,
+  //       search: "",
+  //       limit: 10,
+  //       skip: 0,
+  //     })
+  //   );
 
-    if (response.payload) {
-      setMockDocs(response.payload.docs);
-    }
-  };
-  useEffect(() => {
-    searchDocsByAsset();
-  }, [asset]);
+  //   if (response.payload) {
+  //     setMockDocs(response.payload.docs);
+  //   }
+  // };
+  // useEffect(() => {
+  //   searchDocsByAsset();
+  // }, [asset]);
 
   const [selectedInsumo, setSelectedInsumo] = useState('')
   const [selectedSubtitute, setSelectedSubtitute] = useState('')
@@ -1027,7 +1089,7 @@ await dispatch(updateVariableTableData({
   const renderRowInsumo = (row, index) => {
     const isEditing = selectedInsumo === row.id;
 
- 
+
 
     return (
       <tr key={row.id} className={styles.insumoRow}>
@@ -1879,6 +1941,18 @@ await dispatch(updateVariableTableData({
     console.log('userData', userData)
   }, [userData])
 
+  useEffect(() => {
+    if(isGlobalTables && customTableDataMap?.length > 0 && tableSelected?.length === 0){
+      const table = customTableDataMap.find(tab => tab?.id == tableId)
+    setUserData((prev) => ({
+      ...prev,
+      tablesSelected: [table],
+    }))
+    setTableSelected([table])
+    }
+  }, [customTableDataMap])
+
+
   return (
     <div className={typeContainer !== "popup" && styles.overlay} style={{zIndex: showPopupNewTable && 2, ...customStyleOverlay}} >
       <div className={typeContainer !== "popup" && styles.bg} onClick={() => { typeContainer !== "popup" && handleCloseNewClient() }}></div>
@@ -2035,7 +2109,7 @@ await dispatch(updateVariableTableData({
                         type="textarea"
                         isEditing={inputsEditing.description}
                         value={userData?.description}
-                        customInput={{maxWidth: typeContainer !== "popup" ? "100%" : "200px", 
+                        customInput={{maxWidth: typeContainer !== "popup" ? "100%" : "200px",
                           fontSize: typeContainer !== "popup" ? "14px" : "12px"
                         }}
                         placeholderSpan={t("withoutDescription")}
@@ -2098,7 +2172,7 @@ await dispatch(updateVariableTableData({
                         onSave={(e) => {
                           setUserData({
                             ...userData,
-                            referenceUrl: e.newValue,
+                            referenceUrl: [e.newValue],
                           });
                         }}
                         onClick={() =>
@@ -2206,7 +2280,7 @@ await dispatch(updateVariableTableData({
                         <CustomDropdown
 
               height="25px"
-              options={customTableDataMap}
+              options={customTableDataMap.filter(tab => tab?.type == "assets")}
               selectedOption={dropdownTable || t("selectTable")}
               setSelectedOption={setDropdownTable}
               handleOptionClickTable={handleOptionClickTable}
@@ -2286,7 +2360,7 @@ await dispatch(updateVariableTableData({
                         arrowColorCustom="#676767"
                         CustomDropdownOptionStyles={{color: "#676767"}}
                         father="typeIncome"
-                        
+
                           options={userData?.typeFinancialInformation === "purchaseAndExpense" ? expenseTypeOptions : userData?.typeFinancialInformation === "saleAndGenerated" ? incomeTypeOptions : []}
                           selectedOption={userData?.[userData?.typeFinancialInformation] ||{title:t("selectAnOption")}}
                           setSelectedOption={(e) => {
@@ -2514,7 +2588,7 @@ await dispatch(updateVariableTableData({
                           width: "100%",
                         }} type="white" action={() => setProductsOrServicesRelatedHeaderShow(true)}>{t("addAssetRelated")}</Button>
                       )}
-                      {productsOrServicesRelatedHeaderShow && canCreateTables && typeContainer === "popup" && 
+                      {productsOrServicesRelatedHeaderShow && canCreateTables && typeContainer === "popup" &&
                         <Button headerStyle={{
                           borderRadius: "50px",
                           color: "white",
@@ -2585,7 +2659,7 @@ await dispatch(updateVariableTableData({
                           borderRadius: "50px",
                         }} type="white" action={() => setProductsOrServicesRelatedHeaderShow(true)}>{t("addAssetRelated")}</Button>
                       )}
-                      {productsOrServicesRelatedHeaderShow && canCreateTables && typeContainer !== "popup" && 
+                      {productsOrServicesRelatedHeaderShow && canCreateTables && typeContainer !== "popup" &&
                         <Button headerStyle={{
                           borderRadius: "50px",
                           color: "white",
@@ -2735,7 +2809,7 @@ await dispatch(updateVariableTableData({
         </ModalTemplate>
         { typeContainer === "popup" && (
           <div className={styles.buttonSaveContainer} style={{bottom: typeContainer === "popup" ? `${Math.abs(globalIsAtBottom) + 5}px`: ""}}>
-           
+
           <Button headerStyle={{
             borderRadius: "8px",
             width: "90%",

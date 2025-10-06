@@ -158,7 +158,13 @@
   h5{
     color: #666;
     margin: 16px 0px;
-
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--_10a37f-background);
+        font-size: 20px;
+        margin: 10px 0px;
+        text-wrap: nowrap;
   }
 
   .infoLabel,
@@ -198,7 +204,8 @@
   -webkit-animation: scaleUp 300ms ease-out forwards;
   flex: 1;
   min-width: 400px;
-
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   &::-webkit-scrollbar {
     display: none;
   }
@@ -355,7 +362,8 @@ margin: 0 !important;
   overflow: scroll;
   padding-bottom: 100px;
   box-sizing: border-box;
-
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   &::-webkit-scrollbar {
     display: none;
   }

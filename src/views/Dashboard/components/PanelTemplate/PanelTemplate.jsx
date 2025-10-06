@@ -175,9 +175,7 @@ const PanelTemplate = ({
   useEffect(() => {
     const path = window.location.pathname;
 
-    if (path && path.includes('panel')) {
-      setActiveFileExplore(true);
-    }
+    path.includes("panel") ? setActiveFileExplore(true) : setActiveFileExplore(false);
 
     const params = new URLSearchParams(window.location.search);
     if (params.get('open')) {
@@ -186,7 +184,6 @@ const PanelTemplate = ({
     }
 
     setPath(window.location.pathname.split("/")[2]);
-
 
     const savedPath = localStorage.getItem("lastPath");
     const currentPath = location.pathname.split("/admin/")[1];

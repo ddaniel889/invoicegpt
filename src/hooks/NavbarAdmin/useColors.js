@@ -36,7 +36,8 @@ export default function useColors() {
           }
         }
         setPresetColors(loadedPresetColors);
-        const loadedSecondaryColor = loadedPresetColors.length > 0 ? loadedPresetColors[loadedPresetColors.length - 1] : fallbackColor;
+        // const loadedSecondaryColor = loadedPresetColors.length > 0 ? loadedPresetColors[loadedPresetColors.length - 1] : fallbackColor;
+        const loadedSecondaryColor = loadedThemeColor;
 
         setSecondaryColor(loadedSecondaryColor);
         if (loadedThemeColor && loadedThemeColor !== themeColor) {

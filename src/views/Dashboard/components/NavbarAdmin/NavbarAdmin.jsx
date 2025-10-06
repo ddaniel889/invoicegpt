@@ -101,7 +101,8 @@ import {
   updateAccount,
   saveSearchHistory,
   SearchHistoryInput,
-  checkBillingStatus
+  checkBillingStatus,
+  addMemberInvitationUrl
 } from "../../../../actions/user";
 
 import {
@@ -123,6 +124,13 @@ import { setConfigurationData } from "../../../../slices/automateSlices.js";
 import { setGlobalInfoBill, setIsLoadingLocationNewBill } from "../../../../slices/docsSlices.js";
 
 import { setGlobalTags, setGlobalSelectedTags } from "../../../../slices/userSlices.js";
+import { 
+  setShowColorPicker, 
+  setColorPickerProps, 
+  closeColorPicker,
+  openColorPicker 
+} from "../../../../slices/colorPickerSlices.js";
+import CategoryDocument from "./CategoryDocument/CategoryDocument.jsx";
 
 
 
@@ -134,7 +142,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   const { unseenCount } = useSelector((state) => state.notifications)
 
   const { workspaceSelected } = useSelector((state) => state.workspace)
-
   const [themeStyles, setThemeStyles] = useState(
     document.documentElement?.getAttribute("data-theme")
   );
@@ -206,6 +213,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     }),
     shallowEqual
   );
+
   useEffect(() => {
     if (selectedWorkspaceId) {
       if (user) {
@@ -396,11 +404,22 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     }
   }, [location.search, canCreateWorkflows, isLoadingPermissions]);
 
-  useEffect(() => {
-    let path = location.pathname.split("/");
-    if (path[3] == 'settings' || (path[3] == 'accept-invite' && path[5] == 'settings')) {
-      dispatch(setShowModal('settings'))
+  const addMemberInvitationtoUrl = async (tableId) => {
+    console.log(workspaceSelected?._id, 'workspaceSelected')
 
+    await dispatch(addMemberInvitationUrl({ email: user?.email, workspaceId: workspaceSelected?._id, tableId}))
+  }
+
+  useEffect(() => {
+    const searchParams = new URLSearchParams(window.location.search);
+    const tableId = searchParams.get('tableId');
+    let path = location.pathname.split("/");
+    console.log(path, 'path')
+    if (path[3] == 'settings' || (path[3] == 'accept-invite' && path[5] == 'settings' || path[3] == 'accept-invite-table')) {
+      dispatch(setShowModal('settings'))
+      if(path[3] == 'accept-invite-table'){
+        addMemberInvitationtoUrl(tableId)        
+      }
     }
   }, [location.pathname]);
 
@@ -495,6 +514,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
 
 
   const { theme } = useSelector((state) => state.theme);
+  const { showColorPicker, colorPickerProps } = useSelector((state) => state.colorPicker);
   const { t } = useTranslation("navbarAdmin");
 
   useEffect(() => {
@@ -538,7 +558,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   const [typeDelete, setTypeDelete] = useState("");
   const [fatherLocationModal, setFatherLocationModal] = useState()
   const [deleteChats, setDeleteChats] = useState(false);
-  const [showColorPicker, setShowColorPicker] = useState(null);
   const [showOptions, setShowOptions] = useState(false);
   const [showTokenModal, setShowTokenModal] = useState(false);
 
@@ -989,7 +1008,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
         rowId: transcript,
         selectedAgentState: selectedAgent,
       };
-
 
       navigate(`/admin/chat/${selectedAgent._id}`, {
         state: navigationState,
@@ -1458,7 +1476,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
       }
       if (tables.length > 0) {
         for (let table of tables) {
-          const res = await dispatch(getTableDataFiltered({ tableId: table._id, search: globalSearch, }));
+          // const res = await dispatch(getTableDataFiltered({ tableId: table._id, search: globalSearch, father: "navbarAdmin" }));
         }
       }
     }
@@ -1526,7 +1544,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   useEffect(() => {
     dispatch(setLocation(currentSidebarData.name_store))
   }, [currentSidebarData])
-
   return (
     <>
       {isOpenNews && (
@@ -1833,7 +1850,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
                           <ProfileModalTemplate
                             type={'navbarAdmin'}
                             image={item.image}
-                            handleContactData={console.log("")}
+                            // handleContactData={console.log("")}
                             id={item._id}
                             sticky={true}
                             customStyle={{
@@ -1873,7 +1890,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
                           <ProfileModalTemplate
                             type={'navbarAdmin'}
                             image={item.image}
-                            handleContactData={console.log("")}
+                            // handleContactData={console.log("")}
                             id={item._id}
                             sticky={true}
                             customStyle={{
@@ -2194,6 +2211,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
               workspaceData={workspaceData}
               setWorkspaceData={setWorkspaceData}
               newWorkspace={newWorkspace}
+              presetColors={presetColors}
+              setPresetColors={setPresetColors}
             />
           </div>
         </ModalBlackBgTemplate>
@@ -2303,28 +2322,18 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
         />
       )}
 
-      {showModal == 'colorPicker' && (
+  {showColorPicker && (
         <ColorPicker
-          color={presetColors[presetColors.length - 1]}
-          setColor={
-            (tempColor) => {
-              dispatch(setThemeColor(tempColor))
-              if (!presetColors.includes(tempColor)) {
-                setPresetColors([...presetColors, tempColor]);
-                dispatch(setShowModal('settings'))
-                setShowColorPicker(null);
-              }
-            }
-          }
-          presetColors={presetColors}
-          setPresetColors={setPresetColors}
+          color={colorPickerProps.color}
+          setColor={colorPickerProps.setColor}
+          presetColors={colorPickerProps.presetColors}
+          setPresetColors={colorPickerProps.setPresetColors}
           setShowColorPicker={() => {
-            dispatch(setShowModal(false))
-            dispatch(setShowModal('settings'))
+            dispatch(closeColorPicker())
           }}
+          selectedFileKey={colorPickerProps.selectedFileKey}
         />
       )}
-
       {showModal == 'seeHistory' && (
         <div className={styles.seeHistoryContainer}>
           <SeeHistory
@@ -2403,6 +2412,17 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
         />
       )}
 
+{showModal == 'categoryDocument' && (
+  <CategoryDocument
+    onClose={() => dispatch(setShowModal(false))}
+    customStyle={{
+      positioin: "absolute",
+      top: "0px",
+      right: `-${coords.right + coords.width}px`,
+      transform: 'translateX(-50%)'
+    }}
+  />
+)}
 
       {showModal == 'deleteAutomate' && (
         <ConfirmationPopup

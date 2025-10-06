@@ -5,7 +5,7 @@
   width: 100%;
   align-items: center;
   font-family: "Inter", sans-serif;
-  gap: 5px;
+  gap: 10px;
 }
 
 .editableInputHeader {
@@ -68,6 +68,8 @@
   color: var(--_292d32-color);
   opacity: 0;
   text-align: end;
+  display: flex;
+  align-items: center;
 }
   span {
     font-size: 14px;

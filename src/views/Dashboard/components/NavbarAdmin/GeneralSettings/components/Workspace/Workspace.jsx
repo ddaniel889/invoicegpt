@@ -293,18 +293,23 @@ const Workspace = ({
                         <BlackCircleChecked />
                       )}
                       {workspace?.currentMember?.status !== "pending" && (
-                        <OptionsDots
-                          style={{
-                            transform: "rotate(90deg)",
-                            cursor: "pointer",
-                          }}
+                        <button
+                          className={styles.optionsDots}
                           onClick={(event) => {
                             event.stopPropagation();
                             setActiveMenuId((prev) =>
                               prev === workspace._id ? null : workspace._id
                             );
                           }}
-                        />
+                        >
+
+                          <OptionsDots
+                            style={{
+                              transform: "rotate(90deg)",
+                              cursor: "pointer",
+                            }}
+                          />
+                        </button>
                       )}
                       {activeMenuId === workspace._id && (
                         <div ref={menuRef} className={styles.dropdownMenu}>

@@ -42,7 +42,14 @@ const PanelTemplateWrapper = (({ children, ...props }) => {
     }, [countNotificationNoViewed, location?.pathname]);
 
 
-  
+    // Evitar envolver en PanelTemplate cuando estamos en la ruta especial "/ide"
+    // para no renderizar dos veces el layout.
+    const isIdeRoute = location?.pathname?.startsWith('/ide');
+
+    if (isIdeRoute) {
+        return <>{children}</>;
+    }
+
     return (
         <PanelTemplate {...props}>
             {children}

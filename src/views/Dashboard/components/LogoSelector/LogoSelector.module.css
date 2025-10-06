@@ -11,13 +11,6 @@
   font-weight: 400;
   color: #717171;
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  color: #717171;
-  gap: 5px;
-  border-bottom: 1px solid #ebebeb;
-  padding-bottom: 10px;
-  margin-bottom: 0.5rem;
 }
 
 .radioInputLogoSelector {
@@ -32,8 +25,6 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  align-items: flex-start;
-  padding-top: 10px;
 
   p,
   span {
@@ -41,7 +32,7 @@
     color:var(--black) !important;
     margin: 0;
     font-weight: 500;
-    font-size: 15px;
+    font-size: 1rem;
   }
 }
 
@@ -79,7 +70,6 @@ label:hover,
 .logoCorporativo {
   display: flex;
   align-items: center;
-  margin-top: 15px;
   flex-wrap: wrap;
   gap: 10px;
 
@@ -91,6 +81,12 @@ label:hover,
     img {
       width: 80px;
       height: 80px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+
+    span {
+      font-size: 0.9rem;
     }
 
     .delete {
@@ -162,7 +158,7 @@ label:hover,
     align-items: center;
     gap: 10px;
     flex: 1;
-    min-width: 0; 
+    min-width: 0;
     max-width: 90%;
   }
 
@@ -170,6 +166,8 @@ label:hover,
   img {
     width: 40px;
     height: 40px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
   }
 
   .delete {

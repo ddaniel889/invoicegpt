@@ -3,25 +3,32 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./ActionsPanel.module.css";
-import { ReactComponent as AddNoteGray } from "../../../../assets/addNote.svg";
-import { ReactComponent as DoubleIcon } from "../../../../assets/doubleIcon.svg";
-import { ReactComponent as DownloadIconUpdated } from "../../../../assets/downloadIconUpdated.svg";
+// import { ReactComponent as AddNoteGray } from "../../../../assets/addNote.svg";
+// import { ReactComponent as DoubleIcon } from "../../../../assets/doubleIcon.svg";
+// import { ReactComponent as DownloadIconUpdated } from "../../../../assets/downloadIconUpdated.svg";
 import { ReactComponent as MoveToFolder } from "../../../../assets/MoveToFolder.svg";
-import { ReactComponent as PrintIcon } from "../../../../assets/Print.svg";
-import { ReactComponent as SendMail } from "../../../../assets/SendEmailIcon.svg";
-import { ReactComponent as ShareDiagonalIcon } from "../../../../assets/ShareIcon.svg";
+// import { ReactComponent as PrintIcon } from "../../../../assets/Print.svg";
+// import { ReactComponent as SendMail } from "../../../../assets/SendEmailIcon.svg";
+// import { ReactComponent as ShareDiagonalIcon } from "../../../../assets/ShareIcon.svg";
+
+
+import { ReactComponent as ExpandDocumentIcon } from "../../../../screens/InvoicePanel/assets/ExpandDocumentIcon.svg";
+import { ReactComponent as PrintDocumentIcon } from "../../../../screens/InvoicePanel/assets/PrintDocumentIcon.svg";
+import { ReactComponent as CopyDocumentIcon } from "../../../../screens/InvoicePanel/assets/CopyDocumentIcon.svg";
+import { ReactComponent as DownloadDocumnetIcon } from "../../../../screens/InvoicePanel/assets/DownloadDocumnetIcon.svg";
+import { ReactComponent as SendEmailDocumentIcon } from "../../../../screens/InvoicePanel/assets/SendEmailDocumentIcon.svg";
+import { ReactComponent as UploadDocumentIcon } from "../../../../screens/InvoicePanel/assets/UploadDocumentIcon.svg";
+import { ReactComponent as SelectTagDocumentIcon } from "../../../../screens/InvoicePanel/assets/SelectTagDocumentIcon.svg";
+import { ReactComponent as SendMessageDocumentIcon } from "../../../../screens/InvoicePanel/assets/SendMessageDocumentIcon.svg";
+
 import KIcon from "../../../../assets/KIcon.svg";
 import CardAutomate from "../../../Automate/Components/CardAutomate/CardAutomate";
 import SearchIconWithIcon from "../../../../components/SearchIconWithIcon/SearchIconWithIcon";
 import AutomateDataComponent from "../../../Automate/utils/automatesJson";
 import useFocusShortcut from "../../../../../../utils/useFocusShortcut";
 
-import {
-  deleteObject,
-} from "../../../../../../actions/scaleway";
 import { fetchMetadataPDF, fetchPDF, getPdfBase64 } from "../../../../../../utils/pdfUtils";
-import { setUserFiles } from "../../../../../../slices/scalewaySlices";
-import { selectDocument } from "../../../../../../slices/userSlices";
+import { useDocumentActions } from "../../../../../../hooks/useDocumentActions";
 
 const ButtonActionsWithText = ({
   children,
@@ -52,14 +59,18 @@ const ActionsPanel = ({
   const [loadingPdf, setLoadingPdf] = useState(false);
   const [errorLoadingPdf, setErrorLoadingPdf] = useState(false);
   const fileInputRef = useRef(null);
-  let documentoPDF;
 
-  try {
-    documentoPDF = require("../../../../assets/pdfs/document.pdf");
-  } catch (error) {
-    console.warn("El archivo document.pdf no existe:", error.message);
-    documentoPDF = null;
-  }
+  // Hook para las acciones de documentos
+  const {
+    handleShare,
+    handlePrint,
+    handleDownload,
+    handleCopy,
+    handleSendEmail,
+    handleMoveToFolder,
+    handleDeleteCurrent,
+    documentoPDF
+  } = useDocumentActions(setMailModal, setShowMovetoFolder, setShowSelectLocation);
 
   const fetchPdfAndSetId = async () => {
     setLoadingPdf(false);
@@ -92,81 +103,12 @@ const ActionsPanel = ({
     fetchPdfAndSetId();
   }, [currentId]);
 
-  const handleShare = () => {
-
-    const fileUrl = `${window.location.origin}/view/${id}`;
-
-    if (navigator.share) {
-      navigator
-        .share({
-          title: "Check out this file",
-          text: "Have a look at this file",
-          url: fileUrl,
-        })
-        .catch((err) => {
-          console.error("Error sharing:", err);
-        });
-    } else {
-      navigator.clipboard.writeText(fileUrl).then(
-        () => {
-          alert("Link copied to clipboard!");
-        },
-        (err) => {
-          console.error("Failed to copy link:", err);
-        }
-      );
-    }
-  };
-
   const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading } =
     useSelector((state) => state.scaleway);
-
-  function removeItemLocally(userFiles, item) {
-
-    const isFolder = item.Key.endsWith("/");
-    const sourceKey = item.Key;
-
-    if (!isFolder) {
-      return userFiles.filter((f) => f.Key !== sourceKey);
-    } else {
-      let folderKey = sourceKey;
-      if (!folderKey.endsWith("/")) {
-        folderKey += "/";
-      }
-      return userFiles.filter((f) => !f.Key.startsWith(folderKey));
-    }
-  }
-
-
-  const handleDelete = (item) => {
-
-
-
-    const oldUserFiles = userFiles;
-    const newUserFiles = removeItemLocally(oldUserFiles, item);
-
-    dispatch(setUserFiles(newUserFiles));
-
-    dispatch(deleteObject({ key: item.Key, isFolder: item.Key.endsWith("/") }))
-      .unwrap()
-      .catch((error) => {
-        console.error("Delete failed, reverting local change:", error);
-        dispatch(setUserFiles(oldUserFiles));
-      });
-
-
-    if (id === item.ETag?.replace(/^"|"$/g, '')) {
-      dispatch(selectDocument(null));
-
-      navigate("/admin/panel");
-    }
-
-
-  };
   const actions = [
     {
       text: t("addNote"),
-      icon: AddNoteGray,
+      icon: SelectTagDocumentIcon,
       click: () => {
         handleAddNote();
         setEditingNote(false);
@@ -175,78 +117,42 @@ const ActionsPanel = ({
     {
       text: t("print"),
       action: "Descargar",
-      icon: PrintIcon,
+      icon: PrintDocumentIcon,
       type: "small",
-      click: () => {
-        const printWindow = window.open(documentoPDF, "_blank");
-        printWindow.onload = () => {
-          printWindow.print();
-        };
-      },
+      click: handlePrint,
     },
     {
       text: t("duplicate"),
-      icon: DoubleIcon,
-      click: async () => {
-        setShowSelectLocation(true);
-      },
+      icon: CopyDocumentIcon,
+      click: handleCopy,
     },
     {
       text: t("download"),
-      icon: DownloadIconUpdated,
-      click: () => {
-        const link = document.createElement("a");
-        link.href = documentoPDF;
-        link.download = "archivo.pdf";
-        link.click();
-      },
+      icon: DownloadDocumnetIcon,
+      click: handleDownload,
     },
-  
-    
-  
     {
       text: t("sendMail"),
-      icon: SendMail,
-      click: () => {
-        setMailModal(true);
-      },
+      icon: SendEmailDocumentIcon,
+      click: handleSendEmail,
     },
-   
     {
       text: t("share"),
-      icon: ShareDiagonalIcon,
-      click: () => {
-        handleShare();
-      },
+      icon: UploadDocumentIcon,
+      click: handleShare,
     },
     {
       text: t("moveFolder"),
       icon: MoveToFolder,
       type: "default",
-      click: () => {
-        setShowMovetoFolder(true);
-      },
+      click: handleMoveToFolder,
     },
-    {
-      text: t("delete"),
-      icon: PrintIcon,
-      type: "small",
-      click: () => {
-        const cleanedId = id.trim();
-
-        const matchedFile = userFiles.find(file => {
-          const cleanedETag = file.ETag?.replace(/^"|"$/g, '');
-          return cleanedETag === cleanedId;
-        });
-
-        if (matchedFile) {
-          handleDelete(matchedFile);
-        } else {
-          console.warn('No se encontró el archivo con ETag igual a id:', id);
-        }
-      }
-
-    },
+    // {
+    //   text: t("delete"),
+    //   icon: SelectTagDocumentIcon,
+    //   type: "small",
+    //   click: handleDeleteCurrent,
+    // },
   ];
 
   useEffect(() => {
@@ -289,10 +195,18 @@ const ActionsPanel = ({
             return action.componente;
           } else if (action.action === 'Descargar') {
             return (
-              <a href={pdfUrl && documentoPDF} download="Factura" key={action.text} className={!pdfUrl && styles.linkDisabled}>
-                <action.icon />
+              <button 
+                key={action.text} 
+                className={`${styles.btnWithText} ${styles.btnAutomation} ${!pdfUrl && styles.linkDisabled}`}
+                onClick={handlePrint}
+                disabled={!pdfUrl}
+              >
+                <action.icon style={{
+                  width: "15px",
+                  height: "15px",
+                }} />
                 {action.text}
-              </a>
+              </button>
             );
           } else {
             return (

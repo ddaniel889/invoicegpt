@@ -3,6 +3,7 @@ import assetsSlices from '../slices/assetsSlices';
 import automateSlices from '../slices/automateSlices';
 // import calendarSlice from '../slices/calendarSlices';
 import chatSlices from '../slices/chatSlices';
+import colorPickerSlices from '../slices/colorPickerSlices';
 import contactsSlices from '../slices/contactsSlices';
 import dashboardSlice from '../slices/dashboardSlices';
 import docsSlices from '../slices/docsSlices';
@@ -18,6 +19,8 @@ import updateSlices from '../slices/updateSlices';
 import userSlices from '../slices/userSlices';
 import variableSlice from '../slices/variableSlice';
 import workspaceSlice from '../slices/workspacesSlices';
+import pluginsSlices from '../slices/pluginsSlices';
+
 import { configureStore } from '@reduxjs/toolkit';
 
 const store = configureStore({
@@ -38,11 +41,13 @@ const store = configureStore({
     theme: themeSlices,
     dashboard: dashboardSlice,
     news: newsSlice,
+    colorPicker: colorPickerSlices,
     // qrCode: qrCodeSlice,
     // calendar: calendarSlice,
     // kanban: kanbanSlice,
     workspace: workspaceSlice,
     update: updateSlices,
+    plugins: pluginsSlices,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

@@ -71,7 +71,7 @@ import { usePermissions } from "../../../../utils/usePermissions";
 import {
   getUserAutomatiosByInputSearch,
 } from "../../../../actions/automate";
-
+import CategoryDropdown from '../../components/CategoryDropdown/CategoryDropdown';
 
 const Automate = ({
   close,
@@ -256,13 +256,8 @@ const Automate = ({
     [t("orderByCategory")]: "all",
   });
 
-  const [isCategoryDropdownOpen, setIsCategoryDropdownOpen] = useState(false);
   const [isTypeDropdownOpen, setIsTypeDropdownOpen] = useState(false);
-  const [categoryFilterInput, setCategoryFilterInput] = useState("");
-  const [filteredCategoryOptions, setFilteredCategoryOptions] = useState([]);
-  const dropdownRef = useRef(null);
   const typeDropdownRef = useRef(null);
-  const categoryInputRef = useRef(null);
 
   const getCategoryIcon = (category) => {
     const iconMap = {
@@ -552,26 +547,9 @@ const Automate = ({
     setFilteredDate(selectedOption["date"]);
   }, [selectedOption["date"]]);
 
-  useEffect(() => {
-    setFilteredCategoryOptions(categoryOptions);
-  }, [categoryOptions]);
-
-  useEffect(() => {
-    if (categoryFilterInput.trim() === "") {
-      setFilteredCategoryOptions(categoryOptions);
-    } else {
-      const filtered = categoryOptions.filter(option =>
-        option.label.toLowerCase().includes(categoryFilterInput.toLowerCase())
-      );
-      setFilteredCategoryOptions(filtered);
-    }
-  }, [categoryFilterInput, categoryOptions]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setIsCategoryDropdownOpen(false);
-      }
       if (typeDropdownRef.current && !typeDropdownRef.current.contains(event.target)) {
         setIsTypeDropdownOpen(false);
       }
@@ -688,125 +666,19 @@ const Automate = ({
         </div>
         <div className={styles.filterContainer}>
           <div className={styles.containerDropdowm}>
-            <div
-              ref={dropdownRef}
+            <CategoryDropdown
+              selectedValue={selectedOption[t('orderByCategory')]}
+              onSelect={(option) => {
+                setSelectedOption((prev) => ({
+                  ...prev,
+                  [t('orderByCategory')]: option.value
+                }));
+              }}
+              placeholder={t('allCategories')}
+              showCount={true}
+              countLabel={t('automate')}
               className={styles.customDropdownCategory}
-              onClick={() => {
-                setIsCategoryDropdownOpen(!isCategoryDropdownOpen);
-                if (categoryInputRef.current) {
-                  categoryInputRef.current.focus();
-                }
-              }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "6px", flex: 1 }}>
-                {(() => {
-                  const selectedCategory = categoryOptions.find(opt => opt.value === selectedOption[t('orderByCategory')]);
-                  return selectedCategory ? (
-                    <>
-                      <span style={{ fontSize: "16px" }}>{selectedCategory.icon}</span>
-                      <input
-                        ref={categoryInputRef}
-                        type="text"
-                        value={categoryFilterInput}
-                        onChange={(e) => setCategoryFilterInput(e.target.value)}
-                        placeholder={selectedCategory.label}
-                        style={{
-                          border: "none",
-                          outline: "none",
-                          background: "transparent",
-                          color: "#0A0A0A",
-                        }}
-                        onClick={(e) =>{
-                           e.stopPropagation()
-                           setIsCategoryDropdownOpen(!isCategoryDropdownOpen)
-                          }}
-                      />
-                    </>
-                  ) : (
-                    <>
-                      <span style={{ fontSize: "16px" }}>📋</span>
-                      <input
-                        ref={categoryInputRef}
-                        type="text"
-                        value={categoryFilterInput}
-                        onChange={(e) => setCategoryFilterInput(e.target.value)}
-                        placeholder={t('allCategories')}
-                        style={{
-                          border: "none",
-                          outline: "none",
-                          background: "transparent",
-                          color: "#0A0A0A",
-                        }}
-                        onClick={(e) =>{
-                          e.stopPropagation()
-                          setIsCategoryDropdownOpen(!isCategoryDropdownOpen)
-                         }}
-                      />
-                    </>
-                  );
-                })()}
-              </div>
-              <span style={{ marginLeft: "auto" }}><FaChevronDown /></span>
-
-              {isCategoryDropdownOpen && (
-                <div
-                  style={{
-                    position: "absolute",
-                    top: "100%",
-                    left: 0,
-                    right: 0,
-                    backgroundColor: "white",
-                    border: "1px solid #e0e0e0",
-                    borderRadius: "4px",
-                    boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-                    zIndex: 1000,
-                    maxHeight: "300px",
-                    overflowY: "auto"
-                  }}
-                >
-                  {filteredCategoryOptions.map((option, index) => (
-                    <div
-                      key={index}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedOption((prev) => ({
-                          ...prev,
-                          [t('orderByCategory')]: option.value
-                        }));
-                        setCategoryFilterInput("");
-                        setIsCategoryDropdownOpen(false);
-                      }}
-                      style={{
-                        padding: "10px 12px",
-                        cursor: "pointer",
-                        borderBottom: index < filteredCategoryOptions.length - 1 ? "1px solid #f0f0f0" : "none",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: "8px"
-                      }}
-                      onMouseEnter={(e) => {
-                        e.target.style.backgroundColor = "#f5f5f5";
-                      }}
-                      onMouseLeave={(e) => {
-                        e.target.style.backgroundColor = "white";
-                      }}
-                    >
-                      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                        <span style={{ fontSize: "16px" }}>{option.icon}</span>
-                        <div className={styles.categoryOption}>
-                          <span className={styles.categoryLabel}>{option.label}</span>
-                          <span className={styles.categoryCount}>{option.count} {t('automate')}</span>
-                        </div>
-                      </div>
-                      {selectedOption[t('orderByCategory')] === option.value && (
-                        <BlackCheckboxIcon style={{ width: "16px", height: "16px", marginLeft: "4px" }} />
-                      )}
-
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+            />
           </div>
           <div className={styles.containerDropdowm}>
             <div

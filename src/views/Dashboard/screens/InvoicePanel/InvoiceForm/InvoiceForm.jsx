@@ -55,7 +55,9 @@ export default function InvoiceForm({
   setSymbolSelected,
   isNewBill,
   selectedFile,
-  setSelectedFile
+  setSelectedFile,
+  setBeforeApproveDocument,
+  beforeApproveDocument
 }) {
   const [t] = useTranslation(["InvoiceForm", "Preview"]);
   const dispatch = useDispatch();
@@ -65,7 +67,6 @@ export default function InvoiceForm({
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
   const [showSelectLocation, setShowSelectLocation] = useState(false)
   const [selectedLocation, setSelectedLocation] = useState('')
-  const [beforeApproveDocument, setBeforeApproveDocument] = useState(false);
   const [approveDocument, setApproveDocument] = useState(false);
   const [wantCancelDocument, setWantCancelDocument] = useState(false);
   const [cancelDocument, setCancelDocument] = useState(false);
@@ -75,13 +76,15 @@ export default function InvoiceForm({
   const [showThead, setShowThead] = useState(false)
   const [showPaddingTop, setShowPaddingTop] = useState(false)
   const [showEditingBill, setShowEditingBill] = useState(false)
-
+  const [searchTerm, setSearchTerm] = useState("");
   const [hasChanges, setHasChanges] = useState(false);
   const [initialDocState, setInitialDocState] = useState(null);
   const [currentDocId, setCurrentDocId] = useState(null);
   const [isInitialized, setIsInitialized] = useState(false);
 
   const scrollContainerRef = useRef();
+  const categoryTriggerRef = useRef(null);
+  const conceptTriggerRef = useRef(null);
 
   const { currentUserWorkspaceInfo, loadingUserInfo, errorUserInfo, permissionsUserInWorkspace } = useSelector(
     (state) => ({
@@ -408,18 +411,7 @@ export default function InvoiceForm({
     >
       <div className={styles.secondContainer}>
 
-        {showButtonFixed &&
-          <div className={styles.rowApprove}>
-            <Button action={() => setBeforeApproveDocument(true)} headerStyle={{ width: "100%", height: "40px" }} disabledOption={permissionsUserInWorkspace.type === 'admin' || permissionsUserInWorkspace.type === 'owner'
-              ? false
-              : !permissionsUserInWorkspace.approveDocuments}>
-              <LockIcon /> {t("approveDocument")}
-            </Button>
-            <Button type="white" headerStyle={{ minWidth: "40px", height: "40px", padding: '0' }} action={() => setShowEditingBill(true)}>
-              <Pencil />
-            </Button>
-          </div>
-        }
+      
         <header className={styles.header}>
           <div className={styles.titleWrapper}>
             <div className={styles.titleContent}>
@@ -427,6 +419,8 @@ export default function InvoiceForm({
           
               <EditableInput
                 nameInput={"title"}
+                oneRow={true}
+                customEditableInput={{flexDirection: 'row-reverse', width: 'fit-content'}}
                 placeholder={
                   selectedFile?.title || t("enterAName")
                 }
@@ -481,8 +475,7 @@ export default function InvoiceForm({
                 onClick={() =>
                   setEditingName(!editingName)
                 }
-                onKeyDown={async (e) => {
-                  if (e.key === "Enter") {
+                onEnter={async (e) => {
                     const fullKey = selectedFile?.Key;
 
                     if (fullKey) {
@@ -518,7 +511,6 @@ export default function InvoiceForm({
                       ).unwrap();
                     }
                     setEditingName(false);
-                  }
                 }}
                 newFormat={true}
                 showEditButton={true}
@@ -529,6 +521,7 @@ export default function InvoiceForm({
           <div className={styles.dropdownContainer}>
             <div className={styles.dropdownsLeft}>
               <div
+                ref={categoryTriggerRef}
                 className={styles.dropdown}
                 onClick={() => {
                   setTypeVariableModal("category");
@@ -541,6 +534,7 @@ export default function InvoiceForm({
                 <FaChevronDown className={styles.chevronIcon} />
               </div>
               <div
+                ref={conceptTriggerRef}
                 className={styles.dropdown}
                 onClick={() => {
                   setTypeVariableModal("concept");
@@ -559,6 +553,10 @@ export default function InvoiceForm({
               setShowVariableListModal={setShowVariableListModal}
               setShowVariableModal={setShowVariableModal}
               setSelectedVariable={setStateDoc}
+              triggerRef={typeVariableModal === "category" ? categoryTriggerRef : conceptTriggerRef}
+              showOnlySelected={false}
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
             />
           )}
           {showVariableModal && (
@@ -566,6 +564,9 @@ export default function InvoiceForm({
               setShowVariableModal={setShowVariableModal}
               VariableModal={showVariableModal}
               type={typeVariableModal}
+              allowMultipleSelection={false}
+              setSelectedVariable={setStateDoc}
+              currentSelectedVariable={typeVariableModal === "category" ? stateDoc?.category : stateDoc?.concept}
             />
           )}
 
@@ -580,8 +581,8 @@ export default function InvoiceForm({
 
           {sectionSelected == 'details' && (
             <Button
-              type="white"
-              headerStyle={{ color: "#8E8E93", width: "100%", height: "40px" }}
+              type="green"
+              headerStyle={{  width: "100%", height: "40px" }}
               action={() => setSectionSelected('comments')}
             >
               <NewChatWithAgent className={styles.WindMagic} /> {t('talkWithAi')}
@@ -590,7 +591,7 @@ export default function InvoiceForm({
           {hasChanges && (
             <Button
               action={saveDoc}
-              headerStyle={{ color: "#8E8E93", width: "100%", height: "40px" }}
+              headerStyle={{  width: "100%", height: "40px" }}
             >
               {t("saveDoc")}
             </Button>
@@ -615,12 +616,12 @@ export default function InvoiceForm({
           >
             {t('actions')}
           </button>
-          <button
+          {/* <button
             className={`${sectionSelected == 'comments' ? styles.sectionSelect : ""}`}
             onClick={() => setSectionSelected('comments')}
           >
             {t("comments")}
-          </button>
+          </button> */}
         </div>
         {showSelectCurrencyPopup && (
           <SelectCurrencyPopup
@@ -655,8 +656,8 @@ export default function InvoiceForm({
         )}
       </div>
       {beforeApproveDocument && (permissionsUserInWorkspace.type === 'admin' || permissionsUserInWorkspace.type === 'owner'
-        ? false
-        : !permissionsUserInWorkspace.approveDocuments) && (
+        ? true
+        : permissionsUserInWorkspace.approveDocuments) && (
           <BeforeApprovingPopup
             setBeforeApproveDocument={setBeforeApproveDocument}
             icons={icons}
@@ -666,23 +667,23 @@ export default function InvoiceForm({
         )}
 
       {approveDocument && (permissionsUserInWorkspace.type === 'admin' || permissionsUserInWorkspace.type === 'owner'
-        ? false
-        : !permissionsUserInWorkspace.approveDocuments) && (
+        ? true
+        : permissionsUserInWorkspace.approveDocuments) && (
           <ApproveDocument
             setApproveDocument={setApproveDocument}
             setWantCancelDocument={setWantCancelDocument}
           />
         )}
       {wantCancelDocument && (permissionsUserInWorkspace.type === 'admin' || permissionsUserInWorkspace.type === 'owner'
-        ? false
-        : !permissionsUserInWorkspace.approveDocuments) && (
+        ? true
+        : permissionsUserInWorkspace.approveDocuments) && (
           <WantCancelDocument
             setWantCancelDocument={setWantCancelDocument}
           />
         )}
       {cancelDocument && (permissionsUserInWorkspace.type === 'admin' || permissionsUserInWorkspace.type === 'owner'
-        ? false
-        : !permissionsUserInWorkspace.approveDocuments) && (
+        ? true
+        : permissionsUserInWorkspace.approveDocuments) && (
           <CancelDocument setCancelDocument={setCancelDocument} />
         )}
 
@@ -698,6 +699,7 @@ export default function InvoiceForm({
           onClose={() => setShowSelectLocation(false)}
           uploadFile={false}
           pickLocation={async (location) => {
+            console.log('selectedfile',selectedFile)
             setSelectedLocation(location)
 
             const userLocalStorage = localStorage.getItem("user");

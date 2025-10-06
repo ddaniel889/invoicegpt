@@ -18,7 +18,6 @@ export const TableStatsComponent = ({ stats, styles, typeIcons, tables, setTable
     } else if (stat.title === "new Table") {
       options = tables?.map((table) => table.name || "No tiene nombre")
     }
-
     const optionSelected = selectedByTitle[stat.title] || "";
 
     return (

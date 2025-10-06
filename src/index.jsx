@@ -47,6 +47,7 @@ import { setIsAppleOS } from "./slices/userSlices.js";
 import NewContact from "./views/Dashboard/components/NewContact/NewContact.jsx";
 import NewAsset from "./views/Dashboard/components/NewAsset/NewAsset.jsx";
 import NewBIll from "./views/Dashboard/components/NewBIll/NewBIll.jsx";
+import IdeConnection from "./views/Dashboard/screens/ChatViewInterface/IdeConnection.jsx";
 
 const Layout = () => {
 
@@ -115,25 +116,25 @@ const Layout = () => {
     };
 
 
+    // useEffect(() => {
+    //   setInit(true);
+
+    //   const timer = setTimeout(() => {
+    //     setIsLoading(false);
+    //     if (user && user.success == false) {
+    //       navigate(`/login`);
+    //     } else {
+    //       component = <Loading />;
+    //     }
+
+    //   }, 666);
+
+
+    //   return () => clearTimeout(timer);
+    // }, [user]);
+
     useEffect(() => {
-      setInit(true);
-
-      const timer = setTimeout(() => {
-        setIsLoading(false);
-        if (user && user.success == false) {
-          navigate(`/login`);
-        } else {
-          component = <Loading />;
-        }
-
-      }, 666);
-
-
-
-      return () => clearTimeout(timer);
-    }, [user]);
-
-    useEffect(() => {
+      console.log('useEffect-workspaceSelected', workspaceSelected)
       if (user) {
         const userLocalStorage = localStorage.getItem("user");
         const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
@@ -151,13 +152,34 @@ const Layout = () => {
 
         getNotificationsFnPending().then()
       }
-    }, [user, localStorage.getItem("user"), workspaceSelected]);
 
-    useEffect(() => {
+
+      setInit(true);
+
+      const timer = setTimeout(() => {
+        setIsLoading(false);
+        if (user && user.success == false) {
+          navigate(`/login`);
+        } else {
+          component = <Loading />;
+        }
+
+      }, 666);
+
       if (user?.language) {
         localStorage.setItem('language', user.language);
       }
-    }, [user?.language]);
+
+
+      return () => clearTimeout(timer);
+    }, [workspaceSelected]);
+    // }, [user, localStorage.getItem("user"), workspaceSelected]);
+
+    // useEffect(() => {
+    //   if (user?.language) {
+    //     localStorage.setItem('language', user.language);
+    //   }
+    // }, [user?.language]);
 
     useEffect(() => {
       if (typeof window !== "undefined") {
@@ -188,19 +210,6 @@ const Layout = () => {
     }
 
 
-    const PrivateComponent = () => {
-      return <ChatViewInterface />
-
-      
-      return (
-        <>
-          <Routes>
-            <Route path="/ide" element={<PanelTemplateWrapper isOpenChat={true}><ChatViewInterface /></PanelTemplateWrapper>} />
-            <Route path="/ide/:pluginId" element={<PanelTemplateWrapper isOpenChat={true}><ChatViewInterface /></PanelTemplateWrapper>} />
-          </Routes>
-        </>
-      )
-    }
 
     return (
       <>
@@ -208,8 +217,11 @@ const Layout = () => {
 
           {/* <Route path="/ide" element={<PanelTemplateWrapper isOpenChat={true}><ChatViewInterface /></PanelTemplateWrapper>} />
           <Route path="/ide/:pluginId" element={<PanelTemplateWrapper isOpenChat={true}><ChatViewInterface /></PanelTemplateWrapper>} /> */}
-          <Route path="/ide" element={<PanelTemplateWrapper isOpenChat={true}><PrivateComponent /></PanelTemplateWrapper>} />
-          <Route path="/ide/:pluginId" element={<PanelTemplateWrapper isOpenChat={true}><PrivateComponent /></PanelTemplateWrapper>} />
+          {/* <Route path="/ide" element={<PanelTemplateWrapper isOpenChat={true}><PrivateComponent /></PanelTemplateWrapper>} /> */}
+          {/* <Route path="/ide/:pluginId" element={<PanelTemplateWrapper isOpenChat={true}><PrivateComponent /></PanelTemplateWrapper>} /> */}
+          <Route path="/ide" element={<PanelTemplateWrapper isOpenChat={true}><ChatViewInterface /></PanelTemplateWrapper>} />
+          <Route path="/ide/:pluginId" element={<PanelTemplateWrapper isOpenChat={true}><ChatViewInterface /></PanelTemplateWrapper>} />
+          <Route path="/ide/connect/:pluginId" element={<IdeConnection />} />
 
           <Route path="/tables/settings/*" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
           <Route path="/tables" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
@@ -299,7 +311,7 @@ const Layout = () => {
 
                   <Route path="/admin/*" element={<ComponentPrivate />} />
 
-                  <Route path="*" element={<ComponentPrivate />} />
+                  {/* <Route path="*" element={<ComponentPrivate />} /> */}
                   <Route path="/:referralCode" element={<LandingPage />} />
                 </Routes>
               </BrowserRouter>

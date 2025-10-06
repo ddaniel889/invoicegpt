@@ -4,14 +4,16 @@
   flex-direction: column;
   color: var(--_67-color);
   gap: 5px;
-  border-bottom: 1px solid var(--db-background);
-  margin-top: 20px;
 }
+
 .detailsBill {
   display: flex;
-  margin-bottom: 20px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+ 
   p {
-    width: 100%;
+    font-size: 1rem;
   }
 
   .optionsDetailsBill {
@@ -50,8 +52,10 @@
   flex-direction: column;
   align-items: start;
   gap: 25px;
+
   span {
     color: var(--_67-color);
+    font-size: 0.9rem;
   }
   .defaultAddress {
     display: flex;
@@ -110,3 +114,6 @@
     background: var(--ed-background);
   }
 }
+
+
+

@@ -47,7 +47,12 @@ const DynamicTable = forwardRef(({
   father,
   hideBorder,
   documentAssociated,
-  feedBackIsOpen
+  feedBackIsOpen,
+  setShowCreateParameterFromPopup,
+  setCurrentTableId,
+  setInitialParameterType,
+  setCurrentParameter,
+  options
 }, forwardedRef) => {
   const [t] = useTranslation('Contacts')
   const [sortConfig, setSortConfig] = useState({
@@ -58,8 +63,7 @@ const DynamicTable = forwardRef(({
   const [localLimit, setLocalLimit] = useState(limit)
   const { user, tableView, tableDataMap } = useSelector(state => state.user)
   const [columnSave, setColumnSave] = useState(false)
-  const [columnWidths, setColumnWidths] = useState((tableView?.[fatherWidth] && typeof tableView?.[fatherWidth] === "object" && Object.keys(tableView?.[fatherWidth]).length > 0) ? tableView?.[fatherWidth] :
-    (tableView?.widthTables?.[fatherWidth] && typeof tableView?.widthTables?.[fatherWidth] === "object" && Object.keys(tableView?.widthTables?.[fatherWidth]).length > 0) ? tableView?.widthTables?.[fatherWidth] : {});
+  const [columnWidths, setColumnWidths] = useState({});
 
   const dispatch = useDispatch()
 
@@ -82,6 +86,10 @@ const DynamicTable = forwardRef(({
     setColumnOrder(initialOrder)
   }, [id]);
 
+  useEffect(() => {
+    setColumnOrder(initialOrder)
+  }, [columns])
+
   const [activeId, setActiveId] = useState(null)
   const [overId, setOverId] = useState(null)
 
@@ -93,17 +101,16 @@ const DynamicTable = forwardRef(({
     const activeIndex = columnOrder.indexOf(active.id);
     const overIndex = columnOrder.indexOf(over.id);
 
-
-
-
     if (activeIndex === -1 || overIndex === -1) return;
 
     if (active.id !== over.id) {
       setActiveId(active.id)
       setOverId(over.id)
       setColumnOrder((items) => arrayMove(items, activeIndex, overIndex));
+      setOrderedTable({activeIndex, overIndex, tableId, type: "reordered"})
     }
   };
+
 
 
 
@@ -149,11 +156,12 @@ const DynamicTable = forwardRef(({
 
 
   const toggleSortOrder = (key) => {
-    setSortConfig((prev) => ({
-      key,
-      isAscending: prev.key === key ? !prev.isAscending : prev.count === 2 ? true : true,
-      count: prev.key === key ? prev.count === 2 ? -1 : prev.count + 1 : 0
-    }));
+
+    // setSortConfig((prev) => ({
+    //   key,
+    //   isAscending: prev.key === key ? !prev.isAscending : prev.count === 2 ? true : true,
+    //   count: prev.key === key ? prev.count === 2 ? -1 : prev.count + 1 : 0
+    // }));
   }
 
 
@@ -419,6 +427,11 @@ const DynamicTable = forwardRef(({
                   )}
                   {orderedColumns.filter(col => !col.hidden).map((col, index) => (
                     <ColumnHeader
+                      setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
+                      setCurrentTableId={setCurrentTableId}
+                      setInitialParameterType={setInitialParameterType}
+                      setCurrentParameter={setCurrentParameter}
+                      options={options}
                       documentAssociated={documentAssociated}
                       recient={recient}
                       columnWidths={columnWidths}

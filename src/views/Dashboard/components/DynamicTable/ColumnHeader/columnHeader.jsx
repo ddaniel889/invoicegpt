@@ -31,11 +31,15 @@ import { ReactComponent as TextBoxIcon } from "../../../assets/TextBoxIcon.svg";
 import { ReactComponent as UnitOfMeasurementIcon } from "../../../assets/UnitOfMeasurementIcon.svg";
 import { ReactComponent as UrlIcon } from "../../../assets/UrlIcon.svg";
 import { ReactComponent as VoiceRecorderIcon } from "../../../assets/VoiceRecorderIcon.svg";
+import { ReactComponent as AddFilterIcon } from '../../../assets/addFilterIcon.svg';
 import { createVariable } from "../../../../../actions/user";
-import { setFirstTimeContacts, setFirstTimeAssets, setFirstTimeDocs } from "../../../../../slices/userSlices";
+import { setFirstTimeContacts, setFirstTimeAssets, setFirstTimeDocs, setFiltersTable } from "../../../../../slices/userSlices";
 import { CSS } from "@dnd-kit/utilities";
 import { useSortable } from "@dnd-kit/sortable";
 import { typeVariable } from "../../NavigationPopups/ParameterNavigation/TypeVariable";
+import FiltersDropdownContainer from '../../FiltersDropdownContainer/FiltersDropdownContainer'
+import { getTableDataFiltered } from "../../../../../actions/user";
+
 
 const ColumnHeader = ({ column,
   index,
@@ -57,15 +61,21 @@ const ColumnHeader = ({ column,
   hideBorder,
   documentAssociated,
   recient,
-  feedBackIsOpen
+  feedBackIsOpen,
+  setShowCreateParameterFromPopup,
+  setCurrentTableId,
+  setInitialParameterType,
+  setCurrentParameter,
+
  }) => {
 
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: column.key });
   const [wait, setWait] = useState(false)
   const dispatch = useDispatch()
-  const { tableView, firstTimeContact, firstTimeAssets, currentTableNew } = useSelector((state) => state.user);
+  const { tableView, firstTimeContact, firstTimeAssets, currentTableNew, filtersTable } = useSelector((state) => state.user);
   const [t] = useTranslation('Contacts')
+  const [selectedFilters, setSelectedFilters] = useState({});
 
   const sortKey =
     column.key === "id" || column.key === "state"
@@ -87,7 +97,7 @@ const ColumnHeader = ({ column,
           return true
         }
       })
-      setOrderedTable && setOrderedTable(newOrderedColumns, column.key,tableId,column.id);
+      setOrderedTable && setOrderedTable({activeIndex: index, overIndex: index, tableId, type: "deleted"})
       hasLogged.current = true;
 
       setWait(true)
@@ -111,17 +121,46 @@ const ColumnHeader = ({ column,
     if (db === null) return;
 
     const timeout = setTimeout(() => {
-      setWidthColumn(db, tableId);
-    }, 300);
+      setWidthColumn({id: column.id, width: db[column.id]}, tableId);
+    },500);
 
     return () => clearTimeout(timeout); 
   }, [db]);
 
   useEffect(() => {
-  if (Object.keys(columnWidths).length > 0) {
+  if (Object.keys(columnWidths).length > 0 && columnWidths.currentId == column.id) {
     setDb(columnWidths);
   }
 }, [columnWidths]);
+
+const getTableWithFilter = async (tableId) => {
+  console.log('entra en la función de la orden alfabética')
+  console.log('selectedFilters', selectedFilters)
+  console.log('column', column)
+  const response = await dispatch(
+       getTableDataFiltered({
+         tableId,
+         search: "",
+         limit: 20,
+         skip: 0,
+         sortAlpha: selectedFilters["Orden Alfabético"],
+         statusFilter: selectedFilters.Estado,
+         sortDate: selectedFilters.dateFilter,
+         sortQuantity: selectedFilters.Generado,
+         dateOrder: selectedFilters.dateOrder,
+         currentColumn: column.key,
+       })
+     );
+   };
+
+ useEffect(() => {  
+     const fn = async () => {
+     getTableWithFilter(tableId);
+     };
+     if (Object.keys(selectedFilters).length > 0) {
+       fn();
+     }
+   }, [ selectedFilters]);
 
   const handleMouseDown = (e, key) => {
     e.preventDefault();
@@ -131,18 +170,20 @@ const ColumnHeader = ({ column,
     
 
     const handleMouseMove = (e) => {
-      const newWidth = startWidth + (e.clientX - startX);
+      let newWidth = startWidth + (e.clientX - startX);
 
       const currentWidth = tableView
 
        setColumnWidths((prev) => {
     const current = prev[key];
-
+    if( newWidth < 100) newWidth = 100;
+    if( newWidth > 400) newWidth = 400;
     const newValue = `${newWidth}px`;
     if (current === newValue) return prev;
 
     return {
       ...prev,
+      currentId: column.id,
       [key]: newValue,
     };
   });
@@ -195,6 +236,57 @@ const ColumnHeader = ({ column,
               } : agentItems.find(item => item.id === typeKey);
 
 
+              const parentRef = useRef(null);
+              const [parentRect, setParentRect] = useState(null);
+            
+              const updateParentPosition = () => {
+                dispatch(setFiltersTable(!filtersTable))
+                if (parentRef.current) {
+                  const rect = parentRef.current.getBoundingClientRect();
+                  setParentRect({
+                    top: rect.top,
+                    left: rect.left,
+                    right: rect.right,
+                    bottom: rect.bottom,
+                    width: rect.width,
+                    height: rect.height
+                  });
+                }
+              };
+            
+              useEffect(() => {
+                updateParentPosition();
+                
+                // Actualizar posición si cambia el scroll o redimensiona
+                window.addEventListener('scroll', updateParentPosition);
+                window.addEventListener('resize', updateParentPosition);
+                
+                return () => {
+                  window.removeEventListener('scroll', updateParentPosition);
+                  window.removeEventListener('resize', updateParentPosition);
+                };
+              }, []);
+
+              const options = [
+                {
+                  name: "Orden Alfabético",
+                  label: t("alphabeticOrder"),
+                  subOptions: [
+                    { display: "A-Z", value: "A-Z" },
+                    { display: "Z-A", value: "Z-A" },
+                  ],
+                },
+                {
+                  name: "dateOrder",
+                  label: t("dateOrder"),
+                  subOptions: [
+                    { display: t("ascendant"), value: "ascendant" },
+                    { display: t("falling"), value: "falling" },
+                  ],
+                },
+              ];
+
+
   return (
     <th className={label !== t('articles') &&
       label !== t('transactions') &&
@@ -208,13 +300,20 @@ const ColumnHeader = ({ column,
       ref={setNodeRef}
       style={{
         ...style,
-        width:  columnWidths[column.key] || column.key == "nameOrDescription" ? "180px": documentAssociated ? "120px" : "100px",
+        width:  (columnWidths[column.id] ? columnWidths[column.id] : column.width ? column.width : column.key == "nameOrDescription" ? "180px": documentAssociated ? "120px" : "100px"),
         position: feedBackIsOpen ? "initial" : "relative", 
         background: tableType &&  recient(column.createdAt) && currentTableNew.find(id => id == tableId ) ? "#e4fff9" :  "transparent"
       }}
 
       onClick={() => onClick(column.key)}
-      onDoubleClick={() => console.log('se esta haciendo doble click')}
+      onDoubleClick={() => {
+        if (setShowCreateParameterFromPopup) {
+        setShowCreateParameterFromPopup(true)
+        setCurrentTableId(tableId)
+        setInitialParameterType(column.type)
+        setCurrentParameter({name: column.key, id: column.id, type: column.type, rowId: "newRow"})
+        }
+      }}
     >
       <div className={`${styles.columnTitle} ${hideBorder && styles.littleFont} ${documentAssociated && styles.documentAssociated}`}>
         <span >
@@ -233,29 +332,29 @@ const ColumnHeader = ({ column,
           {t(label)}{" "}
         </span>
 
-        {label !== t('articles') &&
-          label !== t('transactions') &&
-          column.key != undefined && sortConfig.key === sortKey && sortConfig.count === 2 ?
-          <FaChevronDown size={12} className={styles.chevronIcon} style={{ opacity: 0 }} /> :
-          label !== t('articles') &&
-          label !== t('transactions') &&
-          column.key != undefined &&
-          (sortConfig.key === sortKey ?
-            (
-              sortConfig.isAscending ? (
-                <FaChevronUp size={12} className={styles.chevronIcon} style={{ opacity: 1 }} />
-              ) : (
-                <FaChevronDown size={12} className={styles.chevronIcon} style={{ opacity: 1 }} />
-              )
-            ) : (
-              <FaChevronDown size={12} className={styles.chevronIcon} />
-            ))}
+          {setShowCreateParameterFromPopup && options && options.length > 0 && (
+            <div ref={parentRef}>
+        <FiltersDropdownContainer
+          selectedFilters={selectedFilters}
+          setSelectedFilters={setSelectedFilters}
+          options={options}
+          customDropdownOptions={{position: "fixed", width: "auto",  top: parentRect?.bottom + 8,
+            left: parentRect?.left, maxWidth: "200px"}}
+          bottomNext={true}
+          updateParentPosition={updateParentPosition}
+          headerIcon={true}
+          father={"tables"}
+        />
+        </div>
+      )}
       </div>
 
       <div
         className={styles.resizer}
-        onMouseDown={(e) => handleMouseDown(e, column.key)}
+        onMouseDown={(e) => handleMouseDown(e, column.id)}
       />
+
+      
     </th>
   );
 };

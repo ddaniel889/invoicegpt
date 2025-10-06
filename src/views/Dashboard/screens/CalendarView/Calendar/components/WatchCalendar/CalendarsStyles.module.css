@@ -13,6 +13,8 @@
 	overflow-x: visible;
 	background: var(--white-color);
 	padding: 10px 10px 10px 70px;
+	scrollbar-width: none;
+	-ms-overflow-style: none;
 
 	&::-webkit-scrollbar {
 		display: none;
@@ -70,6 +72,7 @@
 			width: max-content;
 			font-size: 17px;
 		}
+
 		.actualToday {
 			background: var(--_10a37f-background);
 			border: none !important;
@@ -104,6 +107,7 @@
 				background: var(--_10a37f-background);
 				color: var(--_10a37f-background);
 				cursor: pointer;
+
 				svg {
 					min-width: 26px;
 					min-height: 26px;
@@ -111,6 +115,7 @@
 					fill: transparent;
 					width: 26px;
 				}
+
 				&:hover {
 					background: var(--_10a37f-background);
 					color: var(--_10a37f-background);
@@ -203,17 +208,21 @@
 		}
 	}
 }
+
 .firstTh {
 	border-bottom: none !important;
 }
+
 .hourZoneWrapper {
 	position: relative;
 	background: var(--f5-background) !important;
 	border-top: none !important;
 }
+
 .weekHourContent {
 	position: relative !important;
 }
+
 .hourContent {
 	padding-left: 10px;
 	position: relative !important;
@@ -221,12 +230,14 @@
 	border-top: none !important;
 	flex-direction: row;
 }
+
 .eventPopup {
 	position: absolute;
 	top: 97px;
 	border-radius: 8px;
 	z-index: 700000;
 }
+
 .selectedHourContent {
 	display: flex;
 	width: 100%;
@@ -244,12 +255,15 @@
 	box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
 	position: relative;
 }
+
 .monthTr {
 	width: 100%;
 }
+
 .monthTd {
 	position: relative;
 }
+
 .hourZoneInner {
 	position: absolute;
 	display: flex;
@@ -265,9 +279,11 @@
 	font-size: 11px;
 	font-weight: 500;
 }
+
 .dayMonthContainer {
 	position: relative;
 }
+
 .dayMonthInnerContainerWrapper {
 	position: absolute;
 	padding-left: 5px;
@@ -281,6 +297,7 @@
 	justify-content: flex-start;
 	flex-direction: column;
 }
+
 .dayMonthInnerContainerWrapperWeek {
 	position: absolute;
 	padding-left: 5px;
@@ -294,6 +311,7 @@
 	justify-content: flex-start;
 	flex-direction: column;
 }
+
 .dayMonthInnerContainer {
 	display: flex;
 	padding-left: 5px;
@@ -301,11 +319,13 @@
 	justify-content: flex-start;
 	flex-direction: column;
 }
+
 .dayText {
 	color: var(--_10a37f-background);
 	font-weight: 500;
 	font-size: 12px;
 }
+
 .dayCircle {
 	width: 45px;
 	height: 45px;
@@ -319,6 +339,7 @@
 	background-color: var(--_122521-background);
 	color: var(--white-color);
 }
+
 .selectedDayCircle {
 	width: 45px;
 	height: 45px;
@@ -332,6 +353,7 @@
 	background-color: var(--_10a37f-background);
 	color: var(--white-color);
 }
+
 .hourContainer {
 	position: absolute;
 	top: -9px;
@@ -340,6 +362,7 @@
 	width: calc(100% - 10px);
 	padding-right: 5px;
 }
+
 .belowGMTTd {
 	background: var(--f5-background);
 	border-left: none !important;
@@ -353,6 +376,7 @@
 	background-color: var(--f5-background);
 	height: calc(100vh - 112px);
 	overflow: scroll;
+
 	table {
 		width: 100%;
 
@@ -381,8 +405,10 @@
 		}
 	}
 }
+
 .calendarDay {
 	min-width: 750px;
+
 	th,
 	td {
 		width: 7%;
@@ -424,17 +450,21 @@
 		width: 100%;
 	}
 }
+
 .calendarWeek {
 	min-width: 750px;
+
 	th,
 	td {
 		width: 11vw !important;
 		min-height: 40px;
 		height: 40px;
 	}
+
 	tbody {
 		background-color: var(--f5-background);
 	}
+
 	th:nth-child(1),
 	td:nth-child(1) {
 		position: relative;
@@ -493,6 +523,7 @@
 
 .calendarMonth {
 	min-width: 750px;
+
 	th,
 	td {
 		width: calc(100% / 7);
@@ -569,9 +600,12 @@
 						padding: 2px 4px;
 						text-wrap: nowrap;
 						cursor: pointer;
+						scrollbar-width: none;
+						-ms-overflow-style: none;
 						&::-webkit-scrollbar {
 							display: none;
 						}
+
 						&:hover {
 							background: var(--f5-background);
 						}
@@ -591,18 +625,22 @@
 			}
 		}
 	}
+
 	thead tr {
 		border: 1px solid var(--border-color);
 	}
+
 	thead tr th {
 		background: var(--white-color);
 		text-align: center;
 		border-right: 1px solid var(--border-color);
 	}
 }
+
 .notScrollableTableCalendar {
 	overflow: hidden !important;
 }
+
 .calendarDayHeader {
 	min-height: 100px !important;
 }
@@ -618,9 +656,11 @@
 	user-select: none;
 	justify-content: flex-start;
 	align-items: flex-start;
+
 	&:hover {
 		background: var(--border-color);
 	}
+
 	div {
 		span {
 			max-width: 130px;
@@ -630,6 +670,7 @@
 		}
 	}
 }
+
 .monthDayContainer {
 	margin: 2px;
 	border-radius: 50%;
@@ -643,6 +684,7 @@
 	background-color: var(--_122521-background);
 	color: var(--white-color);
 }
+
 .selectedMonthDayContainer {
 	margin: 2px;
 	border-radius: 50%;
@@ -656,6 +698,7 @@
 	background-color: var(--_10a37f-background);
 	color: var(--white-color);
 }
+
 .scheduleWrapper {
 	min-width: 750px;
 	display: flex;
@@ -672,6 +715,7 @@
 	flex-direction: column;
 	width: 100%;
 }
+
 .calendarContainer {
 	width: 100%;
 	padding: 20px;
@@ -765,6 +809,7 @@
 	transition:
 		background 0.2s ease-in-out,
 		transform 0.1s ease-in-out;
+
 	&:hover {
 		background: var(--ed-background);
 		transform: scale(1.05);
@@ -791,6 +836,7 @@
 	transition:
 		background 0.2s ease-in-out,
 		transform 0.1s ease-in-out;
+
 	&:hover {
 		background: var(--ed-background);
 		transform: scale(1.05);
@@ -855,13 +901,16 @@
 	align-items: center;
 	justify-content: flex-start;
 	border-radius: 3px;
+
 	&:hover {
 		background-color: var(--_073f31-color);
+
 		.eventDesc {
 			color: var(--white-color);
 		}
 	}
 }
+
 .eventColorDiv {
 	display: flex;
 	align-items: center;
@@ -871,6 +920,7 @@
 	border-radius: 15px;
 	width: 8px;
 }
+
 .eventRightContainer {
 	display: flex;
 	align-items: center;
@@ -879,6 +929,7 @@
 	gap: 3px;
 	flex-direction: row;
 }
+
 .eventUserImage {
 	display: flex;
 	width: 27px;
@@ -895,6 +946,7 @@
 	color: var(--white-color);
 	background-color: var(--_10a37f-background);
 }
+
 .eventData {
 	display: flex;
 	align-items: flex-start;
@@ -902,6 +954,7 @@
 	height: 100%;
 	flex-direction: column;
 }
+
 .eventTitle {
 	color: var(--_374151-color);
 	font-size: 13px;
@@ -911,6 +964,7 @@
 	text-overflow: ellipsis;
 	line-height: 1.2;
 }
+
 .eventDesc {
 	color: var(--text-color-secondary);
 	font-size: 11px;
@@ -930,7 +984,7 @@
 
 .timelineEventCard:hover .eventTitle,
 .timelineEventCard:hover .eventDesc {
-	max-width: none !important; 
+	max-width: none !important;
 }
 
 .showMoreButton {
@@ -941,6 +995,7 @@
 	font-weight: 600;
 	text-align: center;
 	width: 100%;
+
 	&:hover {
 		color: var(--_10a37f-background);
 	}
@@ -972,6 +1027,7 @@
 	width: 100%;
 	border-bottom: 1px solid var(--border-color);
 }
+
 .hourText {
 	display: flex;
 	align-items: flex-start;

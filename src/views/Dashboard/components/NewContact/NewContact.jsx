@@ -25,6 +25,7 @@ import {
   updateVariableTableData,
   createVariableTableData,
   getTablesWithCounts,
+  refreshTableInfo,
 } from "../../../../actions/user";
 import {
   clearContact,
@@ -648,11 +649,22 @@ const NewContact = ({
   });
   const handleContactData = (field, value) => {
     const formattedValue =
-      field === "cardNumber" ? formatCardNumber(value) : value;
+      field === "cardNumber" ? formatCardNumber(value) :
+       field === "webSite" ? formatWebSite(value) :
+        field === "companyEmail" ? formatCompanyEmail(value) :
+        value;
     setContactData((prev) => ({
       ...prev,
       [field]: formattedValue,
     }));
+  };
+
+  const formatWebSite = (value) => {
+    return [value];
+  };
+
+  const formatCompanyEmail = (value) => {
+    return [{email: value}];
   };
 
   useEffect(() => {
@@ -808,7 +820,15 @@ const NewContact = ({
     if (isGlobalTables) {
       createData(tableId, headers, contactData, 'contacts');
       setShowNewContact(false);
-    } else {
+    } else if(contactData?.tablesSelected?.length > 0){
+      const fn = async () => {
+      await dispatch(createTableData({ tableId: contactData?.tablesSelected?.[0]?.id, headers, data: contactData, type: 'contacts' }));
+      await dispatch(getTableDataFiltered({tableId: contactData?.tablesSelected?.[0]?.id}));
+        await dispatch(refreshTableInfo({ tableId: contactData?.tablesSelected?.[0]?.id }));
+      }
+      fn();
+      setShowNewContact(false);
+    }else {
 
       if (contact || contactId) {
 

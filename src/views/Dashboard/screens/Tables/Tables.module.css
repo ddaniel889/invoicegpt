@@ -40,6 +40,8 @@
   border-bottom: 1px solid var(--ed-background);
   padding-bottom: 12px;
   height: 100%;
+  z-index: 7;
+  background-color: white;
   &:last-child {
     border-bottom: none;
   }
@@ -241,6 +243,7 @@
 .optionsTd {
   display: flex;
   flex-direction: row-reverse;
+  height: 100%;
 }
 
 .optionsTr {
@@ -270,6 +273,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  height: 100%;
 }
 
 .inputWrapperHover:hover {
@@ -308,7 +312,7 @@
   position: relative;
   display: flex;
   gap: 10px;
-  align-items: end;
+  align-items: center;
   opacity: 0;
   padding: 0;
 
@@ -543,3 +547,31 @@
   min-height:   auto;
   overflow-y: auto;
 } */
+
+
+.variableContainer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  .variableContainerPlus {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    background-color: white;
+    position: absolute;
+    right: -10px;
+    top: 0;
+    padding: 4px;
+    border-radius: 4px;
+    font-size: 20px;
+    font-weight: 400;
+  }
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 10000;
+}

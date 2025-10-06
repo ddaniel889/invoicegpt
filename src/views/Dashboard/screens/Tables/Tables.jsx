@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { useParams } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { shallowEqual, useSelector } from "react-redux";
 import styles from "./Tables.module.css";
 import { TableStatsComponent } from "../../components/TablesComponents/TableStatsComponent/TableStatsComponent";
 import CreateParameterPopup from "../../components/CreateParameterPopup/CreateParameterPopup";
@@ -210,6 +210,7 @@ const Tables = () => {
     handleDeleteBillInTable,
     tableDataMain,
   } = useTables({ id, styles });
+  const { currentUserWorkspaceInfo } = useSelector((state) => ({currentUserWorkspaceInfo: state.workspace.currentUserWorkspaceInfo,}),shallowEqual);
 
 
   const { workspaceSelected } = useSelector((state) => state.workspace);
@@ -283,17 +284,18 @@ const Tables = () => {
       });
   }, [selectedRowIndex]);
 
-  useEffect(() => {
-    if (selectedAgent?._id) {
-      navigate(`/admin/chat/${selectedAgent._id}`, {
-        state: {
-          rowId:
-            "Necesito más información sobre el asset @" + talkToAIAssetInfo._id,
-          selectedAgentState: selectedAgent,
-        },
-      });
-    }
-  }, [selectedAgent._id]);
+  // Este useEffect se removió porque el SelectAgentModal ya maneja la navegación
+  // useEffect(() => {
+  //   if (selectedAgent?._id) {
+  //     navigate(`/admin/chat/${selectedAgent._id}`, {
+  //       state: {
+  //         rowId:
+  //           "Necesito más información sobre el asset @" + talkToAIAssetInfo._id,
+  //         selectedAgentState: selectedAgent,
+  //       },
+  //     });
+  //   }
+  // }, [selectedAgent._id]);
 
   useEffect(() => {
     return () => {
@@ -312,7 +314,6 @@ const Tables = () => {
     };
   }, []);
 
-
   const [tablesFiltered, setTablesFiltered] = useState(tables);
   const [initialParameterType, setInitialParameterType] = useState(null);
   const tablesContainerRef = useRef(null);
@@ -321,12 +322,15 @@ const Tables = () => {
   }, [tables]);
 
   const { shouldShowTables } = usePermissions();
-
-  if (!shouldShowTables) {
-    return (
-      <DontHavePermissions text={t("noTablesPermissions")} description={t("contactAdminForAccess")} />
-    )
-  }
+  const hasTableAccess = currentUserWorkspaceInfo?.tableAccess?.length;
+if (hasTableAccess == 0 && !shouldShowTables) {
+  return (
+    <DontHavePermissions 
+      text={t("noTablesPermissions")} 
+      description={t("contactAdminForAccess")} 
+    />
+  );
+}
 
   return (
     <div
@@ -454,6 +458,11 @@ const Tables = () => {
             setFeedBackIsOpen={setFeedBackIsOpen}
             tableDataMain={tableDataMain}
             tablesContainerRef={tablesContainerRef}
+            setCurrentParameter={setCurrentParameter}
+            talkToAi={talkToAi}
+            setShowSelectAgent={setShowSelectAgent}
+            talkToAIAssetInfo={talkToAIAssetInfo}
+            setTalkToAIAssetInfo={setTalkToAIAssetInfo}
           />}
 
 
@@ -736,6 +745,7 @@ const Tables = () => {
           deleteParameterDB={deleteParameterDB}
           showDeleteTableModal={showDeleteTableModalParameter}
           setShowDeleteTableModal={setShowDeleteTableModalParameter}
+          closeModal={() => setShowDeleteTableModalParameter(null)}
         />
       )}
 
@@ -743,6 +753,12 @@ const Tables = () => {
         <SelectAgentModal
           setState={setShowSelectAgent}
           setSelectedAgent={setSelectedAgent}
+          close={() => setShowSelectAgent(false)}
+          finalTranscript={talkToAIAssetInfo ? 
+            (talkToAIAssetInfo._id && talkToAIAssetInfo.name ? 
+              `Necesito más información sobre la tabla ${talkToAIAssetInfo._id}` : 
+              `Necesito más información sobre el registro ${talkToAIAssetInfo._id}`) : 
+            ""}
         />
       )}
 

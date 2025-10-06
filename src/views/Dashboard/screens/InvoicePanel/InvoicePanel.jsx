@@ -31,6 +31,7 @@ export default function InvoicePanel() {
   const [editingNote, setEditingNote] = useState(false);
   const [editorContentFinal, setEditorContentFinal] = useState("");
   const [isEditing, setIsEditing] = useState(false);
+  const [beforeApproveDocument, setBeforeApproveDocument] = useState(false);
 
   const { id } = useParams();
 
@@ -287,6 +288,9 @@ export default function InvoicePanel() {
               initialSubTotal={initialSubTotal}
               setInitialSubTotal={setInitialSubTotal}
               selectedFileS3={selectedFileS3}
+              selectedFile={selectedFile}
+              setBeforeApproveDocument={setBeforeApproveDocument}
+              beforeApproveDocument={beforeApproveDocument}
             />
           </div>
 
@@ -331,6 +335,8 @@ export default function InvoicePanel() {
               setSelectedFileS3={setSelectedFileS3}
               selectedFile={selectedFile}
               setSelectedFile={setSelectedFile}
+              setBeforeApproveDocument={setBeforeApproveDocument}
+              beforeApproveDocument={beforeApproveDocument}
             />
           </div>
 

@@ -7,7 +7,6 @@ const { connectDB } = require("../controllers/utils");
  */
 const checkUserPermissions = async (user) => {
   try {
-     
     if (!user || !user._id || !user.selectedWorkspace) {
       throw new Error("Usuario debe tener _id y selectedWorkspace");
     }
@@ -36,27 +35,30 @@ const checkUserPermissions = async (user) => {
     }
 
     
-    const { role } = userMember;
-
+    const { role,tableAccess = [] } = userMember;
     if (!role) {
       throw new Error("Usuario no tiene rol asignado en el workspace");
     }
 
     
-    if (role.type === "admin" || role.type === "owner") {
+    const hasFullTableAccess = role.type === "admin" || role.type === "owner";
+
+    if (hasFullTableAccess) {
       return {
         userId,
         workspaceId: selectedWorkspace,
         roleType: role.type,
         hasAllPermissions: true,
         permissions: role?.permissions || null,
-        
+        tableAccess: [], // no importa, porque tiene acceso total
+        hasFullTableAccess, // <-- nueva bandera útil
+
         canInviteUsers: true,
         canApproveDocuments: true,
-        manageAutomation: 7, 
-        manageTables: 7,     
-        manageBots: 7,      
-        manageConversations: 7 
+        manageAutomation: 7,
+        manageTables: 7,
+        manageBots: 7,
+        manageConversations: 7
       };
     }
 
@@ -79,7 +81,7 @@ const checkUserPermissions = async (user) => {
       roleType: role.type,
       hasAllPermissions: false,
       permissions: role.permissions,
-
+      tableAccess: Array.isArray(tableAccess) ? tableAccess : [],
       canInviteUsers: role.inviteUsers || false,
       canApproveDocuments: role.approveDocuments || false,
         

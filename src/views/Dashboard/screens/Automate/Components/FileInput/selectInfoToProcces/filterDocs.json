@@ -1844,10 +1844,10 @@
         }
       ]
     },
-    "ViviendaYConstruccin": {
+    "ViviendaYConstruccion": {
       "icon": "🏠",
       "title": "Vivienda y Construcción",
-      "value": "ViviendaYConstruccin",
+      "value": "ViviendaYConstruccion",
       "items": [
         {
           "icon": "🏘️",
