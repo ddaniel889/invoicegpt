@@ -210,19 +210,6 @@ const Layout = () => {
     }
 
 
-    const PrivateComponent = () => {
-      return <ChatViewInterface />
-
-      
-      return (
-        <>
-          <Routes>
-            <Route path="/ide" element={<PanelTemplateWrapper isOpenChat={true}><ChatViewInterface /></PanelTemplateWrapper>} />
-            <Route path="/ide/:pluginId" element={<PanelTemplateWrapper isOpenChat={true}><ChatViewInterface /></PanelTemplateWrapper>} />
-          </Routes>
-        </>
-      )
-    }
 
     return (
       <>

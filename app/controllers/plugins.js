@@ -2,82 +2,13 @@ const fs = require('fs');
 const path = require('path');
 const plugins = [];
 
-// const loadPlugins = () => {
-//   const plugins = fs.readdirSync(path.join(__dirname, '../plugin'));
-//   return plugins.map(plugin => require(path.join(__dirname, '../plugin', plugin)));
-// }
-
-// const addPlugins = () => {
-//   const plugins = fs.readdirSync(path.join(__dirname, '../plugin'));
-//   return plugins.map(plugin => require(path.join(__dirname, '../plugin', plugin)));
-// }
-
-// const getPlugins = () => {
-//   return plugins;
-// }
-
-// const deletePlugins = () => {
-//   plugins = [];
-// }
-
-
-
-const fnTest = async (req, res) => {
-  try {
-
-    console.log('e4rf5gh65fd')
-
-    const token = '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'
-    const systemPrompt = `
-        Crea un resumen barrido
-        `
-
-    const prompt = `Hello como vas`
-
-    const pre_response = await axios.post("https://api.openai.com/v1/chat/completions",
-      {
-        model: "gpt-4o-mini",
-        temperature: 0.7,
-        max_tokens: 2096,
-        messages: [{
-          role: 'user',
-          content: [{
-            type: 'text',
-            text: systemPrompt
-          },
-          {
-            type: 'text',
-            text: prompt
-          }]
-        }],
-      }, {
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-
-    const value_response = extractCodeBlocks(pre_response.data.choices[0].message.content)
-
-
-    return res.status(200).json({
-      success: true,
-      message: "test",
-    });
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-  console.log('--------------------')
-}
 
 
 const getPlugins = async (req, res) => {
     try {
-      const { workspaceId } = req.params;
+      const { user } = req;
+      const workspaceId = user?.selectedWorkspace || 'defaultworkspace';
+
       if (!workspaceId) return res.status(400).json({ success: false, error: 'workspaceId required' });
       const db = await connectDB(`db_${workspaceId}_action`);
       const result = await db.allDocs({ include_docs: true });
@@ -103,11 +34,17 @@ const getPlugins = async (req, res) => {
 
 const getPlugin = async (req, res) => {
   try {
-    const { workspaceId, chatId } = req.params;
-    if (!workspaceId || !chatId) return res.status(400).json({ success: false, error: 'params_required' });
+    const { pluginId } = req.params;
+    
+    const { user } = req;
+    const workspaceId = user?.selectedWorkspace || 'defaultworkspace';
+
+
+  
+    if (!workspaceId || !pluginId) return res.status(400).json({ success: false, error: 'params_required' });
     const db = await connectDB(`db_${workspaceId}_action`);
     let doc = null;
-    try { doc = await db.get(chatId); } catch (_) {}
+    try { doc = await db.get(pluginId); } catch (_) {}
     if (!doc) return res.status(404).json({ success: false, error: 'not_found' });
     res.json({ success: true, id: doc._id, messages: doc.messages || [], logs: doc.logs || {} });
   } catch (error) {
@@ -118,15 +55,20 @@ const getPlugin = async (req, res) => {
 
 const postPlugin = async (req, res) => {
   try {
-    const { workspaceId, chatId } = req.params;
+    const { pluginId } = req.params;
+
+    const { user } = req;
+    const workspaceId = user?.selectedWorkspace || 'defaultworkspace';
+
+
     const { messages, logs } = req.body || {};
-    if (!workspaceId || !chatId) return res.status(400).json({ success: false, error: 'params_required' });
+    if (!workspaceId || !pluginId) return res.status(400).json({ success: false, error: 'params_required' });
     const db = await connectDB(`db_${workspaceId}_action`);
     let existing = null;
-    try { existing = await db.get(chatId); } catch (_) {}
+    try { existing = await db.get(pluginId); } catch (_) {}
     const now = new Date().toISOString();
     const doc = {
-      _id: chatId,
+      _id: pluginId,
       type: 'ide_chat',
       workspaceId,
       messages: Array.isArray(messages) ? messages : (existing?.messages || []),
@@ -145,11 +87,16 @@ const postPlugin = async (req, res) => {
 
 const deletePlugin = async(req, res) => {
   try {
-    const { workspaceId, chatId } = req.params;
-    if (!workspaceId || !chatId) return res.status(400).json({ success: false, error: 'params_required' });
+    const { pluginId } = req.params;
+
+    const { user } = req;
+    const workspaceId = user?.selectedWorkspace || 'defaultworkspace';
+
+
+    if (!workspaceId || !pluginId) return res.status(400).json({ success: false, error: 'params_required' });
     const db = await connectDB(`db_${workspaceId}_action`);
     let existing = null;
-    try { existing = await db.get(chatId); } catch (_) {}
+    try { existing = await db.get(pluginId); } catch (_) {}
     if (!existing) return res.status(404).json({ success: false, error: 'not_found' });
     const resp = await db.remove(existing._id, existing._rev);
     res.json({ success: true, ok: true, id: resp.id, rev: resp.rev });
@@ -161,11 +108,15 @@ const deletePlugin = async(req, res) => {
 
 const clonePlugin = async (req, res) => {
   try {
-    const { workspaceId, chatId } = req.params;
-    if (!workspaceId || !chatId) return res.status(400).json({ success: false, error: 'params_required' });
+    const { pluginId } = req.params;
+    
+    const { user } = req;
+    const workspaceId = user?.selectedWorkspace || 'defaultworkspace';
+
+    if (!workspaceId || !pluginId) return res.status(400).json({ success: false, error: 'params_required' });
     const db = await connectDB(`db_${workspaceId}_action`);
     let existing = null;
-    try { existing = await db.get(chatId); } catch (_) {}
+    try { existing = await db.get(pluginId); } catch (_) {}
     const base = existing || { messages: [], logs: {} };
     const newId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
     const now = new Date().toISOString();
@@ -189,14 +140,17 @@ const clonePlugin = async (req, res) => {
 const getChatPlugin = async (req, res) => {
   try {
 
-    const { userId, chatId, appId } = req.params;
+    const { pluginId, appId } = req.params;
+
+    const { user } = req;
+    const workspaceId = user?.selectedWorkspace || 'defaultworkspace';
 
 
-    if (userId == 'undefined' || chatId == 'undefined' || appId == 'undefined') {
+    if (workspaceId == 'undefined' || pluginId == 'undefined' || appId == 'undefined') {
       return res.status(404).send('Chat not found');
     }
 
-    const dbChat = await connectDB(`db_${userId}_app`)
+    const dbChat = await connectDB(`db_${workspaceId}_app`)
 
     const chat = await dbChat.find({
       selector: {
@@ -516,19 +470,26 @@ const getChatPlugin = async (req, res) => {
 
 
 
-module.exports = {
-  // getPlugins,
-  // deletePlugins,
-  // addPlugins,
-  // loadPlugins,
-  // fnTest,
 
+const gptPlugin = async (req, res) => {
+  try {
+    const { pluginId, chatId } = req.params;
+  } catch (error) {
+    console.error('error', error);
+  }
+}
+
+
+
+module.exports = {
   getPlugins,
   getPlugin,
   postPlugin,
   deletePlugin,
   clonePlugin,
   getChatPlugin,
+  
+  gptPlugin,
 }
 
 
