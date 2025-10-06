@@ -108,6 +108,8 @@ getTokensController,
   getDeviceInformationController,
   updateWidthColumnController,
   updateOrderColumnController,
+  getTableAndDataByTypeController,
+  getTableVariablesByTypeController,
 } = require("../controllers/user");
 
 
@@ -238,6 +240,8 @@ userManagerRouter
   .get("/SearchHistoryInput", authenticateToken, SearchHistoryInput)
   .get("/get-lastPayment", authenticateToken, getAccountLastPaymentController )
 
-  .get('/device-information', authenticateToken, getDeviceInformationController);
+  .get('/device-information', authenticateToken, getDeviceInformationController)
+  .post('/get-table-and-data-by-type', authenticateToken, getTableAndDataByTypeController)
+  .post('/get-table-variables-by-type', authenticateToken, getTableVariablesByTypeController);
  
 module.exports = userManagerRouter;

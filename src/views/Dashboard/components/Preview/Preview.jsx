@@ -1133,28 +1133,28 @@ const DocumentPreview = ({
       <div className={styles.btnHeaderContainer}>
           <div className={styles.btnHeaderContainerLeft}>
               <Button headerStyle={{height:"36px", width:"36px",padding:'0'}} action={() => setSeeBill(true)}>
-                <ExpandDocumentIcon style={{height:"20px",width:"20px"}}/>
+                <ExpandDocumentIcon style={{height:"20px",width:"20px", fill:"white", color:"white"}}/>
               </Button>
               <Button headerStyle={{height:"36px", width:"36px",padding:'0'}} action={handlePrint}>
-                <PrintDocumentIcon style={{height:"20px",width:"20px"}}/>
+                <PrintDocumentIcon style={{height:"20px",width:"20px", fill:"white", color:"white"}}/>
               </Button>
               <Button headerStyle={{height:"36px", width:"36px",padding:'0'}} action={handleCopy}>
-                <CopyDocumentIcon style={{height:"20px",width:"20px"}}/>
+                <CopyDocumentIcon style={{height:"20px",width:"20px", fill:"white", color:"white"}}/>
               </Button>
               <Button headerStyle={{height:"36px", width:"36px",padding:'0'}} action={handleDownload}>
-                <DownloadDocumnetIcon style={{height:"20px",width:"20px"}}/>
+                <DownloadDocumnetIcon style={{height:"20px",width:"20px", fill:"white", color:"white"}}/>
               </Button>
               <Button headerStyle={{height:"36px", width:"36px",padding:'0'}} action={handleSendEmail}>
-                <SendEmailDocumentIcon style={{height:"20px",width:"20px"}}/>
+                <SendEmailDocumentIcon style={{height:"20px",width:"20px", fill:"white", color:"white"}}/>
               </Button>
               <Button headerStyle={{height:"36px", width:"36px",padding:'0'}} action={handleShare}>
-                <UploadDocumentIcon style={{height:"20px",width:"20px"}}/>
+                <UploadDocumentIcon style={{height:"20px",width:"20px", fill:"white", color:"white"}}/>
               </Button>
               <Button headerStyle={{height:"36px", width:"36px",padding:'0'}} action={handleSelectTag}>
-                <SelectTagDocumentIcon style={{height:"20px",width:"20px"}}/>
+                <SelectTagDocumentIcon style={{height:"20px",width:"20px", fill:"white", color:"white"}}/>
               </Button>
               <Button headerStyle={{height:"36px", width:"36px",padding:'0'}} action={handleSendMessage}>
-                <SendMessageDocumentIcon style={{height:"20px",width:"20px"}}/>
+                <SendMessageDocumentIcon style={{height:"20px",width:"20px", fill:"white", color:"white"}}/>
               </Button>
             </div>
             

@@ -1430,6 +1430,61 @@ export const getTableData = createAsyncThunk(
   }
 );
 
+export const getTableAndDataByType = createAsyncThunk(
+  "user/get-table-and-data-by-type",
+  async ({type,search}, { rejectWithValue }) => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      const token = user.accessToken;
+
+      const response = await apiBackend.post(
+        "/user/get-table-and-data-by-type",
+        { type, search },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+
+      return {
+        type,
+        data: response.data
+      };
+    } catch (error) {
+    }
+  }
+);
+
+export const getTableVariablesByType = createAsyncThunk(
+  "user/get-table-variables-by-type",
+  async ({type, selectedTableIds, search}, { rejectWithValue }) => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      const token = user.accessToken;
+
+      const response = await apiBackend.post(
+        "/user/get-table-variables-by-type",
+        { type, selectedTableIds, search },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      return {
+        type,
+        data: response.data
+      };
+    } catch (error) {
+      console.error("Error getting table variables:", error);
+      return rejectWithValue(error.response?.data || error.message);
+    }
+  }
+);
+
 export const getTableDataMain = createAsyncThunk(
   "user/get-table-data-main",
   async ( search, { rejectWithValue }) => {

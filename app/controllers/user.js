@@ -4783,6 +4783,136 @@ const getTableDataFiltered = async (req, res) => {
 
 };
 
+const getTableAndDataByTypeController = async (req, res) => {
+  try {
+    const { type, search } = req.body;
+    const user = req.user;
+
+    // Validación básica
+    if (!type) {
+      return res.status(400).json({ error: "El campo 'type' es requerido" });
+    }
+
+    const userPermissions = await checkUserPermissions(user);
+    if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.VIEW)) {
+      return res.status(403).json({
+        error: "No tienes permisos para ver tablas",
+        canViewTables: false
+      });
+    }
+
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace';
+    const dbTables = await connectDB(`db_${selectedWorkspace}_table`);
+
+    // Obtener todos los _id de las tablas
+    const allTablesResponse = await dbTables.find({ selector: {} });
+    const tableIds = allTablesResponse.docs.map(table => table._id).filter(id => typeof id === 'string');
+
+    if (tableIds.length === 0) {
+      return res.status(200).json({ success: true, data: [] });
+    }
+
+    // Función para consultar una tabla específica
+    const queryTable = async (tableId) => {
+      try {
+        const dbName = `db_${selectedWorkspace}_table_${tableId}`;
+        const dbTableData = await connectDB(dbName);
+
+        const selector = {
+          main: true,
+          type: type
+        };
+
+        if (search?.trim()) {
+          selector.name = { $regex: `(?i)${search.trim()}` };
+        }
+
+        const response = await dbTableData.find({ selector });
+        return response.docs.length > 0 ? { tableId, records: response.docs } : null;
+      } catch (err) {
+        console.warn(`⚠️ Error accediendo a la base de datos ${dbName}:`, err.message);
+        return null; // Silently skip invalid tables
+      }
+    };
+
+    // Ejecutar todas las consultas en paralelo
+    const promises = tableIds.map(queryTable);
+    const results = (await Promise.all(promises)).filter(Boolean); // Elimina nulls
+
+    return res.status(200).json({
+      success: true,
+      data: results
+    });
+
+  } catch (err) {
+    console.error("Error en getTableAndDataByTypeController:", err);
+    return res.status(500).json({
+      error: "Error interno del servidor",
+      message: err.message
+    });
+  }
+};
+
+
+const getTableVariablesByTypeController = async (req, res) => {
+  try {
+    const { type, selectedTableIds, search } = req.body;
+    const user = req.user;
+    const userPermissions = await checkUserPermissions(user);
+    if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.VIEW)) {
+      return res.status(403).json({
+        error: "No tienes permisos para ver tablas",
+        canViewTables: false
+      });
+    }
+
+    if (!Array.isArray(selectedTableIds) || selectedTableIds.length === 0) {
+      return res.status(400).json({
+        error: "Se requieren IDs de tablas seleccionadas",
+        success: false
+      });
+    }
+
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace';
+
+    const queryTable = async (tableId) => {
+      try {
+        const db = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
+         const selector = { 
+           $or: [
+             { main: { $exists: false } },
+             { main: { $ne: true } }
+           ]
+         };
+
+        if (search?.trim()) {
+          selector.name = { $regex: `(?i)${search.trim()}` };
+        }
+
+        const response = await db.find({ selector });
+        return { tableId, records: response.docs };
+      } catch (err) {
+        console.warn(`⚠️ Error en tabla ${tableId}:`, err.message);
+        return { tableId, records: [] }; // o null si prefieres omitir
+      }
+    };
+
+    const results = await Promise.all(selectedTableIds.map(queryTable));
+
+    return res.status(200).json({
+      success: true,
+      data: results
+    });
+
+  } catch (err) {
+    console.error("Error en getTableVariablesByTypeController:", err);
+    return res.status(500).json({
+      error: "Error interno del servidor",
+      message: err.message
+    });
+  }
+};
+
 const createTableWithInitialDataController = async (req, res) => {
   try {
     const { headers, name, type, initialData } = req.body;
@@ -6560,6 +6690,8 @@ module.exports = {
   SearchHistoryInput: catchedAsync(SearchHistoryInput),
   SendEmailInvitation: catchedAsync(SendEmailInvitation),
   addMemberInvitationUrl: catchedAsync(addMemberInvitationUrl),
+  getTableAndDataByTypeController: catchedAsync(getTableAndDataByTypeController),
+  getTableVariablesByTypeController: catchedAsync(getTableVariablesByTypeController),
 
   getDeviceInformationController: getDeviceInformationController,
 };
