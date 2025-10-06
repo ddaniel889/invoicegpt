@@ -179,5 +179,17 @@
   "invitationEmail": "Einladung per E-Mail",
   "changeDefault": "Standard ändern",
   "selectAccessType": "Zugriffsart auswählen" ,
-  "rol": "Rolle"
+  "rol": "Rolle",
+  "searchTeamMembers": "Suche {{count}} Teammitglieder",
+  "alphabeticalOrder": "Alphabetische Reihenfolge",
+  "aToZ": "A-Z",
+  "zToA": "Z-A",
+  "member": "Mitglied",
+  "roles": {
+    "owner": "Eigentümer",
+    "admin": "Administrator",
+    "editor": "Redakteur",
+    "viewer": "Betrachter",
+    "manager": "Manager"
+  }
 }

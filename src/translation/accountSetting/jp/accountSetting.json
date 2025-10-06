@@ -179,5 +179,17 @@
   "invitationEmail": "招待メール" ,
   "changeDefault": "デフォルトを変更" ,
   "selectAccessType": "アクセスの種類を選択",
-  "rol": "役割"
+  "rol": "役割",
+  "searchTeamMembers": "チームメンバー {{count}} 人を検索",
+  "alphabeticalOrder": "アルファベット順",
+  "aToZ": "A-Z",
+  "zToA": "Z-A",
+  "member": "メンバー",
+  "roles": {
+    "owner": "オーナー",
+    "admin": "管理者",
+    "editor": "編集者",
+    "viewer": "閲覧者",
+    "manager": "マネージャー"
+  }
 }
