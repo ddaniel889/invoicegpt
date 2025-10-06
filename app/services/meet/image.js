@@ -149,12 +149,12 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 							imageUrl: imageDoc.url,
 						};
 
-						console.log({data})
+						// console.log({data})
 
 						const imageData = await getImageFromActionEdit(data);
 
 						if (imageData) {
-							console.log(imageData);
+							// console.log(imageData);
 							return await sendImage(imageData, data.model);
 						} else {
 							return await sendText("Error al editar imagen");
@@ -307,6 +307,20 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 
 								const imageData = await editImageFromBriaGenerateBackground(
 									sysPrompt,
+									image,
+								);
+								await sendImage(imageData, model);
+								break;
+							}
+
+							case "bria/expand-image": {
+								const image = files && files.length > 0 ? files[0] : null;
+
+								if (!image) {
+									throw new Error("Image is required");
+								}
+
+								const imageData = await editImageFromBriaExpandImage(
 									image,
 								);
 								await sendImage(imageData, model);
@@ -996,9 +1010,11 @@ const editImageFromFluxKontextAppsMultiImageKontextPro = async (
 	});
 };
 
-const getImageFromZsyoaoaInvsr = async (image) => {
-	return await callReplicateAPI("zsyoaoa/invsr", {
-		in_path: image,
+const editImageFromBriaExpandImage = async (image) => {
+	console.log("Editing image with Bria Expand Image", { image });
+	return await callReplicateAPI("bria/expand-image", {
+		image: image,
+		aspect_ratio: "16:9"
 	});
 };
 

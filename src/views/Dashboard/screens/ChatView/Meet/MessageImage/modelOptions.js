@@ -78,6 +78,18 @@ const modelOptions = [
 		requires: { prompt: true, files: 2 },
 	},
 	{
+		label: "Bria Expand Image",
+		description:
+			"Bria Expand Image permite ampliar imágenes de manera realista y detallada utilizando prompts de texto o referencia de imagen.",
+		value: "bria/expand-image",
+		precie: "0.04",
+		type: "image",
+		model: "bria/expand-image",
+		supportsFiles: true,
+		maxFiles: 1,
+		requires: { prompt: false, files: 1 },
+	},
+	{
 		label: "Bria Generate Background",
 		description:
 			"Bria Background Generation permite intercambiar fácilmente fondos en imágenes a través de prompts de texto o referencia de imagen, brindando resultados realistas y pulcros. Desarrollado exclusivamente en datos licenciados para uso comercial seguro sin riesgos",
