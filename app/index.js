@@ -607,8 +607,6 @@ wss.on("connection", (ws) => {
     console.log('text', text)
 
 
-    console.log(`buildPresenceSnapshot(roomId)`, data.roomId)
-    console.log(`buildPresenceSnapshot(roomId)`, buildPresenceSnapshot(data.roomId))
 
 
     if (!data || typeof data !== "object" || !data.type) {

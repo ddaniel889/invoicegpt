@@ -19,6 +19,8 @@ import updateSlices from '../slices/updateSlices';
 import userSlices from '../slices/userSlices';
 import variableSlice from '../slices/variableSlice';
 import workspaceSlice from '../slices/workspacesSlices';
+import pluginsSlices from '../slices/pluginsSlices';
+
 import { configureStore } from '@reduxjs/toolkit';
 
 const store = configureStore({
@@ -45,6 +47,7 @@ const store = configureStore({
     // kanban: kanbanSlice,
     workspace: workspaceSlice,
     update: updateSlices,
+    plugins: pluginsSlices,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
