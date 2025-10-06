@@ -136,6 +136,7 @@
 	justify-content: center;
 	gap: 16px;
 	background: rgba(220, 38, 38, 0.9);
+	border-radius: 8px;
 	color: white;
 	z-index: 5;
 	min-height: 240px;

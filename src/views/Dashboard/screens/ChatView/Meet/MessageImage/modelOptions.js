@@ -1,16 +1,5 @@
 const modelOptions = [
 	{
-		label: "DALL·E 2",
-		description:
-			"DALL·E 2 es un modelo de generación de imágenes que utiliza una arquitectura de red neuronal profunda para crear imágenes realistas y detalladas.",
-		value: "dall-e-2",
-		precie: "0.02",
-		type: "image",
-		model: "dall-e-2",
-		supportsFiles: true,
-		maxFiles: 1,
-	},
-	{
 		label: "Imagen 4 Fast",
 		description:
 			"Imagen 4 Fast es un modelo de generación de imágenes que utiliza una arquitectura de red neuronal profunda para crear imágenes realistas y detalladas.",
@@ -75,6 +64,18 @@ const modelOptions = [
 		model: "google/nano-banana",
 		supportsFiles: true,
 		maxFiles: 2,
+	},
+	{
+		label: "Flux Kontext Apps (Multi Image Kontext Pro)",
+		description:
+			"Multi Image Kontext Pro es un modelo de generación de imágenes que permite la edición y manipulación de múltiples imágenes a la vez, utilizando una arquitectura de red neuronal profunda.",
+		value: "flux-kontext-apps/multi-image-kontext-pro",
+		precie: "0.04",
+		type: "image",
+		model: "flux-kontext-apps/multi-image-kontext-pro",
+		supportsFiles: true,
+		maxFiles: 2,
+		requires: { prompt: true, files: 2 },
 	},
 	{
 		label: "Bria Generate Background",

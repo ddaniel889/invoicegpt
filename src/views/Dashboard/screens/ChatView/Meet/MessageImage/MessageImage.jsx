@@ -36,6 +36,10 @@ const MessageImage = ({ message, insertMessage }) => {
 	const [isImageLoading, setIsImageLoading] = useState(false);
 	const [isImageError, setIsImageError] = useState(false);
 
+	if(!message.text){
+		return
+	}
+
 	useEffect(() => {
 		try {
 			if (message?.text) {
@@ -326,10 +330,12 @@ const MessageImage = ({ message, insertMessage }) => {
 			sendMessage={sendMessage}
 		/>
 	) : messageType === "video" ? (
-		<MessageVideo videoUrl={url} />
+		<MessageVideo videoUrl={url} message={message} chatId={chatId} />
 	) : messageType === "image-ai-studio" ? (
 		<MessageImageAIEstudio
 			insertMessage={insertMessage}
+			chatId={chatId}
+			message={message}
 			onClose={() => {
 				// Opcional: función para cerrar el componente si es necesario
 			}}
@@ -339,14 +345,13 @@ const MessageImage = ({ message, insertMessage }) => {
 			<div className={styles.mediaContent}>
 				<div className={styles.mediaIcon}>📄</div>
 				<div className={styles.mediaText}>
-					<h4>Contenido Media</h4>
+					<h4>Error de generación</h4>
 					<p>
-						Este mensaje contiene contenido multimedia que no pudo ser procesado
-						automáticamente.
+						No se pudo procesar este mensaje correctamente, consulte el mensage de error aquí
 					</p>
 					{message?.text && (
 						<details className={styles.mediaDetails}>
-							<summary>Ver contenido original</summary>
+							<summary>Ver mensaje</summary>
 							<pre>
 								{typeof message.text === "string"
 									? message.text
@@ -391,7 +396,7 @@ const MessageImage = ({ message, insertMessage }) => {
 								strokeLinejoin="round"
 							/>
 						</svg>
-						Mostrar como Media Genérico
+						Ver error
 					</button>
 					<button
 						className={styles.supportButton}

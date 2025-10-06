@@ -6,7 +6,7 @@ import useImageChat from "./hooks/useImageChat";
 
 const MODEL_OPTIONS = modelOptions;
 
-const MessageImageAIEstudio = ({ insertMessage, onClose }) => {
+const MessageImageAIEstudio = ({ insertMessage, chatId, message, onClose }) => {
   const [prompt, setPrompt] = useState("");
   const [description, setDescription] = useState("dall-e-2 es un modelo de generación de imágenes que utiliza una arquitectura de red neuronal profunda para crear imágenes realistas y detalladas.");
   const [selectedModel, setSelectedModel] = useState(MODEL_OPTIONS[0]);
@@ -15,9 +15,9 @@ const MessageImageAIEstudio = ({ insertMessage, onClose }) => {
   const [error, setError] = useState(null);
   const [selectedFiles, setSelectedFiles] = useState([]);
   const fileInputRef = useRef(null);
-  
+
   const { sendMessage, isLoading } = useImageChat(insertMessage, "image-ai-studio", "image");
-  
+
   const handleModelChange = (e) => {
     const selectedValue = e.target.value;
     const model = MODEL_OPTIONS.find(option => option.value === selectedValue) || MODEL_OPTIONS[0];
@@ -57,7 +57,7 @@ const MessageImageAIEstudio = ({ insertMessage, onClose }) => {
   };
 
   const onFinish = () => {
-       
+   console.log("onFinish");
   };
 
   const handleSubmit = async (e) => {
@@ -65,6 +65,17 @@ const MessageImageAIEstudio = ({ insertMessage, onClose }) => {
     if (!prompt.trim() && selectedFiles.length === 0) {
       setError("Por favor ingresa un prompt o selecciona una imagen");
       return;
+    }
+
+    if(selectedModel.requires){
+      if(selectedModel.requires.prompt && !prompt.trim()){
+        setError("Se requiere un prompt para este modelo");
+        return;
+      }
+      if(selectedModel.requires.files && selectedFiles.length < selectedModel.requires.files){
+        setError(`Se requieren ${selectedModel.requires.files} imágenes para este modelo`);
+        return;
+      }
     }
 
     setError(null);

@@ -32,7 +32,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 			selectedWorkspace,
 		} = conf;
 
-		console.log("image", { prompt });
+		console.log("image", { prompt, type });
 
 		if (!userId) {
 			throw new Error("Se requiere un userId para operaciones con imágenes");
@@ -103,7 +103,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 							}
 							const analysis = await analyzeImage({
 								token,
-								image: imageDoc.data,
+								image: imageDoc.url,
 								prompt,
 							});
 							sendText(analysis);
@@ -138,32 +138,18 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 						});
 					}
 
-					case "image-variation":
-						{
-							if (!imageDoc) {
-								throw new Error(
-									"Se requiere una imagen para generar variaciones",
-								);
-							}
-							const imageData = await getImageVariation({
-								token,
-								image: imageDoc.data,
-							});
-
-							await sendImage(imageData);
-						}
-						break;
-
 					case "edit-image": {
 						if (!imageDoc) {
 							throw new Error("Se requiere una imagen para editar");
 						}
 
 						const data = {
-							model: prompt.model,
-							prompt: prompt.prompt,
+							model: prompt.model || "google/nano-banana",
+							prompt: prompt.prompt || prompt,
 							imageUrl: imageDoc.url,
 						};
+
+						console.log({data})
 
 						const imageData = await getImageFromActionEdit(data);
 
@@ -194,14 +180,10 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 						const { model, prompt: sysPrompt, files } = prompt;
 
 						switch (model) {
-							case "dall-e-2": {
-								const imageData = await getImageFromGPTImage1(token, sysPrompt);
-								await sendImage(imageData, model);
-								break;
-							}
 							case "google/imagen-4-fast": {
 								const imageData =
 									await getImageFromGoogleImagen4Fast(sysPrompt);
+								console.log({ imageData });
 								await sendImage(imageData, model);
 								break;
 							}
@@ -239,6 +221,22 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 									files,
 									sysPrompt,
 								);
+								await sendImage(imageData, model);
+								break;
+							}
+
+							case "flux-kontext-apps/multi-image-kontext-pro": {
+								if (!files || files.length < 2) {
+									throw new Error(
+										"Se requieren dos imágenes para editar con Multi Image Kontext Pro",
+									);
+								}
+								const imageData =
+									await editImageFromFluxKontextAppsMultiImageKontextPro(
+										sysPrompt,
+										files[0],
+										files[1],
+									);
 								await sendImage(imageData, model);
 								break;
 							}
@@ -322,11 +320,10 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 		} else {
 			switch (type) {
 				case "image": {
-					return await generateNewImage({
-						token,
-						prompt,
-						sendNewImage: sendImage,
-					});
+					const imageData = await getImageFromGoogleImagen4Fast(prompt);
+					console.log({ imageData });
+					await sendImage(imageData, "google/imagen-4-fast");
+					break;
 				}
 
 				case "media": {
@@ -357,43 +354,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 		});
 		return { success: false, error: error.message };
 	}
-};
-
-const generateNewImage = async ({ token, prompt, sendNewImage }) => {
-	try {
-		const systemPrompt = `
-   Eres un agente que tiene que devolverme una imagen con el siguiente prompt:
-   ${prompt}
-   `;
-
-		const response = await axios.post(
-			`https://api.openai.com/v1/images/generations`,
-			{
-				prompt: systemPrompt,
-				n: 1,
-				size: "1024x1024",
-			},
-			{
-				headers: {
-					"Content-Type": "application/json",
-					Authorization: `Bearer ${token}`,
-				},
-			},
-		);
-
-		const imageUrl = response.data.data[0].url;
-
-		const imageData = await fetchImageAsBase64(imageUrl);
-
-		await sendNewImage(imageData, "dall-e-2");
-
-		return {
-			success: true,
-		};
-	} catch (error) {
-		throw error;
-	}
-};
+}
 
 const analyzeImage = async ({ token, image, prompt }) => {
 	try {
@@ -570,39 +531,6 @@ const getImageFromActionEdit = async (data) => {
 				return false;
 			}
 		}
-	}
-};
-
-const getImageVariation = async ({ token, image }) => {
-	try {
-		if (!image) {
-			throw new Error("Image base64 is required");
-		}
-
-		const base64Data = await normalizeImageToBase64(image);
-
-		const formData = new FormData();
-		const imageBlob = new Blob([Buffer.from(base64Data, "base64")], {
-			type: "image/png",
-		});
-		formData.append("image", imageBlob, "image.png");
-		formData.append("model", "dall-e-2");
-		formData.append("size", "1024x1024");
-		formData.append("n", "1");
-
-		const response = await axios.post(
-			"https://api.openai.com/v1/images/variations",
-			formData,
-			{
-				headers: {
-					Authorization: `Bearer ${token}`,
-				},
-			},
-		);
-
-		return response.data.data[0].url;
-	} catch (error) {
-		throw error;
 	}
 };
 
@@ -948,103 +876,6 @@ const callReplicateAPI = async (modelName, inputData, options = {}) => {
 	}
 };
 
-const MODEL_CONFIGS = {
-	"openai/gpt-image-1": {
-		input: (prompt, token) => ({
-			prompt: prompt,
-			openai_api_key: token,
-		}),
-		outputHandler: (output) => output[0].url,
-	},
-	"google/imagen-4-fast": {
-		input: (prompt) => ({
-			prompt: prompt,
-			aspect_ratio: "1:1",
-		}),
-		outputHandler: (output) => output.url().href,
-	},
-	"prunaai/wan-2.2-image": {
-		input: (prompt) => ({
-			prompt: prompt,
-			aspect_ratio: "1:1",
-		}),
-		outputHandler: (output) => output.url().href,
-	},
-
-	"bytedance/seedance-1-lite": {
-		input: (prompt, image) => ({
-			prompt: prompt,
-			image: image,
-			duration: 5,
-			resolution: "480p",
-			aspect_ratio: "1:1",
-		}),
-		outputHandler: (output) => output.url().href,
-	},
-	"bytedance/seedance-1-pro": {
-		input: (prompt, image) => ({
-			prompt: prompt,
-			...(image && { image: image }),
-			duration: 5,
-			resolution: "480p",
-			aspect_ratio: "1:1",
-		}),
-		outputHandler: (output) => output.url().href,
-	},
-
-	"google/nano-banana": {
-		input: (image, prompt) => ({
-			prompt: prompt,
-			image_input: image,
-		}),
-		outputHandler: (output) => output.url().href,
-	},
-	"bria/generate-background": {
-		input: (prompt, image) => ({
-			bg_prompt: prompt,
-			image: image,
-		}),
-		outputHandler: (output) => output[0].url().href,
-	},
-	"zsyoaoa/invsr": {
-		input: (image) => ({
-			in_path: image,
-		}),
-		outputHandler: (output) => output.url().href,
-	},
-	"tencentarc/gfpgan": {
-		input: (image) => ({
-			img: image,
-		}),
-		outputHandler: (output) => output.url().href,
-	},
-	"youngbloodcyb/bnb-icon": {
-		input: (prompt, image) => ({
-			prompt: prompt,
-			...(image && { image: image }),
-		}),
-		outputHandler: (output) => output[0].url().href,
-	},
-	"miike-ai/flux-ico": {
-		input: (prompt, image) => ({
-			prompt: prompt,
-			lora_scale: 0.5,
-			guidance_scale: 3.5,
-			output_quality: 90,
-			...(image && { image: image }),
-		}),
-		outputHandler: (output) => output[0].url().href,
-	},
-
-	"schananas/grounded_sam": {
-		input: (imageUrl, prompt) => ({
-			image: imageUrl,
-			mask_prompt: prompt,
-		}),
-		outputHandler: (output) => output[2].url(),
-	},
-};
-
 const getImageFromGPTImage1 = async (token, prompt) => {
 	return await callReplicateAPI("openai/gpt-image-1", {
 		prompt: prompt,
@@ -1153,6 +984,18 @@ const editImageFromBriaGenerateBackground = async (prompt, image) => {
 	);
 };
 
+const editImageFromFluxKontextAppsMultiImageKontextPro = async (
+	prompt,
+	image_1,
+	image_2,
+) => {
+	return await callReplicateAPI("flux-kontext-apps/multi-image-kontext-pro", {
+		prompt: prompt,
+		input_image_1: image_1,
+		input_image_2: image_2,
+	});
+};
+
 const getImageFromZsyoaoaInvsr = async (image) => {
 	return await callReplicateAPI("zsyoaoa/invsr", {
 		in_path: image,
@@ -1167,7 +1010,7 @@ const getImageFromTencentArcGFPgan = async (image) => {
 
 const getImageFromYoungbloodcybBnbIcon = async (prompt, image) => {
 	return await callReplicateAPI(
-		"youngbloodcyb/bnb-icon",
+		"youngbloodcyb/bnb-icon:b0186ea9baf54a72ac7fcc8251f73d632127b34482a28d2d6c8917559824ee69",
 		{
 			prompt: prompt,
 			...(image && { image: image }),
@@ -1178,7 +1021,7 @@ const getImageFromYoungbloodcybBnbIcon = async (prompt, image) => {
 
 const getImageFromMiikeAiFluxIco = async (prompt, image) => {
 	return await callReplicateAPI(
-		"miike-ai/flux-ico",
+		"miike-ai/flux-ico:478cae37f1aec0fde7977fdd54b272aaeabede7d8060801841920c16306369a9",
 		{
 			prompt: prompt,
 			lora_scale: 0.5,

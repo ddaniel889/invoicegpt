@@ -88,20 +88,20 @@ const useImageChat = (insertMessage, imageId, messageType = "bot") => {
 				}
 			}
 
-			// if (accumulated.trim()) {
-			// 	try {
-			// 		const chunk = JSON.parse(accumulated);
-			// 		if (insertMessage)
-			// 			insertMessage({
-			// 				...chunk.data,
-			// 				type: "bot",
-			// 				isImage: true,
-			// 				timestamp: new Date().toISOString(),
-			// 			});
-			// 	} catch (e) {
-			// 		console.error("Error parsing remaining chunk:", e);
-			// 	}
-			// }
+			if (accumulated.trim()) {
+				try {
+					const chunk = JSON.parse(accumulated);
+					if (insertMessage)
+						insertMessage({
+							...chunk.data,
+							type: "bot",
+							isImage: true,
+							timestamp: new Date().toISOString(),
+						});
+				} catch (e) {
+					console.error("Error parsing remaining chunk:", e);
+				}
+			}
 		} catch (error) {
 			console.error("Error al enviar el mensaje:", error);
 			throw error;
