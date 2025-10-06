@@ -3,13 +3,24 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./ActionsPanel.module.css";
-import { ReactComponent as AddNoteGray } from "../../../../assets/addNote.svg";
-import { ReactComponent as DoubleIcon } from "../../../../assets/doubleIcon.svg";
-import { ReactComponent as DownloadIconUpdated } from "../../../../assets/downloadIconUpdated.svg";
+// import { ReactComponent as AddNoteGray } from "../../../../assets/addNote.svg";
+// import { ReactComponent as DoubleIcon } from "../../../../assets/doubleIcon.svg";
+// import { ReactComponent as DownloadIconUpdated } from "../../../../assets/downloadIconUpdated.svg";
 import { ReactComponent as MoveToFolder } from "../../../../assets/MoveToFolder.svg";
-import { ReactComponent as PrintIcon } from "../../../../assets/Print.svg";
-import { ReactComponent as SendMail } from "../../../../assets/SendEmailIcon.svg";
-import { ReactComponent as ShareDiagonalIcon } from "../../../../assets/ShareIcon.svg";
+// import { ReactComponent as PrintIcon } from "../../../../assets/Print.svg";
+// import { ReactComponent as SendMail } from "../../../../assets/SendEmailIcon.svg";
+// import { ReactComponent as ShareDiagonalIcon } from "../../../../assets/ShareIcon.svg";
+
+
+import { ReactComponent as ExpandDocumentIcon } from "../../../../screens/InvoicePanel/assets/ExpandDocumentIcon.svg";
+import { ReactComponent as PrintDocumentIcon } from "../../../../screens/InvoicePanel/assets/PrintDocumentIcon.svg";
+import { ReactComponent as CopyDocumentIcon } from "../../../../screens/InvoicePanel/assets/CopyDocumentIcon.svg";
+import { ReactComponent as DownloadDocumnetIcon } from "../../../../screens/InvoicePanel/assets/DownloadDocumnetIcon.svg";
+import { ReactComponent as SendEmailDocumentIcon } from "../../../../screens/InvoicePanel/assets/SendEmailDocumentIcon.svg";
+import { ReactComponent as UploadDocumentIcon } from "../../../../screens/InvoicePanel/assets/UploadDocumentIcon.svg";
+import { ReactComponent as SelectTagDocumentIcon } from "../../../../screens/InvoicePanel/assets/SelectTagDocumentIcon.svg";
+import { ReactComponent as SendMessageDocumentIcon } from "../../../../screens/InvoicePanel/assets/SendMessageDocumentIcon.svg";
+
 import KIcon from "../../../../assets/KIcon.svg";
 import CardAutomate from "../../../Automate/Components/CardAutomate/CardAutomate";
 import SearchIconWithIcon from "../../../../components/SearchIconWithIcon/SearchIconWithIcon";
@@ -97,7 +108,7 @@ const ActionsPanel = ({
   const actions = [
     {
       text: t("addNote"),
-      icon: AddNoteGray,
+      icon: SelectTagDocumentIcon,
       click: () => {
         handleAddNote();
         setEditingNote(false);
@@ -106,28 +117,28 @@ const ActionsPanel = ({
     {
       text: t("print"),
       action: "Descargar",
-      icon: PrintIcon,
+      icon: PrintDocumentIcon,
       type: "small",
       click: handlePrint,
     },
     {
       text: t("duplicate"),
-      icon: DoubleIcon,
+      icon: CopyDocumentIcon,
       click: handleCopy,
     },
     {
       text: t("download"),
-      icon: DownloadIconUpdated,
+      icon: DownloadDocumnetIcon,
       click: handleDownload,
     },
     {
       text: t("sendMail"),
-      icon: SendMail,
+      icon: SendEmailDocumentIcon,
       click: handleSendEmail,
     },
     {
       text: t("share"),
-      icon: ShareDiagonalIcon,
+      icon: UploadDocumentIcon,
       click: handleShare,
     },
     {
@@ -136,12 +147,12 @@ const ActionsPanel = ({
       type: "default",
       click: handleMoveToFolder,
     },
-    {
-      text: t("delete"),
-      icon: PrintIcon,
-      type: "small",
-      click: handleDeleteCurrent,
-    },
+    // {
+    //   text: t("delete"),
+    //   icon: SelectTagDocumentIcon,
+    //   type: "small",
+    //   click: handleDeleteCurrent,
+    // },
   ];
 
   useEffect(() => {
