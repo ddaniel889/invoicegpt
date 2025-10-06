@@ -210,7 +210,6 @@ const Tables = () => {
     handleDeleteBillInTable,
     tableDataMain,
   } = useTables({ id, styles });
-
   const { currentUserWorkspaceInfo } = useSelector((state) => ({currentUserWorkspaceInfo: state.workspace.currentUserWorkspaceInfo,}),shallowEqual);
 
 
@@ -315,7 +314,6 @@ const Tables = () => {
     };
   }, []);
 
-
   const [tablesFiltered, setTablesFiltered] = useState(tables);
   const [initialParameterType, setInitialParameterType] = useState(null);
   const tablesContainerRef = useRef(null);
@@ -324,9 +322,8 @@ const Tables = () => {
   }, [tables]);
 
   const { shouldShowTables } = usePermissions();
-const hasTableAccess = currentUserWorkspaceInfo?.tableAccess?.includes(id);
-
-if (!hasTableAccess && !shouldShowTables) {
+  const hasTableAccess = currentUserWorkspaceInfo?.tableAccess?.length;
+if (hasTableAccess == 0 && !shouldShowTables) {
   return (
     <DontHavePermissions 
       text={t("noTablesPermissions")} 

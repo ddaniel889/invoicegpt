@@ -134,14 +134,14 @@ const HomeExplorer = ({
         tablesSidebar,
         tableDataMap
     } = useSelector((state) => state.user);
-
+    console.log(tablesSidebar, "tablesSidebar")
+    console.log(tableDataMap, "tableDataMap")
     const { workspaceSelected } = useSelector((state) => state.workspace)     
     const currentMember = workspaceSelected?.members?.find(
         (member) => member._id === user.id
     );
 
     const tableAccessIds = currentMember?.tableAccess || [];
-
     const sortByOrder = (arr) => {
         if (!arr || !Array.isArray(arr)) return [];
         return [...arr].sort((a, b) => a.order - b.order);
@@ -690,7 +690,7 @@ const HomeExplorer = ({
 
         }
     };
-
+    console.log(tables, "tablesasd")
     return (
         <>
             <div className={`${styles.container} ${isOpen ? styles.activeTab : ""} ${isTransparent ? styles.isTransparent : ""}`} style={zIndex} >
@@ -904,16 +904,19 @@ const HomeExplorer = ({
                         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
                             <SortableContext items={tables?.length > 0 ? tables?.slice(0, (menuTable + 1) * tablePagination).map(p => p._id) : []} strategy={verticalListSortingStrategy}>
                                 <ul>
+                                    {tables?.slice(0, (menuTable + 1) * tablePagination).map((table, index) => {
+                                        const hasAccess = Array.isArray(tableAccessIds) && tableAccessIds.includes(table._id);
 
-                                    {tables?.slice(0, (menuTable + 1) * tablePagination).map((table, index) => (
-                                        <SortableItem
+                                      return (
+                                            <SortableItem
                                             key={table._id}
+                                            tableAccess={hasAccess}
                                             parameter={table}
                                             tableData={tableDataMap[table._id]?.filter(tab => tab.main == true)[0] || {}}
                                             index={index}
                                             action={() => {
-                                                navigate(`/admin/tables/${table._id}`)
-                                                handleSidebarClose && handleSidebarClose()
+                                                navigate(`/admin/tables/${table._id}`);
+                                                handleSidebarClose && handleSidebarClose();
                                             }}
                                             father={'homeExplorerTable'}
                                             TruncatedText={TruncatedText}
@@ -922,8 +925,9 @@ const HomeExplorer = ({
                                             isHover={isHover}
                                             canEdit={canCreateTables}
                                             onContextMenu={handleContextMenu}
-                                        />
-                                    ))}
+                                            />
+                                        );
+})}
                                 </ul>
                             </SortableContext>
                         </DndContext>

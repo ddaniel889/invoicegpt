@@ -761,3 +761,13 @@
 .buttonsContainerPopup {
   position: relative;
 }
+.absoluteIcon {
+  position: absolute;
+  top: 17px;
+  left: 16px;
+  background-color: #10a37f;
+  border-radius: 4px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}

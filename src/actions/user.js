@@ -1069,14 +1069,14 @@ export const reorderedTable = createAsyncThunk(
 );
 export const createTable = createAsyncThunk(
   "user/create-table",
-  async ({ id,headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags }, { rejectWithValue }) => {
+  async ({ id,headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags, workspacestotable }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
       const response = await apiBackend.post(`/user/create-table`, {
-        id,headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags
+        id,headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags, workspacestotable
       }, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -1356,34 +1356,10 @@ export const addMemberInvitationUrl = createAsyncThunk(
     }
   }
 );
-export const workspacesShareTable = createAsyncThunk(
-  "user/share-workspace-table",
-  async ({workspacestotable, tableid, headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags }, { rejectWithValue }) => {
-    try {
 
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
-      const response = await apiBackend.post(
-        "/user/share-workspace-table",
-        {workspacestotable, tableid, headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags},
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      return response.data;
-    } catch (error) {
-      console.error("Error sending email invitation:", error);
-      return rejectWithValue(error.response?.data || "Error al enviar la invitación");
-    }
-  }
-);
 export const SendEmailInvitation = createAsyncThunk(
   "user/send-email-invitation",
-  async ({ link, email, workspaceId, tableId }, { rejectWithValue }) => {
+  async ({ link, email, workspaceId, tableId, permissionValue }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -1391,7 +1367,7 @@ export const SendEmailInvitation = createAsyncThunk(
 
       const response = await apiBackend.post(
         "/user/send-email-invitation",
-        { link, email, workspaceId, tableId },
+        { link, email, workspaceId, tableId, permissionValue},
         {
           headers: {
             Authorization: `Bearer ${token}`,
