@@ -60,6 +60,8 @@ import { v4 as uuidv4 } from "uuid";
 import { validateFormulaBasic } from "../actions/formulas";
 import EmailTooltip from "../views/Dashboard/components/type/EmailTooltip";
 import PhoneTooltip from "../views/Dashboard/components/type/PhoneTooltip";
+import WebTooltip from "../views/Dashboard/components/type/WebTooltip";
+import LocationTooltip from "../views/Dashboard/components/type/LocationTooltip";
 export default function useTables({ id, styles }) {
   const dispatch = useDispatch();
   const { user, tableView, typeOfAsset } = useSelector((state) => state.user);
@@ -446,8 +448,17 @@ export default function useTables({ id, styles }) {
 
 
   const createData = async (tableId, headers, data, type) => {
+
     await dispatch(createTableData({ tableId, headers, data, type }));
-    await fetchTableData(tableId);
+
+    if(data?.tablesSelected?.length === 1){
+      await fetchTableData(tableId);
+    }
+    else if(data?.tablesSelected?.length > 1){
+      data?.tablesSelected?.forEach(async (table) => {
+        await fetchTableData(table?.id);
+      })
+    }
     const response = await dispatch(refreshTableInfo({ tableId: tableId }));
   };
 
@@ -583,36 +594,61 @@ export default function useTables({ id, styles }) {
     setContactSelected((prevItem) => ({ ...prevItem, [tableId]: [] }));
   };
 
-              const parentRef = useRef(null);
               const [parentRect, setParentRect] = useState(null);
-            
-              const updateParentPosition = () => {
-                if (parentRef.current) {
-                  const rect = parentRef.current.getBoundingClientRect();
-                  setParentRect({
-                    top: rect.top,
-                    left: rect.left,
-                    right: rect.right,
-                    bottom: rect.bottom,
-                    width: rect.width,
-                    height: rect.height
-                  });
-                }
-              };
-            
-              useEffect(() => {
-                updateParentPosition();
+              const [tooltipHeights, setTooltipHeights] = useState({});
 
+              const updateParentPosition = (el, rowId, key) => {
+                if (!el) return;
+                const rect = el.getBoundingClientRect();
+
+                const tooltipWidth = 200; // ancho máximo del tooltip
+                const offset = 50; // separación horizontal deseada
+                const margin = 8; // margen con el borde de la ventana
+
+                const viewportWidth = typeof window !== "undefined" ? window.innerWidth : 0;
+                const maxLeft = Math.max(0, viewportWidth - tooltipWidth - margin) - 50;
+                const viewportHeight = typeof window !== "undefined" ? window.innerHeight : 0;
+                const tooltipHeight = 100; // alto aproximado del tooltip
                 
-                // Actualizar posición si cambia el scroll o redimensiona
-                window.addEventListener('scroll', updateParentPosition);
-                window.addEventListener('resize', updateParentPosition);
-                
-                return () => {
-                  window.removeEventListener('scroll', updateParentPosition);
-                  window.removeEventListener('resize', updateParentPosition);
-                };
-              }, []);
+                let leftSafe = rect.left - offset;
+                if (leftSafe > maxLeft) leftSafe = maxLeft;
+                if (leftSafe < margin) leftSafe = margin;
+
+                  const topSafe = calcTopSafe(rect, tooltipHeights[`${rowId}-${key}`])
+
+                setParentRect({
+                  top: rect.top,
+                  left: rect.left,
+                  right: rect.right,
+                  bottom: rect.bottom,
+                  width: rect.width,
+                  height: rect.height,
+                  leftSafe,
+                  topSafe,
+                });
+
+
+              };
+
+              
+
+// callback ref por fila
+const setTooltipRef = (rowId, key) => (el) => {
+  const newKey = `${rowId}-${key}`
+  if (!el) return;
+  const { height } = el.getBoundingClientRect();
+  setTooltipHeights((m) => ({ ...m, [newKey]: height }));
+};
+
+const calcTopSafe = (rect, tooltipH) => {
+  const margin = 8;
+  const vh = window.innerHeight;
+  let top = rect.bottom + margin;
+  if (top + tooltipH > vh - margin) {
+    top = Math.max(margin, rect.top - tooltipH - margin - 20);
+  }
+  return top;
+};
 
 
   const contactRenderRow = (
@@ -786,11 +822,10 @@ export default function useTables({ id, styles }) {
             ) : type === "phone" ?   (
               row?.[key]?.length > 1 ?
               <div className={styles.variableContainer}
-              ref={parentRef}
-              onMouseEnter={() => {
-                setShowVariableTooltip("phone")
+              onMouseEnter={(e) => {
+                setShowVariableTooltip(`phone${row?._id}`)
                 dispatch(setFiltersTable(true))
-                updateParentPosition()
+                updateParentPosition(e.currentTarget, row?._id, key)
               }}
               onMouseLeave={() => {
                 setShowVariableTooltip(false)
@@ -801,7 +836,15 @@ export default function useTables({ id, styles }) {
               <span className={styles.variableContainerPlus}>
                 +
               </span>
-              {showVariableTooltip && showVariableTooltip === "phone" && <div className={styles.tooltip} style={{ position: "fixed", top: parentRect?.bottom + 8, left: parentRect?.left, maxWidth: "200px" }}><PhoneTooltip
+              {showVariableTooltip && showVariableTooltip === `phone${row?._id}` && 
+              <div ref={(el) => {
+                if(tooltipHeights[`${row?._id}-${key}`]) {
+                return  
+                }else{
+                return setTooltipRef(row._id, key)(el)}}}
+              className={styles.tooltip} 
+              style={{ position: "fixed", top: parentRect?.topSafe, left: parentRect?.leftSafe, maxWidth: "200px" }}>
+                <PhoneTooltip
                 data={ row?.[key] ? row?.[key] : []}
                 array={true}
                 className={"contactAssetNavigation"}
@@ -813,11 +856,10 @@ export default function useTables({ id, styles }) {
             ): type === "email" ? (
              row?.[key]?.length > 1 ?
              <div className={styles.variableContainer}
-              ref={parentRef}
-             onMouseEnter={() => {
-              setShowVariableTooltip("email")
+            onMouseEnter={(e) => {
+              setShowVariableTooltip(`email${row?._id}`)
               dispatch(setFiltersTable(true))
-              updateParentPosition()
+              updateParentPosition(e.currentTarget, row?._id, key)
             }}
             onMouseLeave={() => {
               setShowVariableTooltip(false)
@@ -828,7 +870,15 @@ export default function useTables({ id, styles }) {
                 <span className={styles.variableContainerPlus}>
                  +
                 </span>
-                {showVariableTooltip && showVariableTooltip === "email" && <div className={styles.tooltip} style={{ position: "fixed", top: parentRect?.bottom + 8, left: parentRect?.left, maxWidth: "200px" }}><EmailTooltip
+                {showVariableTooltip && showVariableTooltip === `email${row?._id}` && 
+                <div ref={(el) => {
+                if(tooltipHeights[`${row?._id}-${key}`]) {
+                return  
+                }else{
+                return setTooltipRef(row._id, key)(el)}}}
+                className={styles.tooltip} 
+                style={{ position: "fixed", top: parentRect?.topSafe, left: parentRect?.leftSafe, maxWidth: "200px" }}>
+                  <EmailTooltip
             data={ row?.[key] ? row?.[key] : []}
             array={true}
             className={"contactAssetNavigation"}
@@ -838,11 +888,76 @@ export default function useTables({ id, styles }) {
                 `${row?.[key]?.[0]?.email}`
                : ""
             ) : type === "location" ? (
-              `${row?.companyAddress?.[0]?.address || ""}`
-            ) : type === "number" ? (
-              `${row?.taxNumber?.[0]?.taxNumber || ""}`
+              row?.[key]?.length > 1 ?
+              <div className={styles.variableContainer}
+              onMouseEnter={(e) => {
+                setShowVariableTooltip(`location${row?._id}`)
+                dispatch(setFiltersTable(true))
+                updateParentPosition(e.currentTarget, row?._id, key)
+              }}
+              onMouseLeave={() => {
+                setShowVariableTooltip(false)
+                dispatch(setFiltersTable(false))
+              }}> <span>
+                {`${row?.[key]?.[0]?.address || ""} ${row?.[key]?.[0]?.population || ""} ${row?.[key]?.[0]?.province || ""} ${row?.[key]?.[0]?.zipCode || ""} ${row?.[key]?.[0]?.country || ""}`}
+              </span>
+              <span className={styles.variableContainerPlus}>
+                +
+              </span>
+              {showVariableTooltip && showVariableTooltip === `location${row?._id}` && 
+              <div ref={(el) => {
+                if(tooltipHeights[`${row?._id}-${key}`]) {
+                return  
+                }else{
+                return setTooltipRef(row._id, key)(el)}}}
+                className={styles.tooltip} 
+              style={{ position: "fixed", top: parentRect?.topSafe, left: parentRect?.leftSafe, maxWidth: "200px" }}>
+                <LocationTooltip
+                data={ row?.[key] ? row?.[key] : []}
+                array={true}
+                className={"contactAssetNavigation"}
+              /></div>}
+              </div>
+             : (row?.[key]?.length === 1) ?
+              `${row?.[key]?.[0]?.address || ""} ${row?.[key]?.[0]?.population || ""} ${row?.[key]?.[0]?.province || ""} ${row?.[key]?.[0]?.zipCode || ""} ${row?.[key]?.[0]?.country || ""}`
+             : ""
+            ) : type === "url" ? (
+              row?.[key]?.length > 1 ?
+              <div className={styles.variableContainer}
+              onMouseEnter={(e) => {
+                setShowVariableTooltip(`url${row?._id}`)
+                dispatch(setFiltersTable(true))
+                updateParentPosition(e.currentTarget, row?._id, key)
+              }}
+              onMouseLeave={() => {
+                setShowVariableTooltip(false)
+                dispatch(setFiltersTable(false))
+              }}> <span>
+                {`${row?.[key]?.[0] || ""}`}
+              </span>
+              <span className={styles.variableContainerPlus}>
+                +
+              </span>
+              {
+                showVariableTooltip && showVariableTooltip === `url${row?._id}` && 
+              <div ref={(el) => {
+                if(tooltipHeights[`${row?._id}-${key}`]) {
+                return  
+                }else{
+                return setTooltipRef(row._id, key)(el)}}}
+                className={styles.tooltip} 
+              style={{ position: "fixed", top: parentRect?.topSafe, left: parentRect?.leftSafe, maxWidth: "200px" }}>
+                <WebTooltip
+                data={ row?.[key] ? row?.[key] : []}
+                array={true}
+                className={"contactAssetNavigation"}
+              /></div>}
+              </div>
+             : (row?.[key]?.length === 1) ?
+              `${row?.[key]?.[0] || ""}`
+             : ""
             ) :  (
-              `${row?.preferredCurrency?.[0]?.preferredCurrency || ""}`)
+              typeof row?.[key] === "string" ? row?.[key] : "")
           return (
             <td
               key={key}
@@ -1023,7 +1138,7 @@ export default function useTables({ id, styles }) {
       </td>
       {orderedColumns
         .filter((col) => !col.hidden)
-        .map(({ key, createdAt }, index) => {
+        .map(({ key, createdAt, type }, index) => {
           const imageEmpty = "https://facturagpt.com/images/empty.png";
           const value =
             key === "name" ? (
@@ -1067,29 +1182,49 @@ export default function useTables({ id, styles }) {
               ) : (
                 ""
               )
+            ) : type === "url" ? (
+              row?.[key]?.length > 1 ?
+              <div className={styles.variableContainer}
+              onMouseEnter={(e) => {
+                setShowVariableTooltip(`url${row?._id}`)
+                dispatch(setFiltersTable(true))
+                updateParentPosition(e.currentTarget, row?._id, key)
+              }}
+              onMouseLeave={() => {
+                setShowVariableTooltip(false)
+                dispatch(setFiltersTable(false))
+              }}> <span>
+                {`${row?.[key]?.[0] || ""}`}
+              </span>
+              <span className={styles.variableContainerPlus}>
+                +
+              </span>
+              {
+                showVariableTooltip && showVariableTooltip === `url${row?._id}` && 
+              <div ref={ (el) => {
+                if(tooltipHeights[`${row?._id}-${key}`]) {
+                return  
+                }else{
+                return setTooltipRef(row._id, key)(el)}}}
+
+              className={styles.tooltip} 
+              style={{ position: "fixed", top: parentRect?.topSafe, left: parentRect?.leftSafe, maxWidth: "200px" }}>
+                <WebTooltip
+                data={ row?.[key] ? row?.[key] : []}
+                array={true}
+                className={"contactAssetNavigation"}
+              /></div>}
+              </div>
+             : (row?.[key]?.length === 1) ?
+              `${row?.[key]?.[0] || ""}`
+             : ""
+            ) : type === "" ? (
+              <div className={styles.tags}>
+                <span className={`${styles.tag} ${styles[row?.tag]}`}></span>
+              </div>
             )
-              : key === "supplier_name" ? (
-                <>
-                  {row.supplier_name} {row.supplier_supplier_address}
-                </>
-              ) : key === "generated" ? (
-                <>
-                  {row.generated} {""} {user?.currency}
-                </>
-              ) : key === "maxPrice" ? (
-                <>
-                  {row.maxPrice} {""} {user?.currency || "EUR"}
-                </>
-              ) : key === "minPrice" ? (
-                <>
-                  {row.minPrice} {""} {user?.currency || "EUR"}
-                </>
-              ) : key === "averagePrice" ? (
-                <>
-                  {row.averagePrice} {""} {user?.currency || "EUR"}
-                </>
-              ) : (
-                key?.split(".")?.reduce((acc, part) => acc?.[part], row) || ""
+              : (
+                typeof row?.[key] === "string" ? row?.[key] : ""
               );
           return (
             <td
@@ -1104,7 +1239,7 @@ export default function useTables({ id, styles }) {
               }}
             >
               {/* j */}
-              {(row[key] && typeof row[key] === "string") || !(row[key]) ? value : "ver variable"}
+              {(row[key]) ? value : ""}
             </td>
           );
         })}
@@ -1628,6 +1763,31 @@ export default function useTables({ id, styles }) {
       data: { editParameter: { name: parameter.name, id: parameter.id, parameter: parameter } }
     }))
     await dispatch(getTableDataFiltered({ tableId: tableId }))
+
+    if (parameter.name === "locations") {
+      let newInfoBill = parameter.infoBill.map(detail => ({ ...detail, id_: detail.id }))
+      await dispatch(createVariable({
+        variableData: {
+          locations: newInfoBill,
+          type: "location",
+          category: "location",
+          title: "location",
+        },
+      }))
+      await dispatch(getVariable({ type: "location" }));
+    }
+    let userData = await dispatch(getTableDataById({tableId: tableId, rowId: parameter.rowId}))
+    userData = userData.payload.data[0]
+    if(userData?.tablesSelected?.length > 1){
+      
+      await dispatch(updateTableData({ tableId: userData?.tablesSelected?.[0]?.id, data: userData }));
+      userData?.tablesSelected?.forEach(async (table) => {
+        await dispatch(getTableDataFiltered({tableId: table?.id}));
+            await dispatch(refreshTableInfo({ tableId: table?.id }));
+      })
+    }
+
+    
     setReloadVariable(parameter.rowId)
   }
 

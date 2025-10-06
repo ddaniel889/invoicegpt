@@ -3567,11 +3567,42 @@ const deleteRowTableController = async (req, res) => {
 
     const doc = await db.get(rowId);
 
+    // console.log('doc', doc)
+    // if(doc?.tablesSelected?.length > 1){
+    //   console.log('entra en if para eliminar de asset con varias tablas seleccionadas')
+    //   for (const table of doc.tablesSelected) {
+    //     if(table.id === doc.tableId) continue;
+    //     const dbTableX = await connectDB(`db_${selectedWorkspace}_table_${table.id}`);
+    //     let attempt = 0;
+    //     while (attempt < 3) {
+    //       try {
+    //         const currentDoc = await dbTableX.get(rowId);
+    //         console.log('doc table', currentDoc)
+    //         currentDoc.tablesSelected = doc.tablesSelected.filter(tab => tab.id !== doc.tableId);
+    //         const { parameters, ...dataWithoutRev } = currentDoc;
+    //         console.log('currentDoc', dataWithoutRev)
+    //         await dbTableX.insert(currentDoc);
+    //         break; // éxito
+    //       } catch (e) {
+    //         if ((e.status === 409 || e.statusCode === 409) && attempt < 2) {
+    //           await new Promise(r => setTimeout(r, 50 * (attempt + 1)));
+    //           attempt++;
+    //           continue;
+    //         }
+    //         throw e;
+    //       }
+    //     }
+    //   }
+    // }
+
 
     if (!doc) {
       return res.status(404).json({ error: 'Tabla no encontrada' });
     }
 
+    console.log('doc._id', doc._id)
+    const { parameters, ...dataWithoutRev } = doc;
+    console.log('dataWithoutRev', dataWithoutRev)
     await db.destroy(doc._id, doc._rev);
 
     return res.status(200).json({ message: 'Nombre de la tabla actualizado con éxito' });
@@ -3681,6 +3712,7 @@ const createTableDataController = async (req, res) => {
     const { tableId, tableName, headers, data, type, changeHeaders } = req.body;
     const user = req.user;
     const idFormated = user._id.split('_').pop();
+
     try {
       const userPermissions = await checkUserPermissions(user);
 
@@ -3735,18 +3767,49 @@ const createTableDataController = async (req, res) => {
       ? data.map((row) => ({ ...newData, _id: uuidv4(), ...row }))
       : { ...newData };
 
-    const { tableId: resolvedTableId, dataDbName } = await ensureTableAndInsert({
-      selectedWorkspace,
-      tableId,
-      tableName,
-      type,
-      headers,
-      data: docsToInsert,
-    });
+      // let resolvedTableId;
+      // let dataDbName;
+      let dbName
+      if(docsToInsert?.tablesSelected?.length > 1){
+        docsToInsert.tablesSelected.forEach(async (table , index) => {
+          const { tableId: resolvedTableId, dataDbName } = await ensureTableAndInsert({
+            selectedWorkspace,
+            tableId: table?.id,
+            tableName,
+            type,
+            headers,
+            data: {...docsToInsert, tableId: table.id},
+          });
+          newData.tableId =  resolvedTableId;
+          dbName = dataDbName;
+          
+        })
+      }else{
+        const { tableId: resolvedTableId, dataDbName } = await ensureTableAndInsert({
+          selectedWorkspace,
+          tableId,
+          tableName,
+          type,
+          headers,
+          data: docsToInsert,
+        });
+        newData.tableId =  resolvedTableId;
+        dbName = dataDbName;
+      }
 
-    newData.tableId = resolvedTableId;
+    // const { tableId: resolvedTableId, dataDbName } = await ensureTableAndInsert({
+    //   selectedWorkspace,
+    //   tableId,
+    //   tableName,
+    //   type,
+    //   headers,
+    //   data: docsToInsert,
+    // });
 
-    const dbName = dataDbName;
+    // newData.tableId = resolvedTableId;
+
+    // let dbName = dataDbName;
+      if(docsToInsert?.tablesSelected?.length < 2){
     const db = await connectDB(dbName);
     if (changeHeaders === "create") {
       const result = await db.find({ selector: { main: true } });
@@ -3827,6 +3890,7 @@ const createTableDataController = async (req, res) => {
           await db.insert(newData);
         }
       }
+    }
     }
     
     return res.status(201).json({ message: 'Fila creada exitosamente', data: newData });
@@ -4004,9 +4068,14 @@ const updateTableDataController = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split('_').pop();
 
+    console.log('tableId', tableId)
+    const {parameters, ...rest} = data
+    console.log('data', rest)
+
 
     try {
       const userPermissions = await checkUserPermissions(user);
+      console.log('userPermissions', userPermissions)
 
       if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
         return res.status(403).json({
@@ -4032,16 +4101,17 @@ const updateTableDataController = async (req, res) => {
 
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
+    if(data?.tablesSelected?.length === 1){
+      console.log('entra en if para actualizar de asset con una tabla seleccionada')
 
     const dbName = `db_${selectedWorkspace}_table_${tableId}`;
 
-
     const db = await connectDB(dbName);
-    
     // Verificar que el documento existe antes de intentar obtenerlo
     let doc;
     try {
       doc = await db.get(data._id);
+      const { parameters, ...dataWithoutRev } = doc;
     } catch (getError) {
       console.error('Error obteniendo documento:', getError);
       return res.status(404).json({ error: 'Documento no encontrado' });
@@ -4054,6 +4124,44 @@ const updateTableDataController = async (req, res) => {
 
 
     return res.status(201).json({ message: 'Fila actualizada exitosamente', data: updatedDoc });
+    }
+    else if(data?.tablesSelected?.length > 1){
+      console.log('entra en else para actualizar de asset con varias tablas seleccionadas')
+      const results = [];
+      for (const table of data.tablesSelected) {
+        const dbName = `db_${selectedWorkspace}_table_${table.id}`;
+        const db = await connectDB(dbName);
+        try {
+          console.log('entra en try para actualizar de asset con una tabla seleccionada')
+          const doc = await db.get(data._id);
+          const { _rev, ...dataWithoutRev } = data;
+          const updatedDoc = { ...doc, ...dataWithoutRev };
+          await db.insert(updatedDoc);
+          results.push({ tableId: table.id, status: 'updated', _id: updatedDoc._id });
+        } catch (getError) {
+          console.log('entra en catch para actualizar de asset con una tabla seleccionada')
+          if (getError?.status === 404 || getError?.statusCode === 404) {
+            const { _rev, ...dataWithoutRev } = data;
+            const newDoc = {
+
+              ...(dataWithoutRev || {}),
+              _id: data?._id || uuidv4(),
+              tableId: table.id,
+              createdAt: data?.createdAt || new Date().toISOString(),
+            };
+
+            console.log('entra en if para actualizar de asset con una tabla seleccionada')
+            console.log('newDoc', newDoc)
+            await db.insert(newDoc);
+            results.push({ tableId: table.id, status: 'created', _id: newDoc._id });
+          } else {
+            console.error('Error obteniendo documento (multi):', getError);
+            results.push({ tableId: table.id, status: 'error', error: getError?.message || 'unknown' });
+          }
+        }
+      }
+      return res.status(201).json({ message: 'Operación completada', results });
+    }
 
   } catch (error) {
     console.error('Error al actualizar fila de tabla:', error);
@@ -4129,10 +4237,6 @@ const updateOrderColumnController = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split('_').pop();
 
-    console.log('activeIndex', activeIndex)
-    console.log('overIndex', overIndex)
-    console.log('type', type)
-
     try {
       const userPermissions = await checkUserPermissions(user);
 
@@ -4155,9 +4259,6 @@ const updateOrderColumnController = async (req, res) => {
     }
 
     if ( !type) {
-      console.log('activeIndex', activeIndex)
-      console.log('overIndex', overIndex)
-      console.log('type', type)
       return res.status(400).json({ error: 'Faltan datos requeridos: activeIndex o overIndex o type' });
     }
 
@@ -4303,8 +4404,6 @@ const getTableDataMain = async (req, res) => {
     const user = req.user;
     const { search } = req.params;
 
-    console.log('search', search)
-
     try {
       const userPermissions = await checkUserPermissions(user);
 
@@ -4337,8 +4436,6 @@ const getTableDataMain = async (req, res) => {
         const dataSelector = search !== "undefined" && search.length > 0
           ? { main: true, name: { $regex: `(?i)${search}` } }
           : { main: true };
-
-          console.log('dataSelector', dataSelector)
         const mainDocQuery = await dbTableData.find({ selector: dataSelector, limit: 1 });
         const mainDoc = mainDocQuery.docs && mainDocQuery.docs[0];
         if (!mainDoc) return null;
@@ -4431,9 +4528,6 @@ const getTableDataFiltered = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split("_").pop();
 
-    console.log('tableId', tableId)
-    console.log('search', search)
-
     try {
       const userPermissions = await checkUserPermissions(user);
 
@@ -4489,7 +4583,6 @@ const getTableDataFiltered = async (req, res) => {
       });
        docMain = docMain.docs[0];
       const headers = docMain.headers;
-      console.log('headers', headers)
       
       headers.forEach(header => {
         const headerKey = header.key;
@@ -4565,8 +4658,6 @@ const getTableDataFiltered = async (req, res) => {
     let assets
     let totalAssets
     if (search || sortDate) {
-
-      console.log('selector', selector)
       totalAssets = await db.find({
         selector,
         limit: 999999,
@@ -4576,9 +4667,6 @@ const getTableDataFiltered = async (req, res) => {
         limit: parseInt(limit),
         skip: parseInt(skip),
       });
-
-      console.log('totalAssets', totalAssets)
-      console.log('assets', assets)
 
     }
     else if (selector.status) {
@@ -4708,10 +4796,6 @@ const getTableDataFiltered = async (req, res) => {
       ]
     };
     if (selector && Object.keys(selector).length > 0) {
-      // console.log('selector', selector)
-      // console.log('excludeMainSelector', excludeMainSelector)
-      // console.log('localSkip', localSkip)
-      // console.log('limit', limit)
 
     selectorWithoutMain = { $and: [ selector, excludeMainSelector ] };
 
@@ -5356,8 +5440,6 @@ const updateVariableTableDataController = async (req, res) => {
     const user = req.user;
     const idFormated = user._id.split('_').pop();
 
-    console.log('data', data)
-
     try {
       const userPermissions = await checkUserPermissions(user);
 
@@ -5402,7 +5484,7 @@ const updateVariableTableDataController = async (req, res) => {
         label: variable.name,
         selected: false,
         title: variable.name,
-        type: "",
+        type: variable.type,
         id: variable.id,
       }))
       doc.headers = newHeaders
@@ -5447,7 +5529,6 @@ const updateVariableTableDataController = async (req, res) => {
     else if (data.hasOwnProperty("editParameter")) {
       let newHeaders = [...doc.headers]
       const variableToEdit = doc.variables.find(variable => variable.id === data.editParameter.id)
-      console.log('data.editParameter', data.editParameter)
 
       if (variableToEdit?.hasOwnProperty("category") && variableToEdit?.hidden === false) {
 
