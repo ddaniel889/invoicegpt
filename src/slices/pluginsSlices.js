@@ -13,9 +13,15 @@ const initialState = {
     // variables: [],
     // loading: false,
     // error: null,
+    loading: false,
+    error: null,
+    plugins: [],
+    plugin: null,
     ws: null,
     wsConnected: false,
     wsError: null,
+  wsPingMs: null,
+  wsQuality: 'desconectada',
     auth: { authorized: true, reason: null },
    
     typingUsers: [],
@@ -43,13 +49,13 @@ const initialState = {
       action: 'action 2',
     }],
     view: {
-      plugins: false,
-      qr: false,
+      messages: true,
       ui: false,
-      actions: false,
-      docs: false,
+      states: false,
       status: false,
+      actions: false,
       debug: false,
+      docs: false,
     },
     logs: {
       messages: 0,
@@ -125,6 +131,12 @@ const pluginsSlice = createSlice({
     setWsError: (state, action) => {
       state.wsError = action.payload;
     },
+    setWsPingMs: (state, action) => {
+      state.wsPingMs = action.payload;
+    },
+    setWsQuality: (state, action) => {
+      state.wsQuality = action.payload;
+    },
     setAuth: (state, action) => {
       state.auth = action.payload;
     },
@@ -171,7 +183,12 @@ const pluginsSlice = createSlice({
       })
       .addCase(getPlugins.fulfilled, (state, action) => {
         state.loading = false;
-        state.plugins = action.payload; 
+        state.plugins = (action.payload && action.payload.plugins) ? action.payload.plugins : [];
+      })
+      .addCase(getPlugins.rejected, (state, action) => {
+        state.loading = false;
+        // Keep existing list on error; optionally store error
+        state.error = action.payload || action.error?.message || 'Error al cargar plugins';
       })
       .addCase(getPlugin.pending, (state) => {
         state.loading = true;
@@ -185,15 +202,15 @@ const pluginsSlice = createSlice({
       })
       .addCase(postPlugin.fulfilled, (state, action) => {
         state.loading = false;
-        state.plugin = action.payload; 
+        // backend returns { success, ok, id, rev }
       })
       .addCase(deletePlugin.pending, (state) => {
         state.loading = true;
       })
       .addCase(deletePlugin.fulfilled, (state, action) => {
         state.loading = false;
-        if(action.payload && action.payload.id) {
-          state.pluginChats = state.pluginChats.filter(plugin => plugin.id !== action.payload.id);
+        if (action.payload && action.payload.id) {
+          state.plugins = Array.isArray(state.plugins) ? state.plugins.filter(p => p.id !== action.payload.id) : [];
         }
       })
       .addCase(clonePlugin.pending, (state) => {
@@ -203,18 +220,14 @@ const pluginsSlice = createSlice({
       })
       .addCase(clonePlugin.fulfilled, (state, action) => {
         state.loading = false;
-        if(action.payload && action.payload.id) {
-          state.pluginChats = [...state.pluginChats, action.payload];
-        }
+        // backend returns { success, newId }
       })
       .addCase(getChatPlugin.pending, (state) => {
         state.loading = true;
       })
       .addCase(getChatPlugin.fulfilled, (state, action) => {
         state.loading = false;
-        if(action.payload && action.payload.id) {
-          state.pluginChats = [...state.pluginChats, action.payload];
-        }
+        // unchanged legacy path
       })
 
   },
@@ -224,6 +237,8 @@ export const {
   setWs,
   setWsConnected,
   setWsError,
+  setWsPingMs,
+  setWsQuality,
   setAuth,
   setTypingUsers,
   setConnections,

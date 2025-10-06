@@ -4,53 +4,76 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 
 
 
-export const getPlugins = createAsyncThunk(
-  "chat/getPlugins",
-  async ({  }, { rejectWithValue }) => {
+export const sendMessagePlugin = createAsyncThunk(
+  "plugins/sendMessagePlugin",
+  async ({ pluginId, message }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const res = await apiBackend.get(
-        `/plugins`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-
+      const res = await apiBackend.post(`/plugins/${pluginId}/send-message`, { message }, { headers: { Authorization: `Bearer ${token}` } });
       return res.data;
     } catch (error) {
       if (error.response?.status === 501 || error.response?.status === 502) logout();
+      return rejectWithValue(error.response?.data || error.message);
+    }
+  }
+);
 
-      console.error("Error fetching chats:", error);
 
+export const getPlugins = createAsyncThunk(
+  "plugins/getPlugins",
+  async (_payload, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      try {
+        const res = await apiBackend.get(`/plugins`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        return res.data; // { success, plugins }
+      } catch (errPrimary) {
+        // Fallback to legacy path
+        const resFallback = await apiBackend.get(`/plugin`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        return resFallback.data;
+      }
+    } catch (error) {
+      if (error.response?.status === 501 || error.response?.status === 502) logout();
+      console.error("Error fetching plugins:", error);
+      return rejectWithValue(error.response?.data || error.message);
     }
   }
 );
 
 
 export const getPlugin = createAsyncThunk(
-  "chat/getPlugin",
+  "plugins/getPlugin",
   async ({ pluginId }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const res = await apiBackend.get(
-        `/plugins/${pluginId}`,
-        {
+      try {
+        const res = await apiBackend.get(`/plugins/${pluginId}` , {
           headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-
-      return res.data;
+        });
+        return res.data; // { success, id, name, description, ... }
+      } catch (errPrimary) {
+        const resFallback = await apiBackend.get(`/plugin/${pluginId}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        return resFallback.data;
+      }
     } catch (error) {
       if (error.response?.status === 501 || error.response?.status === 502) logout();
-
-      console.error("Error fetching chats:", error);
-
+      console.error("Error fetching plugin:", error);
+      return rejectWithValue(error.response?.data || error.message);
     }
   }
 );
@@ -58,23 +81,31 @@ export const getPlugin = createAsyncThunk(
 
 
 export const postPlugin = createAsyncThunk(
-  "chat/postPlugin",
-  async ({ query = "" }, { rejectWithValue }) => {
+  "plugins/postPlugin",
+  async ({ pluginId, name, description, uis, states, status, debug, messages, logs }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const res = await apiBackend.post(
-        `/plugins/${pluginId}`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-
-      return res.data;
+      try {
+        const res = await apiBackend.post(
+          `/plugins/${pluginId}`,
+          { name, description, uis, states, status, debug, messages, logs },
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        return res.data; // { success, ok, id, rev }
+      } catch (errPrimary) {
+        const resFallback = await apiBackend.post(
+          `/plugin/${pluginId}`,
+          { name, description, uis, states, status, debug, messages, logs },
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        return resFallback.data;
+      }
     } catch (error) {
-      if (error.response?.status === 501 || error.response?.status === 502) logout();   
+      if (error.response?.status === 501 || error.response?.status === 502) logout();  
+      return rejectWithValue(error.response?.data || error.message);
     }
   }
 );
@@ -82,45 +113,57 @@ export const postPlugin = createAsyncThunk(
 
 
 export const deletePlugin = createAsyncThunk(
-  "chat/deletePlugin",
-  async ({ query = "" }, { rejectWithValue }) => {
-    try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
-
-      const res = await apiBackend.delete(
-        `/plugins/${pluginId}`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-
-      return res.data;
-    } catch (error) {
-      if (error.response?.status === 501 || error.response?.status === 502) logout();
-    }
-  }
-);
-
-export const clonePlugin = createAsyncThunk(
-  "chat/clonePlugin",
+  "plugins/deletePlugin",
   async ({ pluginId }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const res = await apiBackend.post(
-        `/plugins/${pluginId}/clone`,
-        {
+      try {
+        const res = await apiBackend.delete(`/plugins/${pluginId}`, {
           headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-
-      return res.data;
+        });
+        return res.data; // { success, ok, id, rev }
+      } catch (errPrimary) {
+        const resFallback = await apiBackend.delete(`/plugin/${pluginId}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        return resFallback.data;
+      }
     } catch (error) {
       if (error.response?.status === 501 || error.response?.status === 502) logout();
+      return rejectWithValue(error.response?.data || error.message);
+    }
+  }
+);
+
+export const clonePlugin = createAsyncThunk(
+  "plugins/clonePlugin",
+  async ({ pluginId }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      try {
+        const res = await apiBackend.post(
+          `/plugins/${pluginId}/clone`,
+          {},
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        return res.data; // { success, newId }
+      } catch (errPrimary) {
+        const resFallback = await apiBackend.post(
+          `/plugin/${pluginId}/clone`,
+          {},
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        return resFallback.data;
+      }
+    } catch (error) {
+      if (error.response?.status === 501 || error.response?.status === 502) logout();
+      return rejectWithValue(error.response?.data || error.message);
     }
   }
 );
@@ -129,20 +172,16 @@ export const clonePlugin = createAsyncThunk(
 
 
 export const getChatPlugin = createAsyncThunk(
-  "chat/getChatPlugin",
+  "plugins/getChatPlugin",
   async ({ pluginId, chatId }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const res = await apiBackend.get( 
-        `/plugins/${pluginId}/${chatId}`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-
+      const res = await apiBackend.get(`/plugins/${pluginId}/${chatId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       return res.data;
     } catch (error) {
       if (error.response?.status === 501 || error.response?.status === 502) logout();
@@ -153,20 +192,16 @@ export const getChatPlugin = createAsyncThunk(
 
 
 export const gptPlugin = createAsyncThunk(
-  "chat/gptPlguin",
+  "plugins/gptPlugin",
   async ({ pluginId, chatId }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const res = await apiBackend.get(
-        `/plugins/${pluginId}/${chatId}/gpt`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-
+      const res = await apiBackend.get(`/plugins/${pluginId}/${chatId}/gpt`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       return res.data;
     } catch (error) {
       if (error.response?.status === 501 || error.response?.status === 502) logout();

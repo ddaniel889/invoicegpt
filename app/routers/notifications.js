@@ -22,7 +22,7 @@ const {
 
 router
 .post('/send-test', sendTestNotification)
-.put('/view-notification',authenticateToken, catchedAsync(updateViewNotification))
+.put('/view-notification', authenticateToken, catchedAsync(updateViewNotification))
 .get('/get-notifications-status-viewed', authenticateToken, catchedAsync(getNotificationsStatusNotViewed))
 .post('/get-notifications-status-not-viewed', authenticateToken, catchedAsync(getNotificationsStatusNotViewed))
 

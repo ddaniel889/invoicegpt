@@ -1615,7 +1615,7 @@ export default function useTables({ id, styles }) {
           }))
       }
     }
-    await dispatch(createVariableTableData({ tableId, mainId: table._id, parameter: parameter, code: currentCode || "" }))
+    await dispatch(createVariableTableData({ tableId, mainId: table?._id, parameter: parameter, code: currentCode || "" }))
     await dispatch(getVariable({ type: 'tableView' }))
     await dispatch(getTableDataFiltered({ tableId }))
     setShowCreateParameter(false)
