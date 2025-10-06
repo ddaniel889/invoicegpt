@@ -17,7 +17,7 @@ import HeaderCard from "../../HeaderCard/HeaderCard";
 import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import NewTag from "../../NewTag/NewTag";
 import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
-import { createTable, getTableDataFiltered, getTables, getTablesWithCounts, getTableDataMain, SendEmailInvitation, workspacesShareTable } from "../../../../../actions/user";
+import { createTable, getTableDataFiltered, getTables, getTablesWithCounts, getTableDataMain, SendEmailInvitation} from "../../../../../actions/user";
 import { setShowModal } from "../../../../../slices/userSlices";
 import { v4 as uuidv4 } from 'uuid';
 
@@ -83,6 +83,21 @@ const NewTable = () => {
   const close = () => {
     dispatch(setShowModal(false));
   };
+
+  const [permissions, setPermissions] = useState({
+  read: true,
+  write: false
+});
+
+const permissionValue = (permissions.read ? 1 : 0) + (permissions.write ? 2 : 0);
+
+const handlePermissionChange = (type) => {
+  setPermissions(prev => ({
+    ...prev,
+    [type]: !prev[type]
+  }));
+};
+
   const closeWorkspace = () => {
     setWorkspacesShare(false);
   };
@@ -161,23 +176,8 @@ console.log(selectedWorkspaces,'selectedWorkspaces')
         activateAlerts: tableData.activateAlerts,
         accessPermitType: tableData.AccessPermitType,
         selectedColumnOption: tableData.selectedColumnOption,
-        tags: tableData.tags
-      })
-    );
-    await dispatch(
-      workspacesShareTable({
+        tags: tableData.tags,
         workspacestotable: selectedWorkspaces,
-        tableid: tableData.id,
-        headers: tableData.columns,
-        name: tableData.name,
-        type: tableData.type.key,
-        color: tableData.color,
-        selectedTags: tableData.selectedTags,
-        userEmail: tableData.userEmail,
-        activateAlerts: tableData.activateAlerts,
-        accessPermitType: tableData.AccessPermitType,
-        selectedColumnOption: tableData.selectedColumnOption,
-        tags: tableData.tags
       })
     );
     let tables = [];
@@ -227,7 +227,8 @@ const handleSendInvitation = async () => {
           link: acceptUrl,
           email,
           workspaceId: selectedWorkspaceId,
-          tableId,
+          tableId : tableData.id,
+          permissionValue
         })
       )
     );
@@ -385,7 +386,27 @@ const handleSendInvitation = async () => {
                   )}
               </div>
             </div>
-
+           <div className={styles.fieldContainer}>
+              <p className={styles.fieldLabel}>{t("permissions")}</p>
+              <div>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={permissions.read}
+                    onChange={() => handlePermissionChange('read')}
+                  />{' '}
+                  {t("lectura")}
+                </label>
+                <label style={{ marginLeft: '16px' }}>
+                  <input
+                    type="checkbox"
+                    checked={permissions.write}
+                    onChange={() => handlePermissionChange('write')}
+                  />{' '}
+                  {t("edición")}
+                </label>
+              </div>
+            </div>
             <Columns tableData={tableData} setTableData={setTableData} columnsOptions={columnsOptions} />
             <AccessPermit acceptUrl={acceptUrl} tableData={tableData} setTableData={setTableData} />
 

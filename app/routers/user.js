@@ -80,7 +80,6 @@ getTokensController,
   createTableController,
   reorderedTableController,
   getTablesController,
-  workspacesShareTable,
   createTableDataController,
   updateTableDataController,
   getTableData,
@@ -108,6 +107,8 @@ getTokensController,
   getDeviceInformationController,
   updateWidthColumnController,
   updateOrderColumnController,
+  getTableAndDataByTypeController,
+  getTableVariablesByTypeController,
 } = require("../controllers/user");
 
 
@@ -212,7 +213,6 @@ userManagerRouter
   .put("/update-table-name", authenticateToken, updateTableNameController)
   .put("/delete-row-table", authenticateToken, deleteRowTableController)
   .get("/get-tables", authenticateToken, getTablesController)
-  .post("/share-workspace-table", authenticateToken, workspacesShareTable)
   .get("/get-table-by-id/:tableId", authenticateToken, getTableByIdController)
   .post("/create-table-data", authenticateToken, createTableDataController)
   .put("/update-table-data", authenticateToken, updateTableDataController)
@@ -238,6 +238,8 @@ userManagerRouter
   .get("/SearchHistoryInput", authenticateToken, SearchHistoryInput)
   .get("/get-lastPayment", authenticateToken, getAccountLastPaymentController )
 
-  .get('/device-information', authenticateToken, getDeviceInformationController);
+  .get('/device-information', authenticateToken, getDeviceInformationController)
+  .post('/get-table-and-data-by-type', authenticateToken, getTableAndDataByTypeController)
+  .post('/get-table-variables-by-type', authenticateToken, getTableVariablesByTypeController);
  
 module.exports = userManagerRouter;

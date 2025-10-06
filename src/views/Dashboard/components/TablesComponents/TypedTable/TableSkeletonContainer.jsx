@@ -9,6 +9,7 @@ import TableSkeleton from "./TableSkeleton2";
 import { cancelHoverHideTimer, startHoverHideTimer } from "../../../../../slices/userSlices";
 import { createTable, getTables, getTableDataFiltered, getTablesWithCounts } from "../../../../../actions/user";
 import { setShowModal } from "../../../../../slices/userSlices";
+import { useEffect } from "react";
 
 const operationIdeas = [
   {
@@ -91,14 +92,54 @@ const TableSkeletonContainer = ({
     setCurrentIdeaIndex((index) => (index - 1 + operationIdeas.length) % operationIdeas.length);
   };
 
+const [pos, setPos] = useState({ top: 100, left: 100 });
+
+useEffect(() => {
+  if (!isHoverMixedTable) return;
+
+  const PADDING = 12;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+
+
+  let nextTop = isHoverMixedTable?.y ?? 100;
+  let nextLeft = isHoverMixedTable?.x ?? 100;
+
+
+  const el = mixedTableRef?.current;
+  const rect = el ? el.getBoundingClientRect() : { width: 500, height: 300 };
+  const width = rect.width || 500;
+  const height = rect.height || 300;
+
+
+  if (nextLeft + width > vw - PADDING) {
+    nextLeft = Math.max(PADDING, vw - width - PADDING);
+  }
+  if (nextLeft < PADDING) nextLeft = PADDING;
+
+
+  if (nextTop + height > vh - PADDING) {
+    nextTop = Math.max(PADDING, vh - height - PADDING);
+  }
+  if (nextTop < PADDING) nextTop = PADDING;
+
+  setPos({ top: nextTop, left: nextLeft });
+}, [isHoverMixedTable, mixedTableRef]);
+
+
+
+
+
+
+
   return (
     <div
       ref={mixedTableRef}
       className={`${styles.mixedTable} ${!document.querySelector('[class*="activeTab"]') ? styles.expanded : ""}`}
       style={{
         display: isHoverMixedTable?.name == "add" ? "flex" : "none",
-        top: isHoverMixedTable?.y || 100,
-        left: isHoverMixedTable?.x || 100,
+        top: pos.top,
+        left: pos.left,
       }}
       onMouseEnter={() => {
         dispatch(cancelHoverHideTimer());

@@ -2838,14 +2838,14 @@ export const ChatBody = ({
         <div className={`${styles.chatContainer} ${isAgentModal && styles.chatContainerAgent}   ${statusApp === 'expanded' ? 'expandedApp' : ''}`} >
           <div
             ref={messageContainerRef}
-            className={`${styles.messageContainer} ${typeChat == 'automate' && styles.typeChatAutomate}`}
+            className={`${styles.messageContainer} ${typeChat == 'automate' && styles.typeChatAutomate} ${typeChat == 'docConfiguration' && styles.typeChatDocConfiguration}`}
           >
             {activeDateLabel && (
               <div className={styles.stickyDateSeparator}>
                 <span>{activeDateLabel}</span>
               </div>
             )}
-            {(!agentId && typeChat == 'chat') ? (
+            {(!agentId && (typeChat == 'chat' && typeChat != 'docConfiguration')) ? (
               <div className={`${styles.initialMessage}`}>
                 {isAgentPopup ? (
                   <div>{t("testYourGpt")}</div>
@@ -2872,7 +2872,7 @@ export const ChatBody = ({
                   </div>
                 )}
               </div>
-            ) : (!chatId && typeChat == 'chat') ? (
+            ) : (!chatId && (typeChat == 'chat' || typeChat == 'docConfiguration')) ? (
               <div className={`${styles.initialMessage}`}>
                 <h2>{t("howCanHelpYou")}</h2>
               </div>
