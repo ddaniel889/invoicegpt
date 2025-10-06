@@ -81,6 +81,8 @@ label:hover,
     img {
       width: 80px;
       height: 80px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
     }
 
     span {
@@ -156,7 +158,7 @@ label:hover,
     align-items: center;
     gap: 10px;
     flex: 1;
-    min-width: 0; 
+    min-width: 0;
     max-width: 90%;
   }
 
@@ -164,6 +166,8 @@ label:hover,
   img {
     width: 40px;
     height: 40px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
   }
 
   .delete {
