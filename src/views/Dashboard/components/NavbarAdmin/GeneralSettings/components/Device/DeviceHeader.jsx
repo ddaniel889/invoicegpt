@@ -1,12 +1,22 @@
+import { useDispatch, useSelector } from "react-redux";
+import { logoutUser } from "../../../../../../../actions/user.js";
+
 import styles from "./Device.module.css"
 
 export default function DeviceHeader(){
+    const dispatch = useDispatch();
+
+    const datos = useSelector(state => state.user)
+    // console.log(datos);
+
     function handleCloseAllSessions() {
-        // falta implementacion
+        dispatch(logoutUser("all"));
+        window.location.href = "/login";
     }
 
-    function handleCloseCurrentSession() {
-        // falta implementacion
+    async function handleCloseCurrentSession() {
+        dispatch(logoutUser("current"));
+        window.location.href = "/login";
     }
 
   return (

@@ -976,7 +976,11 @@ const loginToManagerController = async (req, res) => {
 
       if (accessToken) {
         const tokenQuery = await db.find({
-          selector: { token: accessToken },
+            selector: {
+              sessions: {
+                $elemMatch: { token: accessToken }
+              }
+            }
         });
 
         if (tokenQuery.docs.length === 0) {
@@ -1017,7 +1021,7 @@ const loginToManagerController = async (req, res) => {
           return res.status(402).send("Invalid email or password.");
         }
 
-        const token = jwt.sign(
+        const newToken = jwt.sign(
           {
             userId: account._id,
             email: account.email,
@@ -1027,15 +1031,24 @@ const loginToManagerController = async (req, res) => {
           { expiresIn: "24h" }
         );
 
+        const newSession = {
+          id: uuidv4(),
+          token: newToken,
+          ip: req.ip,
+          userAgent: req.headers["user-agent"],
+          createdAt: new Date().toISOString()
+        }
+
         const updatedDoc = {
           ...account,
-          token: token,
+          sessions: account?.sessions ? [...account.sessions, newSession] : [newSession],
           _rev: account._rev,
         };
 
         await db.insert(updatedDoc);
 
         account = updatedDoc;
+        account.token = newToken;
       }
 
       const { _id, _rev, ...rest } = account;
@@ -1063,6 +1076,7 @@ const loginToManagerController = async (req, res) => {
     return res.status(500).send("Error during login process");
   }
 };
+
 const validateSecondFactorAuthController = async (req, res) => {
   try {
     const { email, password, accessToken } = req.body;
@@ -6616,6 +6630,53 @@ const getDeviceInformationController = async (req, res) => {
   }
 };
 
+const logoutController = async (req, res) => {
+  try {
+    const {deviceId} = req.params;
+    const userId = req.user._id;
+    
+    const dbAccounts = await connectDB("db_accounts");
+    const userAccount = await dbAccounts.get(userId);
+
+    async function logoutById(id){
+      const sessionExists = userAccount.sessions.some(s => s.id === id);
+      if (!sessionExists) 
+        return false;
+
+      userAccount.sessions = userAccount.sessions.filter(s => s.id !== id);
+      await dbAccounts.insert(userAccount);
+      
+      return true;
+    }
+
+    if(deviceId === "current"){
+      const currentToken = req.headers.authorization .replace("Bearer ", "").trim();
+
+      userAccount.sessions = userAccount.sessions.filter(s => s.token !== currentToken);
+      await dbAccounts.insert(userAccount);
+
+      return res.status(200).send("session actual cerrada");
+    }
+
+    if(deviceId === "all"){
+      userAccount.sessions = [];
+      await dbAccounts.insert(userAccount);
+
+      return res.status(200).send("se han cerrado todas las sesiones");
+    }
+
+    const success = await logoutById(deviceId);
+    if(!success)
+      return res.status(500).send(`no se pudo borrar las sesion: ${deviceId}`);
+
+    return res.status(200).send(`sesion ${deviceId} borrada`);
+
+  } catch (error) {
+    console.error("Error en el controlador logoutController(): ", error);
+    res.status(500).json({error: "Error al cerrar la sesión"})
+  }
+}
+
 module.exports = {
 
 
@@ -6664,6 +6725,7 @@ module.exports = {
   validateSecondFactorAuthController: catchedAsync(validateSecondFactorAuthController),
   checkBillingStatusController: catchedAsync(checkBillingStatusController),
 
+  logoutController: catchedAsync(logoutController),
 
   uploadFileController: catchedAsync(uploadFileController),
   updateFileController: catchedAsync(updateFileController),
