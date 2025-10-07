@@ -44,6 +44,7 @@ getTokensController,
 
   uploadFileController,
   updateFileController,
+  updateAttachmentController,
   getUploadedFilesController,
   getUniqueFileController,
   deleteFileController,
@@ -240,6 +241,7 @@ userManagerRouter
 
   .get('/device-information', authenticateToken, getDeviceInformationController)
   .post('/get-table-and-data-by-type', authenticateToken, getTableAndDataByTypeController)
-  .post('/get-table-variables-by-type', authenticateToken, getTableVariablesByTypeController);
+  .post('/get-table-variables-by-type', authenticateToken, getTableVariablesByTypeController)
+  .post('/update-attachment', authenticateToken, upload.single('pdf'), updateAttachmentController);
  
 module.exports = userManagerRouter;

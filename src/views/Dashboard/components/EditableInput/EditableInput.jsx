@@ -37,15 +37,23 @@ const EditableInput = ({
   symbol,
   customLabel,
   customEditableInput,
-  onBlur
+  onBlur,
+  externalEditable
 }) => {
   const { t } = useTranslation("accountSetting");
   const [sectionSelected, setSectionSelected] = useState(0);
 
-  const [editable, setEditable] = useState(false);
+  const [editable, setEditable] = useState(externalEditable);
   const [newValue, setNewValue] = useState(value);
   const [passwordError, setPasswordError] = useState("");
   const [emailError, setEmailError] = useState("");
+
+  useEffect(() => {
+    setEditable(externalEditable);
+    if (editable) {
+      onSave({ name, newValue });
+    }
+  }, [externalEditable]);
 
   const inputRef = useRef(null);
 
@@ -98,8 +106,8 @@ const EditableInput = ({
   const handleBlur = (e) => {
     if (onBlur) {
       onBlur(newValue);
+      setEditable(false);
     }
-    setEditable(false);
   };
   return (
     <div className={styles.editableInputContainer} style={{
@@ -111,7 +119,7 @@ const EditableInput = ({
           {!labelOptions && <span className={labelClassName} style={customLabel}>{label}</span>}{" "}
           {info && <span className={styles.info} style={customInfo}>{info}</span>}
         </p>
-        {!oneRow && !inputVisible && (
+        {!oneRow && !inputVisible && showEditButton !== false && (
           <div
           className={styles.button}
             onMouseDown={handleEditClick}
@@ -124,7 +132,7 @@ const EditableInput = ({
       )}
 
       <div className={`${styles.editableInput} ${inputVisible && styles.editableInputVisible}`} style={{...customEditableInput}}>
-      {!options && oneRow && (
+      {!options && oneRow && showEditButton !== false && (
           <div
           className={styles.button}
             onMouseDown={handleEditClick}
@@ -209,7 +217,7 @@ const EditableInput = ({
           </span>
         )}
 
-{inputVisible  && (
+{inputVisible && showEditButton !== false && (
           <div
           className={styles.button}
             onMouseDown={handleEditClick}

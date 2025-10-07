@@ -826,7 +826,7 @@ export default function FileExplorer({
       if (pdfFiles.length > 0) {
         try {
           for (const file of pdfFiles) {
-            await handleFileUpload(file, ETag, "", "", "", "", currentPath);
+            await handleFileUpload(file, ETag, "", "", "", "", currentPath,{});
           }
           const userLocalStorage = localStorage.getItem("user");
           const parsedUser = userLocalStorage
