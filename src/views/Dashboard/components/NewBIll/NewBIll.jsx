@@ -1360,7 +1360,7 @@ const NewBIll = ({ setShowNewBill,
   const handleDeleteBill = async () => {
     setShowDeleteBill(false)
     try {
-      await dispatch(deleteRowTable({ tableId: infoBill.tableId, rowId: infoBill._id }))
+      await dispatch(deleteRowTable({ tableId: infoBill.tableId, rowId: infoBill._id, onlyDelete: true }))
       await dispatch(getTableDataFiltered({
         tableId: infoBill.tableId,
       }));

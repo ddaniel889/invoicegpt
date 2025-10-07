@@ -33,7 +33,7 @@ import {
   setFatherNewContact,
 } from "../../../../slices/contactsSlices";
 import useCloseOnEsc from "../../../../utils/useClose";
-import { setCloseTableSidebar } from "../../../../slices/userSlices";
+import { setCloseTableSidebar, setCurrentSidebarTable } from "../../../../slices/userSlices";
 import { ReactComponent as AddBlack } from "../../assets/addBlack.svg";
 import { ReactComponent as BlackCheckboxIcon } from "../../assets/blackCheckboxIcon.svg";
 import { ReactComponent as CheckCircleBlack } from "../../assets/checkCircleBlack.svg";
@@ -109,13 +109,15 @@ const NewContact = ({
   const [showInput, setShowInput] = useState(false);
   const inputRef = useRef(null);
   const [inputValue, setInputValue] = useState("")
-  const { tableView, tableDataMap, globalTags, globalSelectedTags, closeTableSidebar, globalIsAtBottom } = useSelector(state => state.user)
+  const { tableView, tableDataMap, globalTags, 
+    globalSelectedTags, closeTableSidebar, globalIsAtBottom, currentSidebarTable } = useSelector(state => state.user)
   const parametersRef = useRef(null)
   const billingRef = useRef(null)
   const contactRef = useRef(null)
   const documentsAssociatedRef = useRef(null)
   const showModal = useSelector((state) => state.user.showModal);
   const [tableSelected, setTableSelected] = useState([])
+  const [tableSelectedDelete, setTableSelectedDelete] = useState([])
   const [currentPhone, setCurrentPhone] = useState("")
   const [dropdownTable, setDropdownTable] = useState(null)
   const [showDeleteContact, setShowDeleteContact] = useState(false)
@@ -431,6 +433,7 @@ const NewContact = ({
         ...prev,
         tablesSelected: tableSelected.filter(tab => tab.id !== option.id)
       }))
+      setTableSelectedDelete([...tableSelectedDelete, option.id])
     } else {
       setTableSelected([...tableSelected, option])
       setContactData((prev) => ({
@@ -446,6 +449,7 @@ const NewContact = ({
       ...prev,
       tablesSelected: tableSelected.filter(tab => tab.id !== id)
     }))
+    setTableSelectedDelete([...tableSelectedDelete, id])
   }
 
 
@@ -808,23 +812,33 @@ const NewContact = ({
 
   const handleCreateContact = (e) => {
 
-    const fnSaveContact = async () => {
-      await dispatch(createTableData({ tableId: "", headers: [], data: contactData, type: 'contacts' }));
-      const res = await dispatch(getTables())
-      let contactTable = res?.payload?.tables?.find((table) => table.type === "contacts")
-      await dispatch(getTablesWithCounts())
-      await dispatch(getTableDataFiltered({ tableId: contactTable._id, }));
+    const tableValid = contactData?.tablesSelected?.find(table => table.id === contactData.tableId)
 
-    }
+    
     e.preventDefault();
+
+    if(contactData?.tablesSelected?.length > 0 ){
+
+
+      if(tableSelectedDelete?.length > 0){
+        tableSelectedDelete?.forEach(async (table) => {
+          await dispatch(deleteRowTable({ tableId: table, rowId: contactData?._id, onlyDelete: true }));
+          await dispatch(getTableDataFiltered({ tableId: table }));
+        })
+      }
+
     if (isGlobalTables) {
-      createData(tableId, headers, contactData, 'contacts');
+      createData(tableValid ? tableId : contactData?.tablesSelected?.[0]?.id, headers, contactData, 'contacts');
       setShowNewContact(false);
-    } else if(contactData?.tablesSelected?.length > 0){
+    } else if(contactData?.tablesSelected?.length > 0 && !contactId && !contact){
       const fn = async () => {
-      await dispatch(createTableData({ tableId: contactData?.tablesSelected?.[0]?.id, headers, data: contactData, type: 'contacts' }));
-      await dispatch(getTableDataFiltered({tableId: contactData?.tablesSelected?.[0]?.id}));
-        await dispatch(refreshTableInfo({ tableId: contactData?.tablesSelected?.[0]?.id }));
+      await dispatch(createTableData({ tableId: tableValid ? contactData.tableId : contactData?.tablesSelected?.[0]?.id, headers, data: contactData, type: 'contacts' }));
+      for(let table of contactData?.tablesSelected){
+        await dispatch(getTableDataFiltered({tableId: table?.id}));
+        await dispatch(refreshTableInfo({ tableId: table?.id }));
+      }
+      // await dispatch(getTableDataFiltered({tableId: tableValid ? contactData.tableId : contactData?.tablesSelected?.[0]?.id}));
+      // await dispatch(refreshTableInfo({ tableId: contactData?.tablesSelected?.[0]?.id }));
       }
       fn();
       setShowNewContact(false);
@@ -833,6 +847,20 @@ const NewContact = ({
       if (contact || contactId) {
 
         if (fatherNewContact === 'docs') {
+
+          const fnSaveContact = async () => {
+            await dispatch(createTableData({ tableId: tableValid ? contactData.tableId : contactData?.tablesSelected?.[0]?.id, headers: [], data: contactData, type: 'contacts' }));
+            // const res = await dispatch(getTables())
+            // let contactTable = res?.payload?.tables?.find((table) => table.type === "contacts")
+            // await dispatch(getTablesWithCounts())
+            // await dispatch(getTableDataFiltered({ tableId: contactTable._id, }));
+
+            for(let table of contactData?.tablesSelected){
+              await dispatch(getTableDataFiltered({tableId: table?.id}));
+              await dispatch(refreshTableInfo({ tableId: table?.id }));
+            }
+          }
+
           fnSaveContact()
 
           setIsAnimating(true);
@@ -852,8 +880,10 @@ const NewContact = ({
 
 
           const fn = async () => {
-            await dispatch(updateTableData({ tableId: contactData.tableId, data: contactData }));
-            await dispatch(getTableDataFiltered({ tableId: contactData.tableId, }));
+            await dispatch(updateTableData({ tableId: tableValid ? contactData.tableId : contactData?.tablesSelected?.[0]?.id, data: contactData }));
+            for(let table of contactData?.tablesSelected){
+              await dispatch(getTableDataFiltered({tableId: table?.id}));
+            }
 
 
             setIsAnimating(true);
@@ -876,32 +906,36 @@ const NewContact = ({
 
 
         }
-      } else {
-        fnSaveContact()
+      } 
+      
+      // else {
+      //   fnSaveContact()
 
-        setIsAnimating(true);
+      //   setIsAnimating(true);
 
-        // setShowNewContact && setShowNewContact(false);
-        if(setShowNewContact) {
-          setShowNewContact(false);
-        } else {
-        setTimeout(() => {
-          navigate(goTo);
-        }, 100);
-        }
-        setTimeout(() => {
-          setShowImportContacts(false);
+      //   // setShowNewContact && setShowNewContact(false);
+      //   if(setShowNewContact) {
+      //     setShowNewContact(false);
+      //   } else {
+      //   setTimeout(() => {
+      //     navigate(goTo);
+      //   }, 100);
+      //   }
+      //   setTimeout(() => {
+      //     setShowImportContacts(false);
           
-          setNewContact && setNewContact(false);
-          dispatch(setFatherNewContact(""));
-          dispatch(clearContact());
-          setIsAnimating(false);
-        }, 300);
+      //     setNewContact && setNewContact(false);
+      //     dispatch(setFatherNewContact(""));
+      //     dispatch(clearContact());
+      //     setIsAnimating(false);
+      //   }, 300);
 
 
-      }
+      // }
     }
-
+    } else {
+      alert("No se puede crear el contacto porque no hay una tabla seleccionada")
+    }
   };
 
   const handleCloseNewContact = () => {
@@ -1180,9 +1214,16 @@ const NewContact = ({
     setShowDeleteContact(false)
     try {
       await dispatch(deleteRowTable({ tableId: contactData.tableId, rowId: contactData._id }))
-      await dispatch(getTableDataFiltered({
-        tableId: contactData.tableId,
-      }));
+
+      for (const table of contactData.tablesSelected) {
+        await dispatch(getTableDataFiltered({
+          tableId: table.id,
+        }));
+      }
+
+      // await dispatch(getTableDataFiltered({
+      //   tableId: contactData.tableId,
+      // }));
       handleCloseNewContact();
     } catch (error) {
       console.error("Error eliminando assets:", error);
@@ -1375,6 +1416,9 @@ const NewContact = ({
   useEffect(() => {
     if (contactData?.tablesSelected?.length > 0 && tableSelected?.length === 0) {
       setTableSelected(contactData?.tablesSelected)
+    }else if (contactData?.tablesSelected?.length > 0 && currentSidebarTable && currentSidebarTable.tableId === contactData.tableId && currentSidebarTable.rowId === contactData._id) {
+      setTableSelected(contactData?.tablesSelected)
+      dispatch(setCurrentSidebarTable(null))
     }
   }, [contactData])
 
@@ -1417,6 +1461,17 @@ const NewContact = ({
       setReloadVariable && setReloadVariable(false)
     }
   }, [reloadVariable])
+
+  useEffect(() => {
+    if(isGlobalTables && customTableDataMap?.length > 0 && tableSelected?.length === 0){
+      const table = customTableDataMap.find(tab => tab?.id == tableId)
+    setContactData((prev) => ({
+      ...prev,
+      tablesSelected: [table],
+    }))
+    setTableSelected([table])
+    }
+  }, [customTableDataMap])
 
 
   return (
@@ -1916,15 +1971,16 @@ const NewContact = ({
                       <div className={styles.customDropdownContainer}>
                         <CustomDropdown
                           height="25px"
-                          options={customTableDataMap}
+                          options={customTableDataMap.filter(tab => tab?.type == "contacts")}
                           selectedOption={dropdownTable || t("selectTable")}
                           setSelectedOption={setDropdownTable}
                           handleOptionClickTable={handleOptionClickTable}
                           handleOptionClickCreateTable={handleOptionClickCreateTable}
                           editable={canCreateTables}
                           father={"nameAndId"}
+                          search={true}
                           colorForTypes={colorForTypes}
-                          tableSelected={tableSelected.map(tab => tab.id)}
+                          tableSelected={tableSelected?.length > 0 ? tableSelected.map(tab => tab.id) : []}
                           placeholder={t("selectTable")}
                           customSelectedOption={{
                             color: "#676767",

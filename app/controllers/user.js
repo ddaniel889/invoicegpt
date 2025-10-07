@@ -3692,41 +3692,44 @@ const deleteRowTableController = async (req, res) => {
     const doc = await db.get(rowId);
 
     // console.log('doc', doc)
-    // if(doc?.tablesSelected?.length > 1){
-    //   console.log('entra en if para eliminar de asset con varias tablas seleccionadas')
-    //   for (const table of doc.tablesSelected) {
-    //     if(table.id === doc.tableId) continue;
-    //     const dbTableX = await connectDB(`db_${selectedWorkspace}_table_${table.id}`);
-    //     let attempt = 0;
-    //     while (attempt < 3) {
-    //       try {
-    //         const currentDoc = await dbTableX.get(rowId);
-    //         console.log('doc table', currentDoc)
-    //         currentDoc.tablesSelected = doc.tablesSelected.filter(tab => tab.id !== doc.tableId);
-    //         const { parameters, ...dataWithoutRev } = currentDoc;
-    //         console.log('currentDoc', dataWithoutRev)
-    //         await dbTableX.insert(currentDoc);
-    //         break; // éxito
-    //       } catch (e) {
-    //         if ((e.status === 409 || e.statusCode === 409) && attempt < 2) {
-    //           await new Promise(r => setTimeout(r, 50 * (attempt + 1)));
-    //           attempt++;
-    //           continue;
-    //         }
-    //         throw e;
-    //       }
-    //     }
-    //   }
-    // }
+    if(doc?.tablesSelected?.length > 1){
+      console.log('entra en if para eliminar de asset con varias tablas seleccionadas')
+      for (const table of doc.tablesSelected) {
+        if(table.id === doc.tableId) continue;
+        const dbTableX = await connectDB(`db_${selectedWorkspace}_table_${table.id}`);
+        let attempt = 0;
+        while (attempt < 3) {
+          try {
+            const currentDoc = await dbTableX.get(rowId);
+            console.log('doc table', currentDoc.tableId)
+            currentDoc.tablesSelected = doc.tablesSelected.filter(tab => tab.id !== doc.tableId);
+            const { parameters, ...dataWithoutRev } = currentDoc;
+            console.log('currentDoc', dataWithoutRev)
+            await dbTableX.insert(currentDoc);
+            break; // éxito
+          } catch (e) {
+            if ((e.status === 409 || e.statusCode === 409) && attempt < 2) {
+              await new Promise(r => setTimeout(r, 50 * (attempt + 1)));
+              attempt++;
+              continue;
+            }
+            throw e;
+          }
+        }
+      }
+    }
 
 
     if (!doc) {
       return res.status(404).json({ error: 'Tabla no encontrada' });
     }
 
+    // console.log('doc._id', doc._id)
+    // const { parameters, ...dataWithoutRev } = doc;
+    // console.log('dataWithoutRev', dataWithoutRev)
+    console.log('esto es lo que se eliminaria')
     console.log('doc._id', doc._id)
-    const { parameters, ...dataWithoutRev } = doc;
-    console.log('dataWithoutRev', dataWithoutRev)
+    console.log('doc._rev', doc._rev)
     await db.destroy(doc._id, doc._rev);
 
     return res.status(200).json({ message: 'Nombre de la tabla actualizado con éxito' });
@@ -4274,8 +4277,8 @@ const updateTableDataController = async (req, res) => {
         try {
           console.log('entra en try para actualizar de asset con una tabla seleccionada')
           const doc = await db.get(data._id);
-          const { _rev, ...dataWithoutRev } = data;
-          const updatedDoc = { ...doc, ...dataWithoutRev };
+          const { _rev, tableId, ...dataWithoutRev } = data;
+          const updatedDoc = { ...doc, ...dataWithoutRev, tableId: table.id };
           await db.insert(updatedDoc);
           results.push({ tableId: table.id, status: 'updated', _id: updatedDoc._id });
         } catch (getError) {
