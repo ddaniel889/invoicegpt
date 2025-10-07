@@ -1,13 +1,10 @@
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { logoutUser } from "../../../../../../../actions/user.js";
 
 import styles from "./Device.module.css"
 
 export default function DeviceHeader(){
     const dispatch = useDispatch();
-
-    const datos = useSelector(state => state.user)
-    // console.log(datos);
 
     function handleCloseAllSessions() {
         dispatch(logoutUser("all"));
