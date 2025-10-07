@@ -1,13 +1,4 @@
-/**
- * Configuración centralizada para modelos y servicios de imagen
- */
 export const IMAGE_MODELS = {
-  DALL_E_2: {
-    id: "dall-e-2",
-    name: "DALL-E 2",
-    cost: "0.01",
-    service: "dall-e-2"
-  },
   NANO_BANANA: {
     id: "google/nano-banana",
     name: "Nano Banana",
@@ -41,7 +32,7 @@ export const REGENERATION_SERVICES = {
   "gpt-image-1": {
     model: "gpt-image-1",
     label: "Regenerar con GPT Image 1",
-    cost: "-.--"
+    cost: ""
   },
   "seedance": {
     model: "bytedance/seedance-1-lite",
