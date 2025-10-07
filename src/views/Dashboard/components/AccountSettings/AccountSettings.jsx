@@ -199,7 +199,7 @@ const AccountSettings = ({
               handleContactData={handleChange}
               id={userData._id}
               initials={true}
-              letters={userData?.nombre.split(" ").map((letter) => letter[0])}
+              letters={userData?.nombre?.split(" ").map((letter) => letter[0]) || []}
               customStyle={{
                 height:"60px",
                 width:"60px"
