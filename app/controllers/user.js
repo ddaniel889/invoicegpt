@@ -6628,7 +6628,7 @@ const getDeviceInformationController = async (req, res) => {
       };
     });
 
-    const sanitizedConnections = deviceConnections.map(conn => ({
+    const sanitizedConnections = enrichedConnections.map(conn => ({
       ip: conn.ip || 'Unknown',
       country: conn.country || 'Unknown',
       region: conn.region || 'Unknown',
