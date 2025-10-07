@@ -132,7 +132,8 @@ const CustomDropdown = ({
   addOption,
   handleDeleteOption,
   disabled,
-  tablesQuantity
+  tablesQuantity,
+  search
 }) => {
   const [t] = useTranslation(["Preview", "AutomatesComponent"]);
   const data = AutomateDataComponent();
@@ -145,6 +146,7 @@ const CustomDropdown = ({
   const [markRender, setMarkRender] = useState(false);
   const [selectedAutomations, setSelectedAutomations] = useState([]);
   const [pagination, setPagination] = useState(false)
+  const [searchValue, setSearchValue] = useState("")
   const dispatch = useDispatch();
 
   const userId = useSelector((state) => state.user?.user?.id);
@@ -484,7 +486,15 @@ const CustomDropdown = ({
                 );
               })) ||
 
-            (translate ? t(selectedOption) : father == "docHome" ? <span style={{ color: initialColor }}> {selectedOption}</span> :
+            (translate ? t(selectedOption) : search ? <div className={styles.searchContainer}>
+              <input onBlur={(e) => {
+                e.stopPropagation()
+                setIsOpen(true)}} type="text" value={searchValue} placeholder={placeholder} onChange={(e) => {
+                setSearchValue(e.target.value)
+              }}/>
+            </div>
+            
+            :father == "docHome" ? <span style={{ color: initialColor }}> {selectedOption}</span> :
               father == 'tablesType' ? <div className={styles.iconContainerWhite} style={{ backgroundColor: currentColor || "#000000" }} >
                 {typeIcons[selectedOption]}
               </div>
@@ -557,11 +567,6 @@ const CustomDropdown = ({
                                   father == "operators" ? <span style={customSelectedOption} >
                                     {selectedOption?.title ? t(selectedOption.title) : placeholder}
                                   </span>
-
-                                    :
-                                    father == "nameAndId" ? <span style={customSelectedOption} >
-                                      {selectedOption}
-                                    </span>
                                       :
                                       hasObject && selectedOption && typeof selectedOption === 'object' ? (
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -782,7 +787,16 @@ const CustomDropdown = ({
                     </div>
                   );
                 })
-                : options.map((option, index) => {
+                : options.filter(option => {
+                  if(search){
+                    if(father == "nameAndId"){
+                    return option?.name?.includes(searchValue)
+                    }
+                    return true
+                  } else {
+                    return true
+                  }
+                  }).map((option, index) => {
                   return (
                     <div
                       key={index}
@@ -801,7 +815,9 @@ const CustomDropdown = ({
                       className={`${styles.dropdownOption} ${CustomDropdownOptionStyles} 
                         `}
                       onClick={() => {
+                        console.log('option', option)
                         if (!AIModels) {
+                          console.log('entra en !AIModels')
                           if (father == "nameAndId") {
                             handleOptionClickTable && handleOptionClickTable(option)
                             setSelectedOption && setSelectedOption(option.name)
@@ -820,6 +836,7 @@ const CustomDropdown = ({
                             setCurrentColor && setCurrentColor(tablesColorMapArray[index])
                           }
                         } else {
+                          
                           setSelectedOption && AIModels && father == "tablesType" ?
                             handleOptionClick(
                               { color: tablesColorMapArray[index], type: option }, index

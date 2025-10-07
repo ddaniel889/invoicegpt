@@ -1682,7 +1682,7 @@ const ContactAssetNavigation = ({
         />
       </div>
 
-     {(assetId || contactId || docsId) && canDelete && <div className={styles.deleteAssetContainer} onClick={() => {
+     {(assetId || contactId || docsId) && true && <div className={styles.deleteAssetContainer} onClick={() => {
         handleDelete()
       }}>
         <DeleteButton action={() => {

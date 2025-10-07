@@ -52,7 +52,7 @@ import {
   createVariableTableData, deleteRowTable, updateVariableTableData, getTablesWithCounts
 } from "../../../../actions/user";
 import { setContactTableId } from "../../../../slices/contactsSlices";
-import { setShowModal, setGlobalSelectedTags, setGlobalTags, setCloseTableSidebar, setTypeVariableOfAddDiscount } from "../../../../slices/userSlices";
+import { setShowModal, setGlobalSelectedTags, setGlobalTags, setCloseTableSidebar, setTypeVariableOfAddDiscount, setReloadTableData, setCurrentSidebarTable } from "../../../../slices/userSlices";
 import { getOneDocsById } from "../../../../actions/docs";
 
 
@@ -264,7 +264,8 @@ const NewProduct = ({
   const { asset, fatherNewAsset, idFatherNewAsset } = useSelector((state) => state.assets);
   const { category, user, tableDataMap, tables, globalTags,
      globalSelectedTags, closeTableSidebar, globalLocation,
-      globalTaxQuantity, globalDiscountQuantity, typeVariableOfAddDiscount, globalIsAtBottom } = useSelector(state => state.user)
+      globalTaxQuantity, globalDiscountQuantity, typeVariableOfAddDiscount, 
+      globalIsAtBottom, reloadTableData, currentSidebarTable } = useSelector(state => state.user)
   const showModal = useSelector((state) => state.user.showModal);
   const [billingDetails, setBillingDetails] = useState([]);
   const [assetState, setAssetState] = useState();
@@ -377,7 +378,7 @@ await dispatch(updateVariableTableData({
       console.log('entra en if para actualizar de parameter con varias tablas seleccionadas')
       console.log('userData', userData)
       console.log('userData?.tablesSelected', userData?.tablesSelected)
-      await dispatch(updateTableData({ tableId: userData?.tablesSelected?.[0]?.id, data: userData }));
+      await dispatch(updateTableData({ tableId: userData?.tableId, data: userData }));
       userData?.tablesSelected?.forEach(async (table) => {
         console.log('entra en forEach para actualizar de parameter con una tabla seleccionada')
         console.log('table', table)
@@ -472,7 +473,6 @@ await dispatch(updateVariableTableData({
 
 
   const handleOptionClickTable = (option) => {
-    console.log('option', option)
     if (tableSelected.find(tab => tab.id === option.id)) {
       setTableSelected(tableSelected.filter(tab => tab.id !== option.id))
       setUserData((prev) => ({
@@ -597,12 +597,6 @@ await dispatch(updateVariableTableData({
     substitute: [],
     tableId: tableId,
   });
-
-  useEffect(() => {
-    if (userData?.tablesSelected?.length > 0 && tableSelected?.length === 0) {
-      setTableSelected(userData?.tablesSelected)
-    }
-  }, [userData])
 
   const [image, setImage] = useState({});
 
@@ -927,7 +921,8 @@ await dispatch(updateVariableTableData({
 
   const handleCreateAsset = async () => {
 
-    console.log('entra en handleCreateAsset')
+    const tableValid = userData?.tablesSelected?.find(table => table.id === userData.tableId)
+
     if ((fatherNewAsset === "docs" && idFatherNewAsset?.id && idFatherNewAsset?.tableId) || (fatherNewAsset === "tables" && idFatherNewAsset?.type === "tables")) {
       let newDocData = { ...docData, localAssets: docData.localAssets.map((asset) => asset.id === userData.id ? userData : asset) }
       await dispatch(updateTableData({ tableId: idFatherNewAsset.tableId, data: newDocData }));
@@ -935,14 +930,13 @@ await dispatch(updateVariableTableData({
 
     }else if(userData?.tablesSelected?.length > 0){
 
-      if (isGlobalTables) {
-        console.log('entra en if para crear asset con isGlobalTables')
-      createData(userData?.tablesSelected?.[0]?.id, headers, userData, 'assets');
+      if (isGlobalTables) {      
+      createData(tableValid ? userData.tableId : userData?.tablesSelected?.[0]?.id, headers, userData, 'assets');
       setShowNewContact && setShowNewContact(false);
     }
 
     else if(userData?.tablesSelected?.length > 0 && !assetId && !asset){
-      console.log('entra en else para crear asset con tablesSelected')
+
       const fnTableSelected = async (tableId) => {
         await dispatch(createTableData({ tableId: tableId, headers, data: userData, type: 'assets' }));
         if(userData?.tablesSelected?.length === 1){
@@ -957,17 +951,16 @@ await dispatch(updateVariableTableData({
         }
 
       }
-      fnTableSelected(userData?.tablesSelected?.[0]?.id);
+      fnTableSelected(tableValid ? userData.tableId : userData?.tablesSelected?.[0]?.id);
       setShowNewContact && setShowNewContact(false);
     }
      else{
-      console.log('entra en else para actualizar')
       let action;
       if (asset && Object.keys(asset).length > 0) {
 
-          await dispatch(updateTableData({ tableId: userData?.tablesSelected?.[0]?.id, data: userData }));
+          await dispatch(updateTableData({ tableId: tableValid ? userData.tableId : userData?.tablesSelected?.[0]?.id, data: userData }));
           if(userData?.tablesSelected?.length === 1){
-            await dispatch(getTableDataFiltered({ tableId: userData?.tablesSelected?.[0]?.id }));
+            await dispatch(getTableDataFiltered({ tableId: tableValid ? userData.tableId : userData?.tablesSelected?.[0]?.id }));
           }
           else if(userData?.tablesSelected?.length > 1){
             userData?.tablesSelected?.forEach(async (table) => {
@@ -975,26 +968,12 @@ await dispatch(updateVariableTableData({
             })
           }
           if(tableSelectedDelete?.length > 0){
-            console.log('entra en if para eliminar las tablas seleccionadas')
-            console.log('tableSelectedDelete', tableSelectedDelete)
             tableSelectedDelete?.forEach(async (table) => {
-              await dispatch(deleteRowTable({ tableId: table, rowId: userData?._id }));
+              await dispatch(deleteRowTable({ tableId: table, rowId: userData?._id, onlyDelete: true }));
               await dispatch(getTableDataFiltered({ tableId: table }));
             })
           }
       }
-      // else {
-      //   const fn = async () => {
-      //     await dispatch(
-      //       createTableData({ tableId: "", headers: [], data: userData, type: 'assets' })
-      //     );
-      //     const res = await dispatch(getTables())
-      //     let assetTable = res?.payload?.tables?.find((table) => table.type === "assets")
-      //     await dispatch(getTablesWithCounts())
-      //     await dispatch(getTableDataFiltered({tableId: assetTable._id, }));
-      //   }
-      //   fn()
-      // }
 
     }
 
@@ -1023,9 +1002,15 @@ await dispatch(updateVariableTableData({
     setShowDeleteAsset(false)
     try {
       await dispatch(deleteRowTable({ tableId: userData.tableId, rowId: userData._id }))
+      for (const table of userData.tablesSelected) {
       await dispatch(getTableDataFiltered({
-        tableId: userData.tableId,
+        tableId: table.id,
       }));
+    }
+    // let reloadTableData = userData.tablesSelected.filter(table => table.id !== userData.tableId).
+    //       map(table =>{return {tableId: table.id, rowId: userData._id} })
+  
+    //       dispatch(setReloadTableData(reloadTableData));
       handleCloseNewClient();
     } catch (error) {
       console.error("Error eliminando assets:", error);
@@ -1937,8 +1922,15 @@ await dispatch(updateVariableTableData({
   }
   }, [globalDiscountQuantity])
 
+
   useEffect(() => {
-    console.log('userData', userData)
+    if (userData?.tablesSelected?.length > 0 && tableSelected?.length === 0) {
+      setTableSelected(userData?.tablesSelected)
+    } 
+    else if (userData?.tablesSelected?.length > 0 && currentSidebarTable && currentSidebarTable.tableId === userData.tableId && currentSidebarTable.rowId === userData._id) {
+      setTableSelected(asset?.tablesSelected)
+      dispatch(setCurrentSidebarTable(null))
+    }
   }, [userData])
 
   useEffect(() => {
@@ -2287,8 +2279,9 @@ await dispatch(updateVariableTableData({
               editable={canCreateTables}
               handleOptionClickCreateTable={handleOptionClickCreateTable}
               father={"nameAndId"}
+              search={true}
               colorForTypes={colorForTypes}
-              tableSelected={tableSelected.map(tab => tab.id)}
+              tableSelected={ tableSelected?.length > 0 ? tableSelected.map(tab => tab.id) : []}
               placeholder={t("selectTable")}
               customSelectedOption={{
                 color:"#676767",

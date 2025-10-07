@@ -35,7 +35,7 @@ import {
 } from "../slices/contactsSlices";
 import { setPaginationSlice } from "../slices/paginationSlices";
 import { setAsset, setFatherNewAsset } from "../slices/assetsSlices";
-import { setFatherNewBill, setShowModal, setFiltersTable } from "../slices/userSlices";
+import { setFatherNewBill, setShowModal, setFiltersTable, setReloadTableData, setCurrentSidebarTable } from "../slices/userSlices";
 import { useLocation, useNavigate } from "react-router-dom";
 import OptionsPopup from "../views/Dashboard/components/OptionsPopup/OptionsPopup";
 import { ReactComponent as IconContact } from "../views/Dashboard/components/PanelTemplate/HomeExplorer/assets/icon-contact.svg";
@@ -546,10 +546,25 @@ export default function useTables({ id, styles }) {
     setCurrentTableId(tableId);
   };
 
-  const handleDelete = async (tableId, rowId) => {
-    await dispatch(deleteRowTable({ tableId, rowId }));
-    await dispatch(getTableDataFiltered({ tableId}));
-    await dispatch(getTablesWithCounts());
+  const handleDelete = async (tableId, rowId, type) => {
+
+
+    if (type === "docs") {
+      await dispatch(deleteRowTable({ tableId, rowId, onlyDelete: true }))
+      await dispatch(getTableDataFiltered({ tableId }))
+      await dispatch(getTablesWithCounts());
+    } else {
+      const res = await dispatch(getTableDataById({ tableId: tableId, rowId: rowId }))
+      await dispatch(deleteRowTable({ tableId, rowId }));
+      let tablesSelected = res?.payload?.data[0]?.tablesSelected
+          for (const table of tablesSelected) {
+            await dispatch(getTableDataFiltered({
+              tableId: table.id,
+            }));
+          }
+          await dispatch(getTablesWithCounts());
+    }
+
   };
 
 
@@ -988,6 +1003,7 @@ const calcTopSafe = (rect, tooltipH) => {
     columns,
     feedBackIsOpen
   ) => (
+    // console.log('row', row),
     <tr
       key={index}
       className={styles.optionsTr}
@@ -1375,7 +1391,7 @@ const calcTopSafe = (rect, tooltipH) => {
                       label: t("delete"),
                       onClick: (e) => {
                         e.stopPropagation();
-                        handleDelete(tableId, row._id);
+                        handleDelete(tableId, row._id, "docs");
                         setSelectedRowIndex(null);
                       },
                     },
@@ -1616,6 +1632,7 @@ const calcTopSafe = (rect, tooltipH) => {
   const handleClick = (row, tableId, tableType) => {
     if (!longPressTriggeredRef.current) {
       if (tableType == "contacts") {
+        dispatch(setCurrentSidebarTable({tableId: row.tableId, rowId: row._id}));
         dispatch(setContact(row));
         dispatch(
           setPaginationSlice({
@@ -1632,6 +1649,7 @@ const calcTopSafe = (rect, tooltipH) => {
         setShowPopup(true);
         dispatch(setFatherNewContact("tables"));
       } else if (tableType == "assets") {
+        dispatch(setCurrentSidebarTable({tableId: row.tableId, rowId: row._id}));
         setCurrentTableId(tableId);
         setCurrentTableType(tableType);
         dispatch(setContactTableId(tableId));
@@ -1780,7 +1798,7 @@ const calcTopSafe = (rect, tooltipH) => {
     userData = userData.payload.data[0]
     if(userData?.tablesSelected?.length > 1){
       
-      await dispatch(updateTableData({ tableId: userData?.tablesSelected?.[0]?.id, data: userData }));
+      await dispatch(updateTableData({ tableId: userData?.tableId, data: userData }));
       userData?.tablesSelected?.forEach(async (table) => {
         await dispatch(getTableDataFiltered({tableId: table?.id}));
             await dispatch(refreshTableInfo({ tableId: table?.id }));
@@ -2724,7 +2742,7 @@ const handleDeleteBillInTable = async () => {
   setShowPopupNewTransaction(false)
   setShowPopup(false)
   try {
-    await dispatch(deleteRowTable({ tableId: infoBillInTable.tableId, rowId: infoBillInTable._id }))
+    await dispatch(deleteRowTable({ tableId: infoBillInTable.tableId, rowId: infoBillInTable._id, onlyDelete: true }))
     await dispatch(getTableDataFiltered({
       tableId: infoBillInTable.tableId,
     }));

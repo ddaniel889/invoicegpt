@@ -102,6 +102,8 @@ const userSlices = createSlice({
     typeVariableOfAddDiscount: false,
     globalIsAtBottom: false,
     filtersTable: false,
+    reloadTableData: false,
+    currentSidebarTable: null,
   },
   reducers: {
     setShowModal: (state, action) => {
@@ -227,6 +229,12 @@ const userSlices = createSlice({
     },
     setFiltersTable: (state, action) => {
       state.filtersTable = action.payload;
+    },
+    setReloadTableData: (state, action) => {
+      state.reloadTableData = action.payload;
+    },
+    setCurrentSidebarTable: (state, action) => {
+      state.currentSidebarTable = action.payload;
     }
   },
   extraReducers: (builder) => {
@@ -484,6 +492,8 @@ export const {
   setTypeVariableOfAddDiscount,
   setGlobalIsAtBottom,
   setFiltersTable,
+  setReloadTableData,
+  setCurrentSidebarTable,
 } = userSlices.actions;
 
 export default userSlices.reducer;

@@ -43,12 +43,6 @@ const NewTag = ({
 
 
   useEffect(() => {
-    console.log('selectedTags', selectedTags)
-    console.log('tags', tags)
-    console.log('localSelectedTags', localSelectedTags)
-  }, [selectedTags, tags, localSelectedTags])
-
-  useEffect(() => {
     if (localSelectedTags?.length === 0) {
       setLocalSelectedTags(selectedTags);
     }
