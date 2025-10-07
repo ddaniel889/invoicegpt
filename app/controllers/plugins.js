@@ -2,7 +2,41 @@ const fs = require('fs');
 const path = require('path');
 const plugins = [];
 
-const { connectDB, meetGPT } = require('../plugin/sdk.js');
+const { connectDB, meetGPT, sendRealTime, sendTextData } = require('../plugin/sdk.js');
+let wsClient = null;
+let wsClientReady = false;
+const getOrCreateWsClient = () => {
+  try {
+    if (wsClient && wsClientReady) return wsClient;
+    const WebSocket = require('ws');
+    // Prefer local WS server; fallback to public if needed
+    const base = process.env.WS_INTERNAL_URL || 'ws://127.0.0.1:3004/ws';
+    const url = base.endsWith('/ws') ? base : `${base}/ws`;
+    wsClient = new WebSocket(url);
+    wsClientReady = false;
+    wsClient.on('open', () => { wsClientReady = true; });
+    wsClient.on('close', () => { wsClientReady = false; });
+    wsClient.on('error', () => { wsClientReady = false; });
+    return wsClient;
+  } catch (_) {
+    return null;
+  }
+};
+
+const wsBroadcast = async ({ roomId, payload, type = 'bot_update', user }) => {
+  try {
+    if (!roomId || !payload) return;
+    const client = getOrCreateWsClient();
+    if (!client) return;
+    const send = () => {
+      try {
+        const userSafe = user || { id: 'server', name: 'Server' };
+        client.send(JSON.stringify({ type, roomId, user: userSafe, payload }));
+      } catch (_) {}
+    };
+    if (wsClientReady) send(); else client.once('open', send);
+  } catch (_) {}
+};
 
 // In-memory generator task manager (per process).
 // Tracks long-running agent generator loops per plugin.
@@ -96,6 +130,12 @@ const appendDebug = async ({ workspaceId, pluginId, entries }) => {
   }
   pluginDoc.updatedAt = nowIso();
   await db.insert(pluginDoc);
+  // Broadcast each debug entry to WS so the IDE DebugWriter can update live
+  try {
+    for (const e of list) {
+      await wsBroadcast({ roomId: pluginId, type: 'debug_update', payload: { item: e } });
+    }
+  } catch (_) {}
 };
 
 const saveArtifacts = async ({ workspaceId, pluginId, artifacts }) => {
@@ -387,6 +427,80 @@ const stopAgentGeneratorController = async (req, res) => {
   }
 };
 
+// Streams a fluent conversation (OpenAI streaming) guided by the seed, using user.tokenGPT.
+// Keeps the HTTP connection open and emits chunks via the same mechanism used elsewhere (sendRealTime).
+const startAgentConversationController = async (req, res) => {
+  try {
+    const { user } = req;
+    const workspaceId = user?.selectedWorkspace || 'defaultworkspace';
+    const token = user?.tokenGPT;
+    const { pluginId } = req.params;
+    const { prompt, chatId, agent = {}, threadId, docId, appId, scrapId } = req.body || {};
+    if (!workspaceId || !pluginId) return res.status(400).json({ success: false, error: 'params_required' });
+    if (!token) return res.status(401).json({ success: false, error: 'token_required' });
+
+    // Resolve seed from prompt or from stored plugin doc
+    const seed = parseSeedFromPrompt(prompt || '');
+
+    const systemPrompt = [{
+      role: 'user',
+      content: `Actúa como un motor generativo de agentes (readme-worker). Mantén una conversación fluida y progresiva.
+
+Contexto (semilla):\n${JSON.stringify(seed, null, 2)}
+
+Objetivo: En cada mensaje, describe brevemente qué harás y por qué, y sugiere el siguiente paso. Si propones artefactos (ui/elements, action/scripts, states/status/tests), delínea el plan de alto nivel. No devuelvas blobs enormes; conversa en pasos cortos y accionables.`
+    }];
+
+    // Announce in debug and then stream
+    await appendDebug({ workspaceId, pluginId, entries: [
+      buildDebugEntry({ type: 'info', title: 'Conversación', text: 'Iniciando conversación fluida con OpenAI (streaming)...' })
+    ]});
+
+    await sendRealTime({
+      res,
+      token,
+      systemPrompt,
+      selectedWorkspace: workspaceId,
+      selectedAutomate: null,
+      userId: user?._id ? user._id.split('_').pop() : null,
+      agentId: agent?._id,
+      chatId: chatId || pluginId,
+      threadId: threadId || pluginId,
+      docId: docId || null,
+      appId: appId || null,
+      scrapId: scrapId || null,
+      imageId: null,
+    });
+  } catch (error) {
+    console.error('startAgentConversationController error', error);
+    try { return res.status(500).json({ success: false, error: 'internal_error' }); } catch (_) {}
+  }
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 const sendMessagePlugin = async (req, res) => {
@@ -456,6 +570,136 @@ const sendMessagePlugin = async (req, res) => {
       console.log('[plugins.sendMessagePlugin] saved user message', { workspaceId, pluginId, chatId, prevLen: prevLenUser, nextLen: prevLenUser + 1, rev: saveRespUser?.rev });
     } catch (err) {
       console.error('save user plugin message error', err?.message || err);
+    }
+
+    // 1.5) Heurística: si el usuario pide una UI de tráfico, generar artefactos y log en debug
+    try {
+      const normalize = (s) => (s || '').toString().normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+      const m = normalize(message);
+      const mentionsUI = /\bui\b/.test(m) || m.includes('interfaz') || m.includes('panel');
+      const mentionsTraffic = m.includes('trafico') || m.includes('traffic') || m.includes('analitica') || m.includes('analytics');
+      if (mentionsUI && mentionsTraffic && pluginId) {
+        const seedTraffic = {
+          kpi: 'Analizar tráfico y engagement',
+          seed: {
+            description: message,
+            objective: 'Diseñar UI de tráfico con KPIs y gráficos clave'
+          },
+          ui: {
+            layout: 'dashboard',
+            elements: [
+              { type: 'chart', source: 'visitsOverTime', style: 'line' },
+              { type: 'chart', source: 'sources', style: 'bar' },
+              { type: 'card', content: 'kpis', interactive: true }
+            ]
+          },
+          action: {
+            scripts: [
+              { name: 'loadTraffic', input: 'logs', output: 'trafficData' },
+              { name: 'analyzeTraffic', input: 'trafficData', output: 'insights' }
+            ]
+          },
+          status: {
+            goal: 'Disponer de un dashboard operativo de tráfico',
+            metrics: ['visits', 'bounceRate', 'avgSession'],
+            phase: 'init'
+          },
+          test: {
+            questions: [ '¿Se ven las visitas por tiempo?', '¿Se listan fuentes?', '¿KPIs correctos?' ],
+            validation: 'automática'
+          }
+        };
+
+        const artifacts = generateArtifactsFromSeed(seedTraffic);
+        const label = 'uiTrafico';
+        const uiId = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        artifacts.uis = [{
+          id: uiId,
+          title: 'UI Tráfico',
+          label,
+          html: '<section><h2>[title]</h2><div><strong>Visitas:</strong> [visits]</div><div id="chart-visits">Gráfico visitas</div><div id="chart-sources">Gráfico fuentes</div></section>',
+          variablesJson: JSON.stringify({ title: 'Tráfico', visits: '0' }, null, 2)
+        }];
+
+        await saveArtifacts({ workspaceId, pluginId, artifacts });
+        await appendDebug({ workspaceId, pluginId, entries: [
+          buildDebugEntry({ type: 'pensando', title: 'Generación UI Tráfico', text: 'Creando dashboard con KPIs y gráficos de tráfico...' }),
+          buildDebugEntry({ type: 'info', title: 'Control', text: `Control: UI creada y guardada (label: ${label}). Para enviarla en el chat, escribe @${label}.` }),
+          buildDebugEntry({ type: 'info', title: 'Estados', text: 'Estados y status base de tráfico preparados.' })
+        ]});
+
+        // Arranca el bucle generativo si no está ya activo
+        let task = generatorTasks.get(pluginId);
+        if (!task || task.status === 'stopped') {
+          generatorTasks.set(pluginId, {
+            pluginId,
+            workspaceId,
+            status: 'running',
+            seed: seedTraffic,
+            stepIndex: 0,
+            initialArtifactsSaved: true,
+            mode: 'generate',
+            timer: null,
+          });
+          scheduleGeneratorTick({ workspaceId, pluginId }).catch(() => {});
+        }
+
+        // Emitir un primer chunk inmediato al cliente y luego abrir streaming conversacional
+        // Debug: mostrar loading y control
+        await appendDebug({ workspaceId, pluginId, entries: [
+          buildDebugEntry({ type: 'pensando', title: 'Cargando', text: 'Generando conversación IA para UI de tráfico…', open: true }),
+          buildDebugEntry({ type: 'info', title: 'Control', text: 'Control: escribe cualquier mensaje para PAUSAR el bucle. Escribe "edita" para MODO EDICIÓN.' })
+        ]});
+
+        // Notificar por WS que empieza conversación
+        try {
+          await wsBroadcast({
+            roomId: chatId || pluginId,
+            payload: { type: 'bot', text: 'Iniciando conversación sobre la UI de tráfico…', timestamp: Date.now() },
+            user: { id: (user?._id && user._id.split('_').pop()) || 'server', name: user?.name || 'Server' },
+            type: 'bot_update',
+          });
+        } catch (_) {}
+
+        // Usar realtime de la plataforma (worker) para stream de IA
+        const systemPrompt = [{
+          role: 'user',
+          content: `Vamos a construir una UI de tráfico paso a paso. Explica brevemente qué harás y sugiere el siguiente paso. Evita respuestas largas; conversa fluido. Si es útil, indica cómo visualizar @uiTrafico.`
+        }];
+
+        const rt = await sendRealTime({
+          res,
+          token: user?.tokenGPT,
+          systemPrompt,
+          selectedWorkspace: workspaceId,
+          selectedAutomate: null,
+          userId: id,
+          agentId: agent?._id,
+          chatId: chatId || pluginId,
+          threadId: threadId || pluginId,
+          docId: docId || null,
+          appId: appId || null,
+          scrapId: scrapId || null,
+        }).catch(() => ({ success: false, text: '' }));
+
+        // Al finalizar el stream, registrar resumen en Debug y un mensaje final en chat
+        try {
+          const summary = (rt && rt.text) ? rt.text.slice(0, 1200) : 'Conversación completada.';
+          await appendDebug({ workspaceId, pluginId, entries: [
+            buildDebugEntry({ type: 'info', title: 'IA', text: summary }),
+            buildDebugEntry({ type: 'info', title: 'Control', text: 'Control: stream terminado. Puedes enviar @uiTrafico para ver la UI.' })
+          ]});
+          await wsBroadcast({
+            roomId: chatId || pluginId,
+            payload: { type: 'bot', text: 'Listo. Envía @uiTrafico para ver la UI.', timestamp: Date.now() },
+            user: { id: (user?._id && user._id.split('_').pop()) || 'server', name: user?.name || 'Server' },
+            type: 'bot_update',
+          });
+        } catch (_) {}
+        return; // evitamos doble flujo
+      }
+    } catch (err) {
+      console.error('[plugins.sendMessagePlugin] traffic ui heuristic error', err?.message || err);
     }
 
     // 2) Keep existing plugin behavior: call meetGPT to stream/handle AI

@@ -13,8 +13,8 @@ import examples from './DebugWriter.examples.js';
 
 
 import { ReactComponent as IconActions } from './assets/icon-actions.svg';
-import { ReactComponent as IconStates } from './assets/icon-actions.svg';
-import { ReactComponent as IconStatus } from './assets/icon-actions.svg';
+import { ReactComponent as IconStates } from './assets/icon-state.svg';
+import { ReactComponent as IconStatus } from './assets/icon-status.svg';
 import { ReactComponent as IconDebug } from './assets/icon-debug.svg';
 import { ReactComponent as IconDelete } from './assets/icon-delete.svg';
 import { ReactComponent as IconDocument } from './assets/icon-document.svg';
@@ -1301,7 +1301,7 @@ const States = ({ view, statusesEditor }) => {
 
 
   return (
-    <div className={styles.tabs}>
+    <div className={styles.states}>
 
       <div className={styles.filterInputWrap}>
         <SearchIconWithIcon placeholder={"Buscar variables [title].[variable]"} searchTerm={searchStates} setSearchTerm={setSearchStates} />
@@ -2278,6 +2278,143 @@ const Docs = ({ view }) => {
         </details>
 
         <details>
+          <summary><b>Sistema generativo de agentes</b></summary>
+          <p>
+            FacturaGPT incorpora un <b>motor generativo de agentes</b>. Cada agente nace de una <i>semilla</i> (JSON) que define
+            contexto, objetivo, UI, acciones, estado y tests. El sistema interpreta la semilla, genera interfaz y scripts,
+            ejecuta acciones, evalúa resultados y evoluciona la semilla en ciclos de mejora continua.
+          </p>
+          <ul className={styles.docsList}>
+            <li>Interpreta el contexto (<code>kpi</code>) y los objetivos (<code>seed</code>).</li>
+            <li>Diseña la interfaz (<code>ui</code>) y planifica acciones (<code>action</code>).</li>
+            <li>Evalúa progreso y resultados (<code>status</code>) y aplica pruebas (<code>test</code>).</li>
+            <li>Combina resultados, crea variantes y selecciona las mejores para evolucionar.</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary><b>Semilla JSON — estructura base</b></summary>
+          <p>Ejemplo de semilla para un agente:</p>
+          <pre><code>{`{
+  "kpi": "Analizar datos de comportamiento de usuario para optimizar conversiones",
+  "seed": {
+    "description": "Script de análisis de comportamiento que identifica patrones y genera reportes automáticos",
+    "objective": "Crear un modelo que mejore la conversión un 10% mediante recomendaciones automáticas"
+  },
+  "ui": {
+    "layout": "dashboard",
+    "elements": [
+      { "type": "chart", "source": "userActivity", "style": "bar" },
+      { "type": "card", "content": "recommendations", "interactive": true }
+    ]
+  },
+  "action": {
+    "scripts": [
+      { "name": "analyzeBehavior", "input": "logs", "output": "insights" },
+      { "name": "generateRecommendations", "input": "insights", "output": "suggestions" }
+    ]
+  },
+  "status": {
+    "goal": "Alcanzar una tasa de conversión del 10% superior al baseline",
+    "metrics": ["conversionRate", "userRetention", "clickThroughRate"],
+    "phase": "testing"
+  },
+  "test": {
+    "questions": [
+      "¿El sistema identifica correctamente los patrones de abandono?",
+      "¿Las recomendaciones mejoran métricas reales?",
+      "¿El UI responde correctamente a las acciones del usuario?"
+    ],
+    "validation": "manual y automática"
+  }
+}`}</code></pre>
+        </details>
+
+        <details>
+          <summary><b>Ciclo de vida del agente</b></summary>
+          <ol className={styles.docsList} style={{ paddingLeft: 16 }}>
+            <li><b>Generación</b>: a partir de la semilla se crean UI, scripts y estado inicial.</li>
+            <li><b>Ejecución</b>: el agente corre sus acciones y produce resultados medibles.</li>
+            <li><b>Evaluación</b>: se comparan métricas con objetivos y tests.</li>
+            <li><b>Mutación</b>: se generan variantes cambiando orden, parámetros y relaciones.</li>
+            <li><b>Selección</b>: se escogen las variantes con mejores métricas.</li>
+            <li><b>Retroalimentación</b>: el conocimiento se guarda para futuras generaciones.</li>
+          </ol>
+        </details>
+
+        <details>
+          <summary><b>Módulos internos</b></summary>
+          <ul className={styles.docsList}>
+            <li><code>parser()</code>: interpreta la semilla y construye objetivos.</li>
+            <li><code>generator()</code>: produce código/UI a partir de la estructura.</li>
+            <li><code>executor()</code>: ejecuta acciones y mide resultados.</li>
+            <li><code>evaluator()</code>: evalúa contra <code>status</code> y <code>test</code>.</li>
+            <li><code>mutator()</code>: crea nuevas semillas modificadas.</li>
+            <li><code>selector()</code>: elige las mejores variantes por métricas.</li>
+            <li><code>memory()</code>: persiste estados, métricas y configuraciones.</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary><b>Bucle de mejora (pseudocódigo)</b></summary>
+          <pre><code>{`while (true) {
+  const seed = getCurrentSeed();
+  const agent = generateAgent(seed);
+  const result = execute(agent);
+  const score = evaluate(result, seed.status);
+  if (score >= threshold) saveSuccessfulAgent(agent);
+  const newSeed = mutate(seed, result, score);
+  updateMemory(newSeed);
+}`}</code></pre>
+          <p>Este ciclo produce una evolución adaptativa y continua del agente.</p>
+        </details>
+
+        <details>
+          <summary><b>Extensiones recomendadas</b></summary>
+          <ul className={styles.docsList}>
+            <li><b>memory-context</b>: guarda contexto de interacciones previas.</li>
+            <li><b>semantic-linking</b>: conecta agentes para colaboración.</li>
+            <li><b>ui-feedback-loop</b>: ajusta UI con datos de uso reales.</li>
+            <li><b>self-test builder</b>: genera tests automáticamente desde objetivos.</li>
+            <li><b>auto-corrector</b>: revisa y corrige errores de código.</li>
+            <li><b>graph-analyzer</b>: mapea relaciones entre semillas, resultados y objetivos.</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary><b>Ejemplo de evolución</b></summary>
+          <div>
+            <p><b>Semilla 1</b></p>
+            <ul className={styles.docsList}>
+              <li>Objetivo: Analizar tráfico.</li>
+              <li>UI: Tabla y gráfico.</li>
+              <li>Script: <code>fetchLogs()</code> + <code>analyzeTraffic()</code>.</li>
+            </ul>
+            <p><b>Semilla 2 (derivada)</b></p>
+            <ul className={styles.docsList}>
+              <li>Agrega <code>predictTrends()</code> basado en resultados previos.</li>
+              <li>Cambia el layout del UI a <i>dashboard</i>.</li>
+              <li>Mejora tests con verificación de tendencias futuras.</li>
+            </ul>
+            <p><b>Resultado</b>: el sistema aprende combinaciones efectivas de UI + Action + Status.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary><b>Conclusión</b></summary>
+          <p>
+            Esta herramienta <b>diseña, prueba y evoluciona</b> agentes accionables guiados por objetivos de negocio,
+            integrándose con datos y APIs mediante MCP. Para un funcionamiento óptimo:
+          </p>
+          <ul className={styles.docsList}>
+            <li>Define una <b>semilla JSON</b> de calidad.</li>
+            <li>Permite que el sistema <b>interprete, ejecute y evalúe</b> automáticamente.</li>
+            <li>Activa el <b>bucle adaptativo</b> de mejora basado en métricas.</li>
+            <li>Usa <b>memoria</b> para aprender de éxitos y fracasos.</li>
+          </ul>
+        </details>
+
+        <details>
           <summary><b>Automatizaciones</b></summary>
           <p>MCP (Model Context Protocol) estandariza cómo IA (p. ej., GPT/Claude) se conectan a datos y sistemas con permisos y formatos consistentes.</p>
           <ul className={styles.docsList}>
@@ -2362,8 +2499,8 @@ const Connection = ({ }) => {
           <IconDelete />
         </button>
         <button onClick={() => setShowMore((prev) => !prev)}>
-          {showMore ? 'Ver menos' : 'Ver más'}
-          <IconMore />
+          {showMore ? 'Ver menos' : <IconMore />}
+          
         </button>
       </div>
       {(typingUsers || []).length > 0 && (
