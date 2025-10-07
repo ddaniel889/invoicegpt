@@ -2,8 +2,8 @@ import axios from "axios";
 
 const axiosInstance = axios.create({
    baseURL: "https://facturagpt.com/api",
-  //  baseURL: "http://212.47.251.48:3006/api",
-  //  baseURL: "http://localhost:3006/api",
+    //baseURL: "http://212.47.251.48:3006/api",
+    //baseURL: "http://localhost:3006/api",
   maxContentLength: Infinity,
   maxBodyLength: Infinity,
 });
@@ -11,7 +11,7 @@ const axiosInstance = axios.create({
 export const axiosMonitor = axios.create({
    baseURL: "https://facturagpt.com/monitor",
    // baseURL: "http://212.47.251.48:3006/monitor",
-   // baseURL: "http://localhost:3004/monitor",
+    //baseURL: "http://localhost:3004/monitor",
   maxContentLength: Infinity,
   maxBodyLength: Infinity,
 });
