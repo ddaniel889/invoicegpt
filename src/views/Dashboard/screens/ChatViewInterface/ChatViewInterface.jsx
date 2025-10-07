@@ -1,18 +1,47 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import styles from './ChatViewInterface.module.css';
+import { useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
+import Editor from '@monaco-editor/react';
+import JSZip from 'jszip';
+
+import styles from './ChatViewInterface.module.css';
 
 import Footer from './Footer';
 import WrapperChatView, { useWrapperChat } from './WrapperChatView';
 import QRCodeGenerator from '../../components/QRCodeGenerator/QRCodeGenerator.jsx';
 import examples from './DebugWriter.examples.js';
 
+
+import { ReactComponent as IconActions } from './assets/icon-actions.svg';
+import { ReactComponent as IconStates } from './assets/icon-state.svg';
+import { ReactComponent as IconStatus } from './assets/icon-status.svg';
+import { ReactComponent as IconDebug } from './assets/icon-debug.svg';
+import { ReactComponent as IconDelete } from './assets/icon-delete.svg';
+import { ReactComponent as IconDocument } from './assets/icon-document.svg';
+import { ReactComponent as IconMessages } from './assets/icon-messages.svg';
+import { ReactComponent as IconMore } from './assets/icon-more.svg';
+import { ReactComponent as IconOptions } from './assets/icon-options.svg';
+import { ReactComponent as IconUi } from './assets/icon-ui.svg';
+
 import {
-  setView,
   setMessage,
-  setStates,
-  setStatus,
+  setActions,
+  setUis,
 } from '../../../../slices/pluginsSlices';
+
+import {
+  getPlugins,
+  getPlugin,
+  postPlugin,
+  deletePlugin,
+  clonePlugin,
+} from '../../../../actions/plugins';
+
+import SearchIconWithIcon from '../../components/SearchIconWithIcon/SearchIconWithIcon.jsx';
+import CodeEditor from '../../components/CodeEditor/CodeEditor.jsx';
+import EditableInput from '../../components/EditableInput/EditableInput.jsx';
+import newChatIcon from '../../assets/newChatIcon.svg';
+
 
 const ChatView = () => {
   return (
@@ -32,38 +61,19 @@ const ChatContent = () => {
     logs,
     wsConnected,
     wsError,
+    wsPingMs,
     auth,
-    handleClone,
-    handleDownload,
-    handleDelete,
   } = useWrapperChat();
 
-  // const { 
-  //   view,
-  //  } = useSelector((state) => state.plugins);
+  const { user } = useSelector((state) => state.user);
 
-
-  const dispatch = useDispatch();
-
-  // Helpers and UI editor handlers
-  // const toCamelCase = (value) => {
-  //   if (!value) return '';
-  //   try {
-  //     return value
-  //       .normalize('NFD').replace(/\p{Diacritic}/gu, '')
-  //       .replace(/[^a-zA-Z0-9 ]/g, ' ')
-  //       .trim()
-  //       .split(/\s+/)
-  //       .map((word, index) => index === 0
-  //         ? word.toLowerCase()
-  //         : (word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()))
-  //       .join('');
-  //   } catch (_) {
-  //     return '';
-  //   }
-  // };
-
-
+  const [statusesEditor, setStatusesEditor] = useState([{
+    id: `${Date.now()}-0`,
+    title: 'Nuevo estado',
+    label: 'nuevoEstado',
+    description: '',
+    variables: [],
+  }]);
 
 
   return (
@@ -76,69 +86,61 @@ const ChatContent = () => {
               <div className={styles.unauthorizedDesc}>Tu sesión no está autorizada para ver este chat. {auth?.reason ? `(${auth.reason})` : ''}</div>
             </div>
           )}
-
-          <div className={styles.tabs}>
-
-            <button onClick={() => handleClone()}>
-              Clonar
-            </button>
-            <button onClick={() => handleDownload()}>
-              Descargar
-            </button>
-            <button onClick={() => handleDelete()}>
-              Borrar
-            </button>
-            -
-
-
-            <button
-              onClick={() => dispatch(setView({ ...view, ui: !view.ui }))}
-              className={view.ui ? styles.active : ''}
-            >
-              UI
-            </button>
-
-            <button
-              // onClick={() => setView({ ...view, status: !view.status })}
-              onClick={() => dispatch(setView({ ...view, status: !view.status }))}
-              className={view.status ? styles.active : ''}
-            >
-              Status
-            </button>
-            -
-            <button
-              onClick={() => handleView('plugins')}
-              className={view.plugins ? styles.active : ''}
-            >
-              Plugins
-            </button>
-
-            <button
-              onClick={() => handleView('debug')}
-              className={view.debug ? styles.active : ''}
-            >
-              Debug
-            </button>
-            <button
-              onClick={() => {
-                // setView({ ...view, docs: !view.docs });
-                handleView('docs');
-              }}
-              className={view.docs ? styles.active : ''}
-            >
-              Docs
-            </button>
-          </div>
-
-
-          <Messages />
+          <Messages view={view} />
           <Ui view={view} />
-          <Status view={view} />
         </div>
-        <div className={styles.right}>
-          {/* {view.logs && ( */}
-          {(Object.values(view).filter(v => v == true).length == 0 ||
-            view.actions == true || view.ui == true) && (
+        {user?.role == 'superadmin' && (
+          <div className={styles.right}>
+
+            <div className={styles.tabs}>
+              <button
+                onClick={() => handleView('messages')}
+                className={view.messages ? styles.active : ''}
+              >
+                <IconMessages />
+              </button>
+              <button
+                onClick={() => handleView('ui')}
+                className={view.ui ? styles.active : ''}
+              >
+                <IconUi />
+              </button>
+              <button
+                onClick={() => handleView('states')}
+                className={view.states ? styles.active : ''}
+              >
+                <IconStates />
+              </button>
+              <button
+                onClick={() => handleView('status')}
+                className={view.status ? styles.active : ''}
+              >
+                <IconStatus />
+              </button>
+
+              <button
+                onClick={() => handleView('actions')}
+                className={view.actions ? styles.active : ''}
+              >
+                <IconActions />
+              </button>
+              <button
+                onClick={() => handleView('debug')}
+                className={view.debug ? styles.active : ''}
+              >
+                <IconDebug />
+              </button>
+              <button
+                onClick={() => handleView('docs')}
+                className={view.docs ? styles.active : ''}
+              >
+                <IconDocument />
+              </button>
+            </div>
+
+
+            {/* {view.logs && ( */}
+            {view.messages && (
               <div className={styles.logsStatus}>
                 {wsError && (
                   <div>
@@ -159,12 +161,12 @@ const ChatContent = () => {
                     </div>
                   )}
                   <div>
-                    Mensajes
-                    <span>{logs.messages || 0}</span>
+                    Ping
+                    <span>{typeof wsPingMs === 'number' ? `${wsPingMs}ms` : '-'}</span>
                   </div>
                   <div>
-                    Respuestas:
-                    <span>{logs.responses || 0}</span>
+                    Mensajes
+                    <span>{logs.messages || 0}</span>
                   </div>
                   <div>
                     Errores:
@@ -174,26 +176,27 @@ const ChatContent = () => {
                     Usos:
                     <span>{logs.uses || 0}</span>
                   </div>
-                  <div>
-                    Descargadas:
-                    <span>{logs.downloads || 0}</span>
-                  </div>
-                  <div>
-                    Tests:
-                    <span>{logs.tests || 0}</span>
-                  </div>
                 </div>
                 <Connection view={view} />
+                <Plugins view={view} />
               </div>
             )}
-          <Debug view={view} />
-          <Docs view={view} />
-          <Plugins view={view} />
-          <States view={view} />
 
-        </div>
+
+            <Status view={view} statusesEditor={statusesEditor} setStatusesEditor={setStatusesEditor} />
+            <Actions view={view} />
+            <States view={view} statusesEditor={statusesEditor} />
+            <Debug view={view} />
+            <Docs view={view} />
+
+            {/* */}
+
+          </div>
+        )}
       </div>
-      <Footer />
+      {view.docs && (
+        <Footer />
+      )}
     </>
   );
 };
@@ -201,32 +204,390 @@ const ChatContent = () => {
 
 
 const Plugins = ({ view }) => {
-  if (!view.plugins) return null;
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { plugins = [], loading } = useSelector((state) => state.plugins);
+
+  const {
+    pluginId,
+    uis,
+    states,
+    status,
+    messages,
+    logs,
+    openChatId,
+  } = useWrapperChat();
+
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [creatingName, setCreatingName] = useState('');
+  const [openMenuId, setOpenMenuId] = useState(null);
+  const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
-    console.log('vamos a cargar todoo')
-  }, [])
+    const onDocClick = (e) => {
+      const target = e.target;
+      if (target && typeof target.closest === 'function') {
+        if (!target.closest(`.${styles.pluginActions}`)) {
+          setOpenMenuId(null);
+        }
+      }
+    };
+    document.addEventListener('click', onDocClick);
+    return () => document.removeEventListener('click', onDocClick);
+  }, []);
+
+  // Always keep the list in sync: fetch on mount and whenever plugins view toggles
+  useEffect(() => {
+    dispatch(getPlugins({}));
+  }, [dispatch, view.plugins]);
+
+  useEffect(() => {
+    if (!view.plugins || !pluginId) return;
+    dispatch(getPlugin({ pluginId })).then((action) => {
+      const data = action?.payload || {};
+      if (data?.name !== undefined) setName(data.name || '');
+      if (data?.description !== undefined) setDescription(data.description || '');
+    });
+  }, [view.plugins, pluginId, dispatch]);
+
+  // Nota: los hooks deben declararse siempre antes de cualquier return condicional
+
+  const handleCreate = async (maybeName) => {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    try {
+      await dispatch(postPlugin({
+        pluginId: id,
+        name: (maybeName && maybeName.trim()) || creatingName || 'Nuevo plugin',
+        description: '',
+        uis: [],
+        states: [],
+        status: [],
+        debug: [],
+        messages: [],
+        logs: {},
+      }));
+      setCreatingName('');
+      setSearchTerm('');
+      // Refresh list immediately so the new item appears
+      dispatch(getPlugins({}));
+      if (openChatId) openChatId(id); else navigate(`/admin/ide/${id}`);
+    } catch (_) { }
+  };
+  const filteredPlugins = useMemo(() => {
+    const term = (searchTerm || '').trim().toLowerCase();
+    if (!term) return plugins || [];
+    return (plugins || []).filter((p) => {
+      const n = (p?.name || p?.id || '').toLowerCase();
+      const d = (p?.description || '').toLowerCase();
+      return n.includes(term) || d.includes(term);
+    });
+  }, [plugins, searchTerm]);
+
+  const saveNameInline = async (val) => {
+    if (!pluginId) return;
+    try {
+      setName(val);
+      await dispatch(postPlugin({
+        pluginId,
+        name: val,
+        description,
+        uis,
+        states,
+        status,
+        debug: [],
+        messages,
+        logs,
+      }));
+      dispatch(getPlugins({}));
+    } catch (_) { }
+  };
+
+  const saveDescriptionInline = async (val) => {
+    if (!pluginId) return;
+    try {
+      setDescription(val);
+      await dispatch(postPlugin({
+        pluginId,
+        name,
+        description: val,
+        uis,
+        states,
+        status,
+        debug: [],
+        messages,
+        logs,
+      }));
+      dispatch(getPlugins({}));
+    } catch (_) { }
+  };
+
+  const handleSaveMeta = async () => {
+    if (!pluginId) return;
+    try {
+      await dispatch(postPlugin({
+        pluginId,
+        name,
+        description,
+        uis,
+        states,
+        status,
+        debug: [],
+        messages,
+        logs,
+      }));
+      dispatch(getPlugins({}));
+    } catch (_) { }
+  };
+
+  const handleDeletePlugin = async (id) => {
+    try {
+      await dispatch(deletePlugin({ pluginId: id }));
+      dispatch(getPlugins({}));
+      if (pluginId === id) navigate('/admin/ide');
+    } catch (_) { }
+  };
+
+  const handleClonePlugin = async (id) => {
+    try {
+      const action = await dispatch(clonePlugin({ pluginId: id }));
+      const newId = action?.payload?.newId;
+      dispatch(getPlugins({}));
+      if (newId) {
+        if (openChatId) openChatId(newId); else navigate(`/admin/ide/${newId}`);
+      }
+    } catch (_) { }
+  };
+
+  const handleVaciar = async () => {
+    if (!pluginId) return;
+    try {
+      await dispatch(postPlugin({
+        pluginId,
+        name,
+        description,
+        uis: [],
+        states: [],
+        status: [],
+        debug: [],
+        messages: [],
+        logs: {},
+      }));
+      dispatch(getPlugin({ pluginId }));
+    } catch (_) { }
+  };
+
+  const handleVaciarById = async (id, item) => {
+    try {
+      await dispatch(postPlugin({
+        pluginId: id,
+        name: item?.name || '',
+        description: item?.description || '',
+        uis: [],
+        states: [],
+        status: [],
+        debug: [],
+        messages: [],
+        logs: {},
+      }));
+      dispatch(getPlugins({}));
+      if (pluginId === id) dispatch(getPlugin({ pluginId: id }));
+    } catch (_) { }
+  };
+
+  const handleDownloadPlugin = async (id) => {
+    try {
+      const action = await dispatch(getPlugin({ pluginId: id }));
+      const data = action?.payload || {};
+
+      const zip = new JSZip();
+
+      // Core metadata
+      const meta = {
+        id: data.id || id,
+        name: data.name || '',
+        description: data.description || '',
+        createdAt: data.createdAt || null,
+        updatedAt: data.updatedAt || null,
+      };
+      zip.file('plugin.json', JSON.stringify(meta, null, 2));
+
+      // Detailed state
+      zip.file('uis.json', JSON.stringify(Array.isArray(data.uis) ? data.uis : [], null, 2));
+      zip.file('states.json', JSON.stringify(Array.isArray(data.states) ? data.states : [], null, 2));
+      zip.file('status.json', JSON.stringify(Array.isArray(data.status) ? data.status : [], null, 2));
+      zip.file('debug.json', JSON.stringify(Array.isArray(data.debug) ? data.debug : [], null, 2));
+      zip.file('messages.json', JSON.stringify(Array.isArray(data.messages) ? data.messages : [], null, 2));
+      zip.file('logs.json', JSON.stringify(data.logs || {}, null, 2));
+
+      // README for context
+      const readme = [
+        '# FacturaGPT Plugin Export',
+        '',
+        `Plugin: ${meta.name || meta.id}`,
+        `ID: ${meta.id}`,
+        `Descripción: ${meta.description || '-'}`,
+        `Creado: ${meta.createdAt || '-'}`,
+        `Actualizado: ${meta.updatedAt || '-'}`,
+        '',
+        'Este ZIP contiene el estado completo del plugin en archivos JSON separados:',
+        '- plugin.json (metadatos)',
+        '- uis.json',
+        '- states.json',
+        '- status.json',
+        '- debug.json',
+        '- messages.json',
+        '- logs.json',
+        '',
+        'Puedes importar estos datos manualmente o utilizarlos como backup.',
+      ].join('\n');
+      zip.file('README.md', readme);
+
+      const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const safeName = (meta.name || meta.id || 'plugin').toString().replace(/[^a-zA-Z0-9-_\.]+/g, '_');
+      a.download = `${safeName}.zip`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Error al descargar el plugin:', error);
+    }
+  };
+
+  if (!view.plugins) return null;
 
   return (
-    <div>
-      <label>Plugins</label>
-    </div>
-  )
+    <section className={styles.pluginsPanel}>
+
+      <div className={styles.pluginsSearchRow}>
+        <SearchIconWithIcon
+          placeholder={"Buscar plugins"}
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          iconRight={newChatIcon}
+          classNameIconRight={styles.pluginsCreateButton}
+          onClickIconRight={() => handleCreate(searchTerm)}
+        />
+      </div>
+
+      <div className={styles.pluginsMeta}>
+        <EditableInput
+          label={"Nombre"}
+          value={name}
+          name={"plugin-name"}
+          newFormat
+          readOnly={false}
+          inputVisible
+          placeholder={"Nombre"}
+          onEnter={saveNameInline}
+          onBlur={saveNameInline}
+        />
+        <EditableInput
+          label={"Descripción"}
+          value={description}
+          name={"plugin-description"}
+          isTextarea
+          newFormat
+          readOnly={false}
+          inputVisible
+          placeholder={"Descripción"}
+          onBlur={saveDescriptionInline}
+        />
+        <div className={styles.pluginsMetaRow}>
+          <button onClick={handleSaveMeta}>Guardar</button>
+          <button onClick={handleVaciar}>Vaciar</button>
+        </div>
+      </div>
+
+      <div className={styles.pluginsListWrap}>
+        <div className={styles.pluginsListHeader}>
+          <span style={{ fontWeight: 600 }}>Listado</span>
+          {loading ? <small>Cargando…</small> : null}
+        </div>
+        <ul className={styles.pluginsList}>
+          {loading && Array.from({ length: 6 }).map((_, i) => (
+            <li key={`s-${i}`} className={`${styles.pluginsListItem} ${styles.pluginSkeleton}`}>
+              <div className={styles.pluginsListMain}>
+                <div className={styles.skeletonLine} style={{ width: '40%' }}></div>
+                <div className={styles.skeletonLine} style={{ width: '65%' }}></div>
+              </div>
+              <div className={styles.pluginsListRight}>
+                <div className={styles.skeletonPill} style={{ width: '120px' }}></div>
+              </div>
+            </li>
+          ))}
+          {Array.isArray(plugins) && plugins.length === 0 && !loading ? (
+            <li className={styles.pluginsListItem}>
+              <div className={styles.pluginsListMain}>
+                <div className={styles.pluginsListDesc}>
+                  <small>No hay plugins. Crea uno nuevo para empezar.</small>
+                </div>
+              </div>
+            </li>
+          ) : null}
+          {filteredPlugins.map((p) => (
+            <li key={p.id} className={styles.pluginsListItem}>
+              <div className={styles.pluginsListMain}>
+                <button onClick={() => (openChatId ? openChatId(p.id) : navigate(`/admin/ide/${p.id}`))}>
+                  {p.name || p.id}
+                </button>
+                <div className={styles.pluginsListDesc}>
+                  <small>{p.description || ''}</small>
+                </div>
+              </div>
+              <div className={styles.pluginsListRight}>
+                <div className={styles.pluginsDates}>
+                  <small>Creado: {p.createdAt ? new Date(p.createdAt).toLocaleString() : '-'}</small>
+                  <small>Actualizado: {p.updatedAt ? new Date(p.updatedAt).toLocaleString() : '-'}</small>
+                </div>
+                <div className={styles.pluginActions}>
+                  <button
+                    className={styles.pluginActionsButton}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setOpenMenuId(openMenuId === p.id ? null : p.id);
+                    }}
+                    aria-label="Acciones del plugin"
+                    title="Acciones"
+                  >
+                    ⚙️
+                  </button>
+                  {openMenuId === p.id && (
+                    <div className={styles.pluginActionsMenu}>
+                      <button onClick={() => { setOpenMenuId(null); handleClonePlugin(p.id); }}>Clonar</button>
+                      <button onClick={() => { setOpenMenuId(null); handleDownloadPlugin(p.id); }}>Descargar</button>
+                      <button onClick={() => { setOpenMenuId(null); handleVaciarById(p.id, p); }}>Vaciar</button>
+                      <button className={styles.pluginActionDanger} onClick={() => { setOpenMenuId(null); handleDeletePlugin(p.id); }}>Borrar</button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
 }
 
 
-// DebugWriter: Cola con escritura a máquina, controles y exportaciones
 const DebugWriter = () => {
-  const [items, setItems] = useState([]); // {id,title,type,icon,fullText,typedText,isOpen,status}
+  const dispatch = useDispatch();
+  const { pluginId } = useWrapperChat();
+  const [items, setItems] = useState([]);
   const [isPaused, setIsPaused] = useState(false);
   const [isStopped, setIsStopped] = useState(false);
 
-  const queueRef = useRef([]); // pendientes: {id,title,type,text}
+  const queueRef = useRef([]);
+  const itemsRef = useRef([]);
   const currentIdRef = useRef(null);
   const typingTimerRef = useRef(null);
-  const speedMsRef = useRef(18); // velocidad de tecleo por caracter
+  const speedMsRef = useRef(18);
 
-  // Menú de controles (cog)
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
   useEffect(() => {
@@ -238,7 +599,6 @@ const DebugWriter = () => {
     return () => document.removeEventListener('click', onDocClick);
   }, []);
 
-  // Menú de ejemplos (context menu similar a ajustes)
   const [examplesOpen, setExamplesOpen] = useState(false);
   const examplesRef = useRef(null);
   useEffect(() => {
@@ -265,7 +625,6 @@ const DebugWriter = () => {
     return TYPE_META[key] || { icon: '📄', label: key };
   };
 
-  // Menú contextual por item
   const [openItemMenuId, setOpenItemMenuId] = useState(null);
   const itemMenuRef = useRef(null);
   useEffect(() => {
@@ -284,9 +643,49 @@ const DebugWriter = () => {
     }
   };
 
+  useEffect(() => { itemsRef.current = items; }, [items]);
+
+  const startTypingLoop = useCallback(() => {
+    clearTimer();
+    const speedMs = speedMsRef.current; // velocidad de tecleo
+    typingTimerRef.current = setInterval(() => {
+      if (isPaused || isStopped) return; // no avanzar mientras pausado/parado
+      const currentId = currentIdRef.current;
+      if (!currentId) return;
+      let finished = false;
+      setItems((prev) => prev.map((it) => {
+        if (it.id !== currentId) return it;
+        const nextIndex = it.typedText.length + 1;
+        const nextSlice = it.fullText.slice(0, nextIndex);
+        const done = nextSlice.length >= it.fullText.length;
+        finished = done;
+        return {
+          ...it,
+          typedText: nextSlice,
+          status: isPaused ? 'pausado' : isStopped ? 'parado' : done ? 'terminado' : 'escribiendo',
+        };
+      }));
+
+      if (finished) {
+        clearTimer();
+        const hasNext = (queueRef.current || []).length > 0;
+        setItems((prev) => prev.map((it) => it.id === currentIdRef.current ? { ...it, isOpen: hasNext ? false : true, status: 'terminado' } : it));
+        currentIdRef.current = null;
+        setTimeout(() => startNext(), 150);
+      }
+    }, speedMs);
+  }, [isPaused, isStopped]);
+
   const startNext = useCallback(() => {
     if (isPaused || isStopped) return;
     if (currentIdRef.current) return; // ya escribiendo
+
+    const unfinished = (itemsRef.current || []).find((it) => ((it.fullText || '').length > (it.typedText || '').length));
+    if (unfinished) {
+      currentIdRef.current = unfinished.id;
+      startTypingLoop();
+      return;
+    }
     const next = queueRef.current.shift();
     if (!next) return; // nada en cola
 
@@ -311,37 +710,8 @@ const DebugWriter = () => {
     currentIdRef.current = id;
     setItems((prev) => [...prev, newItem]);
 
-    clearTimer();
-    const speedMs = speedMsRef.current; // velocidad de tecleo
-    typingTimerRef.current = setInterval(() => {
-      if (isPaused || isStopped) return; // no avanzar mientras pausado/parado
-      const currentId = currentIdRef.current;
-      if (!currentId) return;
-      let finished = false;
-      setItems((prev) => prev.map((it) => {
-        if (it.id !== currentId) return it;
-        const nextIndex = it.typedText.length + 1;
-        const nextSlice = it.fullText.slice(0, nextIndex);
-        const done = nextSlice.length >= it.fullText.length;
-        finished = done;
-        return {
-          ...it,
-          typedText: nextSlice,
-          status: isPaused ? 'pausado' : isStopped ? 'parado' : done ? 'terminado' : 'escribiendo',
-        };
-      }));
-
-      if (finished) {
-        clearTimer();
-        // cerrar el bloque cuando termina solo si hay siguiente en cola
-        const hasNext = (queueRef.current || []).length > 0;
-        setItems((prev) => prev.map((it) => it.id === currentIdRef.current ? { ...it, isOpen: hasNext ? false : true, status: 'terminado' } : it));
-        currentIdRef.current = null;
-        // continuar con el siguiente
-        setTimeout(() => startNext(), 150);
-      }
-    }, speedMs);
-  }, [isPaused, isStopped]);
+    startTypingLoop();
+  }, [isPaused, isStopped, startTypingLoop]);
 
   const enqueue = useCallback(({ text, type = 'think', title } = {}) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -350,6 +720,8 @@ const DebugWriter = () => {
     if (!currentIdRef.current && !isPaused && !isStopped) {
       startNext();
     }
+
+    try { scheduleSaveRef.current && scheduleSaveRef.current(); } catch (_) { }
     return id;
   }, [isPaused, isStopped, startNext]);
 
@@ -454,7 +826,6 @@ const DebugWriter = () => {
     }
   }, [items]);
 
-  // Exponer API global para facilidad de uso
   useEffect(() => {
     window.debugWriter = {
       enqueue,
@@ -468,28 +839,63 @@ const DebugWriter = () => {
     return () => { try { delete window.debugWriter; } catch { } };
   }, [enqueue, pause, resume, stop, continueFlow, clearHistory, deleteCurrent]);
 
-  // Estilos mínimos inline para no depender de CSS nuevo
-  // const s = {
-  //   container: { border: '1px solid #e2e8f0', borderRadius: 8, padding: 12, margin: '8px 0', background: '#fff' },
-  //   header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 },
-  //   left: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  //   right: { display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
-  //   badge: { padding: '2px 8px', borderRadius: 999, background: '#edf2f7', fontSize: 12 },
-  //   btn: { padding: '6px 10px', border: '1px solid #e2e8f0', borderRadius: 6, background: '#f8fafc', cursor: 'pointer' },
-  //   list: { display: 'flex', flexDirection: 'column', gap: 8 },
-  //   details: { border: '1px solid #e2e8f0', borderRadius: 8, overflow: 'hidden' },
-  //   summary: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: 8, background: '#f7fafc', cursor: 'pointer' },
-  //   titleRow: { display: 'flex', alignItems: 'center', gap: 8 },
-  //   small: { fontSize: 12, color: '#4a5568' },
-  //   content: { padding: 12, whiteSpace: 'pre-wrap', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace' },
-  //   rowBtns: { display: 'flex', alignItems: 'center', gap: 6 },
-  //   progressWrap: { display: 'flex', alignItems: 'center', gap: 8, minWidth: 160 },
-  //   progressTrack: { position: 'relative', width: 120, height: 6, background: '#e5e7eb', borderRadius: 999, overflow: 'hidden' },
-  //   progressFill: (p) => ({ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.max(0, Math.min(100, p))}%`, background: '#34d399' }),
-  //   stepsList: { marginTop: 8, padding: 12, background: '#f8fafc', borderTop: '1px solid #edf2f7' },
-  //   stepItem: { display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, padding: '4px 0' },
-  //   stepBadge: (done, current) => ({ padding: '0 6px', borderRadius: 6, background: done ? '#dcfce7' : current ? '#fee2e2' : '#e5e7eb', fontSize: 11 }),
-  // };
+  const saveTimerRef = useRef(null);
+  const scheduleSaveRef = useRef(null);
+  scheduleSaveRef.current = () => {
+    if (!pluginId) return;
+    clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = setTimeout(async () => {
+      try {
+        const meta = {
+          id: '_meta',
+          type: 'meta',
+          title: 'meta',
+          fullText: '',
+          typedText: '',
+          isOpen: false,
+          status: 'meta',
+          queue: Array.isArray(queueRef.current) ? queueRef.current : [],
+          speedMs: speedMsRef.current,
+          isPaused,
+          isStopped,
+        };
+        const debugToSave = [...itemsRef.current, meta];
+        await dispatch(postPlugin({ pluginId, debug: debugToSave }));
+      } catch (_) { }
+    }, 500);
+  };
+
+  useEffect(() => {
+    scheduleSaveRef.current && scheduleSaveRef.current();
+  }, [pluginId, items, isPaused, isStopped]);
+
+  // Restore from CouchDB on mount and auto-resume
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      if (!pluginId) return;
+      try {
+        const action = await dispatch(getPlugin({ pluginId }));
+        console.log('action', action)
+        if (!mounted) return;
+        const data = action?.payload || {};
+        const debug = Array.isArray(data?.debug) ? data.debug : [];
+        const meta = debug.find((d) => d && d.id === '_meta' && d.type === 'meta');
+        const itemsOnly = debug.filter((d) => !(d && d.id === '_meta' && d.type === 'meta'));
+        if (Array.isArray(itemsOnly)) setItems(itemsOnly);
+        if (meta && Array.isArray(meta.queue)) queueRef.current = [...meta.queue];
+        if (meta && typeof meta.speedMs === 'number') speedMsRef.current = meta.speedMs;
+        setIsPaused(false);
+        setIsStopped(false);
+        const hasUnfinished = (itemsOnly || []).some(i => (i.typedText || '').length < (i.fullText || '').length);
+        const hasQueue = (queueRef.current || []).length > 0;
+        if ((hasUnfinished || hasQueue) && !currentIdRef.current) {
+          setTimeout(() => startNext(), 50);
+        }
+      } catch (_) { }
+    })();
+    return () => { mounted = false; };
+  }, [pluginId, dispatch, startNext]);
 
   const formatEta = (ms) => {
     const sec = Math.ceil(ms / 1000);
@@ -787,7 +1193,7 @@ const DebugWriter = () => {
                     </div>
                   );
                 })()}
-                
+
               </div>
             </summary>
             {(() => {
@@ -825,7 +1231,7 @@ const DebugWriter = () => {
 
                           </span>
                           <details open={isCurrent}>
-                            <summary>
+                            <summary className={styles.summary}>
                               <span className={styles.pillSmall}>{st.phase}</span>
                               Paso {originalIdx + 1}: {previewShort} {eta ? (<span className={styles.muted}>· {eta}</span>) : null}
                             </summary>
@@ -860,29 +1266,10 @@ const DebugWriter = () => {
 };
 
 
-const Status = ({ view }) => {
-  if (!view.status) return null;
 
-  const {
-    handleSendTextMessage,
-    actions,
-    status,
-    states,
-  } = useWrapperChat();
-
-
-  const [statusesEditor, setStatusesEditor] = useState([{
-    id: `${Date.now()}-0`,
-    title: 'Nuevo estado',
-    label: 'nuevoEstado',
-    description: '',
-    variables: [],
-  }]);
-
-  const [draggingStatusId, setDraggingStatusId] = useState(null);
-
-  const toCamelCase = (value) => {
-    if (!value) return '';
+const toCamelCase = (value) => {
+  if (!value) return '';
+  try {
     return value
       .normalize('NFD').replace(/\p{Diacritic}/gu, '')
       .replace(/[^a-zA-Z0-9 ]/g, ' ')
@@ -892,7 +1279,85 @@ const Status = ({ view }) => {
         ? word.toLowerCase()
         : (word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()))
       .join('');
+  } catch (_) {
+    return '';
+  }
+};
+
+
+
+
+const States = ({ view, statusesEditor }) => {
+  if (!view.ui && !view.states) return null;
+
+
+  const [searchStates, setSearchStates] = useState('');
+
+
+
+  const allStateVars = statusesEditor.flatMap((s) => (s.variables || []).map((v) => `${s.label}.${v.label}`));
+  const filteredStateVars = allStateVars.filter((k) => !searchStates ? true : k.toLowerCase().includes(searchStates.toLowerCase()));
+
+
+
+  return (
+    <div className={styles.states}>
+
+      <div className={styles.filterInputWrap}>
+        <SearchIconWithIcon placeholder={"Buscar variables [title].[variable]"} searchTerm={searchStates} setSearchTerm={setSearchStates} />
+      </div>
+      {filteredStateVars.length === 0 ? (
+        <div className={styles.variablesEmpty}>
+          <div style={{ fontWeight: 600 }}>No hay states</div>
+          <div>No hay variables definidas. Crea estados o ajusta el filtro.</div>
+        </div>
+      ) : (
+        <div className={styles.mutedVarsList}>
+          {filteredStateVars.map((k) => (
+            <div key={k} className={styles.mutedVarChip}>{k}</div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+
+
+const Status = ({ view, statusesEditor, setStatusesEditor }) => {
+
+  if (!view.ui && !view.status) return null;
+
+  const [searchStatus, setSearchStatus] = useState('');
+  const [draggingStatusId, setDraggingStatusId] = useState(null);
+
+  const filteredStatusesEditor = statusesEditor.filter((s) => {
+    if (!searchStatus) return true;
+    const text = `${s.title} ${s.label} ${s.description} ${(s.variables || []).map(v => `${v.name} ${v.label}`).join(' ')}`.toLowerCase();
+    return text.includes(searchStatus.toLowerCase());
+  });
+
+
+  const getStatusValue = (item) => {
+    const s = ((item && item.status) || '').toString().toLowerCase();
+    if (s === 'connected') return 'connected';
+    if (s === 'disconnected') return 'disconnected';
+    return s || 'unknown';
   };
+
+
+  const extractVariablesFromItem = (item) => {
+    const v = item && (item.variables ?? item.vars);
+    if (!v) return [];
+    if (Array.isArray(v)) {
+      if (v.length === 0) return [];
+      if (typeof v[0] === 'string') return v;
+      return v.map((x) => (x && (x.label || x.name)) || '').filter(Boolean);
+    }
+    if (typeof v === 'object') return Object.keys(v);
+    return [];
+  };
+
 
   const autoResizeTextarea = (event) => {
     const element = event.target;
@@ -1004,19 +1469,45 @@ const Status = ({ view }) => {
     handleSendTextMessage(item)
   }
 
+
+  /*
+
+  */
+
+  const EditableInput = ({ value, onChange, placeholder }) => {
+    const [local, setLocal] = useState(value || '');
+    useEffect(() => { setLocal(value || ''); }, [value]);
+    return (
+      <input
+        type="text"
+        className={styles.editableInput}
+        value={local}
+        placeholder={placeholder}
+        onChange={(e) => { setLocal(e.target.value); onChange && onChange(e.target.value); }}
+      />
+    );
+  };
+
+
   return (
-    <>
-      <div className={styles.status}>
-        <label>
-          Plugin - Status
-        </label>
-        <div className={styles.statusChat}>
-          <div >
-            <span >Editor de estados</span>
-            <button onClick={addStatus}>Añadir estado</button>
+    <div className={styles.status}>
+      <div className={styles.statusChat}>
+        <div className={styles.statusToolbar}>
+          <button onClick={addStatus}>
+            <IconMore />
+            </button>
+          <div className={styles.filterInputWrap}>
+            <SearchIconWithIcon placeholder={"Buscar status o variables..."} searchTerm={searchStatus} setSearchTerm={setSearchStatus} />
           </div>
-          <ul >
-            {statusesEditor.map((s) => (
+        </div>
+        <ul>
+          {filteredStatusesEditor.length === 0 ? (
+            <div className={styles.variablesEmpty}>
+              <div style={{ fontWeight: 600 }}>No hay status</div>
+              <div>No hay configuraciones de status. Añade uno o ajusta el filtro.</div>
+            </div>
+          ) : (
+            filteredStatusesEditor.map((s) => (
               <li
                 key={s.id}
                 draggable
@@ -1026,15 +1517,15 @@ const Status = ({ view }) => {
 
               >
                 <div className={styles.top}>
-                  <input
-                    type="text"
+                  <EditableInput
                     value={s.title}
-                    onChange={(e) => updateStatusField(s.id, 'title', e.target.value)}
+                    onChange={(val) => updateStatusField(s.id, 'title', val)}
                     placeholder="Título"
-                    style={{ flex: 1 }}
                   />
                   <span>{s.label}</span>
-                  <button onClick={() => removeStatus(s.id)} title="Eliminar">Eliminar</button>
+                  <button onClick={() => removeStatus(s.id)} title="Eliminar">
+                    <IconDelete />
+                  </button>
                 </div>
                 <div className={styles.description}>
                   <textarea
@@ -1063,10 +1554,9 @@ const Status = ({ view }) => {
                         <div key={v.id}
                           className={styles.variablesItem}
                         >
-                          <input
-                            type="text"
+                          <EditableInput
                             value={v.name}
-                            onChange={(e) => updateVariable(s.id, v.id, 'name', e.target.value)}
+                            onChange={(val) => updateVariable(s.id, v.id, 'name', val)}
                             placeholder="Nombre de variable"
                           />
                           <select
@@ -1095,7 +1585,7 @@ const Status = ({ view }) => {
                           <button
                             onClick={() => removeVariable(s.id, v.id)} title="Eliminar variable"
                           >
-                            Eliminar
+                            <IconDelete />
                           </button>
                           <div className={styles.variablesItems}>
                             {v.label}
@@ -1106,125 +1596,510 @@ const Status = ({ view }) => {
                   )}
                 </div>
               </li>
-            ))}
-          </ul>
-        </div>
-        <div className={styles.statusItems}>
-
-          {status.map((item) => (
-            <button
-              key={item.status}
-              onClick={() => handleStatus(item)}
-              className={
-                item.status === 'connected' ? styles.active : ''
-              }
-            >
-              status ${JSON.stringify(item)}
-            </button>
-          ))}
-        </div>
+            ))
+          )}
+        </ul>
       </div>
-
-    </>
+      <div className={styles.statusItems}>
+        {Array.isArray(status) && status.length === 0 ? (
+          <div className={styles.variablesEmpty}>
+            <div style={{ fontWeight: 600 }}>No hay status</div>
+            <div>No hay eventos de estado todavía.</div>
+          </div>
+        ) : (
+          (status || []).map((item, idx) => {
+            const s = getStatusValue(item);
+            const ts = (item && (item.timestamp || item.time)) || Date.now();
+            const vars = extractVariablesFromItem(item);
+            const msg = getMessageText(item);
+            const key = (item && (item.id || item.key)) || `${s}-${ts}-${idx}`;
+            return (
+              <div
+                key={key}
+                className={`${styles.statusCard} ${s === 'connected' ? styles.statusConnected : s === 'disconnected' ? styles.statusDisconnected : ''}`}
+                onClick={() => handleStatus(item)}
+                title="Enviar status"
+              >
+                <div className={styles.cardHeader}>
+                  <span className={`${styles.statusBadge} ${s === 'connected' ? styles.badgeConnected : s === 'disconnected' ? styles.badgeDisconnected : ''}`}>{s}</span>
+                  <span className={styles.timestamp}>{formatDateTime(ts)}</span>
+                </div>
+                {msg ? <div className={styles.cardMessage}>{msg}</div> : null}
+                {vars.length > 0 ? (
+                  <div className={styles.varsRow}>
+                    {vars.map((v) => (
+                      <span key={v} className={styles.varChip}>{v}</span>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            );
+          })
+        )}
+      </div>
+    </div>
   )
 }
 
 
-const States = ({ view }) => {
-  if (!view.status) return null;
+const Actions = ({ view }) => {
+  if (!view.actions && !view.ui) return null;
+
 
   const {
-    states,
     actions,
+    handleSendAction,
+    wsConnected,
   } = useWrapperChat();
+  const dispatch = useDispatch();
 
-  const handleState = (item) => {
-    console.log('handleState', item)
-  }
+
+  const [openActionKey, setOpenActionKey] = useState(null);
+  const [actionsEditor, setActionsEditor] = useState({}); // { [actionKey]: { scripts: [{id,name,code}], activeId } }
+
+
+  const [searchActions, setSearchActions] = useState('');
+
+
+
+  const [editingScriptNameId, setEditingScriptNameId] = useState(null);
+
+
+
 
   const handleAction = (item) => {
-    console.log('handleAction', item)
+    const key = typeof item === 'string' ? item : JSON.stringify(item);
+    setOpenActionKey(key);
+    setActionsEditor((prev) => {
+      if (prev[key]) return prev;
+      const firstId = `${Date.now()}-script`;
+      return {
+        ...prev,
+        [key]: {
+          scripts: [{ id: firstId, name: 'script.js', code: '// Escribe tu lógica aquí' }],
+          activeId: firstId,
+        }
+      };
+    });
   }
 
+  const getCurrentAction = () => {
+    if (!openActionKey) return null;
+    return actionsEditor[openActionKey] || null;
+  };
+
+  const deleteActionItem = (item) => {
+    try {
+      const text = typeof item === 'string' ? item : JSON.stringify(item);
+      const next = (actions || []).filter((a) => {
+        const at = typeof a === 'string' ? a : JSON.stringify(a);
+        return at !== text;
+      });
+      dispatch(setActions(next));
+      if (openActionKey === text) setOpenActionKey(null);
+    } catch (_) { }
+  };
+
+  const createNewActionItem = () => {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const label = `action-${(Array.isArray(actions) ? actions.length : 0) + 1}`;
+    const newItem = { action: label, message: '', timestamp: Date.now(), id };
+    const next = Array.isArray(actions) ? [...actions, newItem] : [newItem];
+    dispatch(setActions(next));
+    const key = label;
+    setOpenActionKey(key);
+    setActionsEditor((prev) => {
+      const firstId = `${Date.now()}-script`;
+      return {
+        ...prev,
+        [key]: {
+          scripts: [{ id: firstId, name: 'script.js', code: '// Escribe tu lógica aquí' }],
+          activeId: firstId,
+        }
+      };
+    });
+  };
+
+  const sendCurrentAction = () => {
+    const action = getCurrentAction();
+    if (!openActionKey || !action) return;
+    const payload = {
+      key: openActionKey,
+      scripts: (action.scripts || []).map(s => ({ name: s.name, code: s.code }))
+    };
+    try { handleSendAction(payload); } catch (_) { }
+  };
+
+  const setCurrentAction = (updater) => {
+    if (!openActionKey) return;
+    setActionsEditor((prev) => {
+      const current = prev[openActionKey];
+      if (!current) return prev;
+      const next = typeof updater === 'function' ? updater(current) : updater;
+      return { ...prev, [openActionKey]: next };
+    });
+  };
+
+
+
+
+
+
+  const addScriptTab = () => {
+    const action = getCurrentAction();
+    if (!action) return;
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const newScript = { id, name: `script-${action.scripts.length + 1}.js`, code: '// Nuevo script' };
+    setCurrentAction((cur) => ({ ...cur, scripts: [...cur.scripts, newScript], activeId: id }));
+  };
+
+  const duplicateScriptTab = () => {
+    const action = getCurrentAction();
+    if (!action) return;
+    const current = action.scripts.find((s) => s.id === action.activeId);
+    if (!current) return;
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const clone = { id, name: `${current.name.replace(/(\.js)?$/, '')}-copy.js`, code: current.code };
+    setCurrentAction((cur) => ({ ...cur, scripts: [...cur.scripts, clone], activeId: id }));
+  };
+
+  const deleteScriptTab = () => {
+    const action = getCurrentAction();
+    if (!action) return;
+    if (action.scripts.length <= 1) return; // Keep at least one
+    const idx = action.scripts.findIndex((s) => s.id === action.activeId);
+    if (idx < 0) return;
+    const nextScripts = action.scripts.filter((s) => s.id !== action.activeId);
+    const nextActive = nextScripts[Math.max(0, idx - 1)].id;
+    setCurrentAction({ scripts: nextScripts, activeId: nextActive });
+  };
+
+  const setActiveScript = (id) => {
+    const action = getCurrentAction();
+    if (!action) return;
+    if (action.activeId !== id) setCurrentAction({ ...action, activeId: id });
+  };
+
+  const renameActiveScript = (name) => {
+    const action = getCurrentAction();
+    if (!action) return;
+    const nextScripts = action.scripts.map((s) => s.id === action.activeId ? { ...s, name } : s);
+    setCurrentAction({ ...action, scripts: nextScripts });
+  };
+
+  const updateActiveScriptCode = (code) => {
+    const action = getCurrentAction();
+    if (!action) return;
+    const nextScripts = action.scripts.map((s) => s.id === action.activeId ? { ...s, code } : s);
+    setCurrentAction({ ...action, scripts: nextScripts });
+  };
+
+
+
+
+
+  const formatDateTime = (ts) => {
+    try {
+      const d = new Date(ts || Date.now());
+      return d.toLocaleString('es-ES', { year: '2-digit', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    } catch (_) { return ''; }
+  };
+
+  const getMessageText = (item) => {
+    const msg = (item && (item.message ?? item.text ?? item.desc)) ?? '';
+    if (typeof msg === 'string') return msg;
+    try { return JSON.stringify(msg); } catch { return String(msg); }
+  };
+
+
+
+
+
+
+
+
+  const filteredActions = (actions || []).filter((a) => {
+    const text = typeof a === 'string' ? a : JSON.stringify(a);
+    return !searchActions ? true : text.toLowerCase().includes(searchActions.toLowerCase());
+  });
+
+
   return (
-    <>
-      <div className={styles.tabs}>
-        <label>
-          Plugin - States
-        </label>
-        {states.map((item) => (
-          <button
-            key={item}
-            onClick={() => handleState(item)}
-          >
-            state ${JSON.stringify(item)}
-          </button>
-        ))}
+    <div className={styles.tabs}>
+
+      <div className={styles.filterInputWrap}>
+        <SearchIconWithIcon placeholder={"Buscar actions"} searchTerm={searchActions} setSearchTerm={setSearchActions} />
       </div>
-      <div className={styles.tabs}>
-        <label>
-          Plugin - Actions
-        </label>
-        {actions && actions.map((item) => (
-          <button
-            key={item}
-            onClick={() => handleAction(item)}
-          >
-            action ${JSON.stringify(item)}
-          </button>
-        ))}
+      <div className={styles.actionsToolbar}>
+        <button className={styles.tabBtn} onClick={createNewActionItem}>
+          <IconMore />
+        </button>
+        <button className={styles.tabBtn} onClick={sendCurrentAction} disabled={!wsConnected || !openActionKey}>OK</button>
       </div>
-    </>
+      <div className={styles.actionsList}>
+        {filteredActions && filteredActions.length > 0 ? filteredActions.map((item) => {
+          const key = typeof item === 'string' ? item : (item && (item.action || item.name || item.type)) || JSON.stringify(item);
+          const ts = (item && (item.timestamp || item.time)) || Date.now();
+          const msg = getMessageText(item);
+          return (
+            <div
+              key={key}
+              className={`${styles.actionCard} ${openActionKey === key ? styles.active : ''}`}
+              onClick={() => setOpenActionKey(key)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => { if (e.key === 'Enter') setOpenActionKey(key); }}
+              title="Abrir action"
+            >
+              <div className={styles.cardHeader}>
+                <span className={styles.actionLabel}>{key}</span>
+                <span className={styles.timestamp}>{formatDateTime(ts)}</span>
+              </div>
+              {msg ? <div className={styles.cardMessage}>{msg}</div> : null}
+              <div className={styles.cardFooter}>
+                <button
+                  className={styles.playButton}
+                  onClick={(e) => { e.stopPropagation(); handleAction(item); }}
+                  title="Play"
+                >
+                  ▶
+                </button>
+                <button
+                  className={styles.playButton}
+                  onClick={(e) => { e.stopPropagation(); deleteActionItem(item); }}
+                  title="Eliminar"
+                >
+                  🗑
+                </button>
+              </div>
+            </div>
+          );
+        }) : (
+          <div className={styles.variablesEmpty}>
+            <div style={{ fontWeight: 600 }}>No hay actions</div>
+            <div>No hay acciones disponibles. Añade una o cambia el filtro.</div>
+          </div>
+        )}
+      </div>
+      {openActionKey && getCurrentAction() && (
+        <div className={styles.actionsPanel}>
+          <div className={styles.tabsBar}>
+            {getCurrentAction().scripts.map((tab) => (
+              <div
+                key={tab.id}
+                className={`${styles.tab} ${getCurrentAction().activeId === tab.id ? styles.tabActive : ''}`}
+                onClick={() => setActiveScript(tab.id)}
+              >
+                {editingScriptNameId === tab.id ? (
+                  <input
+                    className={styles.tabNameInput}
+                    value={tab.name}
+                    onChange={(e) => renameActiveScript(e.target.value)}
+                    onBlur={() => setEditingScriptNameId(null)}
+                    autoFocus
+                  />
+                ) : (
+                  <span onDoubleClick={() => setEditingScriptNameId(tab.id)}>{tab.name}</span>
+                )}
+              </div>
+            ))}
+            <div className={styles.tabSpacer} />
+            <button className={styles.tabBtn} onClick={addScriptTab}>Nuevo</button>
+            <button className={styles.tabBtn} onClick={duplicateScriptTab}>Duplicar</button>
+            <button className={styles.tabBtn} onClick={deleteScriptTab}>Borrar</button>
+          </div>
+          <div className={styles.editorWrap}>
+            <CodeEditor
+              language="javascript"
+              value={(getCurrentAction().scripts.find(s => s.id === getCurrentAction().activeId) || {}).code || ''}
+              onChange={updateActiveScriptCode}
+              height="320px"
+              placeholder={'// Escribe tu lógica para ' + openActionKey}
+            />
+          </div>
+        </div>
+      )}
+    </div>
   )
 }
-
-
 
 
 const Ui = ({ view }) => {
   if (!view.ui) return null;
 
   const {
-    setUis,
     uis,
     handleSendUI,
   } = useWrapperChat();
 
+  const dispatch = useDispatch();
+
+
+  const [uiTabs, setUiTabs] = useState({}); // { [uiId]: 'code' | 'json' | 'preview' }
+  const [editorHeights, setEditorHeights] = useState({}); // { `${uiId}:html` | `${uiId}:json`: number }
+
+  const setTab = (id, tab) => {
+    setUiTabs((prev) => ({ ...prev, [id]: tab }));
+  };
+
+  const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const parseJsonSafe = (text) => {
+    if (!text || typeof text !== 'string') return {};
+    try { return JSON.parse(text); } catch { return {}; }
+  };
+  const applyTemplate = (html, varsObj) => {
+    let out = (html || '').toString();
+    const vars = varsObj && typeof varsObj === 'object' ? varsObj : {};
+    for (const key of Object.keys(vars)) {
+      const pattern = new RegExp(`\\[${escapeRegExp(key)}\\]`, 'g');
+      out = out.replace(pattern, `${vars[key] ?? ''}`);
+    }
+    return out;
+  };
+
+  const detectPlaceholders = (html) => {
+    const set = new Set();
+    const re = /\[([a-zA-Z0-9_\-\.]+)\]/g;
+    let m;
+    while ((m = re.exec((html || '').toString())) !== null) {
+      if (m[1]) set.add(m[1]);
+    }
+    return Array.from(set);
+  };
+
+  const levenshtein = (a, b) => {
+    const s = (a || '').toString();
+    const t = (b || '').toString();
+    const m = s.length, n = t.length;
+    if (m === 0) return n; if (n === 0) return m;
+    const dp = new Array(n + 1);
+    for (let j = 0; j <= n; j++) dp[j] = j;
+    for (let i = 1; i <= m; i++) {
+      let prev = i - 1; // dp[i-1][j-1]
+      dp[0] = i;
+      for (let j = 1; j <= n; j++) {
+        const tmp = dp[j];
+        const cost = s[i - 1] === t[j - 1] ? 0 : 1;
+        dp[j] = Math.min(
+          dp[j] + 1,      // deletion
+          dp[j - 1] + 1,  // insertion
+          prev + cost     // substitution
+        );
+        prev = tmp;
+      }
+    }
+    return dp[n];
+  };
 
   const addUI = () => {
     const newItem = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       title: 'Nueva UI',
       label: 'nuevaUi',
-      html: '<div>Contenido</div>'
+      html: '<div>Contenido</div>',
+      variablesJson: '{\n  "titulo": "Hola",\n  "nombre": "Mundo"\n}'
     };
-    setUis((prev) => Array.isArray(prev) ? [...prev, newItem] : [newItem]);
+    const next = Array.isArray(uis) ? [...uis, newItem] : [newItem];
+    dispatch(setUis(next));
   };
 
   const removeUI = (id) => {
-    setUis((prev) => Array.isArray(prev) ? prev.filter((u) => u.id !== id) : []);
+    const next = Array.isArray(uis) ? uis.filter((u) => u.id !== id) : [];
+    dispatch(setUis(next));
   };
 
   const updateUIField = (id, field, value) => {
-    setUis((prev) => (Array.isArray(prev) ? prev.map((u) => {
+    if (!Array.isArray(uis)) return;
+    const next = uis.map((u) => {
       if (u.id !== id) return u;
       if (field === 'title') {
         const label = toCamelCase(value);
         return { ...u, title: value, label };
       }
+      if (field === 'html') {
+        // Rebuild variables JSON from placeholders, transfer values from similar old keys once, remove stale keys
+        const currentVarsText = typeof u.variablesJson === 'string' ? u.variablesJson : (u.variables ? JSON.stringify(u.variables, null, 2) : '{}');
+        const oldVars = parseJsonSafe(currentVarsText);
+        const placeholders = detectPlaceholders(value);
+        const oldKeys = Object.keys(oldVars || {});
+        const newVars = {};
+        const consumedOld = new Set();
+        const similarityThreshold = 2;
+        for (const name of placeholders) {
+          if (Object.prototype.hasOwnProperty.call(oldVars, name)) {
+            newVars[name] = oldVars[name];
+            consumedOld.add(name);
+            continue;
+          }
+          // try to find a similar old key to transfer value
+          let bestKey = null; let bestDist = Infinity;
+          for (const k of oldKeys) {
+            if (consumedOld.has(k)) continue;
+            if (placeholders.includes(k)) continue; // already current key
+            const d = levenshtein(k, name);
+            if (d < bestDist) { bestDist = d; bestKey = k; }
+          }
+          if (bestKey !== null && bestDist <= similarityThreshold) {
+            newVars[name] = oldVars[bestKey];
+            consumedOld.add(bestKey);
+          } else {
+            newVars[name] = 'undefined';
+          }
+        }
+        const nextVarsText = JSON.stringify(newVars, null, 2);
+        return { ...u, html: value, variablesJson: nextVarsText };
+      }
       return { ...u, [field]: value };
-    }) : prev));
+    });
+    dispatch(setUis(next));
   };
+
+  // Auto-height helpers for Monaco editors (per uiId and editor type)
+  const getHeightKey = (id, type) => `${id}:${type}`;
+  const onMountAutoHeight = useCallback((id, type) => {
+    const key = getHeightKey(id, type);
+    return (editor /* , monaco */) => {
+      try {
+        editor.updateOptions({
+          automaticLayout: true,
+          scrollBeyondLastLine: false,
+          scrollbar: { vertical: 'hidden', horizontal: 'auto' },
+          overviewRulerLanes: 0,
+          wordWrap: 'on',
+        });
+      } catch (_) { }
+      const applyHeight = (h) => {
+        const minH = 120;
+        const maxH = 800;
+        const clamped = Math.max(minH, Math.min(maxH, Math.floor(h || 0)));
+        setEditorHeights((prev) => {
+          if (prev[key] === clamped) return prev;
+          return { ...prev, [key]: clamped };
+        });
+      };
+      try {
+        editor.onDidContentSizeChange((e) => {
+          applyHeight(e && typeof e.contentHeight === 'number' ? e.contentHeight : 0);
+        });
+      } catch (_) { }
+      // Initial measure (fallback to current value lines if event hasn't fired yet)
+      try {
+        const model = editor.getModel && editor.getModel();
+        const lines = (model && model.getLineCount && model.getLineCount()) || 1;
+        const approxLineHeight = 18; // approximate for fontSize 12
+        applyHeight(lines * approxLineHeight + 16);
+      } catch (_) { }
+    };
+  }, []);
 
   return (
     <div className={styles.ui}>
-      <label>
-        Plugin - UI
-      </label>
       <div className={styles.uiContainer}>
         <div className={styles.uiContainerHeader}>
           <span style={{ fontWeight: 600 }}>Editor de UI</span>
-          <button onClick={addUI}>Añadir UI</button>
+          <button onClick={addUI}>
+            <IconMore />
+          </button>
         </div>
         <ul className={styles.uiList}>
           {(uis || []).map((u) => (
@@ -1238,16 +2113,100 @@ const Ui = ({ view }) => {
 
                 />
                 <span >{u.label}</span>
-                <button onClick={() => removeUI(u.id)} title="Eliminar">Eliminar</button>
-                <button onClick={() => handleSendUI(u)} title="Enviar UI">Enviar</button>
+                <button onClick={() => removeUI(u.id)} title="Eliminar">
+                  <IconDelete />
+                  </button>
+                {(() => {
+                  const varsObj = parseJsonSafe(u.variablesJson);
+                  const compiled = applyTemplate(u.html, varsObj);
+                  return (
+                    <button onClick={() => handleSendUI({ ...u, html: compiled })} title="Enviar UI">Enviar</button>
+                  );
+                })()}
               </div>
-              <textarea
-                value={u.html}
-                onChange={(e) => updateUIField(u.id, 'html', e.target.value)}
-                placeholder="HTML del componente"
-                rows={3}
-              />
-              <div className={styles.uiDescription}>Escribe en el chat @[label] para enviar esta UI.</div>
+              <div className={styles.codeTabs}>
+                <div className={styles.codeTabButtons}>
+                  <button
+                    className={`${styles.codeTabButton} ${(uiTabs[u.id] || 'code') === 'code' ? styles.codeTabButtonActive : ''}`}
+                    onClick={() => setTab(u.id, 'code')}
+                  >Código</button>
+                  <button
+                    className={`${styles.codeTabButton} ${(uiTabs[u.id] || 'code') === 'json' ? styles.codeTabButtonActive : ''}`}
+                    onClick={() => setTab(u.id, 'json')}
+                  >Variables (.json)</button>
+                  <button
+                    className={`${styles.codeTabButton} ${(uiTabs[u.id] || 'code') === 'preview' ? styles.codeTabButtonActive : ''}`}
+                    onClick={() => setTab(u.id, 'preview')}
+                  >Preview</button>
+                </div>
+                {(() => {
+                  const active = uiTabs[u.id] || 'code';
+                  const varsText = typeof u.variablesJson === 'string' ? u.variablesJson : JSON.stringify(u.variables || {}, null, 2);
+                  const varsObj = parseJsonSafe(varsText);
+                  const compiledHtml = applyTemplate(u.html, varsObj);
+                  const placeholders = detectPlaceholders(u.html);
+                  const onInsertVar = (name) => {
+                    updateUIField(u.id, 'html', `${u.html || ''}[${name}]`);
+                  };
+                  if (active === 'json') {
+                    return (
+                      <div className={styles.editorWrap}>
+                        <Editor
+                          height={editorHeights[`${u.id}:json`] || 280}
+                          defaultLanguage="json"
+                          language="json"
+                          theme="vs-light"
+                          value={varsText}
+                          onChange={(val) => updateUIField(u.id, 'variablesJson', val ?? '')}
+                          onMount={onMountAutoHeight(u.id, 'json')}
+                          options={{ minimap: { enabled: false }, fontSize: 12, wordWrap: 'on' }}
+                        />
+                      </div>
+                    );
+                  }
+                  if (active === 'preview') {
+                    return (
+                      <div className={styles.previewWrap}>
+                        {placeholders && placeholders.length > 0 && (
+                          <div className={styles.varsChips}>
+                            {placeholders.map((name) => (
+                              <button key={name} className={styles.varChip} onClick={() => onInsertVar(name)} title="Insertar en código">
+                                [{name}]
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                        <div dangerouslySetInnerHTML={{ __html: compiledHtml }} />
+                        <div className={styles.uiDescription}>Placeholders soportados: [clave]. Variables desde JSON.</div>
+                      </div>
+                    );
+                  }
+                  return (
+                    <div className={styles.editorWrap}>
+                      {placeholders && placeholders.length > 0 && (
+                        <div className={styles.varsChips}>
+                          {placeholders.map((name) => (
+                            <button key={name} className={styles.varChip} onClick={() => onInsertVar(name)} title="Insertar en código">
+                              [{name}]
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      <Editor
+                        height={editorHeights[`${u.id}:html`] || 280}
+                        defaultLanguage="html"
+                        language="html"
+                        theme="vs-light"
+                        value={u.html || ''}
+                        onChange={(val) => updateUIField(u.id, 'html', val ?? '')}
+                        onMount={onMountAutoHeight(u.id, 'html')}
+                        options={{ minimap: { enabled: false }, fontSize: 12, wordWrap: 'on' }}
+                      />
+                    </div>
+                  );
+                })()}
+              </div>
+              <div className={styles.uiDescription}>Escribe en el chat @[label] para enviar esta UI. Puedes usar placeholders como [titulo] o [nombre].</div>
             </li>
           ))}
         </ul>
@@ -1319,6 +2278,143 @@ const Docs = ({ view }) => {
         </details>
 
         <details>
+          <summary><b>Sistema generativo de agentes</b></summary>
+          <p>
+            FacturaGPT incorpora un <b>motor generativo de agentes</b>. Cada agente nace de una <i>semilla</i> (JSON) que define
+            contexto, objetivo, UI, acciones, estado y tests. El sistema interpreta la semilla, genera interfaz y scripts,
+            ejecuta acciones, evalúa resultados y evoluciona la semilla en ciclos de mejora continua.
+          </p>
+          <ul className={styles.docsList}>
+            <li>Interpreta el contexto (<code>kpi</code>) y los objetivos (<code>seed</code>).</li>
+            <li>Diseña la interfaz (<code>ui</code>) y planifica acciones (<code>action</code>).</li>
+            <li>Evalúa progreso y resultados (<code>status</code>) y aplica pruebas (<code>test</code>).</li>
+            <li>Combina resultados, crea variantes y selecciona las mejores para evolucionar.</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary><b>Semilla JSON — estructura base</b></summary>
+          <p>Ejemplo de semilla para un agente:</p>
+          <pre><code>{`{
+  "kpi": "Analizar datos de comportamiento de usuario para optimizar conversiones",
+  "seed": {
+    "description": "Script de análisis de comportamiento que identifica patrones y genera reportes automáticos",
+    "objective": "Crear un modelo que mejore la conversión un 10% mediante recomendaciones automáticas"
+  },
+  "ui": {
+    "layout": "dashboard",
+    "elements": [
+      { "type": "chart", "source": "userActivity", "style": "bar" },
+      { "type": "card", "content": "recommendations", "interactive": true }
+    ]
+  },
+  "action": {
+    "scripts": [
+      { "name": "analyzeBehavior", "input": "logs", "output": "insights" },
+      { "name": "generateRecommendations", "input": "insights", "output": "suggestions" }
+    ]
+  },
+  "status": {
+    "goal": "Alcanzar una tasa de conversión del 10% superior al baseline",
+    "metrics": ["conversionRate", "userRetention", "clickThroughRate"],
+    "phase": "testing"
+  },
+  "test": {
+    "questions": [
+      "¿El sistema identifica correctamente los patrones de abandono?",
+      "¿Las recomendaciones mejoran métricas reales?",
+      "¿El UI responde correctamente a las acciones del usuario?"
+    ],
+    "validation": "manual y automática"
+  }
+}`}</code></pre>
+        </details>
+
+        <details>
+          <summary><b>Ciclo de vida del agente</b></summary>
+          <ol className={styles.docsList} style={{ paddingLeft: 16 }}>
+            <li><b>Generación</b>: a partir de la semilla se crean UI, scripts y estado inicial.</li>
+            <li><b>Ejecución</b>: el agente corre sus acciones y produce resultados medibles.</li>
+            <li><b>Evaluación</b>: se comparan métricas con objetivos y tests.</li>
+            <li><b>Mutación</b>: se generan variantes cambiando orden, parámetros y relaciones.</li>
+            <li><b>Selección</b>: se escogen las variantes con mejores métricas.</li>
+            <li><b>Retroalimentación</b>: el conocimiento se guarda para futuras generaciones.</li>
+          </ol>
+        </details>
+
+        <details>
+          <summary><b>Módulos internos</b></summary>
+          <ul className={styles.docsList}>
+            <li><code>parser()</code>: interpreta la semilla y construye objetivos.</li>
+            <li><code>generator()</code>: produce código/UI a partir de la estructura.</li>
+            <li><code>executor()</code>: ejecuta acciones y mide resultados.</li>
+            <li><code>evaluator()</code>: evalúa contra <code>status</code> y <code>test</code>.</li>
+            <li><code>mutator()</code>: crea nuevas semillas modificadas.</li>
+            <li><code>selector()</code>: elige las mejores variantes por métricas.</li>
+            <li><code>memory()</code>: persiste estados, métricas y configuraciones.</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary><b>Bucle de mejora (pseudocódigo)</b></summary>
+          <pre><code>{`while (true) {
+  const seed = getCurrentSeed();
+  const agent = generateAgent(seed);
+  const result = execute(agent);
+  const score = evaluate(result, seed.status);
+  if (score >= threshold) saveSuccessfulAgent(agent);
+  const newSeed = mutate(seed, result, score);
+  updateMemory(newSeed);
+}`}</code></pre>
+          <p>Este ciclo produce una evolución adaptativa y continua del agente.</p>
+        </details>
+
+        <details>
+          <summary><b>Extensiones recomendadas</b></summary>
+          <ul className={styles.docsList}>
+            <li><b>memory-context</b>: guarda contexto de interacciones previas.</li>
+            <li><b>semantic-linking</b>: conecta agentes para colaboración.</li>
+            <li><b>ui-feedback-loop</b>: ajusta UI con datos de uso reales.</li>
+            <li><b>self-test builder</b>: genera tests automáticamente desde objetivos.</li>
+            <li><b>auto-corrector</b>: revisa y corrige errores de código.</li>
+            <li><b>graph-analyzer</b>: mapea relaciones entre semillas, resultados y objetivos.</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary><b>Ejemplo de evolución</b></summary>
+          <div>
+            <p><b>Semilla 1</b></p>
+            <ul className={styles.docsList}>
+              <li>Objetivo: Analizar tráfico.</li>
+              <li>UI: Tabla y gráfico.</li>
+              <li>Script: <code>fetchLogs()</code> + <code>analyzeTraffic()</code>.</li>
+            </ul>
+            <p><b>Semilla 2 (derivada)</b></p>
+            <ul className={styles.docsList}>
+              <li>Agrega <code>predictTrends()</code> basado en resultados previos.</li>
+              <li>Cambia el layout del UI a <i>dashboard</i>.</li>
+              <li>Mejora tests con verificación de tendencias futuras.</li>
+            </ul>
+            <p><b>Resultado</b>: el sistema aprende combinaciones efectivas de UI + Action + Status.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary><b>Conclusión</b></summary>
+          <p>
+            Esta herramienta <b>diseña, prueba y evoluciona</b> agentes accionables guiados por objetivos de negocio,
+            integrándose con datos y APIs mediante MCP. Para un funcionamiento óptimo:
+          </p>
+          <ul className={styles.docsList}>
+            <li>Define una <b>semilla JSON</b> de calidad.</li>
+            <li>Permite que el sistema <b>interprete, ejecute y evalúe</b> automáticamente.</li>
+            <li>Activa el <b>bucle adaptativo</b> de mejora basado en métricas.</li>
+            <li>Usa <b>memoria</b> para aprender de éxitos y fracasos.</li>
+          </ul>
+        </details>
+
+        <details>
           <summary><b>Automatizaciones</b></summary>
           <p>MCP (Model Context Protocol) estandariza cómo IA (p. ej., GPT/Claude) se conectan a datos y sistemas con permisos y formatos consistentes.</p>
           <ul className={styles.docsList}>
@@ -1364,7 +2460,10 @@ const Docs = ({ view }) => {
   )
 }
 
-const Connection = ({ view }) => {
+
+
+
+const Connection = ({ }) => {
 
   const {
     connections,
@@ -1396,8 +2495,13 @@ const Connection = ({ view }) => {
         Connection
       </label>
       <div className={styles.tabs}>
-        <button onClick={() => removeLogin()}>Quitar login</button>
-        <button onClick={() => setShowMore((prev) => !prev)}>{showMore ? 'Ver menos' : 'Ver más'}</button>
+        <button onClick={() => removeLogin()}>
+          <IconDelete />
+        </button>
+        <button onClick={() => setShowMore((prev) => !prev)}>
+          {showMore ? 'Ver menos' : <IconMore />}
+          
+        </button>
       </div>
       {(typingUsers || []).length > 0 && (
         <div className={styles.typingFlags} aria-label={`Escribiendo: ${(typingUsers || []).join(', ')}`}>
@@ -1467,9 +2571,11 @@ const Connection = ({ view }) => {
   )
 }
 
-const Messages = ({ }) => {
+const Messages = ({ view }) => {
+
+  if (view.ui) return null;
+
   const {
-    view,
     setView,
     message,
     // setMessage,
@@ -1478,6 +2584,8 @@ const Messages = ({ }) => {
     handleSendTextMessage,
     handleSendRealMessage,
     emitTyping,
+    handleClearChat,
+    handleDelete,
   } = useWrapperChat();
 
   const dispatch = useDispatch();
@@ -1515,6 +2623,8 @@ const Messages = ({ }) => {
   const list = Array.isArray(messages) ? messages : [];
   const sections = [];
 
+  // console.log('list', list)
+
   for (let i = 0; i < list.length; i++) {
     const m = list[i];
     const dayLabel = formatDay(m.timestamp || Date.now());
@@ -1532,57 +2642,79 @@ const Messages = ({ }) => {
     }
   }
 
+  const listRef = useRef(null);
+  const bottomRef = useRef(null);
+
+  const scrollToBottom = useCallback((smooth = false) => {
+    try {
+      if (bottomRef.current) {
+        bottomRef.current.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'end', inline: 'nearest' });
+        return;
+      }
+      const el = listRef.current;
+      if (el) el.scrollTop = el.scrollHeight;
+    } catch (_) { }
+  }, []);
+
+  useEffect(() => {
+    scrollToBottom(false);
+  }, []);
+
+  useEffect(() => {
+    // Wait for DOM to paint new messages before scrolling
+    requestAnimationFrame(() => scrollToBottom(true));
+  }, [messages, scrollToBottom]);
+
   return (
     <div className={styles.chats}>
-      <label>
-        Plugin - Messages
-      </label>
-
-      <div className={styles.chatsContainer}>
+      <div
+        ref={listRef}
+        className={styles.chatsContainer}
+      >
         {sections.map((section, si) => (
           <div key={`day-${si}`}>
-            <div className={styles.daySeparator}><span className={styles.dayLabel}>{section.day}</span></div>
-            <div className={styles.chatList}>
-              {section.items.map((group, gi) => (
-                <div
-                  key={`g-${si}-${gi}`}
-                  className={styles.chatList}
-                >
-                  {group.messages.map((m, mi) => {
-                    const isFirst = mi === 0;
-                    const isLast = mi === group.messages.length - 1;
-                    return (
-                      <div key={m.messageId || `${m.timestamp}-${m.text}-${mi}`} className={`${styles.messageRow} ${group.isMine ? styles.mine : styles.theirs}`}>
-                        {!group.isMine && isFirst && (
-                          <div className={styles.avatar}>
-                            {getAvatarSrc(group.userId) ? (
-                              <img src={getAvatarSrc(group.userId)} alt={m.userName || 'avatar'} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-                            ) : (
-                              <div className={styles.avatarFallback}>{(m.userName || 'U').slice(0, 1)}</div>
-                            )}
-                          </div>
-                        )}
-                        <div className={`${styles.bubble} ${isFirst ? styles.bubbleFirst : styles.bubbleMiddle} ${isLast ? styles.bubbleLast : ''}`}>
-                          {m.type === 'ui' && m.ui && m.ui.html ? (
-                            <div className={styles.text} dangerouslySetInnerHTML={{ __html: m.ui.html }} />
+            <div className={styles.daySeparator}>
+              <span className={styles.dayLabel}>{section.day}</span>
+              </div>
+            {section.items.map((group, gi) => (
+              <div
+                key={`g-${si}-${gi}`}
+                className={styles.chatList}
+              >
+                {group.messages.map((m, mi) => {
+                  const isFirst = mi === 0;
+                  const isLast = mi === group.messages.length - 1;
+                  return (
+                    <div key={m.messageId || `${m.timestamp}-${m.text}-${mi}`} className={`${styles.messageRow} ${group.isMine ? styles.mine : styles.theirs}`}>
+                      {!group.isMine && isFirst && (
+                        <div className={styles.avatar}>
+                          {getAvatarSrc(group.userId) ? (
+                            <img src={getAvatarSrc(group.userId)} alt={m.userName || 'avatar'} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
                           ) : (
-                            <div className={styles.text}>{(m.text || '').toString()}</div>
+                            <div className={styles.avatarFallback}>{(m.userName || 'U').slice(0, 1)}</div>
                           )}
-                          <div className={styles.meta}>
-                            <span className={styles.time}>{formatTime(m.timestamp || Date.now())}</span>
-                            {group.isMine && (
-                              <span className={styles.ticks} title={m.status || 'sent'}>
-                                {m.status === 'read' ? '✔✔' : m.status === 'delivered' ? '✔✔' : '✔'}
-                              </span>
-                            )}
-                          </div>
+                        </div>
+                      )}
+                      <div className={`${styles.bubble} ${isFirst ? styles.bubbleFirst : styles.bubbleMiddle} ${isLast ? styles.bubbleLast : ''}`}>
+                        {m.type === 'ui' && m.ui && m.ui.html ? (
+                          <div className={styles.text} dangerouslySetInnerHTML={{ __html: m.ui.html }} />
+                        ) : (
+                          <div className={styles.text}>{(m.text || '').toString()}</div>
+                        )}
+                        <div className={styles.meta}>
+                          <span className={styles.time}>{formatTime(m.timestamp || Date.now())}</span>
+                          {group.isMine && (
+                            <span className={styles.ticks} title={m.status || 'sent'}>
+                              {m.status === 'read' ? '✔✔' : m.status === 'delivered' ? '✔✔' : '✔'}
+                            </span>
+                          )}
                         </div>
                       </div>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
           </div>
         ))}
 
@@ -1598,6 +2730,7 @@ const Messages = ({ }) => {
             </div>
           </div>
         )}
+        <div ref={bottomRef} />
       </div>
 
       <div className={styles.message}>
@@ -1609,13 +2742,14 @@ const Messages = ({ }) => {
               emitTyping();
               const keys = Object.keys(view || {});
               const next = keys.reduce((acc, key) => ({ ...acc, [key]: false }), {});
-              dispatch(setView(next));
+              // dispatch(setView(next));
             }
           }}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault();
               handleSendTextMessage();
+              setTimeout(() => scrollToBottom(true), 0);
             }
           }}
         />
@@ -1623,8 +2757,14 @@ const Messages = ({ }) => {
           <span className={styles.counter}>
             {message?.length}
           </span>
-          <button onClick={() => handleSendTextMessage()}>
+          <button onClick={() => { handleSendTextMessage(); setTimeout(() => scrollToBottom(true), 0); }}>
             SendTextMessage
+          </button>
+          <button onClick={() => { handleClearChat && handleClearChat(); setTimeout(() => scrollToBottom(true), 50); }}>
+            Vaciar chat
+          </button>
+          <button onClick={() => { handleDelete && handleDelete(); }}>
+            Borrar chat
           </button>
         </div>
       </div>

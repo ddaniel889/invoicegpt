@@ -263,7 +263,10 @@
     white-space: nowrap;
     text-transform: capitalize;
     padding-left: 4px;
-    border: 1px solid var(--db-background);
+    border-right: 1px solid var(--db-background);
+    &:last-child {
+      border-right: none;
+    }
   }
 
   thead th:first-child {
