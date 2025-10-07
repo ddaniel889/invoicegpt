@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { IMAGE_ACTIONS, REGENERATION_SERVICES } from './imageConfig';
+import { IMAGE_ACTIONS, REGENERATION_SERVICES } from '../imageConfig';
 
 /**
  * Hook personalizado para manejar la lógica de mejora de imágenes
@@ -11,9 +11,6 @@ export const useImageImprovement = (imageData, sendMessage) => {
   const [selectedModel, setSelectedModel] = useState(imageData?.model || 'dall-e-2');
   const [isLoading, setIsLoading] = useState(false);
 
-  /**
-   * Maneja el click en una opción de mejora
-   */
   const handleOptionClick = useCallback((improveOption) => {
     if (!imageData || !sendMessage) return;
 
@@ -23,14 +20,14 @@ export const useImageImprovement = (imageData, sendMessage) => {
         mask: improveOption.mask,
         option: improveOption.option,
         prompt: improveOption.prompt,
-        model: selectedModel,
+        model: improveOption.model,
         imageId: imageData.imageId,
       },
       null,
     );
 
     setIsLoading(true);
-  }, [imageData, sendMessage, selectedModel]);
+  }, [imageData, sendMessage]);
 
   /**
    * Maneja la regeneración con un servicio específico
@@ -49,6 +46,10 @@ export const useImageImprovement = (imageData, sendMessage) => {
         prompt: imageData.prompt,
       },
       null,
+    ()=>{
+      setIsLoading(false);
+      alert("Imagen editada correctamente");
+    }
     );
 
     setIsLoading(true);

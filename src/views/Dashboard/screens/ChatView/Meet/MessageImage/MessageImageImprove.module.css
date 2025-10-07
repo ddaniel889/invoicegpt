@@ -1,264 +1,392 @@
-.mainContainer {
+/* Layout principal */
+.messageImproveMain {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+}
+
+/* Header section - título y selector separados */
+.headerSection {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.titleSection {
     display: flex;
     flex-direction: column;
     gap: 4px;
 }
 
-.improvePanelContainer {
-	margin-top: 12px;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px;
-	align-items: flex-start;
+.mainTitle {
+    font-size: 18px;
+    font-weight: 600;
+    color: #111827;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
-.improveTitlecontainer {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	margin-top: 16px;
-	padding-bottom: 8px;
-	border-bottom: 1px solid #e9ecef;
+.subtitle {
+    font-size: 14px;
+    color: #6b7280;
+    margin: 0;
+    line-height: 1.4;
 }
 
-.improveTitle {
-	font-size: 13px;
-	color: #495057;
-	font-weight: 500;
-}
-
-.buttonGroup {
-	display: flex;
-	flex-direction: column; 
-}
-
-.secondaryImageButton {
-	height: 32px;
-	display: inline-block;
-	align-items: center;
-	gap: 8px;
-	background: rgba(255, 255, 255, 0.95);
-	text-overflow: ellipsis;
-	color: #121212;
-	border: 1px solid #dee2e6;
-	border-radius: 6px;
-	padding: 8px 16px;
-	font-size: 12px;
-	font-weight: 500;
-	cursor: pointer;
-	transition: background-color 0.2s;
-	overflow: hidden;
-	white-space: nowrap;
-	box-sizing: border-box;
-	text-align: left;
-	font-family:
-		-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
-
-.buttonGroupContent {
-	width: 100%;
-	height: 100%;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 8px;
-}
-
-.optionsContainer {
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	gap: 8px;
-	margin-top: 10px;
-}
-
-.actionButton {
-	width: 100%;
-	height: 32px;
-	background-color: #10a37f;
-	color: white;
-	border: none;
-	border-radius: 8px;
-	padding: 10px 15px;
-	cursor: pointer;
-	font-weight: 500;
-	transition: background-color 0.2s;
-	font-size: 11px;
-	display: flex;
-	align-items: center;
-	justify-content: left;
-	gap: 8px;
-	line-clamp: 1;
-	text-overflow: ellipsis;
-	overflow: hidden;
-	white-space: nowrap;
-	box-sizing: border-box;
-	text-align: left;
-	font-family:
-		-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
-
-.actionButton:hover {
-	background-color: #0f8b6c;
-}
-
-
-.secondaryImageButton {
-	height: 32px;
-	display: inline-block;
-	align-items: center;
-	gap: 8px;
-	background: rgba(255, 255, 255, 0.95);
-	text-overflow: ellipsis;
-	color: #121212;
-	border: 1px solid #dee2e6;
-	border-radius: 6px;
-	padding: 8px 16px;
-	font-size: 12px;
-	font-weight: 500;
-	cursor: pointer;
-	transition: background-color 0.2s;
-	overflow: hidden;
-	white-space: nowrap;
-	box-sizing: border-box;
-	text-align: left;
-	font-family:
-		-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
-
-
-.analyzingWrapper {
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	padding: 20px;
-	gap: 5px;
-}
-
-.analyzingText {
-	color: #6c757d;
-	font-size: 14px;
-	font-weight: 500;
-}
-
-.analyzingDots span {
-	animation: blink 1.4s infinite both;
-}
-
-.analyzingDots .dot1 {
-	animation-delay: 0s;
-}
-
-.analyzingDots .dot2 {
-	animation-delay: 0.2s;
-}
-
-.analyzingDots .dot3 {
-	animation-delay: 0.4s;
-}
-
-@keyframes blink {
-	0% {
-		opacity: 0.2;
-	}
-	20% {
-		opacity: 1;
-	}
-	100% {
-		opacity: 0.2;
-	}
-}
-
-
-.replicateButtonsContainer {
-	display: flex;
-	flex-direction: row;
-	flex-wrap: wrap;
-	gap: 8px;
-	margin-top: 10px;
-}
-
-.replicateButton {
-	height: 28px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 6px;
-	background: #f8f9fa;
-	text-overflow: ellipsis;
-	color: #343a40;
-	border: 1px solid #dee2e6;
-	border-radius: 6px;
-	padding: 0 12px;
-	font-size: 11px;
-	font-weight: 500;
-	cursor: pointer;
-	transition: all 0.2s;
-	overflow: hidden;
-	white-space: nowrap;
-	box-sizing: border-box;
-	text-align: left;
-	font-family:
-		-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
-
-.replicateButton:hover {
-	background-color: #f1f3f5;
-}
-
-.replicateIcon {
-	width: 20px;
-	height: 20px;
-	object-fit: contain;
-}
-
-.replicateButtonChip {
-	border-radius: 4px;
-	background: #e9ecef;
-	padding: 2px 6px;
-	color: #495057;
-	font-size: 10px;
-	font-weight: 600;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-}
-
-.modelSelectorContainer {
-  display: flex;
-  align-items: center;
-  justify-content: end;
-  gap: 8px;
-  width: 100%;
+.modelSelectorSection {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: flex-end;
 }
 
 .modelLabel {
-  color: #374151;
-  font-size: 13px;
-  white-space: nowrap;
+    color: #374151;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
 }
 
-.modelSelect {
-  background: #ffffff;
-  color: #343a40;
-  border: 1px solid #ced4da;
-  border-radius: 6px;
-  padding: 4px 8px;
-  font-size: 12px;
-  cursor: pointer;
-  min-width: 120px;
-  transition: all 0.2s;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+/* Panel de mejoras */
+.improvePanelContainer {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
 
-.modelSelect:hover {
-  border-color: #4e4e4e;
-  background: #3e3e3e;
+.optionGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
 
-.modelSelect:focus {
-  outline: none;
-  border-color: #10A37F;
-  box-shadow: 0 0 0 2px rgba(16, 163, 127, 0.1);
+.secondaryImageButton {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f9fafb;
+    color: #374151;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 0 16px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+}
+
+.secondaryImageButton:hover {
+    background: #f3f4f6;
+    border-color: #9ca3af;
+    transform: translateY(-1px);
+}
+
+.secondaryImageButton.active {
+    background: #ecfdf5;
+    border-color: #10b981;
+    color: #065f46;
+}
+
+.buttonGroupContent {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.categoryIcon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.categoryLabel {
+    flex: 1;
+    font-weight: 500;
+}
+
+.arrow {
+    transition: transform 0.3s ease;
+    color: #6b7280;
+}
+
+.arrow.rotated {
+    transform: rotate(180deg);
+}
+
+/* Contenedor de opciones expandible */
+.optionsContainer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    background: #f9fafb;
+    border-radius: 8px;
+    margin-top: 4px;
+}
+
+.optionsContainer.expanded {
+    max-height: 500px; /* Valor alto para permitir expansión */
+    padding: 12px 0; /* ← Aumenté el padding */
+}
+
+.actionButton {
+    width: 100%;
+    height: 36px;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 0 16px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 13px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 8px; /* ← Espaciado entre botones */
+}
+
+.actionButton:hover {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.optionContent {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.optionIcon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.optionLabel {
+    flex: 1;
+    text-align: left;
+}
+
+/* Loading mejorado con shimmer */
+.loadingWrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+    background: #f9fafb;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+}
+
+.loadingContent {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+}
+
+.loadingSpinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid #e5e7eb;
+    border-top: 3px solid #10b981;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+.loadingText {
+    position: relative;
+    color: #6b7280;
+    font-size: 14px;
+    font-weight: 500;
+    overflow: hidden;
+}
+
+.shimmerEffect {
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.4) 50%,
+        transparent 100%
+    );
+    animation: shimmer 1.5s infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes shimmer {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+/* Botones de regeneración mejorados */
+.replicateButtonsContainer {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.replicateButton {
+    height: 32px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f3f4f6;
+    color: #374151;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.replicateButton:hover:not(.loading) {
+    background: #e5e7eb;
+    border-color: #9ca3af;
+    transform: translateY(-1px);
+}
+
+.replicateButton.loading {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.buttonInner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    position: relative;
+}
+
+.buttonLabel {
+    flex: 1;
+    text-align: left;
+}
+
+.replicateButtonChip {
+    background: #e5e7eb;
+    color: #4b5563;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.buttonShimmer {
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.3) 50%,
+        transparent 100%
+    );
+    animation: shimmer 1.2s infinite;
+}
+
+.replicateIcon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+/* Estados vacíos */
+.noOptions {
+    text-align: center;
+    color: #6b7280;
+    font-size: 14px;
+    padding: 24px;
+    background: #f9fafb;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+}
+
+/* Responsive */
+@media (min-width: 640px) {
+    .headerSection {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
+    }
+
+    .modelSelectorSection {
+        flex-shrink: 0;
+    }
+}
+
+/* Animaciones para categorías */
+.secondaryImageButton::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(16, 185, 129, 0.1) 50%,
+        transparent 100%
+    );
+    transition: left 0.5s ease;
+}
+
+.secondaryImageButton:hover::before {
+    left: 100%;
+}
+
+/* Mejoras de accesibilidad */
+.actionButton:focus,
+.secondaryImageButton:focus,
+.replicateButton:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
+}
+
+/* Loading states */
+.actionButton:disabled,
+.replicateButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    background: #9ca3af;
 }

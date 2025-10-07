@@ -1,0 +1,13 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M32 42.666V30.666" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M34.6667 25.334C36.0812 25.334 37.4377 25.8959 38.4379 26.8961C39.4381 27.8963 40 29.2528 40 30.6673V34.6673C40 36.789 39.1571 38.8239 37.6569 40.3242C36.1566 41.8245 34.1217 42.6673 32 42.6673C29.8783 42.6673 27.8434 41.8245 26.3431 40.3242C24.8429 38.8239 24 36.789 24 34.6673V30.6673C24 29.2528 24.5619 27.8963 25.5621 26.8961C26.5623 25.8959 27.9188 25.334 29.3333 25.334H34.6667Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M34.8262 21.1727L37.3328 18.666" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M43.9999 43.9993C44.0015 42.6277 43.4745 41.3081 42.5284 40.3149C41.5824 39.3217 40.29 38.7312 38.9199 38.666" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M44.0009 22.666C43.9994 23.9756 43.5162 25.2388 42.6432 26.2149C41.7703 27.1911 40.5688 27.812 39.2676 27.9593" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M45.3333 33.334H40" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20 43.9993C19.9985 42.6277 20.5255 41.3081 21.4715 40.3149C22.4175 39.3217 23.7099 38.7312 25.08 38.666" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20 22.666C20.0015 23.9756 20.4848 25.2388 21.3577 26.2149C22.2306 27.1911 23.4321 27.812 24.7333 27.9593" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M23.9993 33.334H18.666" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M26.666 18.666L29.1727 21.1727" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M28 25.5067V24C28 22.9391 28.4214 21.9217 29.1716 21.1716C29.9217 20.4214 30.9391 20 32 20C33.0609 20 34.0783 20.4214 34.8284 21.1716C35.5786 21.9217 36 22.9391 36 24V25.5067" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

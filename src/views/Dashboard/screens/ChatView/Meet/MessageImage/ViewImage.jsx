@@ -1,47 +1,34 @@
 import React, { useEffect, useState } from "react";
 import styles from "./ViewImage.module.css";
-import { IoClose, IoSend, IoDownload, IoAddCircle } from "react-icons/io5";
-import SelectModel from "./components/SelectModel";
-import Button from "./components/Button";
-
-const MODEL_OPTIONS = [
-	{ id: "dall-e-2", name: "DALL-E 2", cost: "0.01" },
-	{ id: "google/imagen-4-fast", name: "Imagen 4 Fast", cost: "0.02" },
-	{ id: "prunaai/wan-2.2-image", name: "Wan 2.2", cost: "0.02" },
-	{ id: "gpt-image-1", name: "GPT Image 1", cost: "0.0001" },
-	{ id: "bytedance/seedance-1-lite", name: "Seedance", cost: "0.09" },
-];
+import { IoClose, IoDownload } from "react-icons/io5";
 
 const ViewImage = ({
 	url,
 	isOpen,
 	onClose,
-	sendMessage,
-	originPrompt,
-	currentModel = "dall-e-2",
 }) => {
-	const [selectedModel, setSelectedModel] = useState(currentModel);
-	const [isRegenerating, setIsRegenerating] = useState(false);
-	const [prompt, setPrompt] = useState(originPrompt);
-	const [fileList, setFileList] = useState([]);
   const [isImageLoading, setIsImageLoading] = useState(true);
   const [isImageError, setIsImageError] = useState(false);
 
-	const selectedModelData =
-		MODEL_OPTIONS.find((m) => m.id === selectedModel) || MODEL_OPTIONS[0];
+  const handleDownload = async () => {
+    try {
+      const response = await fetch(url);
+      const blob = await response.blob();
+      const urlObj = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.style.display = 'none';
+      a.href = urlObj;
+      a.download = 'imagen.jpg';
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(urlObj);
+      document.body.removeChild(a);
+    } catch (error) {
+      console.error('Error downloading image:', error);
+      alert('Error al descargar la imagen');
+    }
+  };
 
-	const handleRegenerate = () => {
-		if (!isRegenerating && sendMessage) {
-			setIsRegenerating(true);
-			sendMessage({
-				action: "regenerate-image",
-				model: selectedModel,
-				prompt: prompt,
-				imageUrl: url,
-			});
-			setTimeout(() => setIsRegenerating(false), 2000);
-		}
-	};
 	useEffect(() => {
 		if (isOpen) {
 			document.body.style.overflow = "hidden";
@@ -65,6 +52,7 @@ const ViewImage = ({
 	return (
 		<div className={styles.viewImageBackdrop} onClick={handleBackdropClick}>
 			<div className={styles.viewImageContainer}>
+				{/* Botón de cerrar */}
 				<button
 					type="button"
 					className={styles.viewImageCloseButton}
@@ -72,6 +60,20 @@ const ViewImage = ({
 					aria-label="Cerrar visor de imagen"
 				>
 					<IoClose />
+				</button>
+
+				{/* Botón de descargar */}
+				<button
+					type="button"
+					className={styles.viewImageDownloadButton}
+					onClick={(e) => {
+						e.stopPropagation();
+						handleDownload();
+					}}
+					aria-label="Descargar imagen"
+					title="Descargar imagen"
+				>
+					<IoDownload />
 				</button>
 
 				<div className={styles.viewImageContent}>
@@ -89,72 +91,17 @@ const ViewImage = ({
             />
           )}
           {isImageLoading && (
-            <div style={{ width: "100%", height: "100%", background: "#0b0f19" }} />
+            <div className={styles.imageLoading}>
+              <div className={styles.loadingSpinner}></div>
+              <span>Cargando imagen...</span>
+            </div>
           )}
           {isImageError && (
-            <div style={{ width: "100%", height: "100%", background: "#1f2937", border: "1px dashed #ef4444" }} />
+            <div className={styles.imageError}>
+              <div className={styles.errorIcon}>⚠️</div>
+              <span>No se pudo cargar la imagen</span>
+            </div>
           )}
-				</div>
-
-				<div className={styles.viewImageToolbar}>
-					<div className={styles.modelSelectorContainer}>
-						{fileList.map((file, index) => {
-							return (
-								<div key={index} className={styles.previewContainer}>
-									{file && (
-										<img
-											src={URL.createObjectURL(file)}
-											alt={`Preview ${index}`}
-											className={styles.previewImage}
-										/>
-									)}
-									<button
-										className={styles.deleteButton}
-										onClick={() => {
-											const newFileList = [...fileList];
-											newFileList.splice(index, 1);
-											setFileList(newFileList);
-										}}
-									>
-										<IoClose />
-									</button>
-								</div>
-							);
-						})}
-
-						<SelectModel
-							onChange={(e) => setSelectedModel(e.target.value)}
-							value={selectedModel}
-							options={MODEL_OPTIONS}
-							isDark={true}
-						/>
-					</div>
-
-					<div className={styles.imageChatContainer}>
-						<textarea
-							className={styles.promptTextarea}
-							value={prompt}
-							onChange={(e) => setPrompt(e.target.value)}
-							placeholder="Describe los cambios que deseas realizar..."
-							rows={1}
-						/>
-						<div className={styles.toolbarActions}>
-							<button
-								type="button"
-								className={`${styles.actionButton} ${styles.regenerateButton} ${
-									isRegenerating ? styles.regenerating : ""
-								}`}
-								onClick={(e) => {
-									e.stopPropagation();
-									handleRegenerate();
-								}}
-								disabled={isRegenerating}
-								title="Regenerar imagen"
-							>
-								{!isRegenerating && <IoSend />}
-							</button>
-						</div>
-					</div>
 				</div>
 			</div>
 		</div>

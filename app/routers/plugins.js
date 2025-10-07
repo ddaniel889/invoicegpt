@@ -10,7 +10,7 @@ const pluginsRouter = Router();
 
 
 const {
-
+    sendMessagePlugin,
     // getChat,
     // postChat,
     // deleteChat,
@@ -24,9 +24,20 @@ const {
     getChatPlugin,
 
     gptPlugin,
+    getPluginChatController,
+    appendPluginChatMessageController,
+    deletePluginChatController,
 } = require("../controllers/plugins");
 
 
+
+
+pluginsRouter.post("/:pluginId/send-message", authenticateToken, sendMessagePlugin)
+
+// Plugin chat routes (store chats per plugin similar to chat.js logic)
+pluginsRouter.get("/:pluginId/chats/:chatId", authenticateToken, getPluginChatController)
+pluginsRouter.post("/:pluginId/chats/:chatId", authenticateToken, appendPluginChatMessageController)
+pluginsRouter.delete("/:pluginId/chats/:chatId", authenticateToken, deletePluginChatController)
 
 pluginsRouter.get("/", authenticateToken, getPlugins)
 pluginsRouter.get("/:pluginId", authenticateToken, getPlugin)
