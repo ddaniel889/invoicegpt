@@ -2121,12 +2121,12 @@ const uploadFileController = async (req, res) => {
     const id = user._id.split("_").pop();
 
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
-    const { location, nameDoc, contactId, type, infoBill, currentPath, selectedCategoryItem } = req.body;
-    
+    const { location, nameDoc, contactId, type, infoBill, currentPath, selectedCategoryItem = {} } = req.body;
+
     // Parsear selectedCategoryItem si viene como string JSON
     const parsedSelectedCategoryItem = typeof selectedCategoryItem === 'string' 
-      ? JSON.parse(selectedCategoryItem) 
-      : selectedCategoryItem;
+      ? JSON.parse(selectedCategoryItem || '{}') 
+      : selectedCategoryItem || {};
 
     const docId = uuidv4();
 
@@ -2262,6 +2262,80 @@ const updateFileController = async (req, res) => {
     res
       .status(500)
       .json({ message: "Error al subir el archivo", error: err.message });
+  }
+};
+
+const updateAttachmentController = async (req, res) => {
+  try {
+    const { user } = req;
+    const { documentId } = req.body;
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace';
+
+    if (!req.file) {
+      return res.status(400).json({ message: "No se proporcionó archivo PDF" });
+    }
+
+    if (!documentId) {
+      return res.status(400).json({ message: "ID del documento requerido" });
+    }
+
+    const db = await connectDB(`db_${selectedWorkspace}_docs`);
+
+    // Obtener el documento existente
+    let doc;
+    try {
+      doc = await db.get(documentId);
+    } catch (err) {
+      if (err.statusCode === 404) {
+        return res.status(404).json({ message: "Documento no encontrado" });
+      }
+      throw err;
+    }
+
+    // Generar nuevo ETag para el archivo actualizado
+    const timestamp = Date.now();
+    const randomString = Math.random().toString(36).substring(2, 15);
+    const cleanETag = `"${timestamp}-${randomString}"`;
+
+    // Actualizar el ETag del documento
+    doc.ETag = cleanETag;
+    doc.content_type = req.file.mimetype;
+
+    // Insertar el documento actualizado
+    const updatedDoc = await db.insert(doc);
+
+    // Eliminar el attachment anterior si existe
+    if (doc._attachments && Object.keys(doc._attachments).length > 0) {
+      const attachmentName = Object.keys(doc._attachments)[0];
+      try {
+        await db.attachment.destroy(doc._id, attachmentName, { rev: doc._rev });
+      } catch (err) {
+        console.warn("No se pudo eliminar el attachment anterior:", err.message);
+      }
+    }
+
+    // Agregar el nuevo attachment
+    const modifiedFilename = `${timestamp}-${req.file.originalname}`;
+    await db.attachment.insert(
+      updatedDoc.id,
+      modifiedFilename,
+      req.file.buffer,
+      req.file.mimetype,
+      { rev: updatedDoc.rev }
+    );
+
+    res.status(200).json({
+      message: "Attachment actualizado con éxito",
+      filename: modifiedFilename,
+      etag: cleanETag,
+      documentId: updatedDoc.id
+    });
+  } catch (err) {
+    console.error("Error al actualizar attachment:", err);
+    res.status(500).json({ 
+      message: "Error al actualizar el attachment", 
+      error: err.message 
+    });
   }
 };
 
@@ -4135,7 +4209,7 @@ const updateTableDataController = async (req, res) => {
 
     try {
       const userPermissions = await checkUserPermissions(user);
-      console.log('userPermissions', userPermissions)
+      // console.log('userPermissions', userPermissions)
 
       if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
         return res.status(403).json({
@@ -5114,27 +5188,44 @@ const getTableVariablesByTypeController = async (req, res) => {
     const queryTable = async (tableId) => {
       try {
         const db = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
-         const selector = { 
-           $or: [
-             { main: { $exists: false } },
-             { main: { $ne: true } }
-           ]
-         };
+        
+        // Obtener el nombre de la tabla desde el registro con main: true
+        let tableName = null;
+        try {
+          const mainRecord = await db.find({ selector: { main: true } });
+          if (mainRecord.docs && mainRecord.docs.length > 0) {
+            tableName = mainRecord.docs[0].name || null;
+          }
+        } catch (nameErr) {
+          console.warn(`⚠️ Error obteniendo nombre de tabla ${tableId}:`, nameErr.message);
+        }
+        const selector = { 
+          $or: [
+            { main: { $exists: false } },
+            { main: { $ne: true } }
+          ]
+        };
 
         if (search?.trim()) {
           selector.name = { $regex: `(?i)${search.trim()}` };
         }
 
         const response = await db.find({ selector });
-        return { tableId, records: response.docs };
+        
+        // Agregar tableName a cada registro individual
+        const recordsWithTableName = response.docs.map(record => ({
+          ...record,
+          tableName: tableName
+        }));
+        
+        return { tableId, tableName, records: recordsWithTableName };
       } catch (err) {
         console.warn(`⚠️ Error en tabla ${tableId}:`, err.message);
-        return { tableId, records: [] }; // o null si prefieres omitir
+        return { tableId, tableName: null, records: [] };
       }
     };
 
     const results = await Promise.all(selectedTableIds.map(queryTable));
-
     return res.status(200).json({
       success: true,
       data: results
@@ -6755,6 +6846,7 @@ module.exports = {
 
   uploadFileController: catchedAsync(uploadFileController),
   updateFileController: catchedAsync(updateFileController),
+  updateAttachmentController: catchedAsync(updateAttachmentController),
   getPdfAsBase64Controller: catchedAsync(getPdfAsBase64Controller),
   getUniqueFileWithPDFBase64Controller: catchedAsync(getUniqueFileWithPDFBase64Controller),
   getUniqueFileController: catchedAsync(getUniqueFileController),

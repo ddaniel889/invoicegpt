@@ -12,7 +12,7 @@ export const handleFileUpload = async (file, location,nameDoc,id,type,infoBill,c
   formData.append("type", type);
   formData.append("infoBill", JSON.stringify(infoBill));
   formData.append("currentPath", currentPath);
-  formData.append("selectedCategoryItem", JSON.stringify(selectedCategoryItem));
+  formData.append("selectedCategoryItem", JSON.stringify(selectedCategoryItem || {}));
 
   try {
     const user = localStorage.getItem("user");
@@ -261,5 +261,31 @@ export const handleFileUpdate = async (metadata) => {
   } catch (error) {
     console.error("Error al subir archivo:", error);
     return { error: error.message }; 
+  }
+};
+
+export const updateDocumentAttachment = async (file, documentId) => {
+  try {
+    const user = localStorage.getItem("user");
+    if (!user) return;
+
+    const userJson = JSON.parse(user);
+    const token = userJson?.accessToken;
+    if (!token) return;
+
+    const formData = new FormData();
+    formData.append("pdf", file);
+    formData.append("documentId", documentId);
+
+    const response = await apiBackend.post("/user/update-attachment", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    return response;
+  } catch (error) {
+    console.error("Error al actualizar attachment:", error);
+    return { error: error.message };
   }
 };

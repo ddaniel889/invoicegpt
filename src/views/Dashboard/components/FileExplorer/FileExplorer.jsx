@@ -820,9 +820,11 @@ export default function FileExplorer({
       
       if (files.length > 0) {
         try {
-          for (const file of files) {
-            await handleFileUpload(file, selectedLocationNew, "", "", "", "", currentPath, selectedCategoryItem);
-          }
+          for (const file of pdfFiles) {
+            await handleFileUpload(file, ETag, "", "", "", "", currentPath,{});
+//           for (const file of files) {
+//             await handleFileUpload(file, selectedLocationNew, "", "", "", "", currentPath, selectedCategoryItem);
+//           }
           const userLocalStorage = localStorage.getItem("user");
           const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
 

@@ -280,6 +280,10 @@ const AccountSettings = ({
                     onSave={handleChange}
                     placeholder={t("placeholderName")}  
                     customStyles={styles.noPadding}
+                    showEditButton={true}
+                    inputVisible={false}
+                    oneRow={true}
+                    newFormat={false}
                   />
                 </div>
                 <div className={styles.detailItem}>
@@ -290,6 +294,10 @@ const AccountSettings = ({
                     onSave={handleChange}
                     placeholder={t("placeholderEmail")}
                     customStyles={styles.noPadding}
+                    showEditButton={true}
+                    inputVisible={false}
+                    oneRow={true}
+                    newFormat={false}
                   />
                 </div>
                 <PayMethod userData={fieldValues} setUserData={setFieldValues}/>
@@ -301,6 +309,10 @@ const AccountSettings = ({
                     onSave={handleChange}
                     placeholder={t("placeholderReferralCode")}
                     customStyles={styles.noPadding}
+                    showEditButton={true}
+                    inputVisible={false}
+                    oneRow={true}
+                    newFormat={false}
                   />
                 </div>
 
@@ -312,6 +324,10 @@ const AccountSettings = ({
                     onSave={handleChange}
                     placeholder={t("placeholderPhone")}
                     customStyles={styles.noPadding}
+                    showEditButton={true}
+                    inputVisible={false}
+                    oneRow={true}
+                    newFormat={false}
                   />
                 </div>
 
@@ -323,6 +339,10 @@ const AccountSettings = ({
                     onSave={handleChange}
                     placeholder={t("placeholderVatId")}
                     customStyles={styles.noPadding}
+                    showEditButton={true}
+                    inputVisible={false}
+                    oneRow={true}
+                    newFormat={false}
                   />
                 </div>
 
@@ -334,6 +354,10 @@ const AccountSettings = ({
                     onSave={handleChange}
                     placeholder={t("placeholderAddress")}
                     customStyles={styles.noPadding}
+                    showEditButton={true}
+                    inputVisible={false}
+                    oneRow={true}
+                    newFormat={false}
                   />
                 </div>
 
@@ -345,6 +369,10 @@ const AccountSettings = ({
                     onSave={handleChange}
                     placeholder={t("placeholderEmergencyNumer")}
                     customStyles={styles.noPadding}
+                    showEditButton={true}
+                    inputVisible={false}
+                    oneRow={true}
+                    newFormat={false}
                   />
                 </div>
 
@@ -356,6 +384,10 @@ const AccountSettings = ({
                     onSave={handleChange}
                     placeholder={t("tokenGpt")}
                     customStyles={styles.noPadding}
+                    showEditButton={true}
+                    inputVisible={false}
+                    oneRow={true}
+                    newFormat={false}
                   />
                 </div>
                
