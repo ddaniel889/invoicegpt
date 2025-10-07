@@ -73,7 +73,12 @@ const GeneralSettings = ({
   secondaryColor,
   presetColors,
   setPresetColors,
+  showInviteToWorkspace,
+     setUserToInvite,
+    userToInvite,
+    setShowMergePlan,
 }) => {
+  console.log(workspaceData,'workspaceDataaa')
   const [t] = useTranslation("accountSetting");
   const dispatch = useDispatch();
   const [selectedOption, setSelectedOption] = useState("general");
@@ -114,7 +119,7 @@ const GeneralSettings = ({
   useEffect(() => {
     setSelectedOption(currentSetting)
   }, [currentSetting])
-
+  console.log(selectedOption,'selectedOption')
   useEffect(() => {
     if (userData && initialUserData) {
       const hasDataChanged = JSON.stringify(userData) !== JSON.stringify(initialUserData);
@@ -297,7 +302,7 @@ const GeneralSettings = ({
   const updateWorkspaces = async () => {
     const { currentMember, ...workspaceToSend } = workspaceData;
     const res = await dispatch(
-      updateWorkspaceAction({ workspace: workspaceToSend, workspaceId: workspaceData._id })
+      updateWorkspaceAction({ workspace: workspaceToSend, workspaceId: workspaceData._id, roles: workspaceData.roles })
     );
     if (res?.meta?.requestStatus == "fulfilled") {
       close();
@@ -372,7 +377,7 @@ console.log(currentSetting,'currentSetting')
               setSelectedOption={setSelectedOption}
             />
           ) : selectedOption === "workspace" ? (
-            <Workspace showWorkspace={showWorkspace} setShowWorkspace={setShowWorkspace} setNewWorkspace={setNewWorkspace} setShowInviteToWorkspace={setShowInviteToWorkspace} setWorkspaceData={setWorkspaceData} />
+            <Workspace updateWorkspaces={updateWorkspaces} workspaceData={workspaceData} setShowMergePlan={setShowMergePlan} userToInvite={userToInvite} setUserToInvite={setUserToInvite} showInviteToWorkspace={showInviteToWorkspace} showWorkspace={showWorkspace} setShowWorkspace={setShowWorkspace} setNewWorkspace={setNewWorkspace} setShowInviteToWorkspace={setShowInviteToWorkspace} setWorkspaceData={setWorkspaceData} />
           ) : selectedOption === "team" ? (
             <Team />
           ) : SelectedComponent ? (

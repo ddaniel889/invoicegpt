@@ -2203,6 +2203,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
               userData={userData}
               maxAccount={userData?.maxAccount}
               setShowWorkspace={setShowWorkspace}
+              showInviteToWorkspace={showInviteToWorkspace}
               setShowInviteToWorkspace={setShowInviteToWorkspace}
               showWorkspace={showWorkspace}
               configuration={configuration}
@@ -2213,21 +2214,14 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
               newWorkspace={newWorkspace}
               presetColors={presetColors}
               setPresetColors={setPresetColors}
+              
+              setUserToInvite={setUserToInvite}
+              userToInvite={userToInvite}
+              setShowMergePlan={setShowMergePlan}
+            
             />
           </div>
         </ModalBlackBgTemplate>
-      )}
-
-
-      {showInviteToWorkspace && (
-        <InviteToWorkspace
-          setShowInviteToWorkspace={setShowInviteToWorkspace}
-          setUserToInvite={setUserToInvite}
-          userToInvite={userToInvite}
-          setShowMergePlan={setShowMergePlan}
-          setWorkspaceData={setWorkspaceData}
-          workspaceData={workspaceData}
-        />
       )}
 
       {showMergePlan && (

@@ -19,6 +19,8 @@ const InviteToWorkspace = ({
   setShowMergePlan,
   workspaceData,
   setWorkspaceData,
+  updateWorkspaces,
+  currentWorkspace
 }) => {
   const [t] = useTranslation("accountSetting");
   const [errorMessage,setErrorMessage] = useState(null)
@@ -88,15 +90,7 @@ const InviteToWorkspace = ({
   };
   
   return (
-    <ModalBlackBgTemplate
-      close={close}
-      customStyle={{
-        maxWidth: "700px",
-        width: "100vw",
-        height: "80vh",
-        minHeight: "80vh",
-      }}
-    >
+    <div>
       <HeaderCard
         title={`${t("inviteTo")} `}
         setState={close}
@@ -150,13 +144,15 @@ const InviteToWorkspace = ({
         )}
         <AvailableRoles
           workspaceData={workspaceData}
+          uploadRoleInvite={true}
           setWorkspaceData={setWorkspaceData}
           setUserToInvite={setUserToInvite}
           userToInvite={userToInvite}
           InviteToWorkspace={true}
+          updateWorkspaces={updateWorkspaces}
         />
       </div>
-    </ModalBlackBgTemplate>
+    </div>
   );
 };
 
