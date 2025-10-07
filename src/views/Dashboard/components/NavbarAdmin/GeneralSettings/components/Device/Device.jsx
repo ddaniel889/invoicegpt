@@ -64,18 +64,16 @@ export const registerPushNotifications = async (userId, token) => {
     }
 };
 
-const Device = ({
-
-}) => {
+const Device = () => {
     const [t] = useTranslation("accountSetting");
-    const [lastSignIn, setLastSignIn] = useState('');
-    const [sessions, setSessions] = useState([]);
-
-    const [browserName, setBrowserName] = useState('');
 
     const dispatch = useDispatch();
+    const { user } = useSelector((state) => state.user);
 
-    const { user, devices } = useSelector((state) => state.user);
+    const [lastSignIn, setLastSignIn] = useState('');
+    const [sessions, setSessions] = useState(user.sessions);
+
+    const [browserName, setBrowserName] = useState('');
 
     const [permission, setPermission] = useState(Notification.permission);
     const [loading, setLoading] = useState(false);
@@ -313,7 +311,7 @@ const Device = ({
 
                         <div className={styles.totalActiveSessionsCount} onClick={toggleExpand}>
                             {
-                                loading ? 'Cargando...' : `(${devices.length.toString()})`}
+                                loading ? 'Cargando...' : `(${sessions.length.toString()})`}
                             <IconArrowDown
                                 style={{
                                     transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)'
@@ -322,8 +320,9 @@ const Device = ({
                     </div>
                     {isExpanded && (
                         <ul className={styles.totalActiveSessionsList}>
-                            {Array.isArray(devices) && devices.map((device, index) => {
+                            {Array.isArray(sessions) && sessions.map((device, index) => {
                                 const deviceType = device?.deviceInformation?.type;
+                                
                                 const browser = device?.deviceInformation?.browser;
 
                                 let deviceIcon;
@@ -405,7 +404,7 @@ const Device = ({
                             })}
                         </ul>
                     )}
-                    {devices.length === 0 && <span className={styles.textNoActiveSessions}>No active sessions</span>}
+                    {sessions.length === 0 && <span className={styles.textNoActiveSessions}>No active sessions</span>}
                 </div>
             </div>
         </div>

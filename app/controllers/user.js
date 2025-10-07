@@ -1031,13 +1031,39 @@ const loginToManagerController = async (req, res) => {
           { expiresIn: "24h" }
         );
 
+        const userAgent = req.headers["user-agent"] || "Unknown";
+
+        const getBrowser = (userAgent) => {
+          if (/Firefox/i.test(userAgent)) return "Firefox";
+          if (/Safari/i.test(userAgent) && !/Chrome/i.test(userAgent)) return "Safari";
+          if (/Edge/i.test(userAgent)) return "Edge";
+          if (/Opera|OPR/i.test(userAgent)) return "Opera";
+          if (/Chrome/i.test(userAgent)) return "Chrome";
+          if (/Brave/i.test(userAgent)) return "Brave";
+          return "Unknown";
+        };
+
+        const browserName = getBrowser(userAgent);
+        const deviceType = /Mobi|Android|iPhone|iPad/i.test(userAgent) ? "Mobile" : "Desktop";
+        
+        const currentTime = new Date().toISOString();
+
         const newSession = {
           id: uuidv4(),
           token: newToken,
-          ip: req.ip,
-          userAgent: req.headers["user-agent"],
-          createdAt: new Date().toISOString()
-        }
+          ip: req.ip || "Unknown",
+          country: "Unknown",
+          region: "Unknown",
+          city: "Unknown",
+          userAgent: userAgent,
+          deviceInformation: {
+            type: deviceType,
+            browser: browserName
+          },
+          lastSession: currentTime,
+          activeSession: true,
+          createdAt: currentTime
+        };
 
         const updatedDoc = {
           ...account,
@@ -6585,8 +6611,8 @@ const getDeviceInformationController = async (req, res) => {
       });
     }
 
-    const deviceConnections = Array.isArray(userDoc.deviceConnection)
-      ? userDoc.deviceConnection
+    const deviceConnections = Array.isArray(userDoc.sessions)
+      ? userDoc.sessions
       : [];
 
     const now = new Date();
