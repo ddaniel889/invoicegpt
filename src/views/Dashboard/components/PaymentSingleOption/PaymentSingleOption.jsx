@@ -40,10 +40,19 @@ const PaymentSingleOption = ({
     { type: "stripe", icon: stripeIcon },
     { type: "metamask", icon: metamaskIcon },
     { type: "crypto", icon: coinbaseIcon },
+    { type: "creditCardMulti", icons: [visaIcon, mastercardIcon, americanIcon] },
 
   ];
   
-  const matchedIcons = paymentIcons.filter((item) => item.type === type);
+    let matchedIcons = paymentIcons.filter((item) => item.type === type);
+
+
+      if (type === "creditCard") {
+        matchedIcons = [visaIcon, mastercardIcon, americanIcon].map((icon) => ({ icon }));
+      } else if (matchedIcons.length && matchedIcons[0].icons) {
+        matchedIcons = matchedIcons[0].icons.map((icon) => ({ icon }));
+      }
+
 
 
   return (
@@ -87,12 +96,14 @@ const PaymentSingleOption = ({
 
       {type && showDate && (
         <div className={styles.paymentSingleOptionText}>
-          <div>{type}</div>
           <span>***** **** ***** {last4}</span>
         </div>
       )}
 
-      {showDate && formatAgoDate({dateString: createdAt,t} )}
+      <span className={styles.meta}>
+        {showDate && formatAgoDate({ dateString: createdAt, t })}
+      </span>
+
 
     </div>
   );

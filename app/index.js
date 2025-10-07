@@ -87,6 +87,8 @@ function broadcastToRoom(roomId, data, exceptWs) {
   if (!room) return;
   const payload = JSON.stringify(data);
   room.forEach(client => {
+    // console.log('client', client)
+
     // if (client !== exceptWs && client.readyState === WebSocket.OPEN) {
     if (client.readyState === WebSocket.OPEN) {
       client.send(payload);
@@ -151,43 +153,56 @@ app.get("/api/worker.js", (req, res) => {
 
 
 // IDE Chats storage API - per workspace database: db_[workspace]_action
-// app.get('/api/ide/:workspaceId/chats', async (req, res) => {
-//   try {
-//     const { workspaceId } = req.params;
-//     if (!workspaceId) return res.status(400).json({ success: false, error: 'workspaceId required' });
-//     const db = await connectDB(`db_${workspaceId}_action`);
-//     const result = await db.allDocs({ include_docs: true });
-//     const chats = (result?.rows || [])
-//       .map(r => r.doc)
-//       .filter(doc => doc && (doc.type === 'ide_chat' || doc.messages || doc.logs))
-//       .map(doc => ({
-//         id: doc._id,
-//         updatedAt: doc.updatedAt,
-//         createdAt: doc.createdAt,
-//         count: Array.isArray(doc.messages) ? doc.messages.length : 0,
-//         lastText: Array.isArray(doc.messages) && doc.messages.length > 0 ? doc.messages[doc.messages.length - 1]?.text : '',
-//       }));
-//     res.json({ success: true, chats });
-//   } catch (error) {
-//     console.error('list ide chats error', error);
-//     res.status(500).json({ success: false, error: 'internal_error' });
-//   }
-// });
+app.get('/api/ide/:workspaceId/chats', async (req, res) => {
+  try {
+    const { workspaceId } = req.params;
+  console.log('workspaceId', workspaceId)
+    if (!workspaceId) return res.status(400).json({ success: false, error: 'workspaceId required' });
+    const db = await connectDB(`db_${workspaceId}_action`);
+    const result = await db.list({ include_docs: true });
+    console.log('result', result)
+    const chats = (result?.rows || [])
+      .map(r => r.doc)
+      .filter(doc => doc && (doc.type === 'plugin' || doc.messages || doc.logs))
+      .map(doc => ({
+        id: doc._id,
+        updatedAt: doc.updatedAt,
+        createdAt: doc.createdAt,
+        count: Array.isArray(doc.messages) ? doc.messages.length : 0,
+        lastText: Array.isArray(doc.messages) && doc.messages.length > 0 ? (typeof doc.messages[doc.messages.length - 1]?.text === 'string' ? doc.messages[doc.messages.length - 1]?.text : '') : '',
+      }));
+    res.json({ success: true, chats });
+  } catch (error) {
+    console.error('list ide chats error', error);
+    res.status(500).json({ success: false, error: 'internal_error' });
+  }
+});
 
-// app.get('/api/ide/:workspaceId/chats/:chatId', async (req, res) => {
-//   try {
-//     const { workspaceId, chatId } = req.params;
-//     if (!workspaceId || !chatId) return res.status(400).json({ success: false, error: 'params_required' });
-//     const db = await connectDB(`db_${workspaceId}_action`);
-//     let doc = null;
-//     try { doc = await db.get(chatId); } catch (_) {}
-//     if (!doc) return res.status(404).json({ success: false, error: 'not_found' });
-//     res.json({ success: true, id: doc._id, messages: doc.messages || [], logs: doc.logs || {} });
-//   } catch (error) {
-//     console.error('get ide chat error', error);
-//     res.status(500).json({ success: false, error: 'internal_error' });
-//   }
-// });
+app.get('/api/ide/:workspaceId/chats/:chatId', async (req, res) => {
+  try {
+    const { workspaceId, chatId } = req.params;
+    if (!workspaceId || !chatId) return res.status(400).json({ success: false, error: 'params_required' });
+    const db = await connectDB(`db_${workspaceId}_action`);
+    let doc = null;
+    try { doc = await db.get(chatId); } catch (e1) {
+      try {
+        const found = await db.find({ selector: { _id: chatId } });
+        doc = (found && Array.isArray(found.docs) && found.docs.length > 0) ? found.docs[0] : null;
+      } catch (e2) {
+        doc = null;
+      }
+    }
+    if (!doc) {
+      console.log('[ide.getChat] not_found', { workspaceId, chatId });
+      return res.status(404).json({ success: false, error: 'not_found' });
+    }
+    console.log('[ide.getChat] loaded', { workspaceId, chatId, messagesCount: Array.isArray(doc?.messages) ? doc.messages.length : 0 });
+    res.json({ success: true, id: doc._id, messages: Array.isArray(doc.messages) ? doc.messages : [], logs: doc.logs || {} });
+  } catch (error) {
+    console.error('get ide chat error', error);
+    res.status(500).json({ success: false, error: 'internal_error' });
+  }
+});
 
 // app.post('/api/ide/:workspaceId/chats/:chatId', async (req, res) => {
 //   try {
@@ -599,15 +614,8 @@ wss.on("connection", (ws) => {
   wsClientState.set(ws, { userId: null, userName: null, rooms: new Set(), connectionId: `${Date.now()}-${Math.random().toString(36).slice(2)}`, userAgent: null, clientId: null });
 
   ws.on("message", (raw) => {
-    console.log('raw', raw)
     const text = raw.toString();
     const data = safeJsonParse(text);
-
-    console.log('data', data) 
-    console.log('text', text)
-
-
-
 
     if (!data || typeof data !== "object" || !data.type) {
       return;
@@ -615,6 +623,21 @@ wss.on("connection", (ws) => {
 
     const { type, roomId, user, messageId, payload } = data;
     const state = wsClientState.get(ws);
+    // Lightweight ping/pong for latency measurement
+    if (type === 'ping') {
+      try {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({
+            type: 'pong',
+            roomId,
+            at: Date.now(),
+            clientAt: payload?.at || Date.now(),
+          }));
+        }
+      } catch (_) {}
+      return;
+    }
+
 
     if(!user) return;
     
@@ -627,6 +650,7 @@ wss.on("connection", (ws) => {
       state.userName = user.name || state.userName;
       state.userAgent = user?.agent || state.userAgent;
       state.clientId = user?.clientId || state.clientId;
+      state.selectedWorkspace = user?.workspaceId || user?.selectedWorkspace || state.selectedWorkspace || 'defaultworkspace';
       const connectionId = state.clientId || state.connectionId;
       const agentName = parseAgentName(state.userAgent || '');
       const roomPresence = getOrCreatePresence(roomId);
@@ -710,6 +734,7 @@ wss.on("connection", (ws) => {
       if (hasSeenMessage(roomId, messageId)) return; 
       trackSeenMessage(roomId, messageId);
 
+      console.log('payload', payload)
       const enriched = {
         type: "message",
         roomId,
@@ -731,6 +756,59 @@ wss.on("connection", (ws) => {
           }));
         }
       } catch (e) {}
+
+      // Persist user message to plugin document in db_[workspace]_action
+      (async () => {
+        try {
+          const workspaceId = state.selectedWorkspace || 'defaultworkspace';
+          if (!workspaceId) {
+            console.log('[ws.persist] missing workspaceId; skip save', { roomId, userId: state.userId, selectedWorkspace: state.selectedWorkspace });
+            return;
+          }
+          const db = await connectDB(`db_${workspaceId}_action`);
+          let doc = null;
+          try { doc = await db.get(roomId); } catch (e1) {
+            try {
+              const found = await db.find({ selector: { _id: roomId } });
+              doc = (found && Array.isArray(found.docs) && found.docs.length > 0) ? found.docs[0] : null;
+            } catch (e2) {
+              doc = null;
+            }
+          }
+          const nowIso = new Date().toISOString();
+          if (!doc) {
+            doc = {
+              _id: roomId,
+              type: 'plugin',
+              workspaceId,
+              name: '',
+              description: '',
+              uis: [],
+              states: [],
+              status: [],
+              debug: [],
+              messages: [],
+              logs: {},
+              createdAt: nowIso,
+              updatedAt: nowIso,
+            };
+          }
+          if (!Array.isArray(doc.messages)) doc.messages = [];
+          const prevLen = doc.messages.length;
+          const text = typeof payload?.text === 'string' ? payload.text : (payload ? JSON.stringify(payload) : '');
+          const ts = payload?.timestamp ? (typeof payload.timestamp === 'string' ? payload.timestamp : new Date(payload.timestamp).toISOString()) : nowIso;
+          doc.messages.push({
+            type: 'me',
+            text,
+            timestamp: ts,
+          });
+          doc.updatedAt = nowIso;
+          const saveResp = await db.insert(doc);
+          console.log('[ws.persist] saved message', { workspaceId, pluginId: roomId, prevLen, nextLen: prevLen + 1, rev: saveResp?.rev });
+        } catch (err) {
+          console.error('[ws.persist] save error', err?.message || err);
+        }
+      })();
       return;
     }
 
@@ -748,7 +826,6 @@ wss.on("connection", (ws) => {
 
   ws.on("close", () => {
     const state = wsClientState.get(ws);
-    console.log('state', state)
     if (state) {
       state.rooms.forEach((roomId) => {
         const room = wsRooms.get(roomId);

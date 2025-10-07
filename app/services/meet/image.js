@@ -5,11 +5,10 @@ const { v4: uuidv4 } = require("uuid");
 const sharp = require("sharp");
 require("dotenv").config();
 
-const REMBG_API = "http://localhost:7000/api/remove";
-
 const { connectDB } = require("../../controllers/utils.js");
 
 const AWS = require("aws-sdk");
+const { deprecate } = require("util");
 
 const s3 = new AWS.S3({
 	accessKeyId: process.env.AWS_ACCESS_KEY_ID,
@@ -33,11 +32,17 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 			selectedWorkspace,
 		} = conf;
 
+		console.log("image", { prompt, type });
+
 		if (!userId) {
 			throw new Error("Se requiere un userId para operaciones con imágenes");
 		}
 
-		const { sendText, sendNewImage, sendVideo } = utilSendMessages(
+		const {
+			sendText,
+			sendNewImage: sendImage,
+			sendVideo,
+		} = sendMessageService(
 			res,
 			token,
 			userId,
@@ -74,176 +79,122 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 			type !== "media" &&
 			action !== "regenerate-image"
 		) {
-			// TODO: Modificar por image-generate en vez de image
 			throw new Error(
 				"No se encontró una imagen de referencia. Por favor, genera una imagen primero.",
 			);
 		}
 
 		if (targetImageId) {
-			const imageDoc = targetImageId === "image-ai-studio" ? null : await getImage(userId, targetImageId, selectedWorkspace);
+			const imageDoc =
+				targetImageId === "image-ai-studio"
+					? null
+					: await getImage(userId, targetImageId, selectedWorkspace);
 
-			if(targetImageId === "image-ai-studio"){
+			if (targetImageId === "image-ai-studio") {
 				action = "regenerate-image";
 			}
 
-			// Solo procesar si tenemos una imagen válida o si es image-ai-studio
 			if (imageDoc || targetImageId === "image-ai-studio") {
 				switch (action) {
-				case "analyze-image":
-					{
-						if (!imageDoc) {
-							throw new Error("Se requiere una imagen para analizar");
+					case "analyze-image":
+						{
+							if (!imageDoc) {
+								throw new Error("Se requiere una imagen para analizar");
+							}
+							const analysis = await analyzeImage({
+								token,
+								image: imageDoc.url,
+								prompt,
+							});
+							sendText(analysis);
 						}
-						const analysis = await analyzeImage({
+
+						break;
+
+					case "improve-image": {
+						if (!imageDoc) {
+							throw new Error("Se requiere una imagen para mejorar");
+						}
+						const originPrompt = prompt.prompt;
+						const originModel = prompt.model;
+
+						const improve = await getImageImproveContext({
 							token,
-							image: imageDoc.data,
-							prompt,
-						});
-						sendText(analysis);
-					}
-
-					break;
-
-				case "improve-image": {
-					if (!imageDoc) {
-						throw new Error("Se requiere una imagen para mejorar");
-					}
-					const originPrompt = prompt.prompt;
-					const originModel = prompt.model;
-
-					const improve = await getImageImproveContext({
-						token,
-						image: imageDoc.url,
-					});
-
-					return await sendTextData({
-						res,
-						data: {
-							type: "image-improve",
-							data: improve,
-							imageId: targetImageId,
-							prompt: originPrompt,
-							model: originModel,
 							image: imageDoc.url,
-						},
-						type: "image",
-						imageId: targetImageId,
-					});
-				}
-
-				case "image-variation":
-					{
-						if (!imageDoc) {
-							throw new Error("Se requiere una imagen para generar variaciones");
-						}
-						const imageData = await getImageVariation({
-							token,
-							image: imageDoc.data,
 						});
 
-						await sendNewImage(imageData);
+						return await sendTextData({
+							res,
+							data: {
+								type: "image-improve",
+								data: improve,
+								imageId: targetImageId,
+								prompt: originPrompt,
+								model: originModel,
+								image: imageDoc.url,
+							},
+							type: "image",
+							imageId: targetImageId,
+						});
 					}
-					break;
 
-				case "edit-image":
-					{
+					case "edit-image": {
 						if (!imageDoc) {
 							throw new Error("Se requiere una imagen para editar");
 						}
-						const { model, prompt: sysPrompt } = prompt;
 
-						switch (model) {
-							case "dall-e-2": {
-								const imageData = await editImage({
-									token,
-									image: imageDoc.data,
-									mask: imageDoc.mask,
-									systemPrompt,
-									prompt,
-								});
-								await sendNewImage(imageData);
+						const data = {
+							model: prompt.model || "google/nano-banana",
+							prompt: prompt.prompt || prompt,
+							imageUrl: imageDoc.url,
+						};
 
-								break;
-							}
+						// console.log({data})
 
-							case "google/nano-banana": {
-								const imageData = await editImageWithGoogleNanoBanana(
-									[imageDoc.url],
-									sysPrompt,
-								);
-								await sendNewImage(imageData);
+						const imageData = await getImageFromActionEdit(data);
 
-								break;
-							}
-
-							case "bria/generate-background": {
-								const imageData = await editImageFromBriaGenerateBackground(
-									sysPrompt,
-									imageDoc.url,
-								);
-								await sendNewImage(imageData, "bria/generate-background");
-
-								break;
-							}
-
-							case "media": {
-								return await sendTextData({
-									res,
-									data: {
-										type: "image-ai-studio",
-										url: imageDoc.url,
-										prompt: sysPrompt,
-										model: model,
-										imageId: imageDoc.imageId,
-									},
-									type: "image",
-								});
-							}
+						if (imageData) {
+							// console.log(imageData);
+							return await sendImage(imageData, data.model);
+						} else {
+							return await sendText("Error al editar imagen");
 						}
 					}
 
-					break;
-
-				case "image-save":
-					{
-						if (!imageDoc) {
-							throw new Error("Se requiere una imagen para guardar");
+					case "image-save":
+						{
+							if (!imageDoc) {
+								throw new Error("Se requiere una imagen para guardar");
+							}
+							const imageUrl = await saveToS3(
+								s3,
+								conf,
+								imageDoc.data.replace(/^data:image\/\w+;base64,/, ""),
+							);
+							await sendText(`Imagen guardada exitosamente: ${imageUrl}`);
 						}
-						const imageUrl = await saveToS3(
-							s3,
-							conf,
-							imageDoc.data.replace(/^data:image\/\w+;base64,/, ""),
-						);
-						await sendText(`Imagen guardada exitosamente: ${imageUrl}`);
-					}
 
-					break;
+						break;
 
-				case "regenerate-image":
-					{
+					case "regenerate-image": {
 						const { model, prompt: sysPrompt, files } = prompt;
 
 						switch (model) {
-							case "dall-e-2": {
-								const imageData = await getImageFromGPTImage1(token, sysPrompt);
-								await sendNewImage(imageData, model);
-								break;
-							}
 							case "google/imagen-4-fast": {
 								const imageData =
 									await getImageFromGoogleImagen4Fast(sysPrompt);
-								await sendNewImage(imageData, model);
+								console.log({ imageData });
+								await sendImage(imageData, model);
 								break;
 							}
 							case "prunaai/wan-2.2-image": {
 								const imageData = await getImageFromPrunaaiWanImage(sysPrompt);
-								await sendNewImage(imageData, model);
+								await sendImage(imageData, model);
 								break;
 							}
 							case "gpt-image-1": {
 								const imageData = await getImageFromGPTImage1(token, sysPrompt);
-								await sendNewImage(imageData, model);
+								await sendImage(imageData, model);
 								break;
 							}
 							case "bytedance/seedance-1-lite": {
@@ -270,19 +221,35 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 									files,
 									sysPrompt,
 								);
-								await sendNewImage(imageData, model);
+								await sendImage(imageData, model);
+								break;
+							}
+
+							case "flux-kontext-apps/multi-image-kontext-pro": {
+								if (!files || files.length < 2) {
+									throw new Error(
+										"Se requieren dos imágenes para editar con Multi Image Kontext Pro",
+									);
+								}
+								const imageData =
+									await editImageFromFluxKontextAppsMultiImageKontextPro(
+										sysPrompt,
+										files[0],
+										files[1],
+									);
+								await sendImage(imageData, model);
 								break;
 							}
 
 							case "zsyoaoa/invsr": {
 								const imageData = await getImageFromZsyoaoaInvsr(files[0]);
-								await sendNewImage(imageData, model);
+								await sendImage(imageData, model);
 								break;
 							}
 
 							case "tencentarc/gfpgan": {
 								const imageData = await getImageFromTencentArcGFPgan(files[0]);
-								await sendNewImage(imageData, model);
+								await sendImage(imageData, model);
 								break;
 							}
 
@@ -291,25 +258,34 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 									sysPrompt,
 									!files || files.length === 0 ? null : files[0],
 								);
-								const response = await axios.get(imageData, { responseType: 'arraybuffer' });
-								const { data: imageBuffer, info } = await sharp(response.data).toBuffer({ resolveWithObject: true });
-								const imageDataPng = `data:image/png;base64,${imageBuffer.toString('base64')}`;
+								const response = await axios.get(imageData, {
+									responseType: "arraybuffer",
+								});
+								const { data: imageBuffer, info } = await sharp(
+									response.data,
+								).toBuffer({ resolveWithObject: true });
+								const imageDataPng = `data:image/png;base64,${imageBuffer.toString("base64")}`;
 								imageData = imageDataPng;
 
-								await sendNewImage(imageData, model);
+								await sendImage(imageData, model);
 								break;
 							}
 
 							case "miike-ai/flux-ico": {
-								let imageData = await getImageFromMiikeAiFluxIco(sysPrompt,
+								let imageData = await getImageFromMiikeAiFluxIco(
+									sysPrompt,
 									!files || files.length === 0 ? null : files[0],
 								);
-								const response = await axios.get(imageData, { responseType: 'arraybuffer' });
-								const { data: imageBuffer, info } = await sharp(response.data).toBuffer({ resolveWithObject: true });
-								const imageDataPng = `data:image/png;base64,${imageBuffer.toString('base64')}`;
+								const response = await axios.get(imageData, {
+									responseType: "arraybuffer",
+								});
+								const { data: imageBuffer, info } = await sharp(
+									response.data,
+								).toBuffer({ resolveWithObject: true });
+								const imageDataPng = `data:image/png;base64,${imageBuffer.toString("base64")}`;
 								imageData = imageDataPng;
 
-								await sendNewImage(imageData, model);
+								await sendImage(imageData, model);
 								break;
 							}
 							case "bytedance/seedance-1-pro": {
@@ -333,33 +309,46 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 									sysPrompt,
 									image,
 								);
-								await sendNewImage(imageData, model);
+								await sendImage(imageData, model);
+								break;
+							}
+
+							case "bria/expand-image": {
+								const image = files && files.length > 0 ? files[0] : null;
+
+								if (!image) {
+									throw new Error("Image is required");
+								}
+
+								const imageData = await editImageFromBriaExpandImage(
+									image,
+								);
+								await sendImage(imageData, model);
 								break;
 							}
 						}
-					break;
+						break;
+					}
 				}
 			}
-		}
-	}else {
+		} else {
 			switch (type) {
 				case "image": {
-					return await generateNewImage({
-						token,
-								prompt,
-								sendNewImage,
-							});
-						}
+					const imageData = await getImageFromGoogleImagen4Fast(prompt);
+					console.log({ imageData });
+					await sendImage(imageData, "google/imagen-4-fast");
+					break;
+				}
 
-						case "media": {
-							return await sendTextData({
-								res,
-								data: {
-									type: "image-ai-studio",
-								},
-								type: "image",
-							});
-						}
+				case "media": {
+					return await sendTextData({
+						res,
+						data: {
+							type: "image-ai-studio",
+						},
+						type: "image",
+					});
+				}
 
 				default:
 					throw new Error(`Tipo de operación no soportada: ${type}`);
@@ -379,43 +368,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 		});
 		return { success: false, error: error.message };
 	}
-};
-
-const generateNewImage = async ({ token, prompt, sendNewImage }) => {
-	try {
-		const systemPrompt = `
-   Eres un agente que tiene que devolverme una imagen con el siguiente prompt:
-   ${prompt}
-   `;
-
-		const response = await axios.post(
-			`https://api.openai.com/v1/images/generations`,
-			{
-				prompt: systemPrompt,
-				n: 1,
-				size: "1024x1024",
-			},
-			{
-				headers: {
-					"Content-Type": "application/json",
-					Authorization: `Bearer ${token}`,
-				},
-			},
-		);
-
-		const imageUrl = response.data.data[0].url;
-
-		const imageData = await fetchImageAsBase64(imageUrl);
-
-		await sendNewImage(imageData, "dall-e-2");
-
-		return {
-			success: true,
-		};
-	} catch (error) {
-		throw error;
-	}
-};
+}
 
 const analyzeImage = async ({ token, image, prompt }) => {
 	try {
@@ -574,205 +527,25 @@ const normalizeImageToBase64 = async (image) => {
 	return image.replace(/^data:image\/\w+;base64,/, "");
 };
 
-const editImage = async ({ token, image, mask, sysPrompt, prompt }) => {
-	const { getPromptCompletionFromText } = sendToOpenAI(
-		token,
-		"gpt-4o-mini",
-		500,
-	);
+const getImageFromActionEdit = async (data) => {
+	if (typeof data === "string") {
+	} else {
+		const { model, prompt, imageUrl } = data;
 
-	let model, maskArea, originPrompt;
+		switch (model) {
+			case "google/nano-banana": {
+				return await editImageWithGoogleNanoBanana([imageUrl], prompt);
+			}
 
-	let isBot = false;
+			case "bria/generate-background": {
+				return await editImageFromBriaGenerateBackground(prompt, imageUrl);
+			}
 
-	if (typeof prompt !== "string") {
-		model = prompt.model;
-		maskArea = prompt.mask;
-		originPrompt = prompt.prompt;
-		isBot = true;
+			default: {
+				return false;
+			}
+		}
 	}
-
-	try {
-		const prePrompt = `
-        Analiza el prompt proporcionado por el usuario (${prompt}) y determina qué parte de la imagen el usuario quiere editar.
-        Si el usuario quiere editar el cabello, por ejemplo, debes identificar que el usuario quiere editar el cabello y que quiere hacer con con el cabello.
-
-		Debuelve un JSON con el sigiente formato:
-
-		{
-		action: "rembg-api" | "replicate-apis",
-		optimizedPrompt: "prompt optimizado"
-		}
-
-		# action:
-
-		- rembg-api: Si se trata de modificar elementos de fondo (prority 7/10)
-		- replicate-apis: Se se trata de modificar objetos en primer plano (prority 3/10)
-
-
-		- Si el usuario no indica explictamente una
-		- Devuelve unicamente json valido, sin markdown, sin explicaciones adicionales, sin saltos de linea.
-      `;
-
-		let systemPrompt;
-
-		if (isBot) {
-			systemPrompt = {
-				action: model,
-				optimizedPrompt: originPrompt,
-			};
-		} else {
-			systemPrompt = await getPromptCompletionFromText(prePrompt);
-		}
-
-		const { action, optimizedPrompt } =
-			typeof systemPrompt === "string"
-				? JSON.parse(systemPrompt)
-				: systemPrompt;
-
-		const base64Data = await normalizeImageToBase64(image);
-
-		let imageMask;
-
-		if (action === "replicate-apis") {
-			imageMask = await getImageMask({
-				token,
-				imageBase64: base64Data,
-				prompt: optimizedPrompt,
-				maskArea,
-			});
-		} else {
-			imageMask = await removeBackgroundBase64(base64Data);
-		}
-
-		const maskBufferPng = await sharp(Buffer.from(imageMask, "base64"))
-			.resize(1024, 1024, {
-				fit: "contain",
-				background: { r: 0, g: 0, b: 0, alpha: 0 },
-			})
-			.png()
-			.toBuffer();
-
-		const imageBufferPng = await sharp(Buffer.from(base64Data, "base64"))
-			.resize(1024, 1024, {
-				fit: "contain",
-				background: { r: 0, g: 0, b: 0, alpha: 0 },
-			})
-			.png()
-			.toBuffer();
-
-		const maskBlob = new Blob([maskBufferPng], {
-			type: "image/png",
-		});
-
-		const imageBlob = new Blob([imageBufferPng], {
-			type: "image/png",
-		});
-
-		const formData = new FormData();
-		formData.append("image", imageBlob, "image.png");
-		formData.append("mask", maskBlob);
-		formData.append("prompt", optimizedPrompt);
-		formData.append("model", "dall-e-2");
-		formData.append("size", "1024x1024");
-		formData.append("n", "1");
-
-		const response = await axios.post(
-			"https://api.openai.com/v1/images/edits",
-			formData,
-			{
-				headers: {
-					Authorization: `Bearer ${token}`,
-				},
-			},
-		);
-
-		return response.data.data[0].url;
-	} catch (error) {
-		return {
-			success: false,
-			text: "Error al editar la imagen",
-		};
-	}
-};
-
-const getImageVariation = async ({ token, image }) => {
-	try {
-		if (!image) {
-			throw new Error("Image base64 is required");
-		}
-
-		const base64Data = await normalizeImageToBase64(image);
-
-		const formData = new FormData();
-		const imageBlob = new Blob([Buffer.from(base64Data, "base64")], {
-			type: "image/png",
-		});
-		formData.append("image", imageBlob, "image.png");
-		formData.append("model", "dall-e-2");
-		formData.append("size", "1024x1024");
-		formData.append("n", "1");
-
-		const response = await axios.post(
-			"https://api.openai.com/v1/images/variations",
-			formData,
-			{
-				headers: {
-					Authorization: `Bearer ${token}`,
-				},
-			},
-		);
-
-		return response.data.data[0].url;
-	} catch (error) {
-		throw error;
-	}
-};
-
-const getImageMask = async ({ token, imageBase64, prompt, maskArea }) => {
-	try {
-		if (maskArea) {
-			const imageMask = await getMaskFromReplicate(imageBase64, maskArea);
-
-			return imageMask;
-		}
-
-		const systemPrompt = `
-		Analiza el prompt proporcionado por el usuario (${prompt}) y determina qué parte de la imagen el usuario quiere editar.
-		Devuelve uno de los siguientes valores:
-			["character","hairStyle","clothing","accessories","facialExpression","age","gender","gaze","landscape","scenario","weather","lightTone","imageFilter","proportions","artStyle","mask"]
-		`;
-		const { getPromptCompletionFromText } = sendToOpenAI(
-			token,
-			"gpt-4o-mini",
-			100,
-		);
-
-		const maskAreaFromPrompt = await getPromptCompletionFromText(systemPrompt);
-
-		const imageMask = await getMaskFromReplicate(
-			imageBase64,
-			maskAreaFromPrompt,
-		);
-
-		return imageMask;
-	} catch (error) {
-		throw error;
-	}
-};
-
-const removeBackgroundBase64 = async (base64Image) => {
-	const formData = new FormData();
-	const imageBlob = new Blob([Buffer.from(base64Image, "base64")], {
-		type: "image/png",
-	});
-	formData.append("file", imageBlob, "image.png");
-
-	const response = await axios.post(REMBG_API, formData, {
-		responseType: "arraybuffer",
-	});
-
-	return Buffer.from(response.data, "binary").toString("base64");
 };
 
 async function storeVideo({
@@ -828,7 +601,6 @@ async function storeVideo({
 		return { success: false, error: err.message };
 	}
 }
-
 
 async function storeImage(userId, imageData, metadata = {}) {
 	try {
@@ -966,7 +738,7 @@ const setLastImageId = async (userId, agentId, chatId, imageId) => {
 	}
 };
 
-const utilSendMessages = (
+const sendMessageService = (
 	res,
 	token,
 	userId,
@@ -989,7 +761,7 @@ const utilSendMessages = (
 		});
 	};
 
-	const sendNewImage = async (imageData, model) => {
+	const sendImage = async (imageData, model) => {
 		const sysPrompt = typeof prompt === "object" ? prompt.prompt : prompt;
 
 		if (typeof imageData === "object" && imageData.success === false) {
@@ -1082,7 +854,7 @@ const utilSendMessages = (
 
 	return {
 		sendText,
-		sendNewImage,
+		sendNewImage: sendImage,
 		sendVideo,
 	};
 };
@@ -1100,12 +872,14 @@ const callReplicateAPI = async (modelName, inputData, options = {}) => {
 
 	try {
 		const output = await replicate.run(modelName, {
-			input: inputData
+			input: inputData,
 		});
 
 		// Handle different output formats
 		if (Array.isArray(output)) {
-			return options.returnFirst ? output[0].url().href : output.map(item => item.url().href);
+			return options.returnFirst
+				? output[0].url().href
+				: output.map((item) => item.url().href);
 		} else if (output.url) {
 			return output.url().href;
 		} else {
@@ -1114,117 +888,6 @@ const callReplicateAPI = async (modelName, inputData, options = {}) => {
 	} catch (error) {
 		throw error;
 	}
-};
-
-const MODEL_CONFIGS = {
-	"openai/gpt-image-1": {
-		input: (prompt, token) => ({
-			prompt: prompt,
-			openai_api_key: token,
-		}),
-		outputHandler: (output) => output[0].url
-	},
-	"google/imagen-4-fast": {
-		input: (prompt) => ({
-			prompt: prompt,
-			aspect_ratio: "1:1",
-		}),
-		outputHandler: (output) => output.url().href
-	},
-	"prunaai/wan-2.2-image": {
-		input: (prompt) => ({
-			prompt: prompt,
-			aspect_ratio: "1:1",
-		}),
-		outputHandler: (output) => output.url().href
-	},
-
-	"bytedance/seedance-1-lite": {
-		input: (prompt, image) => ({
-			prompt: prompt,
-			image: image,
-			duration: 5,
-			resolution: "480p",
-			aspect_ratio: "1:1",
-		}),
-		outputHandler: (output) => output.url().href
-	},
-	"bytedance/seedance-1-pro": {
-		input: (prompt, image) => ({
-			prompt: prompt,
-			...(image && { image: image }),
-			duration: 5,
-			resolution: "480p",
-			aspect_ratio: "1:1",
-		}),
-		outputHandler: (output) => output.url().href
-	},
-
-	"google/nano-banana": {
-		input: (image, prompt) => ({
-			prompt: prompt,
-			image_input: image,
-		}),
-		outputHandler: (output) => output.url().href
-	},
-	"bria/generate-background": {
-		input: (prompt, image) => ({
-			bg_prompt: prompt,
-			image: image,
-		}),
-		outputHandler: (output) => output[0].url().href
-	},
-	"zsyoaoa/invsr": {
-		input: (image) => ({
-			in_path: image,
-		}),
-		outputHandler: (output) => output.url().href
-	},
-	"tencentarc/gfpgan": {
-		input: (image) => ({
-			img: image,
-		}),
-		outputHandler: (output) => output.url().href
-	},
-	"youngbloodcyb/bnb-icon": {
-		input: (prompt, image) => ({
-			prompt: prompt,
-			...(image && { image: image }),
-		}),
-		outputHandler: (output) => output[0].url().href
-	},
-	"miike-ai/flux-ico": {
-		input: (prompt, image) => ({
-			prompt: prompt,
-			lora_scale: 0.5,
-			guidance_scale: 3.5,
-			output_quality: 90,
-			...(image && { image: image }),
-		}),
-		outputHandler: (output) => output[0].url().href
-	},
-
-	"schananas/grounded_sam": {
-		input: (imageUrl, prompt) => ({
-			image: imageUrl,
-			mask_prompt: prompt,
-		}),
-		outputHandler: (output) => output[2].url()
-	}
-};
-
-const getMaskFromReplicate = async (imageUrl, prompt) => {
-	if (!imageUrl.startsWith("data:image")) {
-		imageUrl = `data:image/png;base64,${imageUrl}`;
-	}
-
-	const maskUrl = await callReplicateAPI("schananas/grounded_sam", {
-		image: imageUrl,
-		mask_prompt: prompt,
-	});
-
-	const imageMaskBase64 = await convertMaskToPNGBase64(maskUrl);
-	return imageMaskBase64;
 };
 
 const getImageFromGPTImage1 = async (token, prompt) => {
@@ -1256,7 +919,7 @@ const sendToOpenAI = (token, model, maxTokens) => {
 		} catch (error) {
 			throw error;
 		}
-	}
+	};
 
 	return {
 		getPromptCompletionFromText,
@@ -1313,6 +976,7 @@ const generateVideoWithBytedanceSeedance1Pro = async (prompt, image) => {
 };
 
 const editImageWithGoogleNanoBanana = async (image, prompt) => {
+	console.log("Editing image with Google Nano Banana", { image, prompt });
 	return await callReplicateAPI("google/nano-banana", {
 		prompt: prompt,
 		image_input: image,
@@ -1324,15 +988,33 @@ const editImageFromBriaGenerateBackground = async (prompt, image) => {
 		throw new Error("Image is required");
 	}
 
-	return await callReplicateAPI("bria/generate-background", {
-		bg_prompt: prompt,
-		image: image,
-	}, { returnFirst: true });
+	return await callReplicateAPI(
+		"bria/generate-background",
+		{
+			bg_prompt: prompt,
+			image: image,
+		},
+		{ returnFirst: true },
+	);
 };
 
-const getImageFromZsyoaoaInvsr = async (image) => {
-	return await callReplicateAPI("zsyoaoa/invsr", {
-		in_path: image,
+const editImageFromFluxKontextAppsMultiImageKontextPro = async (
+	prompt,
+	image_1,
+	image_2,
+) => {
+	return await callReplicateAPI("flux-kontext-apps/multi-image-kontext-pro", {
+		prompt: prompt,
+		input_image_1: image_1,
+		input_image_2: image_2,
+	});
+};
+
+const editImageFromBriaExpandImage = async (image) => {
+	console.log("Editing image with Bria Expand Image", { image });
+	return await callReplicateAPI("bria/expand-image", {
+		image: image,
+		aspect_ratio: "16:9"
 	});
 };
 
@@ -1343,20 +1025,28 @@ const getImageFromTencentArcGFPgan = async (image) => {
 };
 
 const getImageFromYoungbloodcybBnbIcon = async (prompt, image) => {
-	return await callReplicateAPI("youngbloodcyb/bnb-icon", {
-		prompt: prompt,
-		...(image && { image: image }),
-	}, { returnFirst: true });
+	return await callReplicateAPI(
+		"youngbloodcyb/bnb-icon:b0186ea9baf54a72ac7fcc8251f73d632127b34482a28d2d6c8917559824ee69",
+		{
+			prompt: prompt,
+			...(image && { image: image }),
+		},
+		{ returnFirst: true },
+	);
 };
 
 const getImageFromMiikeAiFluxIco = async (prompt, image) => {
-	return await callReplicateAPI("miike-ai/flux-ico", {
-		prompt: prompt,
-		lora_scale: 0.5,
-		guidance_scale: 3.5,
-		output_quality: 90,
-		...(image && { image: image }),
-	}, { returnFirst: true });
+	return await callReplicateAPI(
+		"miike-ai/flux-ico:478cae37f1aec0fde7977fdd54b272aaeabede7d8060801841920c16306369a9",
+		{
+			prompt: prompt,
+			lora_scale: 0.5,
+			guidance_scale: 3.5,
+			output_quality: 90,
+			...(image && { image: image }),
+		},
+		{ returnFirst: true },
+	);
 };
 
 module.exports = {

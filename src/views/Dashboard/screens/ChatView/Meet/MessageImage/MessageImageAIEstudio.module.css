@@ -313,6 +313,8 @@
   
   .modelSelector {
     display: flex;
+    flex-direction: column;
+    justify-content: left;
     align-items: center;
     gap: 12px;
     margin-bottom: 16px;
@@ -432,4 +434,5 @@
     padding: 10px;
     border-radius: 6px;
     border: 1px solid #dee2e6;
+    margin-bottom: 16px;
   }

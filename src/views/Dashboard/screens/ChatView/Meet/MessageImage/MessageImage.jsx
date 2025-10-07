@@ -36,10 +36,13 @@ const MessageImage = ({ message, insertMessage }) => {
 	const [isImageLoading, setIsImageLoading] = useState(false);
 	const [isImageError, setIsImageError] = useState(false);
 
+	if(!message.text){
+		return
+	}
+
 	useEffect(() => {
 		try {
 			if (message?.text) {
-
 				let type = "";
 				let data = {};
 
@@ -49,13 +52,12 @@ const MessageImage = ({ message, insertMessage }) => {
 						return JSON.parse(txt);
 					} catch (_) {
 						try {
-							const parts = txt.replace(/}\s*\{/g, '}|{').split('|');
+							const parts = txt.replace(/}\s*\{/g, "}|{").split("|");
 							let lastValid = null;
 							for (const p of parts) {
 								try {
 									lastValid = JSON.parse(p);
-								} catch (e) {
-								}
+								} catch (e) {}
 							}
 							return lastValid;
 						} catch (e2) {
@@ -77,9 +79,6 @@ const MessageImage = ({ message, insertMessage }) => {
 
 				setMessageType(type);
 
-
-
-
 				if (type === "image") {
 					const { imageUrl, imageId, model, prompt } = data;
 
@@ -98,7 +97,6 @@ const MessageImage = ({ message, insertMessage }) => {
 
 					setImageId(imageId);
 
-
 					const newRow = {
 						imageId,
 						prompt,
@@ -106,7 +104,6 @@ const MessageImage = ({ message, insertMessage }) => {
 						fecha: new Date().toISOString(),
 						costo: data.cost || "0",
 					};
-
 
 					(async () => {
 						await insertMediaRow({
@@ -136,8 +133,7 @@ const MessageImage = ({ message, insertMessage }) => {
 					}
 
 					setImageId(null);
-				}else if (type === "image-ai-studio") {
-
+				} else if (type === "image-ai-studio") {
 					setType("image-ai-studio");
 
 					setImageId("image-ai-studio");
@@ -166,6 +162,14 @@ const MessageImage = ({ message, insertMessage }) => {
 			null,
 		);
 	};
+
+	const handleReload = () => {
+		
+			setIsImageLoading(true);
+			setIsImageError(false);
+			setUrl(url);
+			
+	}
 
 	return messageType === "image" ? (
 		<div className={styles.imageWrapper}>
@@ -207,7 +211,9 @@ const MessageImage = ({ message, insertMessage }) => {
 									alt="Imagen generada"
 									className={styles.mainImage}
 									onLoad={(e) => {
-										setSize(`${e.target.naturalWidth}x${e.target.naturalHeight}`);
+										setSize(
+											`${e.target.naturalWidth}x${e.target.naturalHeight}`,
+										);
 										setIsImageLoading(false);
 									}}
 									onError={() => {
@@ -217,11 +223,33 @@ const MessageImage = ({ message, insertMessage }) => {
 								/>
 							)}
 							{isImageLoading && (
-								<div style={{ width: "100%", aspectRatio: "1 / 1", background: "#f3f4f6", borderRadius: 8 }} />
+								<div
+									style={{
+										width: "100%",
+										aspectRatio: "1 / 1",
+										background: "#f3f4f6",
+										borderRadius: 8,
+									}}
+								/>
 							)}
 							{isImageError && (
-								<div style={{ width: "100%", aspectRatio: "1 / 1", background: "#fef2f2", border: "1px dashed #ef4444", borderRadius: 8 }}>
-									Error al cargar la imagen {url}
+								<div
+									style={{
+										width: "100%",
+										aspectRatio: "1 / 1",
+										background: "#fef2f2",
+										border: "1px dashed #ef4444",
+										borderRadius: 8,
+									}}
+								>
+									<div className={styles.connectionError}>
+										<span>
+											Error al cargar la imagen: <a href={url}>{url}</a>
+										</span>
+										<button onClick={handleReload} type="button" className={styles.buttonReload}>
+											Reintentar
+										</button>
+									</div>
 								</div>
 							)}
 
@@ -238,7 +266,14 @@ const MessageImage = ({ message, insertMessage }) => {
 							)}
 						</>
 					) : (
-						<div style={{ width: "100%", aspectRatio: "1 / 1", background: "#f3f4f6", borderRadius: 8 }} />
+						<div
+							style={{
+								width: "100%",
+								aspectRatio: "1 / 1",
+								background: "#f3f4f6",
+								borderRadius: 8,
+							}}
+						/>
 					)}
 				</div>
 
@@ -282,9 +317,6 @@ const MessageImage = ({ message, insertMessage }) => {
 				url={url}
 				isOpen={isOpenImageView}
 				onClose={() => setIsOpenImageView(false)}
-				sendMessage={sendMessage}
-				originPrompt={prompt}
-				currentModel={model}
 			/>
 		</div>
 	) : messageType === "image-improve" ? (
@@ -298,18 +330,108 @@ const MessageImage = ({ message, insertMessage }) => {
 			sendMessage={sendMessage}
 		/>
 	) : messageType === "video" ? (
-		<MessageVideo videoUrl={url} />
+		<MessageVideo videoUrl={url} message={message} chatId={chatId} />
 	) : messageType === "image-ai-studio" ? (
 		<MessageImageAIEstudio
 			insertMessage={insertMessage}
+			chatId={chatId}
+			message={message}
 			onClose={() => {
 				// Opcional: función para cerrar el componente si es necesario
 			}}
 		/>
+	) : messageType === "media" ? (
+		<div className={styles.mediaContainer}>
+			<div className={styles.mediaContent}>
+				<div className={styles.mediaIcon}>📄</div>
+				<div className={styles.mediaText}>
+					<h4>Error de generación</h4>
+					<p>
+						No se pudo procesar este mensaje correctamente, consulte el mensage de error aquí
+					</p>
+					{message?.text && (
+						<details className={styles.mediaDetails}>
+							<summary>Ver mensaje</summary>
+							<pre>
+								{typeof message.text === "string"
+									? message.text
+									: JSON.stringify(message.text, null, 2)}
+							</pre>
+						</details>
+					)}
+				</div>
+			</div>
+		</div>
 	) : (
-		<div>
-			No se reconoce el tipo de mensaje, por favor, contacta al soporte, revice la herramientas de desarrollo para ver el mensaje.
-			{console.log(message)}
+		<div className={styles.errorContainer}>
+			<div className={styles.errorContent}>
+				<div className={styles.errorIcon}>⚠️</div>
+				<div className={styles.errorText}>
+					<h4>No se pudo procesar el mensaje</h4>
+					<p>
+						No se reconoce el tipo de mensaje. Esto puede deberse a un problema
+						técnico o formato no compatible.
+					</p>
+				</div>
+				<div className={styles.errorActions}>
+					<button
+						className={styles.muteButton}
+						onClick={() => {
+							// Muta el componente a tipo "media" para mostrar contenido genérico
+							setMessageType("media");
+						}}
+					>
+						<svg
+							width="16"
+							height="16"
+							viewBox="0 0 24 24"
+							fill="none"
+							xmlns="http://www.w3.org/2000/svg"
+						>
+							<path
+								d="M12 2L13.09 8.26L19 7L14.89 12.59L21 15L13.09 15.74L12 22L10.91 15.74L3 15L9.11 12.59L5 7L10.91 8.26L12 2Z"
+								stroke="currentColor"
+								strokeWidth="2"
+								strokeLinecap="round"
+								strokeLinejoin="round"
+							/>
+						</svg>
+						Ver error
+					</button>
+					<button
+						className={styles.supportButton}
+						onClick={() => {
+							// Muestra información de debug
+							console.log("Debug info:", { message, messageType });
+							alert(
+								"Información de debug enviada a consola. Revisa las herramientas de desarrollo.",
+							);
+						}}
+					>
+						<svg
+							width="16"
+							height="16"
+							viewBox="0 0 24 24"
+							fill="none"
+							xmlns="http://www.w3.org/2000/svg"
+						>
+							<path
+								d="M9 12L11 14L15 10M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z"
+								stroke="currentColor"
+								strokeWidth="2"
+								strokeLinecap="round"
+								strokeLinejoin="round"
+							/>
+						</svg>
+						Debug Info
+					</button>
+				</div>
+				<div className={styles.errorDetails}>
+					<small>
+						Revisa las herramientas de desarrollo para más detalles técnicos.
+					</small>
+				</div>
+			</div>
 		</div>
 	);
 };

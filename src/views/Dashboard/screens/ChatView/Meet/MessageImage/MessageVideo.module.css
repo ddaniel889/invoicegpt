@@ -10,38 +10,74 @@
 	position: relative;
 	width: 100%;
 	aspect-ratio: 16/9;
-	background: #f3f4f6;
+	background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	cursor: pointer;
 }
 
-.thumbnailImage {
+.videoPlaceholder {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
 	width: 100%;
 	height: 100%;
-	object-fit: cover;
+	background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
 	border-radius: 12px;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	position: relative;
 }
 
+.videoPlaceholder:hover {
+	background: linear-gradient(135deg, #f1f5f9 0%, #cbd5e1 100%);
+	transform: scale(1.02);
+}
+
+.videoIconContainer {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	opacity: 0.7;
+	transition: opacity 0.3s ease;
+}
+
+.videoPlaceholder:hover .videoIconContainer {
+	opacity: 0.9;
+}
+
+.videoIcon {
+	filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+.videoText {
+	font-size: 16px;
+	font-weight: 500;
+	color: #64748b;
+	letter-spacing: 0.5px;
+}
+
+/* Botón de play en esquina inferior izquierda */
 .playButton {
 	position: absolute;
-	top: 50%;
-	left: 50%;
-	transform: translate(-50%, -50%);
+	bottom: 16px;
+	left: 16px;
 	background: none;
 	border: none;
 	cursor: pointer;
 	z-index: 10;
 	transition: all 0.3s ease;
-	padding: 0;
+	padding: 8px;
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	border-radius: 50%;
 }
 
 .playButton:hover {
-	transform: translate(-50%, -50%) scale(1.1);
+	transform: scale(1.1);
 }
 
 .playButton:hover .playIcon circle {
@@ -53,23 +89,107 @@
 	transition: all 0.3s ease;
 }
 
-.loadingPlaceholder {
+/* Contenedor del video con loader */
+.videoContainer {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	min-height: 240px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: #000;
+}
+
+.mainVideo {
+	width: 100%;
+	height: 100%;
+	max-height: 400px;
+	object-fit: contain;
+}
+
+.videoLoader {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	gap: 12px;
-	color: #6b7280;
-	font-size: 14px;
+	gap: 16px;
+	background: rgba(0, 0, 0, 0.8);
+	color: white;
+	z-index: 5;
+}
+
+.videoError {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
+	background: rgba(220, 38, 38, 0.9);
+	border-radius: 8px;
+	color: white;
+	z-index: 5;
+	min-height: 240px;
 }
 
 .loadingSpinner {
-	width: 32px;
-	height: 32px;
-	border: 3px solid #e5e7eb;
-	border-top: 3px solid #3b82f6;
+	width: 40px;
+	height: 40px;
+	border: 4px solid rgba(255, 255, 255, 0.3);
+	border-top: 4px solid #ffffff;
 	border-radius: 50%;
 	animation: spin 1s linear infinite;
+}
+
+.errorIcon {
+	font-size: 40px;
+}
+
+.videoControls {
+	position: absolute;
+	top: 16px;
+	right: 16px;
+	display: flex;
+	gap: 12px;
+	z-index: 10;
+}
+
+.downloadButton,
+.shareButton {
+	background: rgba(0, 0, 0, 0.7);
+	color: white;
+	border: none;
+	border-radius: 8px;
+	padding: 8px 12px;
+	font-size: 14px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	backdrop-filter: blur(4px);
+}
+
+.downloadButton:hover,
+.shareButton:hover {
+	background: rgba(0, 0, 0, 0.9);
+	transform: translateY(-2px);
+}
+
+.downloadButton:active,
+.shareButton:active {
+	transform: translateY(0);
 }
 
 @keyframes spin {
@@ -77,26 +197,9 @@
 	100% { transform: rotate(360deg); }
 }
 
-.errorPlaceholder {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	gap: 12px;
-	color: #6b7280;
-	font-size: 14px;
-	background: #f9fafb;
-	border-radius: 12px;
-	padding: 20px;
-}
-
-.errorIcon {
-	font-size: 32px;
-	opacity: 0.6;
-}
-
 .videoWrapper video {
 	width: 100%;
+	min-height: 240px;
 	max-height: 400px;
 	object-fit: contain;
 	background: #000;

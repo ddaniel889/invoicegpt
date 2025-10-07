@@ -179,5 +179,17 @@
   "invitationEmail": "Email di invito" ,
   "changeDefault": "Cambia predefinito",
   "selectAccessType": "Seleziona un tipo di accesso",
-  "rol": "Ruolo"
+  "rol": "Ruolo",
+  "searchTeamMembers": "Cerca {{count}} membri del team",
+  "alphabeticalOrder": "Ordine alfabetico",
+  "aToZ": "A-Z",
+  "zToA": "Z-A",
+  "member": "Membro",
+  "roles": {
+    "owner": "Proprietario",
+    "admin": "Amministratore",
+    "editor": "Editor",
+    "viewer": "Visualizzatore",
+    "manager": "Manager"
+  }
 }

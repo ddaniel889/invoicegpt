@@ -386,3 +386,31 @@
 .moreInfoContainer:hover {
 stroke: var(--db-background);
 }
+
+
+.spacedBetween {
+  margin: 8px 0 14px;
+}
+
+
+.paymentMethodsContainer {
+  row-gap: 14px;
+  margin-bottom: 16px;
+}
+
+
+.addPaymentMethod {
+  display: inline-block;
+  margin: 12px 0 16px;
+}
+
+
+.separator {
+  margin: 12px 0;
+}
+
+.upgradePlanContainer .leftContainer > * {
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
+

@@ -209,5 +209,17 @@
   "editRating": "Editar",
   "leaveWorkspace": "Salir",
   "membersNotFound": "No se encontraron miembros",
-  "membersListedHere": "Los miembros se listan aquí"
+  "membersListedHere": "Los miembros se listan aquí",
+  "searchTeamMembers": "Buscar entre {{count}} miembros del equipo",
+  "alphabeticalOrder": "Orden alfabético",
+  "aToZ": "A-Z",
+  "zToA": "Z-A",
+  "member": "Miembro",
+  "roles": {
+    "owner": "Propietario",
+    "admin": "Administrador",
+    "editor": "Editor",
+    "viewer": "Lector",
+    "manager": "Gerente"
+  }
 }

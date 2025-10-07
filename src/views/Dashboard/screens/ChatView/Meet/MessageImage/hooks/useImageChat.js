@@ -6,7 +6,7 @@ const useImageChat = (insertMessage, imageId, messageType = "bot") => {
 	const [isLoading, setIsLoading] = useState(false);
 	const { agentId, chatId } = useParams();
 
-	const sendMessage = async (text, file = null) => {
+	const sendMessage = async (text, file = null, onFinish) => {
 		if (!agentId || !chatId) {
 			console.error("agentId y chatId son requeridos");
 			return;
@@ -88,7 +88,7 @@ const useImageChat = (insertMessage, imageId, messageType = "bot") => {
 				}
 			}
 
-			if (accumulated.trim() && false) {
+			if (accumulated.trim()) {
 				try {
 					const chunk = JSON.parse(accumulated);
 					if (insertMessage)
@@ -107,6 +107,9 @@ const useImageChat = (insertMessage, imageId, messageType = "bot") => {
 			throw error;
 		} finally {
 			setIsLoading(false);
+			if (onFinish && typeof onFinish === "function") {
+				onFinish();
+			}
 		}
 	};
 

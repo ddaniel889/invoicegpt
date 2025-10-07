@@ -126,7 +126,6 @@ const SortableItem = ({ parameter,
   const firstInputRef = useRef(null);
   const dispatch = useDispatch();
 
-  console.log('parameter', tableData)
   const categoryIcons = {
     'AdministrationAndLegal': <AdministrationAndLegaldcategoryIcon />,
     'AIAndMachineLearning': <AIAndMachineLearningcategoryIcon />,
