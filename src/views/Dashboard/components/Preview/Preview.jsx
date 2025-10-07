@@ -70,6 +70,7 @@ import {
   getPdfBase64,
   getUniqueFileWithPDFBase64,
   handleFileUpload,
+  updateDocumentAttachment,
 } from '../../../../utils/pdfUtils.js';
 import { getOneDocsById, updateDoc } from '../../../../actions/docs.js';
 import { setCurrentPath } from '../../../../slices/scalewaySlices.js';
@@ -992,7 +993,7 @@ const DocumentPreview = ({
     fetchPdfAndSetId();
   }, [currentId]);
 
-  const handleDropFiles = async (event, ETag) => {
+  const handleDropFiles = async (event, documentId) => {
     event.preventDefault();
     const files = event.dataTransfer
       ? Array.from(event.dataTransfer.files)
@@ -1002,12 +1003,12 @@ const DocumentPreview = ({
 
     if (pdfFiles.length > 0) {
       try {
-        for (const file of pdfFiles) {
-          await handleFileUpload(file, ETag);
-        }
+        // Solo procesar el primer archivo PDF si hay múltiples
+        const file = pdfFiles[0];
+        await updateDocumentAttachment(file, documentId);
         fetchPdfAndSetId();
       } catch (error) {
-        console.error('Error al subir archivo(s):', error);
+        console.error('Error al actualizar attachment:', error);
       }
     } else {
       console.warn('No se ha soltado un archivo PDF');

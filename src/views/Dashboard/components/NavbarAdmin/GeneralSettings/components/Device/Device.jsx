@@ -1,14 +1,16 @@
 import { useDispatch, useSelector } from 'react-redux';
 import React, { useState, useEffect } from 'react';
 import styles from './Device.module.css';
+import apiBackend from "@src/apiBackend.js";
 import { useTranslation } from 'react-i18next';
+import { IoRemoveCircle } from "react-icons/io5";
 import { ReactComponent as IconArrowDown } from './assets/icon-arrow-down.svg';
 import { ReactComponent as IconDesktop } from './assets/icon-desktop.svg';
 import { ReactComponent as IconLaptop } from './assets/icon-laptop.svg';
 import { ReactComponent as IconMobile } from './assets/icon-mobile.svg';
 import { ReactComponent as IconTablet } from './assets/icon-tablet.svg';
 import { ReactComponent as IconVerify } from './assets/icon-verify.svg';
-import { deviceInformation } from '../../../../../../../actions/user';
+import { deviceInformation, logoutUser } from '../../../../../../../actions/user';
 
 import { updateSubscription, deleteSubscription, addSubscription } from '../../../../../../../actions/notifications';
 import i18n from "../../../../../../../i18";
@@ -64,24 +66,24 @@ export const registerPushNotifications = async (userId, token) => {
     }
 };
 
-const Device = ({
-
-}) => {
+const Device = () => {
     const [t] = useTranslation("accountSetting");
+
+    const dispatch = useDispatch();
+    const { user } = useSelector((state) => state.user);
+
     const [lastSignIn, setLastSignIn] = useState('');
-    const [sessions, setSessions] = useState([]);
+    const [sessions, setSessions] = useState(user.sessions);
 
     const [browserName, setBrowserName] = useState('');
 
-    const dispatch = useDispatch();
-
-    const { user, devices } = useSelector((state) => state.user);
-
     const [permission, setPermission] = useState(Notification.permission);
     const [loading, setLoading] = useState(false);
-    const [subscription, setSubscription] = useState(null);
+    const [subscription, setSubscription] = useState({});
     const [isExpanded, setIsExpanded] = useState(true);
     const [selectedDevices, setSelectedDevices] = useState([]);
+    const [hoveredItem, setHoveredItem] = useState(null);
+
     const toggleDeviceSelection = (index) => {
         setSelectedDevices(prev =>
             prev.includes(index)
@@ -154,8 +156,8 @@ const Device = ({
                 });
 
 
-                const res = await fetch('/api/notifications/vapidPublicKey');
-                const vapidPublicKey = await res.text();
+                const res = await apiBackend.get("/notifications/vapidPublicKey");
+                const vapidPublicKey = res.data;                
                 const convertedVapidKey = urlBase64ToUint8Array(vapidPublicKey);
 
 
@@ -201,12 +203,14 @@ const Device = ({
                     browser: browser
                 };
 
+                setSubscription(subscription);
+
                 const response = await dispatch(updateSubscription({
                     subscription,
                     deviceInfo
                 }));
 
-
+                showNotification();
             }
         } catch (error) {
             console.error('Error registrando SW:', error);
@@ -264,6 +268,18 @@ const Device = ({
 
     }
 
+    function handleLogoutSession(device, index){
+        const user = localStorage.getItem("user");
+        const userJson = JSON.parse(user);
+        const token = userJson.accessToken;
+
+        dispatch(logoutUser(device.id));
+        setSessions(prev => prev.filter((_, i) => i !== index));
+
+        if(token === device.token)
+            window.location.href = "/login";
+    }
+
     const languageMap = {
         Español: "es",
         English: "en",
@@ -298,7 +314,6 @@ const Device = ({
 
     return (
         <div className={styles.container}>
-
             <div className={styles.panel}>
                 <div className={styles.lastSignIn}>
                     <b>
@@ -314,7 +329,7 @@ const Device = ({
 
                         <div className={styles.totalActiveSessionsCount} onClick={toggleExpand}>
                             {
-                                loading ? 'Cargando...' : `(${devices.length.toString()})`}
+                                loading ? 'Cargando...' : `(${sessions.length.toString()})`}
                             <IconArrowDown
                                 style={{
                                     transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)'
@@ -323,8 +338,9 @@ const Device = ({
                     </div>
                     {isExpanded && (
                         <ul className={styles.totalActiveSessionsList}>
-                            {Array.isArray(devices) && devices.map((device, index) => {
+                            {Array.isArray(sessions) && sessions.map((device, index) => {
                                 const deviceType = device?.deviceInformation?.type;
+                                
                                 const browser = device?.deviceInformation?.browser;
 
                                 let deviceIcon;
@@ -345,7 +361,12 @@ const Device = ({
                                         deviceIcon = <IconMobile />;
                                 }
                                 return (
-                                    <li className={styles.totalActiveSessionsItem} key={index}>
+                                    <li 
+                                        className={styles.totalActiveSessionsItem} 
+                                        key={index}
+                                        onMouseLeave={() => setHoveredItem(null)}
+                                        onMouseEnter={() => setHoveredItem(index)}
+                                    >
                                         <div className={styles.totalActiveSessionsItemIcon}>
                                             {deviceIcon}
                                         </div>
@@ -379,6 +400,11 @@ const Device = ({
                                                 </p>
                                             </div>
                                         </div>
+                                        {hoveredItem === index && (
+                                            <button className={styles.btnCloseSession} onClick={() => handleLogoutSession(device, index)}>
+                                                <IoRemoveCircle color="#c5221f" size="1.5rem"/>
+                                            </button>
+                                        )}
                                         <div className={styles.totalActiveSessionsItemVerify}
                                             onClick={() => toggleDeviceSelection(index)}
                                             style={{ cursor: 'pointer' }}
@@ -404,21 +430,12 @@ const Device = ({
                                     </li>
                                 );
                             })}
+                            <button onClick={() => handleAddSubscription()}>Test Notificacion</button>
                         </ul>
                     )}
-                </div>
-                <div className={styles.totalActiveSessionsButtons}>
-                    <div className={styles.totalActiveSessionsButtonsCloseAll}>
-                        <button className={styles.totalActiveSessionsButtonsClose}>
-                            Close all active sessiones
-                        </button>
-                        <button >
-                            Close session
-                        </button>
-                    </div>
+                    {sessions.length === 0 && <span className={styles.textNoActiveSessions}>No active sessions</span>}
                 </div>
             </div>
-
         </div>
     );
 }

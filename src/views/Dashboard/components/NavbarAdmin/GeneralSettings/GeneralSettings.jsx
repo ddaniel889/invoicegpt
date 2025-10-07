@@ -18,6 +18,7 @@ import Button from "../../Button/Button";
 import ConnectedApps from "./components/ConnectedApps/ConnectedApps";
 import DataControls from "./components/DataControls/DataControls";
 import Device from "./components/Device/Device.jsx";
+import DeviceHeader from "./components/Device/DeviceHeader.jsx";
 import General from "./components/General";
 import GetPlus from "./components/GetPlus/GetPlus";
 import HeaderCard from "../../HeaderCard/HeaderCard";
@@ -352,6 +353,10 @@ console.log(currentSetting,'currentSetting')
         ) :
 
           hasChanges && <Button action={handleSave}>{t("save")}</Button>
+        }
+
+        {
+          selectedOption === "devices" && <DeviceHeader />
         }
 
       </HeaderCard>

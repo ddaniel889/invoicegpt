@@ -528,6 +528,7 @@
     background-color: #F4F4F4;
     padding: 6px 8px;
     color: #71717A;
+    /* margin-bottom: 10px; */
 
     .searchIcon{
       width: 20px;
@@ -543,7 +544,7 @@
       color: #71717A;
     }
 
-    .dropdown {
+    .dropdownContactAsset {
       position: absolute;
       top: 100%;
       left: 0;
@@ -558,11 +559,14 @@
       margin-top: 4px;
     }
 
-    .dropdownItem {
+    .dropdownItemContactAsset {
       padding: 12px 16px;
       cursor: pointer;
       border-bottom: 1px solid #F3F4F6;
       transition: background-color 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
 
       &:hover {
         background-color: #F9FAFB;
@@ -589,6 +593,16 @@
       font-size: 12px;
       color: #9CA3AF;
     }
+  }
+
+  .searchContainerContactAsset{
+    position: relative;
+    display: flex
+;
+    align-items: center;
+    background-color: transparent;
+    padding: 0;
+    color: #71717A;
   }
 
   .savedItemsList{
@@ -628,19 +642,19 @@
       }
     }
 
-    .variableIconContainer{
-      width: 40px;
-      height: 40px;
+  }
+  .variableIconContainer{
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    .variableIconDefault,img{
+      height: 100%;
+      width: 100%;
       border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      .variableIconDefault{
-        height: 100%;
-        width: 100%;
-        border-radius: 50%;
-        background-color: var(--_10a37f-background);
-      }
+      background-color: var(--_10a37f-background);
     }
   }
 
@@ -663,38 +677,7 @@
         box-sizing: content-box;
         position: relative;
 
-        &::before {
-          content: attr(data-tooltip);
-          position: absolute;
-          top: calc(120% + 1px);
-          left: 50%;
-          transform: translateX(-50%);
-          padding: 5px 10px;
-          background: var(--black);
-          color: var(--white-color);
-          border-radius: 4px;
-          font-size: 12px;
-          white-space: nowrap;
-          opacity: 0;
-          visibility: hidden;
-          transition: all 0.3s ease;
-    
-        }
-    
-        &::after {
-          content: "";
-          position: absolute;
-          top: calc(100% - 1px);
-          left: 50%;
-          transform: translateX(-50%);
-          border: 5px solid transparent;
-          border-bottom-color: var(--1e293b-color);
-          opacity: 0;
-          visibility: hidden;
-          transition: all 0.3s ease;
-        }
-        &:hover::before,
-        &:hover::after {
+        &:hover .tooltip {
           opacity: 1;
           visibility: visible;
         }
@@ -711,3 +694,81 @@
       gap: 10px;
     }
   }
+
+/* Tooltip personalizado */
+.tooltip {
+  position: fixed;
+  padding: 5px 10px;
+  background: var(--black);
+  color: var(--white-color);
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+  /* opacity: 0; */
+  /* visibility: hidden; */
+  transition: all 0.3s ease;
+  z-index: 9999;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.tooltip::after {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(180deg);
+  border: 5px solid transparent;
+  border-top-color: var(--black);
+}
+
+
+.searchIconsWrappers {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: var(--db-background);
+  cursor: pointer;
+  user-select: none;
+  border-radius: 6px;
+}
+
+.tableGroup{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  
+  .variableItem{
+    padding: 10px;
+    border: 1px solid #0000001a;
+    border-radius: 6px;
+  }
+}
+
+.variableInfoMiddleRow{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.variableInfoMiddleRowEditing{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(2, auto);
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .variableInfoMiddleRowEditing{
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(4, auto);
+  }
+}
+
+.variableBottomLeftRowButtons{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

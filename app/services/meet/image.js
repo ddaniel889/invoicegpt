@@ -32,7 +32,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 			selectedWorkspace,
 		} = conf;
 
-		console.log("image", { prompt, type });
+		// console.log("image", { prompt, type });
 
 		if (!userId) {
 			throw new Error("Se requiere un userId para operaciones con imágenes");
@@ -183,7 +183,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 							case "google/imagen-4-fast": {
 								const imageData =
 									await getImageFromGoogleImagen4Fast(sysPrompt);
-								console.log({ imageData });
+								// console.log({ imageData });
 								await sendImage(imageData, model);
 								break;
 							}
@@ -320,9 +320,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 									throw new Error("Image is required");
 								}
 
-								const imageData = await editImageFromBriaExpandImage(
-									image,
-								);
+								const imageData = await editImageFromBriaExpandImage(image);
 								await sendImage(imageData, model);
 								break;
 							}
@@ -335,7 +333,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 			switch (type) {
 				case "image": {
 					const imageData = await getImageFromGoogleImagen4Fast(prompt);
-					console.log({ imageData });
+					// console.log({ imageData });
 					await sendImage(imageData, "google/imagen-4-fast");
 					break;
 				}
@@ -368,7 +366,7 @@ const meetImage = async ({ res, token, prompt, type, conf }) => {
 		});
 		return { success: false, error: error.message };
 	}
-}
+};
 
 const analyzeImage = async ({ token, image, prompt }) => {
 	try {
@@ -1014,7 +1012,7 @@ const editImageFromBriaExpandImage = async (image) => {
 	console.log("Editing image with Bria Expand Image", { image });
 	return await callReplicateAPI("bria/expand-image", {
 		image: image,
-		aspect_ratio: "16:9"
+		aspect_ratio: "16:9",
 	});
 };
 

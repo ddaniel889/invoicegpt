@@ -976,7 +976,11 @@ const loginToManagerController = async (req, res) => {
 
       if (accessToken) {
         const tokenQuery = await db.find({
-          selector: { token: accessToken },
+            selector: {
+              sessions: {
+                $elemMatch: { token: accessToken }
+              }
+            }
         });
 
         if (tokenQuery.docs.length === 0) {
@@ -1017,7 +1021,7 @@ const loginToManagerController = async (req, res) => {
           return res.status(402).send("Invalid email or password.");
         }
 
-        const token = jwt.sign(
+        const newToken = jwt.sign(
           {
             userId: account._id,
             email: account.email,
@@ -1027,15 +1031,50 @@ const loginToManagerController = async (req, res) => {
           { expiresIn: "24h" }
         );
 
+        const userAgent = req.headers["user-agent"] || "Unknown";
+
+        const getBrowser = (userAgent) => {
+          if (/Firefox/i.test(userAgent)) return "Firefox";
+          if (/Safari/i.test(userAgent) && !/Chrome/i.test(userAgent)) return "Safari";
+          if (/Edge/i.test(userAgent)) return "Edge";
+          if (/Opera|OPR/i.test(userAgent)) return "Opera";
+          if (/Chrome/i.test(userAgent)) return "Chrome";
+          if (/Brave/i.test(userAgent)) return "Brave";
+          return "Unknown";
+        };
+
+        const browserName = getBrowser(userAgent);
+        const deviceType = /Mobi|Android|iPhone|iPad/i.test(userAgent) ? "Mobile" : "Desktop";
+        
+        const currentTime = new Date().toISOString();
+
+        const newSession = {
+          id: uuidv4(),
+          token: newToken,
+          ip: req.ip || "Unknown",
+          country: "Unknown",
+          region: "Unknown",
+          city: "Unknown",
+          userAgent: userAgent,
+          deviceInformation: {
+            type: deviceType,
+            browser: browserName
+          },
+          lastSession: currentTime,
+          activeSession: true,
+          createdAt: currentTime
+        };
+
         const updatedDoc = {
           ...account,
-          token: token,
+          sessions: account?.sessions ? [...account.sessions, newSession] : [newSession],
           _rev: account._rev,
         };
 
         await db.insert(updatedDoc);
 
         account = updatedDoc;
+        account.token = newToken;
       }
 
       const { _id, _rev, ...rest } = account;
@@ -1063,6 +1102,7 @@ const loginToManagerController = async (req, res) => {
     return res.status(500).send("Error during login process");
   }
 };
+
 const validateSecondFactorAuthController = async (req, res) => {
   try {
     const { email, password, accessToken } = req.body;
@@ -2081,12 +2121,12 @@ const uploadFileController = async (req, res) => {
     const id = user._id.split("_").pop();
 
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
-    const { location, nameDoc, contactId, type, infoBill, currentPath, selectedCategoryItem } = req.body;
-    
+    const { location, nameDoc, contactId, type, infoBill, currentPath, selectedCategoryItem = {} } = req.body;
+
     // Parsear selectedCategoryItem si viene como string JSON
     const parsedSelectedCategoryItem = typeof selectedCategoryItem === 'string' 
-      ? JSON.parse(selectedCategoryItem) 
-      : selectedCategoryItem;
+      ? JSON.parse(selectedCategoryItem || '{}') 
+      : selectedCategoryItem || {};
 
     const docId = uuidv4();
 
@@ -2222,6 +2262,80 @@ const updateFileController = async (req, res) => {
     res
       .status(500)
       .json({ message: "Error al subir el archivo", error: err.message });
+  }
+};
+
+const updateAttachmentController = async (req, res) => {
+  try {
+    const { user } = req;
+    const { documentId } = req.body;
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace';
+
+    if (!req.file) {
+      return res.status(400).json({ message: "No se proporcionó archivo PDF" });
+    }
+
+    if (!documentId) {
+      return res.status(400).json({ message: "ID del documento requerido" });
+    }
+
+    const db = await connectDB(`db_${selectedWorkspace}_docs`);
+
+    // Obtener el documento existente
+    let doc;
+    try {
+      doc = await db.get(documentId);
+    } catch (err) {
+      if (err.statusCode === 404) {
+        return res.status(404).json({ message: "Documento no encontrado" });
+      }
+      throw err;
+    }
+
+    // Generar nuevo ETag para el archivo actualizado
+    const timestamp = Date.now();
+    const randomString = Math.random().toString(36).substring(2, 15);
+    const cleanETag = `"${timestamp}-${randomString}"`;
+
+    // Actualizar el ETag del documento
+    doc.ETag = cleanETag;
+    doc.content_type = req.file.mimetype;
+
+    // Insertar el documento actualizado
+    const updatedDoc = await db.insert(doc);
+
+    // Eliminar el attachment anterior si existe
+    if (doc._attachments && Object.keys(doc._attachments).length > 0) {
+      const attachmentName = Object.keys(doc._attachments)[0];
+      try {
+        await db.attachment.destroy(doc._id, attachmentName, { rev: doc._rev });
+      } catch (err) {
+        console.warn("No se pudo eliminar el attachment anterior:", err.message);
+      }
+    }
+
+    // Agregar el nuevo attachment
+    const modifiedFilename = `${timestamp}-${req.file.originalname}`;
+    await db.attachment.insert(
+      updatedDoc.id,
+      modifiedFilename,
+      req.file.buffer,
+      req.file.mimetype,
+      { rev: updatedDoc.rev }
+    );
+
+    res.status(200).json({
+      message: "Attachment actualizado con éxito",
+      filename: modifiedFilename,
+      etag: cleanETag,
+      documentId: updatedDoc.id
+    });
+  } catch (err) {
+    console.error("Error al actualizar attachment:", err);
+    res.status(500).json({ 
+      message: "Error al actualizar el attachment", 
+      error: err.message 
+    });
   }
 };
 
@@ -5080,27 +5194,44 @@ const getTableVariablesByTypeController = async (req, res) => {
     const queryTable = async (tableId) => {
       try {
         const db = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
-         const selector = { 
-           $or: [
-             { main: { $exists: false } },
-             { main: { $ne: true } }
-           ]
-         };
+        
+        // Obtener el nombre de la tabla desde el registro con main: true
+        let tableName = null;
+        try {
+          const mainRecord = await db.find({ selector: { main: true } });
+          if (mainRecord.docs && mainRecord.docs.length > 0) {
+            tableName = mainRecord.docs[0].name || null;
+          }
+        } catch (nameErr) {
+          console.warn(`⚠️ Error obteniendo nombre de tabla ${tableId}:`, nameErr.message);
+        }
+        const selector = { 
+          $or: [
+            { main: { $exists: false } },
+            { main: { $ne: true } }
+          ]
+        };
 
         if (search?.trim()) {
           selector.name = { $regex: `(?i)${search.trim()}` };
         }
 
         const response = await db.find({ selector });
-        return { tableId, records: response.docs };
+        
+        // Agregar tableName a cada registro individual
+        const recordsWithTableName = response.docs.map(record => ({
+          ...record,
+          tableName: tableName
+        }));
+        
+        return { tableId, tableName, records: recordsWithTableName };
       } catch (err) {
         console.warn(`⚠️ Error en tabla ${tableId}:`, err.message);
-        return { tableId, records: [] }; // o null si prefieres omitir
+        return { tableId, tableName: null, records: [] };
       }
     };
 
     const results = await Promise.all(selectedTableIds.map(queryTable));
-
     return res.status(200).json({
       success: true,
       data: results
@@ -6585,8 +6716,8 @@ const getDeviceInformationController = async (req, res) => {
       });
     }
 
-    const deviceConnections = Array.isArray(userDoc.deviceConnection)
-      ? userDoc.deviceConnection
+    const deviceConnections = Array.isArray(userDoc.sessions)
+      ? userDoc.sessions
       : [];
 
     const now = new Date();
@@ -6602,7 +6733,7 @@ const getDeviceInformationController = async (req, res) => {
       };
     });
 
-    const sanitizedConnections = deviceConnections.map(conn => ({
+    const sanitizedConnections = enrichedConnections.map(conn => ({
       ip: conn.ip || 'Unknown',
       country: conn.country || 'Unknown',
       region: conn.region || 'Unknown',
@@ -6629,6 +6760,53 @@ const getDeviceInformationController = async (req, res) => {
     });
   }
 };
+
+const logoutController = async (req, res) => {
+  try {
+    const {deviceId} = req.params;
+    const userId = req.user._id;
+    
+    const dbAccounts = await connectDB("db_accounts");
+    const userAccount = await dbAccounts.get(userId);
+
+    async function logoutById(id){
+      const sessionExists = userAccount.sessions.some(s => s.id === id);
+      if (!sessionExists) 
+        return false;
+
+      userAccount.sessions = userAccount.sessions.filter(s => s.id !== id);
+      await dbAccounts.insert(userAccount);
+      
+      return true;
+    }
+
+    if(deviceId === "current"){
+      const currentToken = req.headers.authorization .replace("Bearer ", "").trim();
+
+      userAccount.sessions = userAccount.sessions.filter(s => s.token !== currentToken);
+      await dbAccounts.insert(userAccount);
+
+      return res.status(200).send("session actual cerrada");
+    }
+
+    if(deviceId === "all"){
+      userAccount.sessions = [];
+      await dbAccounts.insert(userAccount);
+
+      return res.status(200).send("se han cerrado todas las sesiones");
+    }
+
+    const success = await logoutById(deviceId);
+    if(!success)
+      return res.status(500).send(`no se pudo borrar las sesion: ${deviceId}`);
+
+    return res.status(200).send(`sesion ${deviceId} borrada`);
+
+  } catch (error) {
+    console.error("Error en el controlador logoutController(): ", error);
+    res.status(500).json({error: "Error al cerrar la sesión"})
+  }
+}
 
 module.exports = {
 
@@ -6678,9 +6856,11 @@ module.exports = {
   validateSecondFactorAuthController: catchedAsync(validateSecondFactorAuthController),
   checkBillingStatusController: catchedAsync(checkBillingStatusController),
 
+  logoutController: catchedAsync(logoutController),
 
   uploadFileController: catchedAsync(uploadFileController),
   updateFileController: catchedAsync(updateFileController),
+  updateAttachmentController: catchedAsync(updateAttachmentController),
   getPdfAsBase64Controller: catchedAsync(getPdfAsBase64Controller),
   getUniqueFileWithPDFBase64Controller: catchedAsync(getUniqueFileWithPDFBase64Controller),
   getUniqueFileController: catchedAsync(getUniqueFileController),
