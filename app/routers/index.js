@@ -49,7 +49,7 @@ mainRouter.use("/scraping", scrapingRouter);
 mainRouter.use("/workspace", workspacesManagerRouter);
 mainRouter.use("/formulas", formulasRouter);
 
-mainRouter.use("/plugin", pluginsRouter);
+mainRouter.use("/plugins", pluginsRouter);
 
 
 

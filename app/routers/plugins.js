@@ -10,8 +10,7 @@ const pluginsRouter = Router();
 
 
 const {
-    fnTest,
-
+    sendMessagePlugin,
     // getChat,
     // postChat,
     // deleteChat,
@@ -24,18 +23,30 @@ const {
     clonePlugin,
     getChatPlugin,
 
-
+    gptPlugin,
+    getPluginChatController,
+    appendPluginChatMessageController,
+    deletePluginChatController,
 } = require("../controllers/plugins");
 
 
-pluginsRouter.get("/test", authenticateToken, catchedAsync(fnTest))
 
-pluginsRouter.get("/:workspaceId/chats", authenticateToken, catchedAsync(getPlugins))
-pluginsRouter.get("/:workspaceId/chats/:chatId", authenticateToken, catchedAsync(getPlugin))
-pluginsRouter.post("/:workspaceId/chats/:chatId", authenticateToken, catchedAsync(postPlugin))
-pluginsRouter.delete("/:workspaceId/chats/:chatId", authenticateToken, catchedAsync(deletePlugin))
-pluginsRouter.post("/:workspaceId/chats/:chatId/clone", authenticateToken, catchedAsync(clonePlugin))
-pluginsRouter.get("/:userId/:chatId/:appId", authenticateToken, catchedAsync(getChatPlugin))
+
+pluginsRouter.post("/:pluginId/send-message", authenticateToken, sendMessagePlugin)
+
+// Plugin chat routes (store chats per plugin similar to chat.js logic)
+pluginsRouter.get("/:pluginId/chats/:chatId", authenticateToken, getPluginChatController)
+pluginsRouter.post("/:pluginId/chats/:chatId", authenticateToken, appendPluginChatMessageController)
+pluginsRouter.delete("/:pluginId/chats/:chatId", authenticateToken, deletePluginChatController)
+
+pluginsRouter.get("/", authenticateToken, getPlugins)
+pluginsRouter.get("/:pluginId", authenticateToken, getPlugin)
+pluginsRouter.post("/:pluginId", authenticateToken, postPlugin)
+pluginsRouter.delete("/:pluginId", authenticateToken, deletePlugin)
+pluginsRouter.post("/:pluginId/clone", authenticateToken, clonePlugin)
+pluginsRouter.get("/:pluginId/:appId", authenticateToken, getChatPlugin)
+
+pluginsRouter.get("/:pluginId/:chatId/gpt", authenticateToken, gptPlugin)
 
 
 

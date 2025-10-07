@@ -63,6 +63,8 @@ import { ReactComponent as SecurityMonitoringcategoryIcon } from '../../../asset
 import { ReactComponent as SocialMediacategoryIcon } from '../../../assets/SocialMediaCategoryIcon.svg';
 import { ReactComponent as SystemMonitoringcategoryIcon } from '../../../assets/SystemMonitoringCategoryIcon.svg';
 import { ReactComponent as WorkflowApprovalcategoryIcon } from '../../../assets/WorkflowApprovalCategoryIcon.svg';
+import { ReactComponent as IconCommunity } from "../../../assets/iconCommunity.svg";
+
 import LocationTooltip from "../../type/LocationTooltip";
 import PhoneTooltip from "../../type/PhoneTooltip";
 import WebTooltip from "../../type/WebTooltip";
@@ -103,7 +105,8 @@ const SortableItem = ({ parameter,
   canEdit,
   canDelete,
   onDeleteParameterWithCode = null,
-  onContextMenu = null
+  onContextMenu = null,
+  tableAccess
 }) => {
   const {
     attributes,
@@ -122,7 +125,6 @@ const SortableItem = ({ parameter,
   const [showVariableTooltip, setShowVariableTooltip] = useState(false);
   const firstInputRef = useRef(null);
   const dispatch = useDispatch();
-
 
   const categoryIcons = {
     'AdministrationAndLegal': <AdministrationAndLegaldcategoryIcon />,
@@ -537,7 +539,7 @@ const SortableItem = ({ parameter,
               style={{ cursor: "grab", margin: "0 5px", outline: "none", display: isOpen && "none", minWidth: "10px" }}
             />
           )}
-
+          
           <div
             key={parameter._id}
             className={styles.menuItem}
@@ -555,6 +557,11 @@ const SortableItem = ({ parameter,
                <div className={styles.categoryIcon}>
               {categoryIcons[tableData.category]}
               </div>
+            <div className={styles.absoluteIcon}>
+              {tableAccess && (
+                <IconCommunity height="17" width="18px" fill="white"/>
+              )}
+            </div>
           </div>
             {!isOpen && tableData.name ? <TruncatedText text={tableData.name} customClientWidth={15} /> : <div className={styles.noneNameTable}>{'No tiene nombre'}</div>}
 
@@ -562,7 +569,7 @@ const SortableItem = ({ parameter,
               <label>{(parameter.rowCount - 1)}</label>
             )}
           </div>
-
+            
         </div>
 
 

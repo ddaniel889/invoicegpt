@@ -1,10 +1,40 @@
 import React, { createContext, useContext } from 'react';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { v4 as uuidv4 } from 'uuid';
 
 import styles from './ChatViewInterface.module.css';
+
+import {
+  clonePlugin
+} from '../../../../actions/plugins';
+
+import {
+  getPlugins,
+  getPlugin,
+  postPlugin,
+} from '../../../../actions/plugins';
+
+import {
+  setWs,
+  setWsConnected,
+  setWsError,
+  setWsPingMs,
+  setWsQuality,
+  setAuth,
+  setTypingUsers,
+  setConnections,
+  setPluginChats,
+  setMessage,
+  setMessages,
+  setUis,
+  setActions,
+  setView,
+  setLogs,
+  setStates,
+  setStatus,
+} from '../../../../slices/pluginsSlices';
 
 export const WrapperChatContext = createContext(null);
 
@@ -13,12 +43,31 @@ export const useWrapperChat = () => useContext(WrapperChatContext);
 const WrapperChatView = ({ children, ...props }) => {
   const { pluginId, chat } = useParams();
 
+  const dispatch = useDispatch();
+
   const { user } = useSelector((state) => state.user);
   const { workspaceSelected } = useSelector((state) => state.workspace);
+  const {
+    ws,
+    wsConnected,
+    wsError,
+    wsPingMs,
+    wsQuality,
+    auth,
+    typingUsers,
+    connections,
+    pluginChats,
+    message,
+    messages,
+    uis,
+    actions,
+    view,
+    logs,
+    states,
+    status,
+  } = useSelector((state) => state.plugins);
 
   const navigate = useNavigate();
-
-  // const [chatId, setChatId] = useState(null);
 
   const clientIdRef = useRef(null);
   if (!clientIdRef.current) {
@@ -26,8 +75,6 @@ const WrapperChatView = ({ children, ...props }) => {
       const key = `fgpt_client_id_${pluginId}`;
       let cid = sessionStorage.getItem(key);
       if (!cid) {
-        // Prefer crypto.randomUUID when available
-        // const gen = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
         cid = uuidv4();
         sessionStorage.setItem(key, cid);
       }
@@ -45,79 +92,26 @@ const WrapperChatView = ({ children, ...props }) => {
   };
   const workspaceId = (workspaceSelected && (workspaceSelected._id || workspaceSelected.id)) || user?.id || 'default';
 
-  const [view, setView] = useState({
-    // logs: true,
-    // connection: false,
-    qr: false,
-    ui: false,
-    actions: false,
-    docs: false,
-    status: false,
-    debug: false,
-  });
-
-
-  const [logs, setLogs] = useState({
-    messages: 0,
-    responses: 0,
-    errors: 0,
-    uses: 0,
-    downloads: 0,
-    tests: 0,
-  })
-
-
-
-
-  const [actions, setActions] = useState([{
-    action: 'action 1',
-    message: 'Action 1',
-    timestamp: new Date().toISOString(),
-  }, {
-    action: 'action 2',
-  }]);
-
-  // UI templates registry (small HTML components to send via messages)
-  const [uis, setUis] = useState([{
-    id: `${Date.now()}-ui-1`,
-    title: 'Tarjeta simple',
-    label: 'tarjetaSimple',
-    html: '<div style="padding:10px;border:1px solid #e5e7eb;border-radius:8px"><strong>Tarjeta</strong><div>Contenido de ejemplo</div></div>'
-  }, {
-    id: `${Date.now()}-ui-2`,
-    title: 'Aviso destacado',
-    label: 'avisoDestacado',
-    html: '<div style="padding:10px;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px">Aviso: texto importante</div>'
-  }]);
-
-  const [ws, setWs] = useState(null);
-  const [wsConnected, setWsConnected] = useState(false);
-  const [wsError, setWsError] = useState(null);
-  const [auth, setAuth] = useState({ authorized: true, reason: null });
-
-
-
   const wsMessageIdsRef = useRef(new Set());
   const typingUsersMapRef = useRef(new Map());
-  const [typingUsers, setTypingUsers] = useState([]);
   const isTypingRef = useRef(false);
   const typingTimeoutRef = useRef(null);
   const currentRoomIdRef = useRef(null);
   const isApplyingRemoteUpdateRef = useRef(false);
   const initializedRef = useRef(false);
-
-  // Presence state for connections list
-  const [connections, setConnections] = useState([]);
-
-  const [pluginChats, setPluginChats] = useState([]);
-
-  const [message, setMessage] = useState('');
-  const [messages, setMessages] = useState([]);
+  const pingTimerRef = useRef(null);
+  const lastPingAtRef = useRef(null);
 
 
   const presenceMapRef = useRef(new Map());
+  const pendingMessagesRef = useRef([]);
+  const messagesRef = useRef(messages);
+  const connectionsRef = useRef(connections);
 
   const MAX_CLIENT_SEEN = 2000;
+
+  useEffect(() => { messagesRef.current = messages; }, [messages]);
+  useEffect(() => { connectionsRef.current = connections; }, [connections]);
 
   const rememberMessageId = (messageId) => {
     const set = wsMessageIdsRef.current;
@@ -140,8 +134,6 @@ const WrapperChatView = ({ children, ...props }) => {
   const handleClone = async () => {
     try {
       if (!workspaceId || !pluginId) return;
-      const res = await fetch(`/api/ide/${workspaceId}/chats/${pluginId}/clone`, { method: 'POST', headers: { 'Content-Type': 'application/json' } });
-      const data = await res.json();
       if (data && data.newId) {
         navigate(`/admin/ide/${data.newId}`);
       }
@@ -149,9 +141,8 @@ const WrapperChatView = ({ children, ...props }) => {
   }
 
   const handleDownload = () => {
-    setActions([...actions, ...actions]);
-    setStates([...states, ...states]);
-    setMessages([...messages, ...messages]);
+    dispatch(setActions([...actions, ...actions]));
+    dispatch(setMessages([...messages, ...messages]));
   }
 
   const handleDelete = async () => {
@@ -159,9 +150,8 @@ const WrapperChatView = ({ children, ...props }) => {
       if (!workspaceId || !pluginId) return;
       await fetch(`/api/ide/${workspaceId}/chats/${pluginId}`, { method: 'DELETE' });
     } catch (e) { }
-    setActions([]);
-    setStates([]);
-    setMessages([]);
+    dispatch(setActions([]));
+    dispatch(setMessages([]));
     try {
       navigate('/admin/ide');
     } catch (_) { }
@@ -172,34 +162,28 @@ const WrapperChatView = ({ children, ...props }) => {
 
   const listChatsFromDB = async () => {
     try {
-      if (!workspaceId) return [];
-      const res = await fetch(`/api/ide/${workspaceId}/chats`);
-      if (!res.ok) return [];
-      const data = await res.json();
-      setPluginChats(Array.isArray(data?.chats) ? data.chats : []);
-      return data?.chats || [];
+      const action = await dispatch(getPlugins({}));
+      const data = action?.payload || {};
+      const list = Array.isArray(data?.plugins) ? data.plugins : [];
+      dispatch(setPluginChats(list));
+      return list;
     } catch (e) { return []; }
   };
 
   const loadChatFromDB = async () => {
     try {
-      if (!workspaceId || !pluginId) return;
-      const res = await fetch(`/api/ide/${workspaceId}/chats/${pluginId}`);
-      if (!res.ok) return;
-      const data = await res.json();
-      if (data?.messages) setMessages(data.messages);
-      if (data?.logs) setLogs(data.logs);
+      if (!pluginId) return;
+      const action = await dispatch(getPlugin({ pluginId }));
+      const data = action?.payload || {};
+      if (Array.isArray(data?.messages)) dispatch(setMessages(data.messages));
+      if (data?.logs) dispatch(setLogs(data.logs));
     } catch (e) { }
   };
 
   const saveChatToDB = async (nextMessages, nextLogs) => {
     try {
-      if (!workspaceId || !pluginId) return;
-      await fetch(`/api/ide/${workspaceId}/chats/${pluginId}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: nextMessages, logs: nextLogs })
-      });
+      if (!pluginId) return;
+      await dispatch(postPlugin({ pluginId, messages: Array.isArray(nextMessages) ? nextMessages : [], logs: nextLogs || {} }));
     } catch (e) { }
   };
 
@@ -211,8 +195,8 @@ const WrapperChatView = ({ children, ...props }) => {
   const cloneChatIdFromList = async (id) => {
     try {
       if (!workspaceId || !id) return;
-      const res = await fetch(`/api/ide/${workspaceId}/chats/${id}/clone`, { method: 'POST', headers: { 'Content-Type': 'application/json' } });
-      const data = await res.json();
+      alert('cloneChatIdFromList')
+      // const data = await res.json();
       if (data?.newId) navigate(`/admin/ide/${data.newId}`);
     } catch (e) { }
   };
@@ -220,8 +204,9 @@ const WrapperChatView = ({ children, ...props }) => {
   const deleteChatIdFromList = async (id) => {
     try {
       if (!workspaceId || !id) return;
-      await fetch(`/api/ide/${workspaceId}/chats/${id}`, { method: 'DELETE' });
-      await listChatsFromDB();
+      alert('deleteChatIdFromList')
+      // await fetch(`/api/ide/${workspaceId}/chats/${id}`, { method: 'DELETE' });
+      // await listChatsFromDB();
       if (id === pluginId) navigate('/admin/ide');
     } catch (e) { }
   };
@@ -240,37 +225,38 @@ const WrapperChatView = ({ children, ...props }) => {
         const key = clientUser.id || clientUser.name || clientUser.clientId || 'anon';
         const map = typingUsersMapRef.current;
         map.set(key, clientUser.name || 'Usuario');
-        setTypingUsers(Array.from(map.values()));
-        setConnections(prev => {
+        dispatch(setTypingUsers(Array.from(map.values())));
+        {
           const tMap = typingUsersMapRef.current;
-          return Array.isArray(prev)
-            ? prev.map(c => {
-              const cKey = c.userId || c.userName || c.connectionId || 'anon';
-              return { ...c, typing: !!(c.typing || tMap.has(cKey)) };
-            })
-            : prev;
-        });
+          const prevConns = Array.isArray(connectionsRef.current) ? connectionsRef.current : [];
+          const nextConns = prevConns.map(c => {
+            const cKey = c.userId || c.userName || c.connectionId || 'anon';
+            return { ...c, typing: !!(c.typing || tMap.has(cKey)) };
+          });
+          dispatch(setConnections(nextConns));
+          connectionsRef.current = nextConns;
+        }
       } catch (_) { }
     }
     clearTimeout(typingTimeoutRef.current);
     typingTimeoutRef.current = setTimeout(() => {
       isTypingRef.current = false;
       try { ws.send(JSON.stringify({ type: 'stop_typing', roomId: pluginId, user: clientUser })); } catch (e) { }
-      // clear local typing reflection after inactivity
       try {
         const key = clientUser.id || clientUser.name || clientUser.clientId || 'anon';
         const map = typingUsersMapRef.current;
         map.delete(key);
-        setTypingUsers(Array.from(map.values()));
-        setConnections(prev => {
+        dispatch(setTypingUsers(Array.from(map.values())));
+        {
           const tMap = typingUsersMapRef.current;
-          return Array.isArray(prev)
-            ? prev.map(c => {
-              const cKey = c.userId || c.userName || c.connectionId || 'anon';
-              return { ...c, typing: !!(c.typing || tMap.has(cKey)) };
-            })
-            : prev;
-        });
+          const prevConns = Array.isArray(connectionsRef.current) ? connectionsRef.current : [];
+          const nextConns = prevConns.map(c => {
+            const cKey = c.userId || c.userName || c.connectionId || 'anon';
+            return { ...c, typing: !!(c.typing || tMap.has(cKey)) };
+          });
+          dispatch(setConnections(nextConns));
+          connectionsRef.current = nextConns;
+        }
       } catch (_) { }
     }, 3000);
   };
@@ -279,9 +265,8 @@ const WrapperChatView = ({ children, ...props }) => {
   /* */
 
   const handleSendTextMessage = (props) => {
-      console.log('handleSendTextMessage-ws', ws, wsConnected, pluginId)
-      if (!ws || !wsConnected || !pluginId) return;
-      console.log('handleSendTextMessage', message)
+    console.log('handleSendTextMessage-ws', ws, wsConnected, pluginId)
+    console.log('handleSendTextMessage', message)
 
     let sendMessage = message;
     if (props) {
@@ -289,13 +274,12 @@ const WrapperChatView = ({ children, ...props }) => {
       sendMessage = props;
     }
 
-    // Intercept @[title] to send a UI component message
     try {
       const match = (sendMessage || '').toString().match(/@\[(.+?)\]/);
       if (match && match[1]) {
         const titleOrLabel = match[1].trim();
         handleSendUI(titleOrLabel);
-        setMessage('');
+        dispatch(setMessage(''));
         return;
       }
     } catch (_) { }
@@ -303,7 +287,6 @@ const WrapperChatView = ({ children, ...props }) => {
     const messageId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
     const now = Date.now();
     const payload = { text: sendMessage || 'not-found', timestamp: now, userId: clientUser.id, userName: clientUser.name };
-    // Optimistic local echo
     const localEcho = {
       ...payload,
       messageId,
@@ -312,18 +295,42 @@ const WrapperChatView = ({ children, ...props }) => {
       status: 'sent',
       local: true,
     };
-    setMessages(prev => {
-      const next = [...prev, localEcho];
+
+    {
+      const prevList = Array.isArray(messagesRef.current) ? messagesRef.current : [];
+      const next = [...prevList, localEcho];
       try { saveChatToDB(next, logs); } catch (_) { }
-      return next;
-    });
-    ws.send(JSON.stringify({ type: 'message', roomId: pluginId, messageId, payload, user: clientUser }));
-    setMessage('');
+      dispatch(setMessages(next));
+      messagesRef.current = next;
+    }
+    try {
+      if (ws && wsConnected && pluginId) {
+        ws.send(JSON.stringify({ type: 'message', roomId: pluginId, messageId, payload, user: clientUser }));
+      } else {
+        pendingMessagesRef.current.push({ messageId, payload });
+      }
+    } catch (_) {
+      try { pendingMessagesRef.current.push({ messageId, payload }); } catch (_) { }
+    }
+    dispatch(setMessage(''));
   };
 
-  // Send a UI message (dangerouslySetInnerHTML will render on the receiver side)
   const handleSendUI = (uiOrLabel) => {
     if (!ws || !wsConnected || !pluginId) return;
+    const escapeRegExp = (s) => (s || '').toString().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const parseJsonSafe = (text) => {
+      if (!text || typeof text !== 'string') return {};
+      try { return JSON.parse(text); } catch { return {}; }
+    };
+    const applyTemplate = (html, varsObj) => {
+      let out = (html || '').toString();
+      const vars = varsObj && typeof varsObj === 'object' ? varsObj : {};
+      for (const key of Object.keys(vars)) {
+        const pattern = new RegExp(`\\[${escapeRegExp(key)}\\]`, 'g');
+        out = out.replace(pattern, `${vars[key] ?? ''}`);
+      }
+      return out;
+    };
     const findBy = (val) => (val || '').toString().trim().toLowerCase();
     const pick = (item) => item && typeof item === 'object' ? item : null;
     let item = null;
@@ -334,6 +341,11 @@ const WrapperChatView = ({ children, ...props }) => {
       item = (uis || []).find(u => findBy(u.title) === key || findBy(u.label) === key) || null;
     }
     if (!item) return;
+    const varsText = typeof item.variablesJson === 'string'
+      ? item.variablesJson
+      : (item.variables ? JSON.stringify(item.variables, null, 2) : '');
+    const varsObj = parseJsonSafe(varsText);
+    const htmlToSend = applyTemplate(item.html, varsObj);
     const messageId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
     const now = Date.now();
     const payload = {
@@ -342,15 +354,46 @@ const WrapperChatView = ({ children, ...props }) => {
       userId: clientUser.id,
       userName: clientUser.name,
       type: 'ui',
-      ui: { title: item.title, label: item.label, html: item.html }
+      ui: { title: item.title, label: item.label, html: htmlToSend }
     };
     const localEcho = { ...payload, messageId, status: 'sent', local: true };
-    setMessages(prev => {
-      const next = [...prev, localEcho];
+    {
+      const prevList = Array.isArray(messagesRef.current) ? messagesRef.current : [];
+      const next = [...prevList, localEcho];
       try { saveChatToDB(next, logs); } catch (_) { }
-      return next;
-    });
+      dispatch(setMessages(next));
+      messagesRef.current = next;
+    }
     ws.send(JSON.stringify({ type: 'message', roomId: pluginId, messageId, payload, user: clientUser }));
+  };
+
+  const handleSendAction = (actionOrPayload) => {
+    if (!ws || !wsConnected || !pluginId) return;
+    const actionObj = actionOrPayload && typeof actionOrPayload === 'object' ? actionOrPayload : { key: String(actionOrPayload || 'action'), scripts: [] };
+    const messageId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const now = Date.now();
+    const payload = {
+      text: `[action:${actionObj.key}]`,
+      timestamp: now,
+      userId: clientUser.id,
+      userName: clientUser.name,
+      type: 'action',
+      action: {
+        key: actionObj.key,
+        scripts: Array.isArray(actionObj.scripts) ? actionObj.scripts.map(s => ({ name: s.name, code: s.code })) : []
+      }
+    };
+    const localEcho = { ...payload, messageId, status: 'sent', local: true };
+    {
+      const prevList = Array.isArray(messagesRef.current) ? messagesRef.current : [];
+      const next = [...prevList, localEcho];
+      try { saveChatToDB(next, logs); } catch (_) { }
+      dispatch(setMessages(next));
+      messagesRef.current = next;
+    }
+    try {
+      ws.send(JSON.stringify({ type: 'message', roomId: pluginId, messageId, payload, user: clientUser }));
+    } catch (_) { }
   };
 
   const handleSendRealMessage = () => {
@@ -370,7 +413,7 @@ const WrapperChatView = ({ children, ...props }) => {
       }
     } catch (_) { }
     try { ws && ws.close(4001, 'logout'); } catch (_) { }
-    setAuth({ authorized: false, reason: 'logout' });
+    dispatch(setAuth({ authorized: false, reason: 'logout' }));
   };
 
   const handleSendConnectionMessage = (text) => {
@@ -379,38 +422,41 @@ const WrapperChatView = ({ children, ...props }) => {
     const now = Date.now();
     const payload = { text: text || '', timestamp: now, userId: clientUser.id, userName: clientUser.name, type: 'connection', meta: { scope: 'ide_connection' } };
     const localEcho = { ...payload, messageId, status: 'sent', local: true };
-    setMessages(prev => {
-      const next = [...prev, localEcho];
+    {
+      const prevList = Array.isArray(messagesRef.current) ? messagesRef.current : [];
+      const next = [...prevList, localEcho];
       try { saveChatToDB(next, logs); } catch (_) { }
-      return next;
-    });
+      dispatch(setMessages(next));
+      messagesRef.current = next;
+    }
     try {
       ws.send(JSON.stringify({ type: 'message', roomId: pluginId, messageId, payload, user: clientUser }));
     } catch (_) { }
   };
 
-
-  const handleView = (view) => {
-    setView(prev => {
-      const allFalse = Object.keys(prev).reduce((acc, key) => ({
-        ...acc,
-        [key]: false
-      }), {});
-      return {
-        ...allFalse,
-        [view]: true
-      };
-    });
+  const handleClearChat = async () => {
+    try {
+      await saveChatToDB([], logs);
+    } catch (_) { }
+    dispatch(setMessages([]));
   };
 
 
-  
-  // Sync chatId with route param; generate if missing
+  const handleView = (viewKey) => {
+    const keys = Object.keys(view || {});
+    const next = keys.reduce((acc, key) => ({ ...acc, [key]: false }), {});
+    next[viewKey] = true;
+    dispatch(setView(next));
+  };
+
+
+
   useEffect(() => {
     const idFromRoute = pluginId || chat;
     console.log('idFromRoute', idFromRoute)
     if (!idFromRoute) {
       let newId = uuidv4();
+      alert(`/admin/ide/${newId}`)
       navigate(`/admin/ide/${newId}`);
       return;
     }
@@ -429,19 +475,28 @@ const WrapperChatView = ({ children, ...props }) => {
     // const socket = new WebSocket(socketUrl);
     const socket = new WebSocket('ws://212.47.251.48:3004/ws');
     console.log('socket', socket)
-    setWs(socket);
+    dispatch(setWs(socket));
 
 
     socket.onmessage = (event) => {
-      console.log('socket.onmessage', event)
       let data = null;
       try { data = JSON.parse(event.data); } catch (e) { return; }
       if (!data || !data.type) return;
-      console.log('ee data', data)
 
-      // auth/permission signals
+      if (data.type === 'pong') {
+        const clientAt = Number(data.clientAt) || 0;
+        const now = Date.now();
+        const rtt = clientAt ? Math.max(0, now - clientAt) : null;
+        if (typeof rtt === 'number' && isFinite(rtt) && rtt < 60000) {
+          dispatch(setWsPingMs(rtt));
+          const q = (!ws || !wsConnected) ? 'desconectada' : (rtt <= 100 ? 'buena' : rtt <= 250 ? 'mediana' : 'mala');
+          dispatch(setWsQuality(q));
+        }
+        return;
+      }
+
       if (data.type === 'unauthorized' || data.type === 'forbidden' || data.code === 401 || data.code === 403) {
-        setAuth({ authorized: false, reason: data.reason || 'unauthorized' });
+        dispatch(setAuth({ authorized: false, reason: data.reason || 'unauthorized' }));
         return;
       }
 
@@ -456,30 +511,37 @@ const WrapperChatView = ({ children, ...props }) => {
         } else {
           map.delete(key);
         }
-        setTypingUsers(Array.from(map.values()));
-        // Update connections immediately to reflect local typing overlay
-        setConnections(prev => {
+        dispatch(setTypingUsers(Array.from(map.values())));
+        {
           const tMap = typingUsersMapRef.current;
-          return Array.isArray(prev)
-            ? prev.map(c => {
-              const cKey = c.userId || c.userName || c.connectionId || 'anon';
-              return { ...c, typing: !!(c.typing || tMap.has(cKey)) };
-            })
-            : prev;
-        });
+          const prevConns = Array.isArray(connectionsRef.current) ? connectionsRef.current : [];
+          const nextConns = prevConns.map(c => {
+            const cKey = c.userId || c.userName || c.connectionId || 'anon';
+            return { ...c, typing: !!(c.typing || tMap.has(cKey)) };
+          });
+          dispatch(setConnections(nextConns));
+          connectionsRef.current = nextConns;
+        }
+        {
+          const tMap = typingUsersMapRef.current;
+          const prevConns = Array.isArray(connectionsRef.current) ? connectionsRef.current : [];
+          const nextConns = prevConns.map(c => {
+            const cKey = c.userId || c.userName || c.connectionId || 'anon';
+            return { ...c, typing: !!(c.typing || tMap.has(cKey)) };
+          });
+          dispatch(setConnections(nextConns));
+          connectionsRef.current = nextConns;
+        }
         return;
       }
       if (data.type === 'presence_snapshot' || data.type === 'presence_update') {
         const list = Array.isArray(data.connections) ? data.connections : [];
         const map = presenceMapRef.current;
-        // merge snapshot/update into map by connectionId
         list.forEach(item => {
           if (!item || !item.connectionId) return;
           map.set(item.connectionId, item);
         });
-        // build ordered list: active first, pending next, inactive last
         let all = Array.from(map.values());
-        // overlay typing from local map
         const tMap = typingUsersMapRef.current;
         all = all.map(c => {
           const cKey = c.userId || c.userName || c.connectionId || 'anon';
@@ -490,12 +552,11 @@ const WrapperChatView = ({ children, ...props }) => {
           const ra = statusRank[a.status] ?? 3;
           const rb = statusRank[b.status] ?? 3;
           if (ra !== rb) return ra - rb;
-          // tie-break: typing first, visible first, recency
           if (!!b.typing - !!a.typing) return (b.typing ? 1 : 0) - (a.typing ? 1 : 0);
           if (!!b.visible - !!a.visible) return (b.visible ? 1 : 0) - (a.visible ? 1 : 0);
           return (b.lastSeenAt || 0) - (a.lastSeenAt || 0);
         });
-        setConnections(all);
+        dispatch(setConnections(all));
         return;
       }
 
@@ -513,25 +574,25 @@ const WrapperChatView = ({ children, ...props }) => {
           serverTimestamp: data.serverTimestamp,
           status: 'delivered',
         };
-        setMessages(prev => {
-          // If we already have a local echo with same messageId, upgrade it
+        {
+          const prev = Array.isArray(messagesRef.current) ? messagesRef.current : [];
           const idx = messageId ? prev.findIndex(m => m.messageId === messageId) : -1;
           if (idx >= 0) {
             const copy = [...prev];
             copy[idx] = { ...copy[idx], ...enriched, status: 'delivered' };
             try { saveChatToDB(copy, logs); } catch (_) { }
-            return copy;
+            dispatch(setMessages(copy));
+            messagesRef.current = copy;
+          } else {
+            if (!(incomingTimestamp && prev.some(m => m.timestamp === incomingTimestamp && m.text === payload?.text))) {
+              const next = [...prev, enriched];
+              emitBotUpdate(enriched);
+              try { saveChatToDB(next, logs); } catch (_) { }
+              dispatch(setMessages(next));
+              messagesRef.current = next;
+            }
           }
-          // Avoid duplicates by timestamp heuristic
-          if (incomingTimestamp && prev.some(m => m.timestamp === incomingTimestamp && m.text === payload?.text)) {
-            return prev;
-          }
-          const next = [...prev, enriched];
-          emitBotUpdate(enriched);
-          try { saveChatToDB(next, logs); } catch (_) { }
-          return next;
-        });
-        // Auto-mark as read if incoming and tab is visible
+        }
         try {
           if (data.userId !== clientUser.id && !document.hidden) {
             ws && ws.send(JSON.stringify({ type: 'read', roomId: pluginId, messageId, user: clientUser }));
@@ -543,28 +604,34 @@ const WrapperChatView = ({ children, ...props }) => {
       if (data.type === 'delivered') {
         const { messageId } = data;
         if (!messageId) return;
-        setMessages(prev => {
+        {
+          const prev = Array.isArray(messagesRef.current) ? messagesRef.current : [];
           const idx = prev.findIndex(m => m.messageId === messageId);
-          if (idx === -1) return prev;
-          const copy = [...prev];
-          copy[idx] = { ...copy[idx], status: 'delivered' };
-          try { saveChatToDB(copy, logs); } catch (_) { }
-          return copy;
-        });
+          if (idx !== -1) {
+            const copy = [...prev];
+            copy[idx] = { ...copy[idx], status: 'delivered' };
+            try { saveChatToDB(copy, logs); } catch (_) { }
+            dispatch(setMessages(copy));
+            messagesRef.current = copy;
+          }
+        }
         return;
       }
 
       if (data.type === 'read') {
         const { messageId } = data;
         if (!messageId) return;
-        setMessages(prev => {
+        {
+          const prev = Array.isArray(messagesRef.current) ? messagesRef.current : [];
           const idx = prev.findIndex(m => m.messageId === messageId);
-          if (idx === -1) return prev;
-          const copy = [...prev];
-          copy[idx] = { ...copy[idx], status: 'read', readAt: Date.now() };
-          try { saveChatToDB(copy, logs); } catch (_) { }
-          return copy;
-        });
+          if (idx !== -1) {
+            const copy = [...prev];
+            copy[idx] = { ...copy[idx], status: 'read', readAt: Date.now() };
+            try { saveChatToDB(copy, logs); } catch (_) { }
+            dispatch(setMessages(copy));
+            messagesRef.current = copy;
+          }
+        }
         return;
       }
 
@@ -572,60 +639,128 @@ const WrapperChatView = ({ children, ...props }) => {
         const { payload } = data;
         if (!payload) return;
         isApplyingRemoteUpdateRef.current = true;
-        setMessages(prev => {
+        {
+          const prev = Array.isArray(messagesRef.current) ? messagesRef.current : [];
           const idx = payload?.timestamp ? prev.findIndex(m => m.timestamp === payload.timestamp) : -1;
-          if (idx >= 0) {
-            const copy = [...prev];
-            copy[idx] = { ...copy[idx], ...payload };
-            return copy;
-          }
-          return [...prev, payload];
-        });
+          const next = idx >= 0 ? (() => { const copy = [...prev]; copy[idx] = { ...copy[idx], ...payload }; return copy; })() : [...prev, payload];
+          dispatch(setMessages(next));
+          messagesRef.current = next;
+        }
         setTimeout(() => { isApplyingRemoteUpdateRef.current = false; }, 0);
-        try { saveChatToDB(messages, logs); } catch (_) { }
+        try { saveChatToDB(messagesRef.current, logs); } catch (_) { }
         return;
       }
     };
 
     socket.onopen = () => {
       console.log('socket.onopen')
-      setWsConnected(true);
-      setWsError(null);
+      dispatch(setWsConnected(true));
+      dispatch(setWsError(null));
+      try { dispatch(setWsQuality('mediana')); } catch (_) {}
       try {
         if (pluginId) {
           currentRoomIdRef.current = pluginId;
           socket.send(JSON.stringify({ type: 'join', roomId: pluginId, user: clientUser }));
         }
       } catch (e) { }
-      // send visibility state on connect
+      try {
+        if (pingTimerRef.current) { clearInterval(pingTimerRef.current); pingTimerRef.current = null; }
+        const sendPing = () => {
+          try {
+            lastPingAtRef.current = Date.now();
+            socket.send(JSON.stringify({ type: 'ping', roomId: pluginId, payload: { at: lastPingAtRef.current }, user: clientUser }));
+          } catch (_) {}
+        };
+        sendPing();
+        pingTimerRef.current = setInterval(sendPing, 5000);
+      } catch (_) {}
       try {
         socket.send(JSON.stringify({ type: 'visibility', roomId: pluginId, payload: { visible: !document.hidden }, user: clientUser }));
       } catch (e) { }
+      try {
+        const pending = pendingMessagesRef.current || [];
+        if (pending.length > 0) {
+          pending.forEach(({ messageId, payload }) => {
+            socket.send(JSON.stringify({ type: 'message', roomId: pluginId, messageId, payload, user: clientUser }));
+          });
+          pendingMessagesRef.current = [];
+        }
+      } catch (_) { }
       try { loadChatFromDB(); } catch (_) { }
       try { listChatsFromDB(); } catch (_) { }
     };
 
     socket.onerror = (error) => {
       console.log('socket.onerror', error)
-      setWsConnected(false);
-      setWsError(error);
+      dispatch(setWsConnected(false));
+      dispatch(setWsError(error));
+      try { if (pingTimerRef.current) { clearInterval(pingTimerRef.current); pingTimerRef.current = null; } } catch (_) {}
+      try { dispatch(setWsPingMs(null)); dispatch(setWsQuality('desconectada')); } catch (_) {}
       console.error('WebSocket error:', error);
     };
 
     socket.onclose = (evt) => {
       console.log('WebSocket close:', { code: evt.code, reason: evt.reason, wasClean: evt.wasClean });
 
-      setWsConnected(false);
-      // Common unauthorized/forbidden close codes: 4001/4003 custom, 4401/4403 (Socket), 1008 policy violation
+      dispatch(setWsConnected(false));
+      try { if (pingTimerRef.current) { clearInterval(pingTimerRef.current); pingTimerRef.current = null; } } catch (_) {}
+      try { dispatch(setWsPingMs(null)); dispatch(setWsQuality('desconectada')); } catch (_) {}
       if ([4001, 4003, 4401, 4403, 1008].includes(evt.code)) {
-        setAuth({ authorized: false, reason: evt.reason || 'unauthorized' });
+        dispatch(setAuth({ authorized: false, reason: evt.reason || 'unauthorized' }));
       }
     };
 
     return () => socket.close();
   }, [pluginId]);
 
-  // Track page visibility and notify server
+  useEffect(() => {
+    if (!pluginId) return;
+    loadChatFromDB();
+    listChatsFromDB();
+  }, [pluginId]);
+
+  useEffect(() => {
+    if (!pluginId) return;
+    try {
+      const key = `fgpt_ui_${pluginId}`;
+      const raw = localStorage.getItem(key);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        dispatch(setUis(parsed));
+      }
+    } catch (_) { }
+  }, [pluginId, dispatch]);
+
+  useEffect(() => {
+    if (!pluginId) return;
+    try {
+      const key = `fgpt_ui_${pluginId}`;
+      localStorage.setItem(key, JSON.stringify(Array.isArray(uis) ? uis : []));
+    } catch (_) { }
+  }, [pluginId, uis]);
+
+  useEffect(() => {
+    if (!pluginId) return;
+    try {
+      const key = `fgpt_actions_${pluginId}`;
+      const raw = localStorage.getItem(key);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        dispatch(setActions(parsed));
+      }
+    } catch (_) { }
+  }, [pluginId, dispatch]);
+
+  useEffect(() => {
+    if (!pluginId) return;
+    try {
+      const key = `fgpt_actions_${pluginId}`;
+      localStorage.setItem(key, JSON.stringify(Array.isArray(actions) ? actions : []));
+    } catch (_) { }
+  }, [pluginId, actions]);
+
   useEffect(() => {
     const onVisibility = () => {
       if (!ws || !wsConnected || !pluginId) return;
@@ -641,49 +776,43 @@ const WrapperChatView = ({ children, ...props }) => {
 
 
   const contextValue = {
-    // visibility/state flags
     handleView,
     view,
     setView,
     logs,
-    // setLogs,
     actions,
-    // setActions,
-    // message state
     message,
     setMessage,
     messages,
     setMessages,
-    // websocket state
     ws,
     wsConnected,
     wsError,
-    // wsMessages,
+    wsPingMs,
+    wsQuality,
     typingUsers,
     connections,
     emitTyping,
-    // auth state
     auth,
     removeLogin,
-    // plugin chats management
     pluginChats,
     refreshChats: listChatsFromDB,
     openChatId: openChatIdFromList,
     cloneChatId: cloneChatIdFromList,
     deleteChatId: deleteChatIdFromList,
-    // handlers
     handleSendTextMessage,
     handleSendRealMessage,
     handleSendConnectionMessage,
     handleClone,
     handleDownload,
     handleDelete,
-    // ui registry/handlers
+    handleClearChat,
     uis,
-    setUis,
     handleSendUI,
-    // expose ids
+    handleSendAction,
     pluginId,
+    states,
+    status,
   };
 
   return (

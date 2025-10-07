@@ -1,4 +1,4 @@
-import { useDispatch, useSelector } from "react-redux";
+import { shallowEqual, useDispatch, useSelector } from "react-redux";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from 'react-i18next';
@@ -15,6 +15,14 @@ import { ReactComponent as LittleIconStateStripePending } from "../../assets/lit
 import { ReactComponent as LittleIconStateStripeVoided2 } from "../../assets/littleIconStateStripeVoided2.svg";
 import { ReactComponent as LockIcon } from "../../assets/WhiteLock.svg";
 import { ReactComponent as OptionDots } from "../../assets/optionDots.svg";
+import { ReactComponent as ExpandDocumentIcon } from "../../screens/InvoicePanel/assets/ExpandDocumentIcon.svg";
+import { ReactComponent as PrintDocumentIcon } from "../../screens/InvoicePanel/assets/PrintDocumentIcon.svg";
+import { ReactComponent as CopyDocumentIcon } from "../../screens/InvoicePanel/assets/CopyDocumentIcon.svg";
+import { ReactComponent as DownloadDocumnetIcon } from "../../screens/InvoicePanel/assets/DownloadDocumnetIcon.svg";
+import { ReactComponent as SendEmailDocumentIcon } from "../../screens/InvoicePanel/assets/SendEmailDocumentIcon.svg";
+import { ReactComponent as UploadDocumentIcon } from "../../screens/InvoicePanel/assets/UploadDocumentIcon.svg";
+import { ReactComponent as SelectTagDocumentIcon } from "../../screens/InvoicePanel/assets/SelectTagDocumentIcon.svg";
+import { ReactComponent as SendMessageDocumentIcon } from "../../screens/InvoicePanel/assets/SendMessageDocumentIcon.svg";
 import addNoteGray from "../../assets/addNoteBlack.svg";
 import agenciaTributaria from "../../assets/agenciaTributariaCircle.svg";
 import doubleIcon from "../../assets/doubleIcon.svg";
@@ -41,6 +49,7 @@ import EditableRow from "./EditableRow/EditableRow";
 import LogoSelector from "../LogoSelector/LogoSelector";
 import ModalStatesDoc from '../modalStatesDoc/ModalStatesDoc';
 import MoveToFolder from "../MoveToFolder/MoveToFolder";
+import NewTag from "../NewTag/NewTag";
 import OptionsPopup from "../OptionsPopup/OptionsPopup.jsx";
 import QRCodeGenerator from "../QRCodeGenerator/QRCodeGenerator.jsx";
 import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
@@ -49,9 +58,10 @@ import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
 import SelectLocation from "../SelectLocation/SelectLocation";
 import SendEmailModal from "../SendEmailModal/SendEmailModal";
 import WantCancelDocument from "../WantCancelDocument/WantCancelDocument.jsx";
-import { changeLocation, getUserFiles, uploadFiles } from "../../../../actions/scaleway";
+import { changeLocation, duplicateFiles, getUserFiles, uploadFiles } from "../../../../actions/scaleway";
 import { formatAgoDate } from "../../../../utils/agoDateUtil"
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
+import { useDocumentActions } from "../../../../hooks/useDocumentActions";
 
 import {
   fetchFiles,
@@ -63,6 +73,7 @@ import {
 } from '../../../../utils/pdfUtils.js';
 import { getOneDocsById, updateDoc } from '../../../../actions/docs.js';
 import { setCurrentPath } from '../../../../slices/scalewaySlices.js';
+import { setShowModal } from "../../../../slices/userSlices.js";
 // import {
 //   saveQRConfig,
 //   selectQRConfig,
@@ -119,6 +130,9 @@ const DocumentPreview = ({
   stateDoc,
   setStateDoc,
   selectedFileS3,
+  setBeforeApproveDocument,
+  beforeApproveDocument,
+  selectedFile,
 }) => {
   const [t] = useTranslation('Preview');
   const [options, setOptions] = useState(0);
@@ -206,30 +220,7 @@ const DocumentPreview = ({
     folderLocation: '/Inicio/',
   });
 
-  const handleShare = () => {
-    const fileUrl = `${window.location.origin}/view/${id}`;
-
-    if (navigator.share) {
-      navigator
-        .share({
-          title: 'Check out this file',
-          text: 'Have a look at this file',
-          url: fileUrl,
-        })
-        .catch((err) => {
-          console.error('Error sharing:', err);
-        });
-    } else {
-      navigator.clipboard.writeText(fileUrl).then(
-        () => {
-          alert('Link copied to clipboard!');
-        },
-        (err) => {
-          console.error('Failed to copy link:', err);
-        }
-      );
-    }
-  };
+ 
   const searchInputRef = useRef(null);
 
   useFocusShortcut(searchInputRef, 'k');
@@ -809,7 +800,7 @@ const DocumentPreview = ({
           <div className={styles.qrContainer}>
             <div className={styles.qrHeader}>
               <p>{t('qrIdentification')}</p>
-              <button>{t('copy')}</button>
+              <button headerStyle={{padding:"12px"}}>{t('copy')}</button>
             </div>
             <QRCodeGenerator
               url={`https://facturagpt.com/admin/panel/${id}`}
@@ -911,6 +902,31 @@ const DocumentPreview = ({
   const isMobile = windowWidth <= 768;
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
   const [showNotesOptions, setShowNotesOptions] = useState(false);
+  const [showNewTagModal, setShowNewTagModal] = useState(false);
+  const [selectedTags, setSelectedTags] = useState([]);
+  const [tags, setTags] = useState([]);
+
+  // Sincronizar tags y selectedTags con stateDoc al cargar el componente
+  useEffect(() => {
+      setTags(stateDoc.tags);
+      setSelectedTags(stateDoc.selectedTags);
+  }, [stateDoc?._id]); // Solo cuando cambie el ID del documento
+
+  // Guardar cambios de tags en stateDoc
+  useEffect(() => {
+      setStateDoc(prev => ({
+        ...prev,
+        tags: tags
+      }));
+  }, [tags]);
+
+  // Guardar cambios de selectedTags en stateDoc
+  useEffect(() => {
+      setStateDoc(prev => ({
+        ...prev,
+        selectedTags: selectedTags
+      }));
+  }, [selectedTags]);
 
   const [currentId, setCurrentId] = useState(id?.replace(/^"|"$/g, ''));
   const [pdfUrl, setPdfUrl] = useState(null);
@@ -919,6 +935,19 @@ const DocumentPreview = ({
   const [loadingPdf, setLoadingPdf] = useState(false);
   const [errorLoadingPdf, setErrorLoadingPdf] = useState(false);
   const fileInputRef = useRef(null);
+
+  // Hook para las acciones de documentos
+  const {
+    handlePrint,
+    handleDownload,
+    handleCopy,
+    handleSendEmail,
+    handleUpload,
+    handleSelectTag,
+    handleSendMessage,
+    documentoPDF,
+    handleShare
+  } = useDocumentActions(setMailModal, setShowMovetoFolder, setShowSelectLocation, setShowNewTagModal);
 
   const handleClick = () => {
     if (fileInputRef.current) {
@@ -1065,10 +1094,103 @@ const DocumentPreview = ({
     };
   }, [file, pdfUrl]);
 
+  const { currentUserWorkspaceInfo, loadingUserInfo, errorUserInfo, permissionsUserInWorkspace } = useSelector(
+    (state) => ({
+      currentUserWorkspaceId: state.workspace.selectedWorkspaceId,
+      currentUserWorkspaceInfo: state.workspace.currentUserWorkspaceInfo,
+      loadingUserInfo: state.workspace.loadingUserInfo,
+      errorUserInfo: state.workspace.errorUserInfo,
+      permissionsUserInWorkspace: state.workspace.permissionsUserInWorkspace,
+    }),
+    shallowEqual
+  );
+  function lightenHexColor(hex, percent) {
+    hex = hex.replace(/^#/, "");
+  
+    if (hex.length === 3) {
+      hex = hex.split("").map((c) => c + c).join("");
+    }
+  
+    const num = parseInt(hex, 16);
+  
+    let r = (num >> 16) & 255;
+    let g = (num >> 8) & 255;
+    let b = num & 255;
+  
+    const lighten = (c) =>
+      Math.min(255, Math.floor(c + (255 - c) * (percent / 100)));
+  
+    r = lighten(r);
+    g = lighten(g);
+    b = lighten(b);
+  
+    return `rgb(${r}, ${g}, ${b})`;
+  }
 
 
   return (
     <div className={styles.container} style={customStyles}>
+      <div className={styles.btnHeaderContainer}>
+          <div className={styles.btnHeaderContainerLeft}>
+              <Button headerStyle={{height:"36px", width:"36px",padding:'0'}} action={() => setSeeBill(true)}>
+                <ExpandDocumentIcon style={{height:"20px",width:"20px", fill:"white", color:"white"}}/>
+              </Button>
+              <Button headerStyle={{height:"36px", width:"36px",padding:'0'}} action={handlePrint}>
+                <PrintDocumentIcon style={{height:"20px",width:"20px", fill:"white", color:"white"}}/>
+              </Button>
+              <Button headerStyle={{height:"36px", width:"36px",padding:'0'}} action={handleCopy}>
+                <CopyDocumentIcon style={{height:"20px",width:"20px", fill:"white", color:"white"}}/>
+              </Button>
+              <Button headerStyle={{height:"36px", width:"36px",padding:'0'}} action={handleDownload}>
+                <DownloadDocumnetIcon style={{height:"20px",width:"20px", fill:"white", color:"white"}}/>
+              </Button>
+              <Button headerStyle={{height:"36px", width:"36px",padding:'0'}} action={handleSendEmail}>
+                <SendEmailDocumentIcon style={{height:"20px",width:"20px", fill:"white", color:"white"}}/>
+              </Button>
+              <Button headerStyle={{height:"36px", width:"36px",padding:'0'}} action={handleShare}>
+                <UploadDocumentIcon style={{height:"20px",width:"20px", fill:"white", color:"white"}}/>
+              </Button>
+              <Button headerStyle={{height:"36px", width:"36px",padding:'0'}} action={handleSelectTag}>
+                <SelectTagDocumentIcon style={{height:"20px",width:"20px", fill:"white", color:"white"}}/>
+              </Button>
+              <Button headerStyle={{height:"36px", width:"36px",padding:'0'}} action={handleSendMessage}>
+                <SendMessageDocumentIcon style={{height:"20px",width:"20px", fill:"white", color:"white"}}/>
+              </Button>
+            </div>
+            
+           <div className={styles.btnHeaderContainerRight}>
+             {selectedTags && selectedTags.length > 0 && (
+              <div className={styles.selectedTagsContainer}>
+                <div className={styles.tagsList}>
+                  {selectedTags.slice(0, 3).map((tag, index) => (
+                    <div key={index} className={styles.tagItem} style={{ backgroundColor: lightenHexColor(tag.color, 80),color: tag.color }}>
+                      <span className={styles.tagText} >{tag.name}</span>
+                      <button 
+                        className={styles.removeTagButton}
+                        onClick={() => {
+                          const newTags = selectedTags.filter((_, i) => i !== index);
+                          setSelectedTags(newTags);
+                        }}
+                        style={{color: tag.color}}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+          <div className={styles.rowApprove}>
+            <Button action={() => setBeforeApproveDocument(true)} headerStyle={{ width: "fit-content", height: "40px" }} disabledOption={permissionsUserInWorkspace.type === 'admin' || permissionsUserInWorkspace.type === 'owner'
+              ? false
+              : !permissionsUserInWorkspace.approveDocuments}>
+              <LockIcon /> {t("approveDocument")}
+            </Button>
+        
+          </div>
+           </div>
+      </div>
       {isMobile && (
         <>
           <div className={styles.headerBillMobile}>
@@ -1211,7 +1333,7 @@ const DocumentPreview = ({
             width: '100%',
           }} >
             <canvas ref={canvasRef} style={{ maxWidth: '100%', height: 'auto' }} />;
-            <div
+            {/* <div
               className={styles.seeBillContent}
               onClick={() => {
                 setFile(null);
@@ -1219,7 +1341,7 @@ const DocumentPreview = ({
               }}
             >
               {t('viewPreview')}
-            </div>
+            </div> */}
           </div>
         ) : loadingPdf ? (
           <div className={styles.centedText}>{t('loading')}</div>
@@ -1251,7 +1373,17 @@ const DocumentPreview = ({
       </>
 
       {showSelectLocation && (
-        <SelectLocation onClose={() => setShowSelectLocation(false)} />
+        <SelectLocation onClose={() => setShowSelectLocation(false)}   pickLocation={async (location) => {
+          console.log('selectedfile',selectedFile)
+          // setSelectedLocation(location)
+
+          const userLocalStorage = localStorage.getItem("user");
+          const parsedUser = userLocalStorage
+            ? JSON.parse(userLocalStorage)
+            : null;
+          const res = await dispatch(duplicateFiles({ sourceKey: selectedFile?.Key, location: location, docId: id }))
+          await dispatch(getUserFiles({  })).unwrap();
+        }}/>
       )}
       {showMovetoFolder && (
         <MoveToFolder
@@ -1293,6 +1425,15 @@ const DocumentPreview = ({
           setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
           setSelectedCurrency={setSelectedCurrency}
           selectedCurrency={selectedCurrency}
+        />
+      )}
+      {showNewTagModal && (
+        <NewTag
+          setShowNewTagModal={setShowNewTagModal}
+          setSelectedTags={setSelectedTags}
+          selectedTags={selectedTags}
+          setTags={setTags}
+          tags={tags}
         />
       )}
     </div>

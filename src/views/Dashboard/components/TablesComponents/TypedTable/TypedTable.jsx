@@ -41,6 +41,7 @@ export default function TypedTable ({
   tableDataMain,
   searchResult
 }) {
+  const tableidMap = table.tableId ? table.tableId : table._id
   const { t } = useTranslation(["Contacts", "Assets"]);
   const location  = useLocation();
   const { tableDataMapWithoutMain,globalSearch } = useSelector((state) => state.user);
@@ -55,7 +56,6 @@ export default function TypedTable ({
   const dropZoneRef = useRef(null);
   const [tableHeaders, setTableHeaders] = useState([]);
 const dispatch = useDispatch();
-
   const handleDragEnter = useCallback((e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -232,7 +232,7 @@ const dispatch = useDispatch();
        </div>
     );
   }
-  return renderRow && tableDataMap[table.tableId] && commonProps.data?.length > 0 ? (
+  return renderRow && tableDataMap[tableidMap] && commonProps.data?.length > 0 ? (
     <DynamicTable father={"tables"}
       {...commonProps}
       renderRow={renderRow}

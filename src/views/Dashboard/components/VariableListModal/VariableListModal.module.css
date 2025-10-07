@@ -4,11 +4,11 @@
   z-index: 1;
 }
 .variableListModal {
-  position: absolute;
-  top: 100px;
+  position: fixed;
   background-color: var(--white-color);
   z-index: 3;
   min-width: 400px;
+  max-width: 90vw;
   border-radius: 8px;
   -webkit-border-radius: 8px;
   -moz-border-radius: 8px;
@@ -16,6 +16,8 @@
   -o-border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  max-height: 80vh;
+  overflow-y: auto;
   .variablesList
 {
     display: flex;
@@ -48,4 +50,17 @@
       height: 10px;
     }
   }
+}
+
+
+.searchIconsWrappers {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: var(--db-background);
+  cursor: pointer;
+  user-select: none;
+  border-radius: 3px;
 }

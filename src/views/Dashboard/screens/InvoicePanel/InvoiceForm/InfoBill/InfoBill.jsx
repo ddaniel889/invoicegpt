@@ -9,6 +9,8 @@ import { deleteAssets, setDocIdInAsset } from "../../../../../../actions/assets"
 import { getOneDocsById } from "../../../../../../actions/docs";
 import { arrayMove } from "@dnd-kit/sortable";
 import useFocusShortcut from "../../../../../../utils/useFocusShortcut";
+import VariablesDoc from "./VariablesDoc/VariablesDoc";
+import InfoContacts from "./InfoContacts/InfoContacts";
 
 const InfoBill = ({
   setStateAsset,
@@ -219,7 +221,7 @@ const toggleExpanded = (id, index) => {
 
   useFocusShortcut(searchInputRef, "/");
 
-
+// console.log('stateDoc',stateDoc)
 
   return (
     <div className={styles.infoBillContainer}>
@@ -244,27 +246,11 @@ const toggleExpanded = (id, index) => {
         </button>
       </div>
       {selectedSection === 0 ? (
-
-  <div>
-  </div>
+          <VariablesDoc stateDoc={stateDoc} />
       ) : selectedSection === 1 ? (
-        <div className={styles.contactAssetContainer}>
-          <Button headerStyle={{width: '100%'}}>{t('saveInContact')}</Button>
-          <div className={styles.contactAssetButtons}>
-            <Button headerStyle={{flex:2, color:"#6E6E80"}} type="white">{t('update')} <UpdateIcon /></Button>
-            <Button headerStyle={{flex:1, background:"#D7D7D7",color:"#6E6E80"}} type="border">{t('seeTable')}</Button>
-          </div>
-        
-        </div>
+       <InfoContacts type="contacts" stateDoc={stateDoc} setStateDoc={setStateDoc} />
       ) : selectedSection === 2 ? (
-             <div className={styles.contactAssetContainer}>
-          <Button headerStyle={{width: '100%'}}>{t('saveAssets')}</Button>
-          <div className={styles.contactAssetButtons}>
-            <Button headerStyle={{flex:2, color:"#6E6E80"}} type="white">{t('update')} <UpdateIcon /></Button>
-            <Button headerStyle={{flex:1, background:"#D7D7D7",color:"#6E6E80"}} type="border">{t('seeTable')}</Button>
-          </div>
-         
-          </div>
+       <InfoContacts type="assets" stateDoc={stateDoc} setStateDoc={setStateDoc} />
       ) : (
         ""
       )}

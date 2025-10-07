@@ -1064,6 +1064,10 @@
         color: var(--_9b-color);
         margin: 2px;
       }
+
+      p {
+        color: var(--_67-color);
+      }
     }
 
     .NavarSearchExpandItem {

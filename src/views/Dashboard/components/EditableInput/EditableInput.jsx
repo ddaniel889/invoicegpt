@@ -36,6 +36,8 @@ const EditableInput = ({
   customInfo,
   symbol,
   customLabel,
+  customEditableInput,
+  onBlur
 }) => {
   const { t } = useTranslation("accountSetting");
   const [sectionSelected, setSectionSelected] = useState(0);
@@ -78,22 +80,32 @@ const EditableInput = ({
     );
   };
 
-  const handleEditClick = () => {
+  const handleEditClick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
     if (editable) {
       onSave({ name, newValue });
     }
-    setEditable(!editable);
+    setEditable((prev) => !prev);
   };
   const handleKeyDown = (e) => {
     if (e.key === "Enter" && onEnter) {
       e.preventDefault(); 
       onEnter(newValue); 
+      setEditable(false);
     }
+  };
+  const handleBlur = (e) => {
+    if (onBlur) {
+      onBlur(newValue);
+    }
+    setEditable(false);
   };
   return (
     <div className={styles.editableInputContainer} style={{
       flexDirection:oneRow ? '':'column'
     }}>
+      {info && (
       <div className={`${styles.editableInputHeader} ${newFormat && styles.editableInputHeaderNewFormat} ${sameLine && styles.editableInputHeaderSameLine}`} >
         <p>
           {!labelOptions && <span className={labelClassName} style={customLabel}>{label}</span>}{" "}
@@ -102,22 +114,23 @@ const EditableInput = ({
         {!oneRow && !inputVisible && (
           <div
           className={styles.button}
-            onClick={handleEditClick}
+            onMouseDown={handleEditClick}
             style={{ cursor: readOnly ? "not-allowed" : "pointer" }}
           >
             {newFormat ? <Pencil /> : editable ? t('save') : t('edit')}
           </div>
         )}
       </div>
+      )}
 
-      <div className={`${styles.editableInput} ${inputVisible && styles.editableInputVisible}`}>
+      <div className={`${styles.editableInput} ${inputVisible && styles.editableInputVisible}`} style={{...customEditableInput}}>
       {!options && oneRow && (
           <div
           className={styles.button}
-            onClick={handleEditClick}
+            onMouseDown={handleEditClick}
             style={{ cursor: readOnly ? "not-allowed" : "pointer" }}
           >
-            {editable ? t('save') : t('edit')}
+            {newFormat ? <Pencil /> :editable ? t('save') : t('edit')}
           </div>
         )}
         {initialValue !== "" && <span>{initialValue}</span>}
@@ -137,6 +150,7 @@ const EditableInput = ({
             }}
             readOnly={readOnly !== undefined ? readOnly : !editable}
             className={`${styles.textarea} ${textareaInputClassname}`} 
+            onBlur={handleBlur}
           />
         ) : (
           <div className={` ${symbol && styles.inputWithSymbol} ${customPlaceholder == "black" && styles.customPlaceholderBlack}`} style={{ display: "flex", gap: "20px" , width: inputVisible && editable ? "100%" : "auto" }}>
@@ -157,6 +171,8 @@ const EditableInput = ({
               readOnly={readOnly !== undefined ? readOnly : !editable}
               className={`${styles.inputTypeClient} ${textareaInputClassname}`}
               style={customInput}
+              onBlur={handleBlur}
+              onKeyDown={handleKeyDown}
             />
             {symbol && <span className={!editable && styles.symbol}>{symbol}</span>}
             {typeclient && (
@@ -196,7 +212,7 @@ const EditableInput = ({
 {inputVisible  && (
           <div
           className={styles.button}
-            onClick={handleEditClick}
+            onMouseDown={handleEditClick}
             style={{ cursor: readOnly ? "not-allowed" : "pointer" }}
           >
             { newFormat ? <Pencil /> : editable ? t('save') : t('edit')}

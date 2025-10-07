@@ -386,7 +386,7 @@
   background-size: 200% 100%;
   animation: loading 1.5s infinite;
   border-radius: 10px;
-  padding: 8px 10px;
+  padding: 0px 10px;
   margin-left: -9px;
   opacity: 0.3;
 }
@@ -760,4 +760,14 @@
 
 .buttonsContainerPopup {
   position: relative;
+}
+.absoluteIcon {
+  position: absolute;
+  top: 17px;
+  left: 16px;
+  background-color: #10a37f;
+  border-radius: 4px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }

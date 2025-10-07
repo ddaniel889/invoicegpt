@@ -85,7 +85,7 @@ export default function TablesContainer({
     { value: "docs", label: "docs" },
     { value: "blank", label: "undefined" },
   ]
-
+  console.log(typedTableProps,"typedTableProps")
   // console.log(`\n tables ${JSON.stringify(tableDataMap)}`);
   const location = useLocation();
   const { user } = useSelector((state) => state.user);
@@ -104,13 +104,20 @@ export default function TablesContainer({
   const [searchResult, setSearchResult] = useState('');
 
   const tableHeaderRef = useRef(null);
-  let tableDataMapArray = tableDataMain;
+  let tableDataMapArray = tableDataMain.length > 0 ? tableDataMain : tables;
+  //  Object.values(tableDataMap);
+  // tableDataMapArray = tableDataMapArray.map(table => {
+  //   return (table?.filter(tab => (tab?.hasOwnProperty("main"))))[0]
+  // }).filter(table => table?.main === true);
+
+
+
 
   if (id) {
     tableDataMapArray = tableDataMapArray.filter(table => table?.tableId === id)
   }
 
-
+  console.log('tableDataMapArray antes del sort', tableDataMapArray);
 
   tableDataMapArray = tableDataMapArray.slice().sort((a, b) => {
     const aMissing = a?.order === undefined || a?.order === null || a?.order === '';
@@ -175,6 +182,7 @@ export default function TablesContainer({
   // Verificar si no hay tablas después de declarar todos los hooks
   if (!tables || tables.length === 0) return null;
 
+  console.log(tableDataMapArray,"tableDataMapArray2")
 return (
   <>
   {
