@@ -298,7 +298,6 @@ const Device = ({
 
     return (
         <div className={styles.container}>
-
             <div className={styles.panel}>
                 <div className={styles.lastSignIn}>
                     <b>
@@ -406,19 +405,9 @@ const Device = ({
                             })}
                         </ul>
                     )}
-                </div>
-                <div className={styles.totalActiveSessionsButtons}>
-                    <div className={styles.totalActiveSessionsButtonsCloseAll}>
-                        <button className={styles.totalActiveSessionsButtonsClose}>
-                            Close all active sessiones
-                        </button>
-                        <button >
-                            Close session
-                        </button>
-                    </div>
+                    {devices.length === 0 && <span className={styles.textNoActiveSessions}>No active sessions</span>}
                 </div>
             </div>
-
         </div>
     );
 }

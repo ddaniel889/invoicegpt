@@ -76,9 +76,24 @@
   color: var(--_67-color);
 }
 
+.activeSessionsButtons {
+  display: flex;
+  gap: 10px;
 
-
-
+  button {
+    background-color: #c2c2c2;
+    color: #ffffff;
+    font-size: 0.9rem;
+    padding: 10px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+  }
+  
+  .btnCloseAll{
+    background-color: #b30634;
+  }
+}
 
 .panel {
   display: inline-flex;
@@ -90,7 +105,7 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    border-bottom: 1px solid var(--F5F5F538-background);
+    border-bottom: 1px solid var(--ed-background);
     padding-bottom: 10px;
 
     b {
@@ -238,36 +253,11 @@
       }
     }
   }
+}
 
-  .totalActiveSessionsButtons {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-
-    .totalActiveSessionsButtonsCloseAll {
-      display: flex;
-      gap: 10px;
-
-      button {
-        width: 100%;
-        padding: 4px 10px;
-        background: #66666666;
-        color: white;
-        border: none;
-        border-radius: 12px;
-        cursor: pointer;
-        font-size: 16px;
-        transition: background 0.3s;
-        white-space: nowrap;
-
-
-        &.totalActiveSessionsButtonsClose {
-          width: 100%;
-          padding: 10px;
-          background: #B30634;
-          color: white;
-        }
-      }
-    }
-  }
+.textNoActiveSessions{
+  width: 100%;
+  display: block;
+  text-align: center;
+  margin-top: 1rem;
 }
