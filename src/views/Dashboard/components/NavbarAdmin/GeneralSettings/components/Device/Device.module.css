@@ -155,6 +155,7 @@
       .totalActiveSessionsItem {
         display: flex;
         align-items: center;
+        justify-content: space-between;
         gap: 10px;
         width: 100%;
         border-bottom: 1px solid var(--F5F5F538-background);
@@ -241,7 +242,6 @@
           display: flex;
           align-items: center;
           justify-content: center;
-          margin-left: auto;
           
 
           svg {
@@ -249,6 +249,13 @@
             height: 22px;
             color: var(--_10a37f-background);
           }
+        }
+
+        .btnCloseSession{
+          background-color: transparent;
+          border: none;
+          cursor: pointer;
+          padding: 0;
         }
       }
     }
