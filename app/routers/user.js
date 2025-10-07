@@ -22,6 +22,7 @@ const {
   checkPinExists,
 
   loginToManagerController,
+  logoutController,
 
 updateTokensController,
 getTokensController,
@@ -155,6 +156,8 @@ userManagerRouter
   .post("/loginToManager", loginToManagerController)
   .post("/validateSecondFactorAuth", validateSecondFactorAuthController)
   .post("/checkBillingStatus", checkBillingStatusController)
+
+  .get("/logout/:deviceId", authenticateToken, logoutController)
 
 
   .post("/createAccount", createAccountController)
