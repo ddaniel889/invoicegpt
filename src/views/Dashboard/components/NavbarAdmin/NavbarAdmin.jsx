@@ -70,6 +70,7 @@ import AddDiscount from "../AddDiscount/AddDiscount";
 import AddTax from "../AddTax/AddTax";
 import AddLocation from "../AddLocation/AddLocation";
 import SendEmailModal from "../SendEmailModal/SendEmailModal.jsx";
+import { selectedWorkspaceUserId } from '../../../../actions/user'
 import {
   getSelectedWorkspace,
   getWorkspacesByIdAction,
@@ -342,6 +343,11 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     }
   };
 
+  const handleSaveUpgrade = async (workspace, workspaceId) => {
+      await dispatch(selectedWorkspaceUserId({ workspaceId: workspaceId }));
+      await dispatch(setSelectedWorkspaceId(workspaceId));
+      await dispatch(getSelectedWorkspace())
+  };
 
   const addFilterPath = (nuevoFiltro) => {
     const searchParams = new URLSearchParams(location.search);
@@ -1633,7 +1639,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
                               e.preventDefault()
                               e.stopPropagation()
                               if (workspace?.currentMember?.status !== "pending") {
-                                alert(2)
                                 handleSaveUpgrade(workspace, workspace._id)
                               }
                             }

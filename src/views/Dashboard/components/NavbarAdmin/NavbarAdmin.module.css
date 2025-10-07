@@ -1364,3 +1364,12 @@
     }
   }
 }
+
+.profileText {
+  pointer-events: none;
+}
+
+.profileText span {
+  pointer-events: auto;
+  cursor: pointer;
+}

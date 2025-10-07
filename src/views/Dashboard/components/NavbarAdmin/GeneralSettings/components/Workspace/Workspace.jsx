@@ -250,7 +250,7 @@ const Workspace = ({
                         </div>
                         <div className={styles.infoUser}>
                           <span className={styles.name}>
-                            {user.nombre} {workspace?.currentMember?.role?.type}{" "}
+                            {user.nombre} {t(`roles.${workspace?.currentMember?.role?.type}`)}{" "}
                             ·
                           </span>
                           <p className={styles.evaluation}>
