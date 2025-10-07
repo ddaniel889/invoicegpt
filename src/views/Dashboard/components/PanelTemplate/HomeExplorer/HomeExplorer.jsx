@@ -134,14 +134,15 @@ const HomeExplorer = ({
         tablesSidebar,
         tableDataMap
     } = useSelector((state) => state.user);
-    console.log(tablesSidebar, "tablesSidebar")
-    console.log(tableDataMap, "tableDataMap")
+
     const { workspaceSelected } = useSelector((state) => state.workspace)     
     const currentMember = workspaceSelected?.members?.find(
         (member) => member._id === user.id
     );
 
-    const tableAccessIds = currentMember?.tableAccess || [];
+    const tableAccessIds = (currentMember?.tableAccess || [])
+    .filter(item => item?.tableId)
+    .map(item => item.tableId);;
     const sortByOrder = (arr) => {
         if (!arr || !Array.isArray(arr)) return [];
         return [...arr].sort((a, b) => a.order - b.order);
@@ -690,7 +691,6 @@ const HomeExplorer = ({
 
         }
     };
-    console.log(tables, "tablesasd")
     return (
         <>
             <div className={`${styles.container} ${isOpen ? styles.activeTab : ""} ${isTransparent ? styles.isTransparent : ""}`} style={zIndex} >

@@ -117,7 +117,7 @@ const SortableItem = ({ parameter,
     transition,
 
   } = useSortable({ id: parameter.id || parameter._id });
-
+  console.log(tableAccess, "tableAccess")
   const [t] = useTranslation("Contacts");
   const [isEditing, setIsEditing] = useState(false);
   const [parameterName, setParameterName] = useState(parameter.name);

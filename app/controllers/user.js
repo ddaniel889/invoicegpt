@@ -30,7 +30,7 @@ const { sendRecoveryCode } = require("../services/email");
 const { catchedAsync } = require("../utils/err");
 const { sendEmail, getTemplate, SendEmailInvitationEmail } = require("../services/email");
 const { log } = require("console");
-const { checkUserPermissions, hasPermission, PERMISSIONS } = require("../utils/checkUserPermissions");
+const { checkUserPermissions, hasPermission, PERMISSIONS, hasTablePermission } = require("../utils/checkUserPermissions");
 
 
 const { languageToLan } = require("../services/gpt-meet");
@@ -3703,11 +3703,14 @@ const createTableDataController = async (req, res) => {
     const idFormated = user._id.split('_').pop();
     try {
       const userPermissions = await checkUserPermissions(user);
-      console.log("User Permissions:", userPermissions);
-      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
+
+      const hasGeneralEdit = hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT);
+      const hasSpecificEdit = hasTablePermission(userPermissions, tableId, PERMISSIONS.EDIT);
+
+      if (!hasGeneralEdit && !hasSpecificEdit) {
         return res.status(403).json({
-          error: "No tienes permisos para crear datos de tablas",
-          canCreateTableData: false
+          error: "No tienes permisos para editar datos de esta tabla",
+          canEditTableData: false
         });
       }
     } catch (permissionError) {
@@ -4027,13 +4030,17 @@ const updateTableDataController = async (req, res) => {
 
     try {
       const userPermissions = await checkUserPermissions(user);
+      const hasGeneralEdit = hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT);
 
-      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
+      const hasSpecificEdit = hasTablePermission(userPermissions, tableId, PERMISSIONS.EDIT);
+
+      if (!hasGeneralEdit && !hasSpecificEdit) {
         return res.status(403).json({
-          error: "No tienes permisos para editar datos de tablas",
+          error: "No tienes permisos para editar datos de esta tabla",
           canEditTableData: false
         });
       }
+
     } catch (permissionError) {
       console.error("Error verificando permisos:", permissionError);
       return res.status(403).json({
@@ -5243,10 +5250,13 @@ const refreshTableInfoController = async (req, res) => {
     try {
       const userPermissions = await checkUserPermissions(user);
 
-      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.VIEW)) {
+      const hasGeneralEdit = hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT);
+      const hasSpecificEdit = hasTablePermission(userPermissions, tableId, PERMISSIONS.EDIT);
+
+      if (!hasGeneralEdit && !hasSpecificEdit) {
         return res.status(403).json({
-          error: "No tienes permisos para ver información de tablas",
-          canViewTables: false
+          error: "No tienes permisos para editar datos de esta tabla",
+          canEditTableData: false
         });
       }
     } catch (permissionError) {
@@ -5429,8 +5439,10 @@ const exportTableController = async (req, res) => {
   try {
     try {
       const userPermissions = await checkUserPermissions(user);
+      const hasGeneralEdit = hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT);
+      const hasSpecificEdit = hasTablePermission(userPermissions, id, PERMISSIONS.EDIT);
 
-      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.VIEW)) {
+      if (!hasGeneralEdit && !hasSpecificEdit) {
         return res.status(403).json({
           error: "No tienes permisos para exportar tablas",
           canExportTables: false
@@ -5909,7 +5921,10 @@ const createVariableTableDataController = async (req, res) => {
     try {
       const userPermissions = await checkUserPermissions(user);
 
-      if (!hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT)) {
+      const hasGeneralEdit = hasPermission(userPermissions, 'manageTables', PERMISSIONS.EDIT);
+      const hasSpecificEdit = hasTablePermission(userPermissions, tableId, PERMISSIONS.EDIT);
+
+      if (!hasGeneralEdit && !hasSpecificEdit) {
         return res.status(403).json({
           error: "No tienes permisos para crear datos de tablas",
           canCreateTableData: false
