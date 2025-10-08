@@ -133,7 +133,10 @@ const CustomDropdown = ({
   handleDeleteOption,
   disabled,
   tablesQuantity,
-  search
+  search,
+  plusButton,
+  customStylesAddOption,
+  currentVariable
 }) => {
   const [t] = useTranslation(["Preview", "AutomatesComponent"]);
   const data = AutomateDataComponent();
@@ -789,7 +792,7 @@ const CustomDropdown = ({
                 })
                 : options.filter(option => {
                   if(search){
-                    if(father == "nameAndId"){
+                    if(father == "nameAndId" || father == "globalVariables"){
                     return option?.name?.includes(searchValue)
                     }
                     return true
@@ -912,6 +915,18 @@ const CustomDropdown = ({
                                   </div>
                                   <div className={styles.operatorOptionText}> <p>{option.title}</p>
                                     <span> {t(option.description)}</span>
+                                  </div>
+                                </div>
+
+                                 : father == "globalVariables" ? <div className={styles.globalVariablesOption}>
+                                  <div className={styles.globalVariablesOptionIcon}>
+                                    {option.type  ? React.createElement(typeVariable[option.type]) : null}
+                                  </div>
+                                  <div className={styles.globalVariablesOptionText}>
+                                    <span> {t(option.name)}</span>
+                                    {currentVariable.includes(option.name) && <div className={styles.globalVariablesOptionCheckIcon}>
+                                      <CheckCircleBlack />
+                                    </div>}
                                   </div>
                                 </div>
 
@@ -1040,8 +1055,19 @@ const CustomDropdown = ({
             </div>
           )}
 
+          
+
         </div>
       )}
+
+      {plusButton && isOpen && (
+            <div className={styles.addOption} style={customStylesAddOption} onClick={(e) => {
+              e.stopPropagation()
+              addOption()
+            }}>
+              <p>+ {t("newVariable")}</p>
+            </div>
+          )}
 
       {isOpen && editable && doubleScroll && secondOptions && secondOptions.length > 0 && (
         <div className={styles.dropdownOptionsDoubleScroll}>

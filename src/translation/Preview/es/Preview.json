@@ -235,5 +235,6 @@
   "purchase":"Compra",
   "sale":"Venta",
   "purchaseAndExpense":"Compra / Gasto",
-  "saleAndGenerated":"Venta / Generado"
+  "saleAndGenerated":"Venta / Generado",
+  "newVariable":"Nueva variable"
 }

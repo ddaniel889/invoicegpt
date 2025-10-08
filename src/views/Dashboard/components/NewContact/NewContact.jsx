@@ -424,6 +424,17 @@ const NewContact = ({
       await dispatch(getVariable({ type: "location" }));
     }
 
+    if(contactData?.tablesSelected?.length > 0){
+      await dispatch(updateTableData({ tableId: contactData?.tableId, data: contactData }));
+      contactData?.tablesSelected?.forEach(async (table) => {
+
+        await dispatch(getTableDataFiltered({tableId: table?.id}));
+            await dispatch(refreshTableInfo({ tableId: table?.id }));
+      })
+    }
+
+
+
   }
 
   const handleOptionClickTable = (option) => {
@@ -671,29 +682,29 @@ const NewContact = ({
     return [{email: value}];
   };
 
-  useEffect(() => {
-    if (contact && contact._id) {
-      const fetchImage = async () => {
-        try {
-          const response = await dispatch(
-            getContactImage({ contactId: contact._id })
-          );
-          const image = response.payload.image;
-          setContactData((prev) => ({
-            ...prev,
-            image: image,
-          }));
-        } catch (err) {
-          console.error(
-            `Error al cargar imagen del contacto ${contact._id}:`,
-            err
-          );
-        }
-      };
+  // useEffect(() => {
+  //   if (contact && contact._id) {
+  //     const fetchImage = async () => {
+  //       try {
+  //         const response = await dispatch(
+  //           getContactImage({ contactId: contact._id })
+  //         );
+  //         const image = response.payload.image;
+  //         setContactData((prev) => ({
+  //           ...prev,
+  //           image: image,
+  //         }));
+  //       } catch (err) {
+  //         console.error(
+  //           `Error al cargar imagen del contacto ${contact._id}:`,
+  //           err
+  //         );
+  //       }
+  //     };
 
-      fetchImage();
-    }
-  }, [contact]);
+  //     fetchImage();
+  //   }
+  // }, [contact]);
   useEffect(() => {
     if (contact) {
       setContactData((prev) => ({
