@@ -19,10 +19,10 @@ import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import { deleteAssets } from "../../../../actions/assets";
 import { deleteContacts } from "@src/actions/contacts";
-import { deleteRowTable, getTableData, getTableDataFiltered, getTablesWithCounts } from "../../../../actions/user";
+import { deleteRowTable, getTableData, getTableDataFiltered, getTablesWithCounts, getTableDataById } from "../../../../actions/user";
 import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 import { setFatherNewContact } from "../../../../slices/contactsSlices";
-import { setShowModal } from "../../../../slices/userSlices";
+import { setShowModal, setReloadTableData } from "../../../../slices/userSlices";
 
 const ModalTemplate = ({
   children,
@@ -106,23 +106,26 @@ const ModalTemplate = ({
     console.log('tableId', tableId)
     try {
       if (tableId) {
-
-        await dispatch(deleteRowTable({ tableId, rowId: clientSelected }))
+        if (father == "transaction") {
+        await dispatch(deleteRowTable({ tableId, rowId: clientSelected, onlyDelete: true }))
         await dispatch(getTableDataFiltered({ tableId}));
-    await dispatch(getTablesWithCounts());
-        // dispatch(getTableData(tableId))
-      } else if (father == "contact") {
-        await dispatch(
-          deleteContacts({ contactsSelected: clientSelected })
-        ).unwrap();
-        fnContact();
-      } else {
+         await dispatch(getTablesWithCounts());
+        } else if (father == "contact" || father == "asset") {
+          const res = await dispatch(getTableDataById({ tableId: tableId, rowId: clientSelected }))
+    await dispatch(deleteRowTable({ tableId, rowId: clientSelected }));
+    let tablesSelected = res?.payload?.data[0]?.tablesSelected
+        for (const table of tablesSelected) {
+          await dispatch(getTableDataFiltered({
+            tableId: table.id,
+          }));
+        }
+        // let reloadTableData = tablesSelected.filter(table => table.id !== tableId).
+        // map(table =>{return {tableId: table.id, rowId: clientSelected} })
 
-        await dispatch(
-          deleteAssets({ clientSelected })
-        ).unwrap();
-        fn();
-      }
+        // dispatch(setReloadTableData(reloadTableData));
+    await dispatch(getTablesWithCounts());
+        }
+      } 
     } catch (error) {
       console.error("Error eliminando assets:", error);
     }

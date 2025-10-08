@@ -441,3 +441,38 @@
   font-style: italic;
   font-size: 0.9em;
 }
+
+.parametersContainer {
+    min-height: fit-content;
+    transition: all 300ms;
+    -webkit-transition: all 300ms;
+    -moz-transition: all 300ms;
+    -ms-transition: all 300ms;
+    -o-transition: all 300ms;
+    overflow: hidden;
+    interpolate-size: allow-keywords;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    pointer-events: auto;
+
+    ul {
+        padding-inline-start: 0px;
+      li {
+        all: unset;
+        text-decoration: none;
+        color: var(--_374151-color);
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-sizing: border-box;
+
+        .infoParameterItem {
+          display: flex;
+          align-items: center;
+          max-width: 80%;
+        }
+      }
+    }
+  }

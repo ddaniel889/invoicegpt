@@ -117,7 +117,6 @@ const SortableItem = ({ parameter,
     transition,
 
   } = useSortable({ id: parameter.id || parameter._id });
-  console.log(tableAccess, "tableAccess")
   const [t] = useTranslation("Contacts");
   const [isEditing, setIsEditing] = useState(false);
   const [parameterName, setParameterName] = useState(parameter.name);
@@ -299,12 +298,16 @@ const SortableItem = ({ parameter,
         style={style}
         onClick={handleClick}
         onMouseEnter={() => {
+          if (father !== "newTable") {
           setShowEyes(index);
           setShowButtonAdd(index);
+          }
         }}
         onMouseLeave={() => {
+          if (father !== "newTable") {
           setShowEyes(null);
           setShowButtonAdd(null);
+          }
         }}
       >
         <div className={styles.contentParameterItemContainer}>
@@ -312,10 +315,14 @@ const SortableItem = ({ parameter,
             className={`${styles.infoParameterItem} ${parameter.id === "cat1" ? styles.lessCategoryContainer : type === "popup" ? styles.textAndDragContainer : ""}`}
 
             onMouseEnter={() => {
+              if (father !== "newTable") {
               setShowVariableTooltip(parameter.type)
+              }
             }}
             onMouseLeave={() => {
-              setShowVariableTooltip(false)
+              if (father !== "newTable") {
+              setShowVariableTooltip(false) 
+              }
             }}
           >
             {parameter.code && canEdit && (
@@ -369,10 +376,10 @@ const SortableItem = ({ parameter,
                       e.stopPropagation();
                       setParameterName(e.target.value)
                     }} />}
-                {parameter.hasOwnProperty("subName") && !isEditing ?
+                {parameter.hasOwnProperty("subName") && father !== "newTable" && !isEditing ?
                   <span className={styles.subNameParameter}>
                     {data?.[parameter?.name] ? (typeof data[parameter?.name] === "string" ? (data[parameter?.name].length > 20 ? data[parameter?.name].slice(0, 20) + "..." : data[parameter?.name]) : "ver variable") : parameter?.subName?.length >= 21 ? parameter.subName.slice(0, 20) + "..." : parameter?.subName}</span>
-                  : parameter.hasOwnProperty("subName") && isEditing ?
+                  : parameter.hasOwnProperty("subName") && father !== "newTable" && isEditing ?
 
                     <input onBlur={(e) => {
                       e.stopPropagation()
@@ -396,16 +403,25 @@ const SortableItem = ({ parameter,
             </div>
           </div>
           <div style={{ display: "flex", gap: "5px", alignItems: "center" }}>
-            {canEdit && (
-
+            {/* {canEdit && ( */}
+               {true && (
               <PencilForPopup
                 style={{ cursor: "pointer" }}
                 onMouseDown={(e) => { e.preventDefault(); }}
                 onClick={(e) => {
                   e.stopPropagation();
                   if (parameter.hasOwnProperty("category")) {
-                    addParameter();
-                    setCurrentParameter ? setCurrentParameter({ ...parameter, rowId: data._id }) : setCurrentLocalParameter({ ...parameter, rowId: data._id });
+                    if (father === "newTable") {
+                      if (!isEditing) {
+                        setIsEditing(true);
+                      } else {
+                        setIsEditing(false);
+                        handleEditParameter(parameter, parameterName);
+                      }
+                    } else {
+                      addParameter();
+                      setCurrentParameter ? setCurrentParameter({ ...parameter, rowId: data._id }) : setCurrentLocalParameter({ ...parameter, rowId: data._id });
+                    }
                   }
                   else {
                     if (!isEditing) {

@@ -195,7 +195,12 @@ export default function DatabaseTableCard({
 
   const addContent = async () => {
     await dispatch(
-      createTableData({ tableId: table.tableId })
+      createTableData({ tableId: table.tableId, data: { tablesSelected: [{
+        "name": table.name,
+        "id": table.tableId,
+        "type": table.type,
+        "privacity": table.accessPermitType
+      },] } })
     ); await dispatch(refreshTableInfo({ tableId: table.tableId }))
 
     await dispatch(getTableDataMain())

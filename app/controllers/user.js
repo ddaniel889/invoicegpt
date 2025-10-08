@@ -3404,7 +3404,9 @@ const getInvoicePdf = async (req, res) => {
 
 const createTableController = async (req, res) => {
   try {
-    const { id, headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags, workspacestotable
+    const { id, headers, name, type,
+       color, selectedTags, userEmail,
+        activateAlerts, accessPermitType, selectedColumnOption, tags, workspacestotable, tableVariables
     } = req.body;
     const user = req.user;
     const idFormated = user._id.split("_").pop();
@@ -3470,6 +3472,10 @@ const createTableController = async (req, res) => {
     } else {
       variablesDefault = variables?.docs[0]?.docVariablesDefault || [];
     }
+    if(tableVariables.length > 0){
+      variablesDefault = tableVariables;
+    }
+
 
     const newHeaders = variablesDefault
       .filter(variable => variable.hasOwnProperty("hidden") && variable.hidden == false)
@@ -3691,42 +3697,35 @@ const deleteRowTableController = async (req, res) => {
 
     const doc = await db.get(rowId);
 
-    // console.log('doc', doc)
-    // if(doc?.tablesSelected?.length > 1){
-    //   console.log('entra en if para eliminar de asset con varias tablas seleccionadas')
-    //   for (const table of doc.tablesSelected) {
-    //     if(table.id === doc.tableId) continue;
-    //     const dbTableX = await connectDB(`db_${selectedWorkspace}_table_${table.id}`);
-    //     let attempt = 0;
-    //     while (attempt < 3) {
-    //       try {
-    //         const currentDoc = await dbTableX.get(rowId);
-    //         console.log('doc table', currentDoc)
-    //         currentDoc.tablesSelected = doc.tablesSelected.filter(tab => tab.id !== doc.tableId);
-    //         const { parameters, ...dataWithoutRev } = currentDoc;
-    //         console.log('currentDoc', dataWithoutRev)
-    //         await dbTableX.insert(currentDoc);
-    //         break; // éxito
-    //       } catch (e) {
-    //         if ((e.status === 409 || e.statusCode === 409) && attempt < 2) {
-    //           await new Promise(r => setTimeout(r, 50 * (attempt + 1)));
-    //           attempt++;
-    //           continue;
-    //         }
-    //         throw e;
-    //       }
-    //     }
-    //   }
-    // }
+    if(doc?.tablesSelected?.length > 1){
+      for (const table of doc.tablesSelected) {
+        if(table.id === doc.tableId) continue;
+        const dbTableX = await connectDB(`db_${selectedWorkspace}_table_${table.id}`);
+        let attempt = 0;
+        while (attempt < 3) {
+          try {
+            const currentDoc = await dbTableX.get(rowId);
+            currentDoc.tablesSelected = doc.tablesSelected.filter(tab => tab.id !== doc.tableId);
+            const { parameters, ...dataWithoutRev } = currentDoc;
+            await dbTableX.insert(currentDoc);
+            break; // éxito
+          } catch (e) {
+            if ((e.status === 409 || e.statusCode === 409) && attempt < 2) {
+              await new Promise(r => setTimeout(r, 50 * (attempt + 1)));
+              attempt++;
+              continue;
+            }
+            throw e;
+          }
+        }
+      }
+    }
 
 
     if (!doc) {
       return res.status(404).json({ error: 'Tabla no encontrada' });
     }
 
-    console.log('doc._id', doc._id)
-    const { parameters, ...dataWithoutRev } = doc;
-    console.log('dataWithoutRev', dataWithoutRev)
     await db.destroy(doc._id, doc._rev);
 
     return res.status(200).json({ message: 'Nombre de la tabla actualizado con éxito' });
@@ -4200,6 +4199,7 @@ const createTableDataController = async (req, res) => {
 // };
 
 const updateTableDataController = async (req, res) => {
+
   try {
     const { tableId, data } = req.body;
     const user = req.user;
@@ -4242,7 +4242,6 @@ const updateTableDataController = async (req, res) => {
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     if(data?.tablesSelected?.length === 1){
-      console.log('entra en if para actualizar de asset con una tabla seleccionada')
 
     const dbName = `db_${selectedWorkspace}_table_${tableId}`;
 
@@ -4266,16 +4265,14 @@ const updateTableDataController = async (req, res) => {
     return res.status(201).json({ message: 'Fila actualizada exitosamente', data: updatedDoc });
     }
     else if(data?.tablesSelected?.length > 1){
-      console.log('entra en else para actualizar de asset con varias tablas seleccionadas')
       const results = [];
       for (const table of data.tablesSelected) {
         const dbName = `db_${selectedWorkspace}_table_${table.id}`;
         const db = await connectDB(dbName);
         try {
-          console.log('entra en try para actualizar de asset con una tabla seleccionada')
           const doc = await db.get(data._id);
-          const { _rev, ...dataWithoutRev } = data;
-          const updatedDoc = { ...doc, ...dataWithoutRev };
+          const { _rev, tableId, ...dataWithoutRev } = data;
+          const updatedDoc = { ...doc, ...dataWithoutRev, tableId: table.id };
           await db.insert(updatedDoc);
           results.push({ tableId: table.id, status: 'updated', _id: updatedDoc._id });
         } catch (getError) {
@@ -4290,8 +4287,6 @@ const updateTableDataController = async (req, res) => {
               createdAt: data?.createdAt || new Date().toISOString(),
             };
 
-            console.log('entra en if para actualizar de asset con una tabla seleccionada')
-            console.log('newDoc', newDoc)
             await db.insert(newDoc);
             results.push({ tableId: table.id, status: 'created', _id: newDoc._id });
           } else {

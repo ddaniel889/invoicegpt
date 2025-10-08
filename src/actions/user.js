@@ -1088,14 +1088,14 @@ export const reorderedTable = createAsyncThunk(
 );
 export const createTable = createAsyncThunk(
   "user/create-table",
-  async ({ id,headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags, workspacestotable }, { rejectWithValue }) => {
+  async ({ id,headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags, workspacestotable, tableVariables }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
       const response = await apiBackend.post(`/user/create-table`, {
-        id,headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags, workspacestotable
+        id,headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags, workspacestotable, tableVariables
       }, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -1259,14 +1259,14 @@ export const updateTableName = createAsyncThunk(
 
 export const deleteRowTable = createAsyncThunk(
   "user/delete-row-table",
-  async ({ tableId, rowId }, { rejectWithValue }) => {
+  async ({ tableId, rowId, onlyDelete }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
       const response = await apiBackend.put(`/user/delete-row-table`, {
-        tableId, rowId
+        tableId, rowId, onlyDelete
       }, {
         headers: {
           Authorization: `Bearer ${token}`,
