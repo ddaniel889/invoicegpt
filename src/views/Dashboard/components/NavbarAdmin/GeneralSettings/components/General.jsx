@@ -220,31 +220,35 @@ const [symbolSelected, setSymbolSelected] = useState("$");
   return (
     <div className={styles.generalContainer}>
       <div className={styles.labelGeneral}>
-        <div className={styles.row}>
-          <p>{t("lastBilling")}</p>
-          <Button
-            type="button"
-            action={() => {
-              setSeeHistory(true);
-            }}
-          >
-            {t("viewHistorial")}
-          </Button>
-        </div>
+        {invoices.length > 0 && (
+          <div className={styles.row}>
+            <p>{t("lastBilling")}</p>
+            <Button
+              type="button"
+              action={() => {
+                setSeeHistory(true);
+              }}
+            >
+              {t("viewHistorial")}
+            </Button>
+          </div>
+        )}
+
         <div className={styles.row}>
           <p>
-            {t('plan')} <strong className={styles.typePlan}>{userData?.typePlan || "Basic"}</strong>
+            {t('plan')} <strong className={styles.typePlan}>{userData?.plan || "Desconocido"}</strong>
           </p>
           <p>{formattedDate}</p>
         </div>
         {invoices?.some(inv => inv.status !== "succeeded") && (
-  <div className={styles.row}>
-    {t('youHaveBillsToPay')}
-    <Button>{t('payBill')}</Button>
-  </div>
-)}
-
+            <div className={styles.row}>
+              {t('youHaveBillsToPay')}
+              <Button>{t('payBill')}</Button>
+            </div>
+          )
+        }
       </div>
+
       <div className={styles.labelGeneral}>
         <div className={`${styles.row} ${styles.editButton}`}>
 
