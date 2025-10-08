@@ -18,7 +18,8 @@
   flex-direction: column;
   background-color: var(--f5-background);
   border-radius: 8px;
-  width: 515px;
+  max-width: 420px;
+  width: 100%;
   gap: 0px;
   transform: scale(1);
   animation: scaleUp 300ms ease-out forwards;

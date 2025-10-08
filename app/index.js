@@ -11,9 +11,10 @@ const { validAutomate } = require("./services/automate/core");
 const { connectDB } = require("./services/automate/utils");
 const vm = require('vm');
 
-const babel = require('@babel/core');
-const React = require('react');
-const ReactDOMServer = require('react-dom/server');
+// const babel = require('@babel/core');
+// const React = require('react');
+// const ReactDOMServer = require('react-dom/server');
+
 
 const app = express();
 const server = http.createServer(app);
@@ -24,77 +25,77 @@ require("dotenv").config();
 
 
 
-const serverws = http.createServer(app);
-const WebSocket = require("ws");
-const wss = new WebSocket.Server({ server: serverws, path: "/ws" }); 
+// const serverws = http.createServer(app);
+// const WebSocket = require("ws");
+// const wss = new WebSocket.Server({ server: serverws, path: "/ws" }); 
 
-const wsRooms = new Map();
-const wsClientState = new WeakMap();
-const roomSeenMessageIds = new Map();
-// Presence tracking per roomId
-const presenceByRoom = new Map();
+// const wsRooms = new Map();
+// const wsClientState = new WeakMap();
+// const roomSeenMessageIds = new Map();
+// // Presence tracking per roomId
+// const presenceByRoom = new Map();
 
-const MAX_SEEN_IDS_PER_ROOM = 2000;
+// const MAX_SEEN_IDS_PER_ROOM = 2000;
 
-function getOrCreateRoom(roomId) {
-  if (!wsRooms.has(roomId)) wsRooms.set(roomId, new Set());
-  return wsRooms.get(roomId);
-}
+// function getOrCreateRoom(roomId) {
+//   if (!wsRooms.has(roomId)) wsRooms.set(roomId, new Set());
+//   return wsRooms.get(roomId);
+// }
 
-function trackSeenMessage(roomId, messageId) {
-  if (!roomSeenMessageIds.has(roomId)) roomSeenMessageIds.set(roomId, new Set());
-  const set = roomSeenMessageIds.get(roomId);
-  set.add(messageId);
-  if (set.size > MAX_SEEN_IDS_PER_ROOM) {
-    const trimmed = Array.from(set).slice(Math.floor(MAX_SEEN_IDS_PER_ROOM / 2));
-    roomSeenMessageIds.set(roomId, new Set(trimmed));
-  }
-}
+// function trackSeenMessage(roomId, messageId) {
+//   if (!roomSeenMessageIds.has(roomId)) roomSeenMessageIds.set(roomId, new Set());
+//   const set = roomSeenMessageIds.get(roomId);
+//   set.add(messageId);
+//   if (set.size > MAX_SEEN_IDS_PER_ROOM) {
+//     const trimmed = Array.from(set).slice(Math.floor(MAX_SEEN_IDS_PER_ROOM / 2));
+//     roomSeenMessageIds.set(roomId, new Set(trimmed));
+//   }
+// }
 
-function hasSeenMessage(roomId, messageId) {
-  const set = roomSeenMessageIds.get(roomId);
-  return !!(set && set.has(messageId));
-}
+// function hasSeenMessage(roomId, messageId) {
+//   const set = roomSeenMessageIds.get(roomId);
+//   return !!(set && set.has(messageId));
+// }
 
-function getOrCreatePresence(roomId) {
-  if (!presenceByRoom.has(roomId)) presenceByRoom.set(roomId, new Map());
-  return presenceByRoom.get(roomId);
-}
+// function getOrCreatePresence(roomId) {
+//   if (!presenceByRoom.has(roomId)) presenceByRoom.set(roomId, new Map());
+//   return presenceByRoom.get(roomId);
+// }
 
-function buildPresenceSnapshot(roomId) {
-  const roomPresence = presenceByRoom.get(roomId);
-  if (!roomPresence) return [];
-  return Array.from(roomPresence.values()).map(p => ({ ...p }));
-}
+// function buildPresenceSnapshot(roomId) {
+//   const roomPresence = presenceByRoom.get(roomId);
+//   if (!roomPresence) return [];
+//   return Array.from(roomPresence.values()).map(p => ({ ...p }));
+// }
 
-function parseAgentName(userAgent) {
-  const ua = (userAgent || '').toLowerCase();
-  if (ua.includes('edg/')) return 'Edge';
-  if (ua.includes('chrome') && !ua.includes('chromium') && !ua.includes('edg/')) return 'Chrome';
-  if (ua.includes('firefox')) return 'Firefox';
-  if (ua.includes('safari') && !ua.includes('chrome')) return 'Safari';
-  if (ua.includes('chromium')) return 'Chromium';
-  if (ua.includes('opera') || ua.includes('opr/')) return 'Opera';
-  return 'Unknown';
-}
+// function parseAgentName(userAgent) {
+//   const ua = (userAgent || '').toLowerCase();
+//   if (ua.includes('edg/')) return 'Edge';
+//   if (ua.includes('chrome') && !ua.includes('chromium') && !ua.includes('edg/')) return 'Chrome';
+//   if (ua.includes('firefox')) return 'Firefox';
+//   if (ua.includes('safari') && !ua.includes('chrome')) return 'Safari';
+//   if (ua.includes('chromium')) return 'Chromium';
+//   if (ua.includes('opera') || ua.includes('opr/')) return 'Opera';
+//   return 'Unknown';
+// }
 
-function safeJsonParse(str) {
-  try { return JSON.parse(str); } catch { return null; }
-}
+// function safeJsonParse(str) {
+//   try { return JSON.parse(str); } catch { return null; }
+// }
 
-function broadcastToRoom(roomId, data, exceptWs) {
-  const room = wsRooms.get(roomId);
-  if (!room) return;
-  const payload = JSON.stringify(data);
-  room.forEach(client => {
-    // console.log('client', client)
+// function broadcastToRoom(roomId, data, exceptWs) {
+//   const room = wsRooms.get(roomId);
+//   if (!room) return;
+//   const payload = JSON.stringify(data);
+//   room.forEach(client => {
+//     // console.log('client', client)
 
-    // if (client !== exceptWs && client.readyState === WebSocket.OPEN) {
-    if (client.readyState === WebSocket.OPEN) {
-      client.send(payload);
-    }
-  });
-}
+//     // if (client !== exceptWs && client.readyState === WebSocket.OPEN) {
+//     if (client.readyState === WebSocket.OPEN) {
+//       client.send(payload);
+//     }
+//   });
+// }
 
 
 
@@ -608,255 +609,255 @@ app.get('/api/ide/:workspaceId/chats/:chatId', async (req, res) => {
 
 
 
-wss.on("connection", (ws) => {
-  console.log("Cliente conectado");
+// wss.on("connection", (ws) => {
+//   console.log("Cliente conectado");
 
-  wsClientState.set(ws, { userId: null, userName: null, rooms: new Set(), connectionId: `${Date.now()}-${Math.random().toString(36).slice(2)}`, userAgent: null, clientId: null });
+//   wsClientState.set(ws, { userId: null, userName: null, rooms: new Set(), connectionId: `${Date.now()}-${Math.random().toString(36).slice(2)}`, userAgent: null, clientId: null });
 
-  ws.on("message", (raw) => {
-    const text = raw.toString();
-    const data = safeJsonParse(text);
+//   ws.on("message", (raw) => {
+//     const text = raw.toString();
+//     const data = safeJsonParse(text);
 
-    if (!data || typeof data !== "object" || !data.type) {
-      return;
-    }
+//     if (!data || typeof data !== "object" || !data.type) {
+//       return;
+//     }
 
-    const { type, roomId, user, messageId, payload } = data;
-    const state = wsClientState.get(ws);
-    // Lightweight ping/pong for latency measurement
-    if (type === 'ping') {
-      try {
-        if (ws.readyState === WebSocket.OPEN) {
-          ws.send(JSON.stringify({
-            type: 'pong',
-            roomId,
-            at: Date.now(),
-            clientAt: payload?.at || Date.now(),
-          }));
-        }
-      } catch (_) {}
-      return;
-    }
+//     const { type, roomId, user, messageId, payload } = data;
+//     const state = wsClientState.get(ws);
+//     // Lightweight ping/pong for latency measurement
+//     if (type === 'ping') {
+//       try {
+//         if (ws.readyState === WebSocket.OPEN) {
+//           ws.send(JSON.stringify({
+//             type: 'pong',
+//             roomId,
+//             at: Date.now(),
+//             clientAt: payload?.at || Date.now(),
+//           }));
+//         }
+//       } catch (_) {}
+//       return;
+//     }
 
 
-    if(!user) return;
+//     if(!user) return;
     
-    if (type === "join") {
-      if (!roomId) return;
-      const room = getOrCreateRoom(roomId);
-      room.add(ws);
-      state.rooms.add(roomId);
-      state.userId = user.id || state.userId;
-      state.userName = user.name || state.userName;
-      state.userAgent = user?.agent || state.userAgent;
-      state.clientId = user?.clientId || state.clientId;
-      state.selectedWorkspace = user?.workspaceId || user?.selectedWorkspace || state.selectedWorkspace || 'defaultworkspace';
-      const connectionId = state.clientId || state.connectionId;
-      const agentName = parseAgentName(state.userAgent || '');
-      const roomPresence = getOrCreatePresence(roomId);
-      const now = Date.now();
-      const existing = roomPresence.get(connectionId);
-      const indexForAgent = existing ? existing.agentIndex : (Array.from(roomPresence.values()).filter(p => p.agentName === agentName).length + 1);
-      roomPresence.set(connectionId, {
-        connectionId,
-        userId: state.userId,
-        userName: state.userName,
-        agentName,
-        agentIndex: indexForAgent,
-        status: 'active', // active | pending | inactive
-        typing: false,
-        visible: true,
-        connectedAt: existing?.connectedAt || now,
-        lastSeenAt: now,
-        roomId,
-      });
-      if (ws.readyState === WebSocket.OPEN) {
-        ws.send(JSON.stringify({ type: "joined", roomId }));
-        // send presence snapshot to the newly joined client
-        ws.send(JSON.stringify({ type: 'presence_snapshot', roomId, connections: buildPresenceSnapshot(roomId), at: Date.now() }));
-        // notify room about presence update
-        broadcastToRoom(roomId, { type: 'presence_update', roomId, connections: buildPresenceSnapshot(roomId), at: Date.now() }, ws);
-      }
-      return;
-    }
+//     if (type === "join") {
+//       if (!roomId) return;
+//       const room = getOrCreateRoom(roomId);
+//       room.add(ws);
+//       state.rooms.add(roomId);
+//       state.userId = user.id || state.userId;
+//       state.userName = user.name || state.userName;
+//       state.userAgent = user?.agent || state.userAgent;
+//       state.clientId = user?.clientId || state.clientId;
+//       state.selectedWorkspace = user?.workspaceId || user?.selectedWorkspace || state.selectedWorkspace || 'defaultworkspace';
+//       const connectionId = state.clientId || state.connectionId;
+//       const agentName = parseAgentName(state.userAgent || '');
+//       const roomPresence = getOrCreatePresence(roomId);
+//       const now = Date.now();
+//       const existing = roomPresence.get(connectionId);
+//       const indexForAgent = existing ? existing.agentIndex : (Array.from(roomPresence.values()).filter(p => p.agentName === agentName).length + 1);
+//       roomPresence.set(connectionId, {
+//         connectionId,
+//         userId: state.userId,
+//         userName: state.userName,
+//         agentName,
+//         agentIndex: indexForAgent,
+//         status: 'active', // active | pending | inactive
+//         typing: false,
+//         visible: true,
+//         connectedAt: existing?.connectedAt || now,
+//         lastSeenAt: now,
+//         roomId,
+//       });
+//       if (ws.readyState === WebSocket.OPEN) {
+//         ws.send(JSON.stringify({ type: "joined", roomId }));
+//         // send presence snapshot to the newly joined client
+//         ws.send(JSON.stringify({ type: 'presence_snapshot', roomId, connections: buildPresenceSnapshot(roomId), at: Date.now() }));
+//         // notify room about presence update
+//         broadcastToRoom(roomId, { type: 'presence_update', roomId, connections: buildPresenceSnapshot(roomId), at: Date.now() }, ws);
+//       }
+//       return;
+//     }
 
-    if (type === "typing" || type === "stop_typing") {
-      if (!roomId) return;
-      // update typing in presence map
-      const roomPresence = getOrCreatePresence(roomId);
-      const connectionId = state.clientId || state.connectionId;
-      const entry = roomPresence.get(connectionId);
-      if (entry) {
-        entry.typing = type === 'typing';
-        entry.lastSeenAt = Date.now();
-      }
-      broadcastToRoom(roomId, {
-        type,
-        roomId,
-        userId: user.id || state.userId,
-        userName: user.name || state.userName,
-        at: Date.now(),
-      }, ws);
-      // also broadcast presence update for ordered UI
-      broadcastToRoom(roomId, { type: 'presence_update', roomId, connections: buildPresenceSnapshot(roomId), at: Date.now() }, ws);
-      return;
-    }
+//     if (type === "typing" || type === "stop_typing") {
+//       if (!roomId) return;
+//       // update typing in presence map
+//       const roomPresence = getOrCreatePresence(roomId);
+//       const connectionId = state.clientId || state.connectionId;
+//       const entry = roomPresence.get(connectionId);
+//       if (entry) {
+//         entry.typing = type === 'typing';
+//         entry.lastSeenAt = Date.now();
+//       }
+//       broadcastToRoom(roomId, {
+//         type,
+//         roomId,
+//         userId: user.id || state.userId,
+//         userName: user.name || state.userName,
+//         at: Date.now(),
+//       }, ws);
+//       // also broadcast presence update for ordered UI
+//       broadcastToRoom(roomId, { type: 'presence_update', roomId, connections: buildPresenceSnapshot(roomId), at: Date.now() }, ws);
+//       return;
+//     }
 
-    if (type === 'visibility') {
-      if (!roomId) return;
-      const roomPresence = getOrCreatePresence(roomId);
-      const connectionId = state.clientId || state.connectionId;
-      const entry = roomPresence.get(connectionId);
-      if (entry) {
-        entry.visible = !!payload?.visible;
-        entry.lastSeenAt = Date.now();
-      }
-      broadcastToRoom(roomId, { type: 'presence_update', roomId, connections: buildPresenceSnapshot(roomId), at: Date.now() }, ws);
-      return;
-    }
+//     if (type === 'visibility') {
+//       if (!roomId) return;
+//       const roomPresence = getOrCreatePresence(roomId);
+//       const connectionId = state.clientId || state.connectionId;
+//       const entry = roomPresence.get(connectionId);
+//       if (entry) {
+//         entry.visible = !!payload?.visible;
+//         entry.lastSeenAt = Date.now();
+//       }
+//       broadcastToRoom(roomId, { type: 'presence_update', roomId, connections: buildPresenceSnapshot(roomId), at: Date.now() }, ws);
+//       return;
+//     }
 
-    // Client indicates it has read/seen a message
-    if (type === 'read') {
-      if (!roomId || !messageId) return;
-      broadcastToRoom(roomId, {
-        type: 'read',
-        roomId,
-        messageId,
-        userId: user.id || state.userId,
-        userName: user.name || state.userName,
-        at: Date.now(),
-      });
-      return;
-    }
+//     // Client indicates it has read/seen a message
+//     if (type === 'read') {
+//       if (!roomId || !messageId) return;
+//       broadcastToRoom(roomId, {
+//         type: 'read',
+//         roomId,
+//         messageId,
+//         userId: user.id || state.userId,
+//         userName: user.name || state.userName,
+//         at: Date.now(),
+//       });
+//       return;
+//     }
 
-    if (type === "message") {
-      if (!roomId || !messageId) return;
-      if (hasSeenMessage(roomId, messageId)) return; 
-      trackSeenMessage(roomId, messageId);
+//     if (type === "message") {
+//       if (!roomId || !messageId) return;
+//       if (hasSeenMessage(roomId, messageId)) return; 
+//       trackSeenMessage(roomId, messageId);
 
-      console.log('payload', payload)
-      const enriched = {
-        type: "message",
-        roomId,
-        userId: user.id || state.userId,
-        userName: user.name || state.userName,
-        messageId,
-        serverTimestamp: Date.now(),
-        payload,
-      };
-      broadcastToRoom(roomId, enriched, ws);
-      // Acknowledge delivery back to the sender
-      try {
-        if (ws && ws.readyState === WebSocket.OPEN) {
-          ws.send(JSON.stringify({
-            type: 'delivered',
-            roomId,
-            messageId,
-            at: Date.now(),
-          }));
-        }
-      } catch (e) {}
+//       console.log('payload', payload)
+//       const enriched = {
+//         type: "message",
+//         roomId,
+//         userId: user.id || state.userId,
+//         userName: user.name || state.userName,
+//         messageId,
+//         serverTimestamp: Date.now(),
+//         payload,
+//       };
+//       broadcastToRoom(roomId, enriched, ws);
+//       // Acknowledge delivery back to the sender
+//       try {
+//         if (ws && ws.readyState === WebSocket.OPEN) {
+//           ws.send(JSON.stringify({
+//             type: 'delivered',
+//             roomId,
+//             messageId,
+//             at: Date.now(),
+//           }));
+//         }
+//       } catch (e) {}
 
-      // Persist user message to plugin document in db_[workspace]_action
-      (async () => {
-        try {
-          const workspaceId = state.selectedWorkspace || 'defaultworkspace';
-          if (!workspaceId) {
-            console.log('[ws.persist] missing workspaceId; skip save', { roomId, userId: state.userId, selectedWorkspace: state.selectedWorkspace });
-            return;
-          }
-          const db = await connectDB(`db_${workspaceId}_action`);
-          let doc = null;
-          try { doc = await db.get(roomId); } catch (e1) {
-            try {
-              const found = await db.find({ selector: { _id: roomId } });
-              doc = (found && Array.isArray(found.docs) && found.docs.length > 0) ? found.docs[0] : null;
-            } catch (e2) {
-              doc = null;
-            }
-          }
-          const nowIso = new Date().toISOString();
-          if (!doc) {
-            doc = {
-              _id: roomId,
-              type: 'plugin',
-              workspaceId,
-              name: '',
-              description: '',
-              uis: [],
-              states: [],
-              status: [],
-              debug: [],
-              messages: [],
-              logs: {},
-              createdAt: nowIso,
-              updatedAt: nowIso,
-            };
-          }
-          if (!Array.isArray(doc.messages)) doc.messages = [];
-          const prevLen = doc.messages.length;
-          const text = typeof payload?.text === 'string' ? payload.text : (payload ? JSON.stringify(payload) : '');
-          const ts = payload?.timestamp ? (typeof payload.timestamp === 'string' ? payload.timestamp : new Date(payload.timestamp).toISOString()) : nowIso;
-          doc.messages.push({
-            type: 'me',
-            text,
-            timestamp: ts,
-          });
-          doc.updatedAt = nowIso;
-          const saveResp = await db.insert(doc);
-          console.log('[ws.persist] saved message', { workspaceId, pluginId: roomId, prevLen, nextLen: prevLen + 1, rev: saveResp?.rev });
-        } catch (err) {
-          console.error('[ws.persist] save error', err?.message || err);
-        }
-      })();
-      return;
-    }
+//       // Persist user message to plugin document in db_[workspace]_action
+//       (async () => {
+//         try {
+//           const workspaceId = state.selectedWorkspace || 'defaultworkspace';
+//           if (!workspaceId) {
+//             console.log('[ws.persist] missing workspaceId; skip save', { roomId, userId: state.userId, selectedWorkspace: state.selectedWorkspace });
+//             return;
+//           }
+//           const db = await connectDB(`db_${workspaceId}_action`);
+//           let doc = null;
+//           try { doc = await db.get(roomId); } catch (e1) {
+//             try {
+//               const found = await db.find({ selector: { _id: roomId } });
+//               doc = (found && Array.isArray(found.docs) && found.docs.length > 0) ? found.docs[0] : null;
+//             } catch (e2) {
+//               doc = null;
+//             }
+//           }
+//           const nowIso = new Date().toISOString();
+//           if (!doc) {
+//             doc = {
+//               _id: roomId,
+//               type: 'plugin',
+//               workspaceId,
+//               name: '',
+//               description: '',
+//               uis: [],
+//               states: [],
+//               status: [],
+//               debug: [],
+//               messages: [],
+//               logs: {},
+//               createdAt: nowIso,
+//               updatedAt: nowIso,
+//             };
+//           }
+//           if (!Array.isArray(doc.messages)) doc.messages = [];
+//           const prevLen = doc.messages.length;
+//           const text = typeof payload?.text === 'string' ? payload.text : (payload ? JSON.stringify(payload) : '');
+//           const ts = payload?.timestamp ? (typeof payload.timestamp === 'string' ? payload.timestamp : new Date(payload.timestamp).toISOString()) : nowIso;
+//           doc.messages.push({
+//             type: 'me',
+//             text,
+//             timestamp: ts,
+//           });
+//           doc.updatedAt = nowIso;
+//           const saveResp = await db.insert(doc);
+//           console.log('[ws.persist] saved message', { workspaceId, pluginId: roomId, prevLen, nextLen: prevLen + 1, rev: saveResp?.rev });
+//         } catch (err) {
+//           console.error('[ws.persist] save error', err?.message || err);
+//         }
+//       })();
+//       return;
+//     }
 
-    if (type === "bot_update") {
-      if (!roomId || !payload) return;
-      broadcastToRoom(roomId, {
-        type: "bot_update",
-        roomId,
-        payload,
-        at: Date.now(),
-      }, ws);
-      return;
-    }
-  });
+//     if (type === "bot_update") {
+//       if (!roomId || !payload) return;
+//       broadcastToRoom(roomId, {
+//         type: "bot_update",
+//         roomId,
+//         payload,
+//         at: Date.now(),
+//       }, ws);
+//       return;
+//     }
+//   });
 
-  ws.on("close", () => {
-    const state = wsClientState.get(ws);
-    if (state) {
-      state.rooms.forEach((roomId) => {
-        const room = wsRooms.get(roomId);
-        if (room) {
-          room.delete(ws);
-          if (room.size === 0) wsRooms.delete(roomId);
-        }
-        // mark presence as inactive but keep history until TTL
-        const roomPresence = getOrCreatePresence(roomId);
-        const entry = roomPresence.get(state.clientId || state.connectionId);
-        if (entry) {
-          entry.status = 'inactive';
-          entry.typing = false;
-          entry.lastSeenAt = Date.now();
-        }
-        broadcastToRoom(roomId, { type: 'presence_update', roomId, connections: buildPresenceSnapshot(roomId), at: Date.now() });
-      });
-    }
-    wsClientState.delete(ws);
-    console.log("Cliente desconectado");
-  });
+//   ws.on("close", () => {
+//     const state = wsClientState.get(ws);
+//     if (state) {
+//       state.rooms.forEach((roomId) => {
+//         const room = wsRooms.get(roomId);
+//         if (room) {
+//           room.delete(ws);
+//           if (room.size === 0) wsRooms.delete(roomId);
+//         }
+//         // mark presence as inactive but keep history until TTL
+//         const roomPresence = getOrCreatePresence(roomId);
+//         const entry = roomPresence.get(state.clientId || state.connectionId);
+//         if (entry) {
+//           entry.status = 'inactive';
+//           entry.typing = false;
+//           entry.lastSeenAt = Date.now();
+//         }
+//         broadcastToRoom(roomId, { type: 'presence_update', roomId, connections: buildPresenceSnapshot(roomId), at: Date.now() });
+//       });
+//     }
+//     wsClientState.delete(ws);
+//     console.log("Cliente desconectado");
+//   });
 
-  ws.on("error", (error) => {
-    console.log('error', error)
-  });
-});
+//   ws.on("error", (error) => {
+//     console.log('error', error)
+//   });
+// });
 
 
-serverws.listen(3004, () => {
-  console.log("WebSocket server is running on port 3004");
-});
+// serverws.listen(3004, () => {
+//   console.log("WebSocket server is running on port 3004");
+// });
 
 const PORT = 3006;
 server.listen(PORT, () => {

@@ -15,7 +15,7 @@
     }
 
     .leftGeneralSetting {
-
+      overflow-y: scroll;
       min-width: 170px;
       max-width: 200px;
       height: 100%;
@@ -24,6 +24,13 @@
       margin: 0 4px;
       box-sizing: border-box;
 
+      &::-webkit-scrollbar {
+        width: 0;
+        height: 0;
+        display: none;
+      }
+
+    
       @media (width<=768px) {
         margin: 0 10px;
         width: calc(100% - 20px);
@@ -114,7 +121,7 @@
       height: 100%;
       border-radius: 8px;
       background: var(--white-color);
-      padding: 8px 20px 20px 20px;
+      padding: 8px 10px 10px 10px;
       box-sizing: border-box;
       margin-right: 10px;
       box-sizing: border-box;
