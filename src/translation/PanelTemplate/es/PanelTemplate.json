@@ -39,5 +39,8 @@
   "duplicateFolder": "Duplicar carpeta",
   "edit": "Editar",
   "changelabel": "Editar etiqueta",
-  "new": "Nuevo" 
+  "new": "Nuevo",
+  "adminStorageTitle": "Consola de administración",
+  "usagePrefix": "de los",
+  "usageSuffix": "usados"
 }

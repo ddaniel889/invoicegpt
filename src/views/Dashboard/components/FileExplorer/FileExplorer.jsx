@@ -51,6 +51,7 @@ import { getDocsBGColor, updateDocBGColorAction } from "../../../../actions/docs
 import useColors from "../../../../hooks/NavbarAdmin/useColors";
 import { openColorPicker, closeColorPicker } from "../../../../slices/colorPickerSlices";
 import ColorPicker from "../ColorPicker/ColorPicker";
+import StorageCard from "../StorageCard/StorageCard";
 export default function FileExplorer({
   isOpen,
   swiped,
@@ -1494,6 +1495,8 @@ export default function FileExplorer({
             </div>
           )}
         </div>
+        
+        <StorageCard />
 
         {showSelectCurrencyPopup && (
           <SelectCurrencyPopup
