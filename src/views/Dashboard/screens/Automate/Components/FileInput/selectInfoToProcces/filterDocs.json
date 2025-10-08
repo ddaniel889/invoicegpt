@@ -6,88 +6,105 @@
       "items": [
         {
           "icon": "💰",
-          "title": "Factura",
+          "title": "Invoice",
           "value": "invoice",
           "items": [
             {
-              "title": "Fecha de emisión",
-              "value": "fechaEmision",
-              "description": "Fecha en la que se ha generado la factura"
+              "title": "Issue",
+              "value": "issueDate",
+              "description": "Fecha en la que se ha generado la factura",
+              "type": "Fecha",
+              "icon": "📅"
             },
             {
-              "title": "CIF/NIF del emisor",
-              "value": "cifEmisor",
-              "description": "Código fiscal del emisor del documento"
+              "title": "Issuer",
+              "value": "issuerTaxId",
+              "description": "Código fiscal del emisor del documento",
+              "type": "Texto"
             },
             {
-              "title": "Nombre/Razón social emisor",
-              "value": "nombreEmisor",
-              "description": "Nombre o razón social de la empresa que emite la factura"
+              "title": "Issuer",
+              "value": "issuerName",
+              "description": "Nombre o razón social de la empresa que emite la factura",
+              "type": "Texto"
             },
             {
-              "title": "Dirección del emisor",
-              "value": "direccionEmisor",
-              "description": "Dirección fiscal o comercial del emisor"
+              "title": "Issuer",
+              "value": "issuerAddress",
+              "description": "Dirección fiscal o comercial del emisor",
+              "type": "Ubicación local"
             },
             {
-              "title": "CIF/NIF del cliente",
-              "value": "cifCliente",
-              "description": "Código fiscal del destinatario de la factura"
+              "title": "Client",
+              "value": "clientTaxId",
+              "description": "Código fiscal del destinatario de la factura",
+              "type": "Texto"
             },
             {
-              "title": "Nombre/Razón social destinatario",
-              "value": "nombreCliente",
-              "description": "Nombre o razón social del cliente"
+              "title": "Client",
+              "value": "clientName",
+              "description": "Nombre o razón social del cliente",
+              "type": "Texto"
             },
             {
-              "title": "Dirección del cliente",
-              "value": "direccionCliente",
-              "description": "Domicilio del receptor de la factura"
+              "title": "Client",
+              "value": "clientAddress",
+              "description": "Domicilio del receptor de la factura",
+              "type": "Ubicación local"
             },
             {
-              "title": "Email del cliente",
-              "value": "emailCliente",
-              "description": "Correo electrónico del destinatario de la factura"
+              "title": "Client",
+              "value": "clientEmail",
+              "description": "Correo electrónico del destinatario de la factura",
+              "type": "Emails (Inboxes)"
             },
             {
-              "title": "Desglose de conceptos",
-              "value": "desgloseConceptos",
-              "description": "Detalle de los productos/servicios facturados"
+              "title": "Item",
+              "value": "itemBreakdown",
+              "description": "Detalle de los productos/servicios facturados",
+              "type": "Array"
             },
             {
-              "title": "Base imponible",
-              "value": "baseImponible",
-              "description": "Importe neto antes de impuestos"
+              "title": "Taxable",
+              "value": "taxableBase",
+              "description": "Importe neto antes de impuestos",
+              "type": "Importe"
             },
             {
-              "title": "IVA/Impuestos",
-              "value": "impuestos",
-              "description": "Cálculo y porcentaje de impuestos aplicados"
+              "title": "Vat",
+              "value": "vatTaxes",
+              "description": "Cálculo y porcentaje de impuestos aplicados",
+              "type": "Porcentajes"
             },
             {
-              "title": "Total factura",
-              "value": "totalFactura",
-              "description": "Importe final a pagar, suma de la base más impuestos"
+              "title": "Total",
+              "value": "totalInvoice",
+              "description": "Importe final a pagar, suma de la base más impuestos",
+              "type": "Importe"
             },
             {
-              "title": "Forma de pago",
-              "value": "formaPago",
-              "description": "Método especificado para realizar el pago (transferencia, efectivo, tarjeta...)"
+              "title": "Payment",
+              "value": "paymentMethod",
+              "description": "Método especificado para realizar el pago (transferencia, efectivo, tarjeta...)",
+              "type": "Método de pago"
             },
             {
-              "title": "Fecha de vencimiento",
-              "value": "fechaVencimiento",
-              "description": "Fecha límite para realizar el pago de la factura"
+              "title": "Due",
+              "value": "dueDate",
+              "description": "Fecha límite para realizar el pago de la factura",
+              "type": "Fecha"
             },
             {
-              "title": "Número de pedido/Referencia",
-              "value": "numeroPedido",
-              "description": "Referencia interna o pedido asociado a la factura"
+              "title": "Order",
+              "value": "orderReference",
+              "description": "Referencia interna o pedido asociado a la factura",
+              "type": "Texto"
             },
             {
-              "title": "Observaciones",
-              "value": "observaciones",
-              "description": "Espacio para anotaciones adicionales o aclaraciones"
+              "title": "Observations",
+              "value": "observations",
+              "description": "Espacio para anotaciones adicionales o aclaraciones",
+              "type": "Editor de texto enriquecido"
             }
           ]
         },

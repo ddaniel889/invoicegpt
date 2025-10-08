@@ -832,7 +832,7 @@ export default function FileExplorer({
           dispatch(setFromHome(true))
           await dispatch(getUserFiles({})).unwrap();
           dispatch(setFromHome(false));
-          
+          }
         } catch (error) {
           console.error("Error al subir archivo(s):", error);
         }
@@ -840,8 +840,7 @@ export default function FileExplorer({
         console.warn("No se ha soltado un archivo");
       }
     }
-  };
-
+  }
   const [dragingOverContainer, setDragingOverContainer] = useState(false);
   const handleContainerDragOver = (event) => {
     event.preventDefault();

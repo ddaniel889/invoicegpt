@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import styles from './FilterDocs.module.css';
-import filterDocs from './filterDocs.json';
+import {FilterDocsJs} from './FilterDocsJs.jsx';
 
 const FilterDocs = ({labels, setLabels,indexLabelToTitleDescription,incrementarVariable,setShowProgressBar,setFilterDocsSelected}) => {
   const [selectedCategory, setSelectedCategory] = useState(null);
@@ -42,13 +42,16 @@ const FilterDocs = ({labels, setLabels,indexLabelToTitleDescription,incrementarV
       {!selectedCategory ? (
         <div className={styles.categoriesContainer}>
           <div className={styles.categoriesScroll}>
-            {Object.entries(filterDocs).map(([key, value]) => (
+            {Object.entries(FilterDocsJs).map(([key, value]) => (
               <div
                 key={key}
                 className={styles.categoryItem}
                 onClick={() => handleCategoryClick(key)}
               >
-                <span className={styles.categoryIcon}>{value.icon}</span>
+                <span className={styles.categoryIcon}>
+                  {/* {value.icon} */}
+                  <img src={value.icon} alt="" />
+                  </span>
                 <span className={styles.categoryTitle}>{value.title}</span>
               </div>
             ))}
@@ -60,13 +63,13 @@ const FilterDocs = ({labels, setLabels,indexLabelToTitleDescription,incrementarV
             <div className={styles.backButton} onClick={handleBackClick}>
               <span className={styles.backIcon}>←</span>
             </div>
-            {filterDocs[selectedCategory].items.map((item, index) => (
+            {FilterDocsJs[selectedCategory].items.map((item, index) => (
               <div
                 key={index}
                 className={styles.item}
                 onClick={() => handleItemClick(item)}
               >
-                <span className={styles.itemIcon}>{item.icon}</span>
+                <span className={styles.itemIcon}><img src={item.icon} alt="" /></span>
                 <span className={styles.itemTitle}>{item.title}</span>
               </div>
             ))}

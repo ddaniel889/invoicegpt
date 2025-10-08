@@ -14,7 +14,10 @@ import DeleteButton from "../../../../../components/DeleteButton/DeleteButton";
 import ContactVariables from "./ContactVariables";
 import AssetVariables from "./AssetVariables";
 import SearchIconWithIcon from "../../../../../components/SearchIconWithIcon/SearchIconWithIcon";
-
+import { ReactComponent as AssetIconColor } from "../../../../../assets/assetIconColor.svg";
+import { ReactComponent as ContactIconColor } from "../../../../../assets/contactIconColor.svg";
+import { ReactComponent as DocIconColor } from "../../../../../assets/docIconColor.svg";
+import { ReactComponent as TableIconColor } from "../../../../../assets/tablesIcon.svg";
 const InfoContacts = ({ type = "contacts", stateDoc, setStateDoc }) => {
   const [t] = useTranslation("InfoBill");
   const dispatch = useDispatch();
@@ -23,6 +26,13 @@ const InfoContacts = ({ type = "contacts", stateDoc, setStateDoc }) => {
   const [isFocused, setIsFocused] = useState(false);
   const searchInputRef = useRef(null);
   
+  const TYPE_ICONS = {
+    contacts: <ContactIconColor />,
+    docs: <DocIconColor />,
+    assets: <AssetIconColor />,
+    blank: <TableIconColor />,
+};
+
   // Estados para el segundo searchContainer
   const [variablesSearch, setVariablesSearch] = useState("");
   const [variablesData, setVariablesData] = useState([]);
@@ -183,7 +193,7 @@ const InfoContacts = ({ type = "contacts", stateDoc, setStateDoc }) => {
       });
     }
   };
-
+console.log('tableData',tableData)
   return (
     <div className={styles.contactAssetContainer}>
       <Button headerStyle={{ width: "100%" }} action={handleSave}>
@@ -246,15 +256,16 @@ const InfoContacts = ({ type = "contacts", stateDoc, setStateDoc }) => {
                    className={styles.dropdownItemContactAsset}
                    onMouseDown={() => handleItemClick(item, tableGroup.tableId)}
                  >
-                   <div className={styles.itemName}>
+                    <div style={{color:item.color}}>
+                    {TYPE_ICONS[item.type]}
+                    </div>
+                <div className={styles.itemNameDescription}>
+                <div className={styles.itemName}>
                      {item.name || item.title || item.email || 'No tiene nombre'}
                    </div>
-                   {item.email && (
-                     <div className={styles.itemEmail}>{item.email}</div>
-                   )}
-                   {item.description && (
-                     <div className={styles.itemDescription}>{item.description}</div>
-                   )}
+                     <div className={styles.itemEmail}>{item.description || 'Sin descripción'}</div>
+               
+                </div>
                  </div>
                ))
              ))}

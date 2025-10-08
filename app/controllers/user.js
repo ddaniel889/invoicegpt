@@ -4622,7 +4622,6 @@ const getTableDataMain = async (req, res) => {
           ? { main: true, name: { $regex: `(?i)${search}` } }
           : { main: true };
 
-        console.log('dataSelector', dataSelector);
         const mainDocQuery = await dbTableData.find({ selector: dataSelector, limit: 1 });
         const mainDoc = mainDocQuery.docs && mainDocQuery.docs[0];
         if (!mainDoc) return null;

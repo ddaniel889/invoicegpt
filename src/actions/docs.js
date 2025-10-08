@@ -356,6 +356,36 @@ export const saveAppFiles = createAsyncThunk(
   }
 );
 
+export const generateInvoicePDF = createAsyncThunk(
+  "app/generateInvoicePDF",
+  async ({ invoiceData }, { getState, rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      // 👇 Importante: especificar responseType: 'arraybuffer'
+      const response = await apiBackend.post(
+        '/docs/generateInvoicePDF',
+        { invoiceData },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+          responseType: 'arraybuffer', // ← Esto es clave
+        }
+      );
+
+      // Opcional: verificar que sea un PDF (por seguridad)
+      const contentType = response.headers['content-type'] || response.headers['Content-Type'];
+      if (contentType && !contentType.includes('application/pdf')) {
+        throw new Error('La respuesta no es un PDF válido');
+      }
+
+      return response.data; // Esto será un ArrayBuffer
+    } catch (err) {
+      return rejectWithValue(err.response?.data || err.message);
+    }
+  }
+);
 export const getAllAppFiles = createAsyncThunk(
   "app/getAllAppFiles",
   async (_, { getState, rejectWithValue }) => {

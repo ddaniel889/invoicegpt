@@ -231,7 +231,7 @@ const AutomateCreateIn = ({
       dispatch(getUserDevices());
     }
   }, [type]);
-console.log('userDevicesFromStore', userDevicesFromStore)
+// console.log('userDevicesFromStore', userDevicesFromStore)
   useEffect(() => {
     if (type === "Gmail") {
     } else if (type === "Outlook") {
