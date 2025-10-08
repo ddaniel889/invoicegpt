@@ -32,5 +32,8 @@
     "searchTag": "タグ検索",
     "duplicateFolder": "フォルダーを複製する" ,
     "edit": "編集する",
-    "new": "新規" 
+    "new": "新規" ,
+    "adminStorageTitle": "管理コンソール",
+    "usagePrefix": "のうち",
+    "usageSuffix": "使用済み"
 }
