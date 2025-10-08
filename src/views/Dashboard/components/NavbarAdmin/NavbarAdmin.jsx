@@ -2007,8 +2007,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
             </div>
           )}
         </div>
-
-        {(user?.payMethod?.length == 0 || !user?.payMethod) || user.statusLastInvoice !== 'succeeded' ? (
+        {user?.plan === "Free" ? (
           <div className={styles.hiddenTablet}>
             <button
               onClick={() => {
@@ -2020,7 +2019,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
             </button>
           </div>
         ) : (
-          <></>
+          null
         )}
 
         <div className={styles.hiddenMobile}>

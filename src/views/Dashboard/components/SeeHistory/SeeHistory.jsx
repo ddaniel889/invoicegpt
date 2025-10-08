@@ -80,8 +80,8 @@ const SeeHistory = ({
 }) => {
   const { t,i18n  } = useTranslation("navbarAdmin");
   const dispatch = useDispatch()
-   const { user} = useSelector((state) => state.user);
-   const navigate = useNavigate()
+  const { user} = useSelector((state) => state.user);
+  const navigate = useNavigate()
   const [invoices,setInvoices] = useState([])
   useEffect(() => {
     const fetchInvoices = async () => {
