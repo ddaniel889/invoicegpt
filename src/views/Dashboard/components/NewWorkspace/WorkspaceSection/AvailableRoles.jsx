@@ -89,15 +89,13 @@ const AvailableRoles = ({
   InviteToWorkspace,
   userToInvite,
   setUserToInvite,
-  uploadRoleInvite = false,
-  updateWorkspaces
 }) => {
   const [t] = useTranslation("accountSetting");
   const [showAdvancedOptions, setShowAdvancedOptions] = useState(false);
   const [showNewRole, setShowNewRole] = useState(false);
   const [role, setRole] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
-  console.log(workspaceData,"workspaceData")
+  console.log(workspaceData,"workspaceData4")
   const clearTypeIfPreset = () => {
     setRole((prev) => {
       // if (!prev) return prev;
@@ -249,9 +247,7 @@ const AvailableRoles = ({
 
                 setRole(null);
                 setShowAdvancedOptions(false);
-                if(uploadRoleInvite){
-                  updateWorkspaces()
-                }
+                
               }}
             >
               {t("save")}

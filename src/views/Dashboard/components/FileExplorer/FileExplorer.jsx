@@ -824,7 +824,7 @@ export default function FileExplorer({
             await handleFileUpload(file, ETag, "", "", "", "", currentPath,{});
 //           for (const file of files) {
 //             await handleFileUpload(file, selectedLocationNew, "", "", "", "", currentPath, selectedCategoryItem);
-//           }
+          }
           const userLocalStorage = localStorage.getItem("user");
           const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
 

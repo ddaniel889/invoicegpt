@@ -37,6 +37,8 @@ import { ReactComponent as SecurityMonitoringcategoryIcon } from '../../../../..
 import { ReactComponent as SocialMediacategoryIcon } from '../../../../../assets/SocialMediaCategoryIcon.svg';
 import { ReactComponent as SystemMonitoringcategoryIcon } from '../../../../../assets/SystemMonitoringCategoryIcon.svg';
 import { ReactComponent as WorkflowApprovalcategoryIcon } from '../../../../../assets/WorkflowApprovalCategoryIcon.svg';
+import { ReactComponent as IconCommunity } from "../../../../../assets/iconCommunity.svg";
+import { useSelector } from 'react-redux';
 
 export default function DatabaseTableCard({
   tableName = "Nombre de la Tabla",
@@ -91,7 +93,19 @@ export default function DatabaseTableCard({
   const [inputValue, setInputValue] = useState("");
   const [selectedOptionOperator, setSelectedOptionOperator] = useState(null);
   const [showFilterLine, setShowFilterLine] = useState(false);
-  const columnsOptions = (() => {
+  const {user} = useSelector((state) => state.user);
+   const { workspaceSelected } = useSelector((state) => state.workspace)     
+    const currentMember = workspaceSelected?.members?.find(
+        (member) => member._id === user.id
+    );
+
+    const tableAccessIds = (currentMember?.tableAccess || [])
+    const hasAccess = Array.isArray(tableAccessIds) && 
+          tableAccessIds.some(accessItem => accessItem.tableId === table.tableId);
+
+
+    console.log(hasAccess,"hasAccess.length")
+    const columnsOptions = (() => {
     const seenTypes = new Set();
     const uniqueByType = table.headers.filter(header => {
       if (header.type === "blank") return false;
@@ -323,6 +337,11 @@ export default function DatabaseTableCard({
                 {typeIcons[table.type]}
               <div className={styles.categoryIcon}>
               {categoryIcons[table.category]}
+                  {(hasAccess || table?.tableShared) && (
+                    <div className={styles.absoluteIcon}> 
+                        <IconCommunity height="17" width="18px" fill="white"/>
+                    </div>
+                    )}
               </div>
               </div>
 

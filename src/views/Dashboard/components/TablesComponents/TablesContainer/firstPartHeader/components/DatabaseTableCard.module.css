@@ -57,11 +57,22 @@
   position: relative;
 
   .categoryIcon{
-    position: absolute;
-    bottom: -10px;
-    right: -10px;
+    position: relative;
+    /* position: absolute; */
+    /* bottom: -10px;
+    right: -10px; */
     svg{
       border-radius: 999px;
+    }
+    .absoluteIcon{
+        position: absolute;
+        top: 6px;
+        /* left: 10px; */
+        background-color: #10a37f;
+        border-radius: 4px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
     }
   }
 

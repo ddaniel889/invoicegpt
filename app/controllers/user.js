@@ -3515,7 +3515,7 @@ const createTableController = async (req, res) => {
           await dbTargetMainList.insert({ ...newTable });
 
           const dbTargetSpecific = await connectDB(`db_${targetWorkspaceId}_table_${tableIdToUse}`);
-          const replicatedDetailedDoc = { ...detailedTableDoc, _id: uuidv4(), main: false };
+          const replicatedDetailedDoc = { ...detailedTableDoc, _id: tableIdToUse, main: true, tableShared: true };
           await dbTargetSpecific.insert(replicatedDetailedDoc);
         } catch (replicateError) {
           console.warn(

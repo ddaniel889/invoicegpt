@@ -28,14 +28,14 @@ export const createWorkspacesAction = createAsyncThunk(
 );
 export const updateWorkspaceAction = createAsyncThunk(
   "workspace/update-workspace",
-  async ({  workspace,workspaceId, roles }, { rejectWithValue }) => {
+  async ({  workspace,workspaceId }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
       const res = await apiBackend.put(
         `/workspace/update-workspace`,
-        {  workspace,workspaceId, roles},
+        {  workspace,workspaceId},
         {
           headers: { Authorization: `Bearer ${token}` },
         }

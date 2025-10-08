@@ -177,6 +177,7 @@ export default function TablesContainer({
   if (!tables || tables.length === 0) return null;
 
   // console.log(tableDataMapArray,"tableDataMapArray2")
+  console.log('tableDataMapArray render', tableDataMapArray);
 return (
   <>
   {

@@ -117,7 +117,6 @@ const SortableItem = ({ parameter,
     transition,
 
   } = useSortable({ id: parameter.id || parameter._id });
-  console.log(tableAccess, "tableAccess")
   const [t] = useTranslation("Contacts");
   const [isEditing, setIsEditing] = useState(false);
   const [parameterName, setParameterName] = useState(parameter.name);
@@ -575,7 +574,7 @@ const SortableItem = ({ parameter,
               {categoryIcons[tableData.category]}
               </div>
             <div className={styles.absoluteIcon}>
-              {tableAccess && (
+              {(tableAccess || tableData?.tableShared) && (
                 <IconCommunity height="17" width="18px" fill="white"/>
               )}
             </div>
