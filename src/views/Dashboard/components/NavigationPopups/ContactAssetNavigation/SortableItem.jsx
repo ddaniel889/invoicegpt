@@ -288,7 +288,7 @@ const SortableItem = ({ parameter,
     label: typeKey
   } : agentItems.find(item => item.id === typeKey);
 
-
+console.log('parameter', parameter)
   if (father !== "homeExplorerTable") {
     return (
 
@@ -340,6 +340,13 @@ const SortableItem = ({ parameter,
 
 
             <div className={styles.textParameter}>
+                <div className={styles.iconParameterContainer}>
+                  {parameter.icon && (
+                    <img src={parameter.icon} ref={setActivatorNodeRef}
+                    {...listeners}
+                    {...attributes} fill={'black'} color={'white'} className={styles.iconParameter} />
+                  )}
+                </div>
               {itemSelected && itemSelected?.Icon && (
                 <div className={styles.iconParameterContainer}>
                   <itemSelected.Icon ref={setActivatorNodeRef}
@@ -351,8 +358,8 @@ const SortableItem = ({ parameter,
 
                 {!isEditing ? (
                   <span className={styles.nameParameter} style={{ fontSize: !(parameter.hasOwnProperty("type")) && "12px" }}>
-                    {parameter.hasOwnProperty("type") && t(parameter?.name)?.length >= 21 ? t(parameter?.name).slice(0, 20) + "..." :
-                      !(parameter.hasOwnProperty("type")) && t(parameter?.name)?.length >= 23 ? t(parameter?.name).slice(0, 22) + "..." : t(parameter?.name)}
+                    {parameter.hasOwnProperty("type") && t(parameter?.name || parameter?.title)?.length >= 21 ? t(parameter?.name || parameter?.title).slice(0, 20) + "..." :
+                      !(parameter.hasOwnProperty("type")) && t(parameter?.name || parameter?.title)?.length >= 23 ? t(parameter?.name || parameter?.title).slice(0, 22) + "..." : t(parameter?.name || parameter?.title)}
                   </span>) :
 
                   <input ref={firstInputRef} onBlur={(e) => {
@@ -376,9 +383,17 @@ const SortableItem = ({ parameter,
                       e.stopPropagation();
                       setParameterName(e.target.value)
                     }} />}
-                {parameter.hasOwnProperty("subName") && father !== "newTable" && !isEditing ?
+                {(parameter.hasOwnProperty("subName") || parameter.hasOwnProperty("type")) && father !== "newTable" && !isEditing ?
                   <span className={styles.subNameParameter}>
-                    {data?.[parameter?.name] ? (typeof data[parameter?.name] === "string" ? (data[parameter?.name].length > 20 ? data[parameter?.name].slice(0, 20) + "..." : data[parameter?.name]) : "ver variable") : parameter?.subName?.length >= 21 ? parameter.subName.slice(0, 20) + "..." : parameter?.subName}</span>
+                    {data?.[parameter?.name] ?
+                     (typeof data[parameter?.name] === "string" ?
+                       (data[parameter?.name].length > 20 ?
+                         data[parameter?.name].slice(0, 20) + "..." :
+                          data[parameter?.name]) :
+                           "ver variable") :
+                            parameter?.subName?.length >= 21 ?
+                             parameter.subName.slice(0, 20) + "..." :
+                              parameter?.subName || parameter?.type}</span>
                   : parameter.hasOwnProperty("subName") && father !== "newTable" && isEditing ?
 
                     <input onBlur={(e) => {
@@ -403,8 +418,8 @@ const SortableItem = ({ parameter,
             </div>
           </div>
           <div style={{ display: "flex", gap: "5px", alignItems: "center" }}>
-            {/* {canEdit && ( */}
-               {true && (
+            {canEdit && (
+              //  {true && (
               <PencilForPopup
                 style={{ cursor: "pointer" }}
                 onMouseDown={(e) => { e.preventDefault(); }}

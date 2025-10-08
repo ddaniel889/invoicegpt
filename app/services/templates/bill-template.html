@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{#if documentTitle}}{{documentTitle}}{{else}}FACTURA{{/if}}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            color: #333;
+            line-height: 1.6;
+            background: white;
+        }
+
+        .bill-template {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .company-info {
+            flex: 1;
+        }
+
+        .company-name {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 0 0 5px 0;
+        }
+
+        .company-details {
+            color: #7f8c8d;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .logos {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .corporate-logo {
+            max-height: 60px;
+            max-width: 120px;
+            object-fit: contain;
+        }
+
+        /* Información del documento */
+        .document-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            gap: 30px;
+        }
+
+        .document-details {
+            flex: 1;
+        }
+
+        .document-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 0 0 15px 0;
+        }
+
+        .document-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .meta-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .meta-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .meta-value {
+            color: #333;
+        }
+
+        .client-info {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .client-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 0 0 15px 0;
+        }
+
+        .client-details p {
+            margin: 5px 0;
+            color: #555;
+        }
+
+        .client-name {
+            font-weight: bold;
+            font-size: 16px;
+            color: #2c3e50;
+        }
+
+        /* Tabla de productos */
+        .products-section {
+            margin-bottom: 30px;
+        }
+
+        .products-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .products-table thead {
+            background: #34495e;
+            color: white;
+        }
+
+        .products-table th {
+            padding: 15px 10px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .products-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .product-row:hover {
+            background: #f8f9fa;
+        }
+
+        .col-description {
+            width: 40%;
+        }
+
+        .col-quantity,
+        .col-price,
+        .col-tax,
+        .col-total {
+            width: 15%;
+            text-align: right;
+        }
+
+        .product-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-name {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .product-description {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 2px;
+        }
+
+        /* Sección de totales */
+        .totals-section {
+            margin-bottom: 30px;
+        }
+
+        .totals-table {
+            max-width: 300px;
+            margin-left: auto;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .total-row:last-child {
+            border-bottom: none;
+        }
+
+        .total-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .total-value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .final-total {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            padding-top: 10px;
+            border-top: 2px solid #3498db;
+        }
+
+        /* Sección de pago */
+        .payment-section {
+            margin-bottom: 30px;
+        }
+
+        .payment-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 0 0 15px 0;
+        }
+
+        .payment-methods {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .payment-method {
+            background: #e8f4f8;
+            padding: 10px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #3498db;
+        }
+
+        .method-name {
+            font-weight: 600;
+            color: #2c3e50;
+            display: block;
+        }
+
+        .method-details {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        /* Firmas */
+        .signatures-section {
+            margin-bottom: 30px;
+        }
+
+        .signatures {
+            display: flex;
+            gap: 30px;
+            justify-content: flex-end;
+        }
+
+        .signature {
+            text-align: center;
+        }
+
+        .signature-image {
+            max-width: 120px;
+            max-height: 80px;
+            object-fit: contain;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+        }
+
+        .signature-label {
+            margin: 5px 0 0 0;
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        /* Notas */
+        .notes-section {
+            margin-bottom: 30px;
+        }
+
+        .notes-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 0 0 10px 0;
+        }
+
+        .notes-content {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #3498db;
+            color: #555;
+            margin: 0;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+            color: #7f8c8d;
+        }
+
+        .footer-text {
+            margin: 0 0 5px 0;
+            font-size: 14px;
+        }
+
+        .footer-date {
+            margin: 0;
+            font-size: 12px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .bill-template {
+                padding: 15px;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .document-info {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .products-table {
+                font-size: 12px;
+            }
+            
+            .products-table th,
+            .products-table td {
+                padding: 8px 5px;
+            }
+            
+            .totals-table {
+                max-width: 100%;
+            }
+            
+            .signatures {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bill-template">
+        <!-- Header con logos corporativos -->
+        <div class="header">
+            <div class="company-info">
+                <h1 class="company-name">FacturaGPT</h1>
+                <p class="company-details">Sistema de Facturación Inteligente</p>
+            </div>
+            
+            {{#if corporativeLogos}}
+            <div class="logos">
+                {{#each corporativeLogos}}
+                <img src="{{this.logo}}" alt="Logo corporativo" class="corporate-logo" />
+                {{/each}}
+            </div>
+            {{/if}}
+        </div>
+
+        <!-- Información del documento -->
+        <div class="document-info">
+            <div class="document-details">
+                <h2 class="document-title">{{documentTitle}}</h2>
+                <div class="document-meta">
+                    <div class="meta-item">
+                        <span class="meta-label">Número:</span>
+                        <span class="meta-value">{{_id}}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Fecha:</span>
+                        <span class="meta-value">{{formatDate date}}</span>
+                    </div>
+                    {{#if expirationDate}}
+                    <div class="meta-item">
+                        <span class="meta-label">Vencimiento:</span>
+                        <span class="meta-value">{{formatDate expirationDate}}</span>
+                    </div>
+                    {{/if}}
+                    <div class="meta-item">
+                        <span class="meta-label">Estado:</span>
+                        <span class="meta-value">{{stateStripe}}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información del cliente -->
+            <div class="client-info">
+                <h3 class="client-title">Facturar a:</h3>
+                <div class="client-details">
+                    <p class="client-name">{{clientName}}</p>
+                    {{#if clientEmail}}<p class="client-email">{{clientEmail}}</p>{{/if}}
+                    {{#if clientPhone}}<p class="client-phone">{{clientPhone}}</p>{{/if}}
+                    {{#if clientAddress}}<p class="client-address">{{clientAddress}}</p>{{/if}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla de productos/servicios -->
+        {{#if localAssets}}
+        <div class="products-section">
+            <table class="products-table">
+                <thead>
+                    <tr>
+                        <th class="col-description">Descripción</th>
+                        <th class="col-quantity">Cantidad</th>
+                        <th class="col-price">Precio Unit.</th>
+                        <th class="col-tax">Impuestos</th>
+                        <th class="col-total">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each localAssets}}
+                    <tr class="product-row">
+                        <td class="col-description">
+                            <div class="product-info">
+                                <span class="product-name">{{name}}</span>
+                                {{#if description}}
+                                <span class="product-description">{{description}}</span>
+                                {{/if}}
+                            </div>
+                        </td>
+                        <td class="col-quantity">{{quantity}}</td>
+                        <td class="col-price">{{formatCurrency baseImport}}</td>
+                        <td class="col-tax">{{taxQuantity.quantity}}%</td>
+                        <td class="col-total">{{formatCurrency total}}</td>
+                    </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+        {{/if}}
+
+        <!-- Resumen de totales -->
+        <div class="totals-section">
+            <div class="totals-table">
+                <div class="total-row">
+                    <span class="total-label">Subtotal:</span>
+                    <span class="total-value">{{formatCurrency totalBaseImport}}</span>
+                </div>
+                
+                {{#if totalTaxes}}
+                <div class="total-row">
+                    <span class="total-label">Impuestos:</span>
+                    <span class="total-value">{{formatCurrency totalTaxes}}</span>
+                </div>
+                {{/if}}
+                
+                {{#if discountGlobal}}
+                <div class="total-row">
+                    <span class="total-label">Descuento ({{discountGlobal}}%):</span>
+                    <span class="total-value">-{{formatCurrency discountAmount}}</span>
+                </div>
+                {{/if}}
+                
+                <div class="total-row final-total">
+                    <span class="total-label">Total a Pagar:</span>
+                    <span class="total-value">{{formatCurrency totalToPay}}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información de pago -->
+        {{#if paymethod}}
+        <div class="payment-section">
+            <h3 class="payment-title">Métodos de Pago:</h3>
+            <div class="payment-methods">
+                {{#each paymethod}}
+                <div class="payment-method">
+                    <span class="method-name">{{name}}</span>
+                    {{#if details}}
+                    <span class="method-details">{{details}}</span>
+                    {{/if}}
+                </div>
+                {{/each}}
+            </div>
+        </div>
+        {{/if}}
+
+        <!-- Firmas -->
+        {{#if signatureImages}}
+        <div class="signatures-section">
+            <div class="signatures">
+                {{#each signatureImages}}
+                <div class="signature">
+                    <img src="{{this.logo}}" alt="Firma" class="signature-image" />
+                    <p class="signature-label">Firma</p>
+                </div>
+                {{/each}}
+            </div>
+        </div>
+        {{/if}}
+
+        <!-- Notas adicionales -->
+        {{#if description}}
+        <div class="notes-section">
+            <h3 class="notes-title">Notas:</h3>
+            <p class="notes-content">{{description}}</p>
+        </div>
+        {{/if}}
+
+        <!-- Footer -->
+        <div class="footer">
+            <p class="footer-text">Documento generado por FacturaGPT - Sistema de Facturación Inteligente</p>
+            <p class="footer-date">Generado el {{currentDate}}</p>
+        </div>
+    </div>
+</body>
+</html>

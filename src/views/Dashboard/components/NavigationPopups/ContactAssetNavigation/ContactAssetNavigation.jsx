@@ -92,8 +92,19 @@ import {
 } from "../../../../../utils/pdfUtils";
 import SeeBill from '../../Preview/SeeBill/SeeBill'
 import { setShowModal } from "../../../../../slices/userSlices.js";
+import { generateInvoicePDF } from "../../../../../actions/docs.js";
 
 
+let documentoPDF;
+
+
+
+try {
+  documentoPDF = require('../../../assets/pdfs/document.pdf');
+} catch (error) {
+  console.warn('El archivo document.pdf no existe:', error.message);
+  documentoPDF = null;
+}
 
 const ContactAssetNavigation = ({
   type,
@@ -1137,7 +1148,116 @@ const ContactAssetNavigation = ({
   const handleDrop = (event) => {
     event.preventDefault();
   };
+//   useEffect(() => {
+//     const fn = async () => {
+//       // Datos hardcodeados para testing
+//       const hardcodedInvoiceData = {
+//         _id: infoBill?._id || "TEST-001",
+//         documentTitle: "FACTURA DE PRUEBA",
+//         date: new Date().toISOString(),
+//         expirationDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(), // 30 días
+//         stateStripe: "Pagado",
+//         clientName: "Cliente de Prueba S.L.",
+//         clientEmail: "cliente@ejemplo.com",
+//         clientPhone: "+34 123 456 789",
+//         clientAddress: "Calle Ejemplo 123, 28001 Madrid, España",
+//         localAssets: [
+//           {
+//             name: "Servicio de Consultoría",
+//             description: "Asesoramiento técnico especializado",
+//             quantity: 1,
+//             baseImport: 500.00,
+//             taxQuantity: { quantity: 21 },
+//             total: 605.00
+//           },
+//           {
+//             name: "Desarrollo Web",
+//             description: "Creación de sitio web corporativo",
+//             quantity: 1,
+//             baseImport: 1200.00,
+//             taxQuantity: { quantity: 21 },
+//             total: 1452.00
+//           }
+//         ],
+//         totalBaseImport: 1700.00,
+//         totalTaxes: 357.00,
+//         totalToPay: 2057.00,
+//         description: "Factura generada automáticamente para servicios de consultoría y desarrollo web.",
+//         paymethod: [
+//           {
+//             name: "Transferencia Bancaria",
+//             details: "ES12 1234 5678 9012 3456 7890"
+//           },
+//           {
+//             name: "PayPal",
+//             details: "pagos@empresa.com"
+//           }
+//         ],
+//         corporativeLogos: [],
+//         signatureImages: []
+//       };
 
+//       console.log('Enviando datos hardcodeados:', hardcodedInvoiceData);
+
+//       const result = await dispatch(generateInvoicePDF({ invoiceData: hardcodedInvoiceData }));
+// console.log('resultados de obtener pdf', result)
+//       if (generateInvoicePDF.fulfilled.match(result)) {
+//         console.log('PDF generado exitosamente, tamaño:', result.payload.byteLength);
+        
+//         // Crear el Blob correctamente
+//         const pdfBlob = new Blob([result.payload], { type: 'application/pdf' });
+//         console.log('Blob creado, tamaño:', pdfBlob.size, 'tipo:', pdfBlob.type);
+        
+//         // Crear URL del blob
+//         const url = window.URL.createObjectURL(pdfBlob);
+//         console.log('URL creada:', url);
+        
+//         // Verificar que el blob es válido
+//         if (pdfBlob.size === 0) {
+//           console.error('El blob está vacío');
+//           return;
+//         }
+        
+//         // Crear un iframe para mostrar el PDF
+//         const iframe = document.createElement('iframe');
+//         iframe.src = url;
+//         iframe.style.width = '100%';
+//         iframe.style.height = '600px';
+//         iframe.style.border = 'none';
+        
+//         // Abrir en nueva ventana
+//         const newWindow = window.open('', '_blank');
+//         newWindow.document.write(`
+//           <html>
+//             <head><title>Factura PDF</title></head>
+//             <body style="margin:0; padding:0;">
+//               <iframe src="${url}" width="100%" height="100%" style="border:none;"></iframe>
+//             </body>
+//           </html>
+//         `);
+//         newWindow.document.close();
+        
+//         // También descargar automáticamente
+//         const a = document.createElement('a');
+//         a.href = url;
+//         a.download = 'factura.pdf';
+//         a.style.display = 'none';
+//         document.body.appendChild(a);
+//         a.click();
+        
+//         // Limpiar después de un tiempo
+//         setTimeout(() => {
+//           window.URL.revokeObjectURL(url);
+//           document.body.removeChild(a);
+//         }, 1000);
+        
+//       } else {
+//         console.error('Error al generar PDF:', result.payload);
+//       }
+//     }
+//     fn();
+  
+//   }, [])
   return (
     <div className={`${styles.ContactAssetNavigation} ${ typeContainer !== "popup" && father == "contact" && styles.contactNavigation}`}>
       {type !== "bill" && (
@@ -1158,10 +1278,10 @@ const ContactAssetNavigation = ({
       {type === "bill" && (
         <div>
         {" "}
-        {infoBill?.pdfUrl ? (
+        {documentoPDF ? (
           <div className={styles.seeBillContainer}>
             <embed
-              src={`${infoBill?.pdfUrl}#toolbar=0`}
+              src={`${documentoPDF}#toolbar=0`}
               type="application/pdf"
               height="300px"
               width="100%"

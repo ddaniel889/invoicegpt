@@ -87,7 +87,7 @@ const AutomatesComponentIn = ({
 
 
 
-  console.log('whatsappQr', whatsappQr)
+  // console.log('whatsappQr', whatsappQr)
   useEffect(() => {
     if(whatsappQr !== 'Error server'){
     setQr(whatsappQr);

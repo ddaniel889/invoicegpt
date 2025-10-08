@@ -6,6 +6,7 @@ import Button from "../../Button/Button";
 import HeaderCard from "../../HeaderCard/HeaderCard";
 import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import useCloseOnEsc from "../../../../../utils/useClose";
+import { generateInvoicePDF } from "../../../../../actions/docs";
 
 const workerUrl = new URL(
   'pdfjs-dist/build/pdf.worker.min.mjs',
@@ -18,6 +19,7 @@ const SeeBill = ({ pdfUrl, file, setSeeBill ,setMailModal}) => {
 
   const embedRef = useRef(null);
   const [dimensions, setDimensions] = useState(null);
+
 
   useEffect(() => {
     if (!file && !pdfUrl) return;

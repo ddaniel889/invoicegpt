@@ -62,6 +62,7 @@ import { AutomateDataComponent } from "./utils/automatesJson";
 import { setAutomateSelected } from "../../../../slices/automateSlices";
 import { 
   setIsEditingAutomation, 
+  setRoleAutomateSlice, 
   setSelectedAutomationDataSlice,
   setTypeContentAutomateSlice 
 } from "../../../../slices/userSlices";
@@ -814,6 +815,9 @@ const Automate = ({
                 action={() => {
                   navigate(`/admin/workflow?automation=${uuidv4()}`)
                   dispatch(setIsEditingAutomation('setting'))
+                  handleShowContentAutomate("workflow")
+                  dispatch(setRoleAutomateSlice("workflow"))
+                  // setShowIniAutomate(false)
                 }}
               >
                 <div className={styles.automationIconContainer}>

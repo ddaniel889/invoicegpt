@@ -29,6 +29,7 @@ import useFocusShortcut from "../../../../../../utils/useFocusShortcut";
 
 import { fetchMetadataPDF, fetchPDF, getPdfBase64 } from "../../../../../../utils/pdfUtils";
 import { useDocumentActions } from "../../../../../../hooks/useDocumentActions";
+import { setSelectedAutomationDataSlice, setTypeContentAutomateSlice } from "../../../../../../slices/userSlices";
 
 const ButtonActionsWithText = ({
   children,
@@ -182,9 +183,26 @@ const ActionsPanel = ({
   const [typeContentAutomate, setTypeContentAutomate] = useState("");
   const [selectedAutomationData, setSelectedAutomationData] = useState(null);
 
-  const handleShowContentAutomate = (type, automationData) => {
-    setTypeContentAutomate(type);
-    setSelectedAutomationData(automationData);
+
+  const handleShowContentAutomate = (
+    type,
+    automationData,
+    fromSelectedAutomation
+  ) => {
+    if (fromSelectedAutomation) {
+      dispatch(setTypeContentAutomateSlice(""))
+      setTimeout(() => {
+        dispatch(setTypeContentAutomateSlice(type))
+        dispatch(setSelectedAutomationDataSlice(automationData))
+      }, 300);
+    } else {
+      dispatch(setTypeContentAutomateSlice(""))
+      dispatch(setSelectedAutomationDataSlice(''))
+      setTimeout(() => {
+        dispatch(setTypeContentAutomateSlice(type))
+        dispatch(setSelectedAutomationDataSlice(automationData))
+      }, 300);
+    }
   };
 
   return (
@@ -278,6 +296,10 @@ const ActionsPanel = ({
             contactType={card.contactType}
             typeContent={handleShowContentAutomate}
             description={card.description}
+            rol={card.role}
+            // dispatch(setIsEditingAutomation('setting'))
+            // handleShowContentAutomate("workflow")
+            // dispatch(setRoleAutomateSlice("workflow"))
           />
         ))}
 

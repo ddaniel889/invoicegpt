@@ -785,6 +785,7 @@ const SelectInfoToProcess = ({
                                       );
                                     }}
                                   >
+                                    <img src={condition.icon} alt="" />
                                     {condition.title}
                                   </span>
                                   <DeleteButton

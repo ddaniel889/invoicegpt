@@ -841,8 +841,7 @@ export default function FileExplorer({
         console.warn("No se ha soltado un archivo");
       }
     }
-  };
-
+  }
   const [dragingOverContainer, setDragingOverContainer] = useState(false);
   const handleContainerDragOver = (event) => {
     event.preventDefault();

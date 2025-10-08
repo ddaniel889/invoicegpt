@@ -702,8 +702,107 @@ const updateDocBGColorController = async (req, res) => {
     });
   }
 };
+const fs = require('fs').promises;
+const path = require('path');
+const handlebars = require('handlebars');
+const puppeteer = require('puppeteer');
 
+// Registrar helpers personalizados
+handlebars.registerHelper('formatDate', (date) => {
+  if (!date) return '';
+  return new Date(date).toLocaleDateString('es-ES');
+});
 
+handlebars.registerHelper('formatCurrency', (value) => {
+  if (typeof value !== 'number') return '0,00 €';
+  return new Intl.NumberFormat('es-ES', {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: 2,
+  }).format(value);
+});
+
+// Helper para la fecha actual
+handlebars.registerHelper('currentDate', () => {
+  return new Date().toLocaleDateString('es-ES');
+});
+
+const generateInvoicePDF = async (req, res) => {
+  try {
+    const invoiceData = req.body.invoiceData;
+    console.log('invoiceData recibidos:', JSON.stringify(invoiceData, null, 2));
+
+    // Validación básica
+    if (!invoiceData || typeof invoiceData !== 'object') {
+      console.error('Datos de factura inválidos:', invoiceData);
+      return res.status(400).json({ error: 'Datos de factura inválidos' });
+    }
+
+    // Leer la plantilla HTML
+    const templatePath = path.join(__dirname, '../services/templates/bill-template.html');
+    console.log('Ruta de plantilla:', templatePath);
+    const source = await fs.readFile(templatePath, 'utf8');
+    console.log('Plantilla leída correctamente, tamaño:', source.length);
+
+    // Compilar la plantilla
+    const template = handlebars.compile(source);
+    const html = template(invoiceData);
+    console.log('HTML generado, tamaño:', html.length);
+    console.log('Primeros 500 caracteres del HTML:', html.substring(0, 500));
+
+    // Lanzar Puppeteer para generar PDF
+    console.log('Iniciando Puppeteer...');
+    const browser = await puppeteer.launch({
+      headless: true,
+      args: [
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        '--disable-dev-shm-usage',
+        '--disable-accelerated-2d-canvas',
+        '--no-first-run',
+        '--no-zygote',
+        '--disable-gpu'
+      ],
+    });
+    console.log('Puppeteer iniciado correctamente');
+
+    const page = await browser.newPage();
+    console.log('Nueva página creada');
+    
+    // Configurar la página
+    await page.setContent(html, { 
+      waitUntil: 'networkidle0',
+      timeout: 30000 
+    });
+    console.log('Contenido HTML cargado en la página');
+
+    // Generar PDF
+    console.log('Generando PDF...');
+    const pdfBuffer = await page.pdf({
+      format: 'A4',
+      printBackground: true,
+      margin: {
+        top: '20px',
+        bottom: '20px',
+        left: '20px',
+        right: '20px',
+      },
+    });
+    console.log('PDF generado, tamaño del buffer:', pdfBuffer.length);
+
+    await browser.close();
+    console.log('Navegador cerrado');
+    // Enviar PDF al cliente
+    console.log('Enviando PDF al cliente, tamaño:', pdfBuffer.length);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', 'inline; filename=factura.pdf');
+    res.setHeader('Content-Length', pdfBuffer.length);
+    res.send(pdfBuffer);
+  } catch (error) {
+    console.error('Error generando PDF:', error);
+    res.status(500).json({ error: 'Error al generar la factura en PDF' });
+  }
+};
 
 module.exports = {
   addDoc: catchedAsync(addDoc),
@@ -716,4 +815,5 @@ module.exports = {
   saveAppFiles: catchedAsync(saveAppFiles),
   getDocsBGColorController: catchedAsync(getDocsBGColorController),
   updateDocBGColorController: catchedAsync(updateDocBGColorController),
+  generateInvoicePDF: catchedAsync(generateInvoicePDF),
 };

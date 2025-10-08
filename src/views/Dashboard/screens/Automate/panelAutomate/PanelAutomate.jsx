@@ -170,7 +170,6 @@ const PanelAutomate = ({
     title = automateNameTitleOut;
   }
 
-
   const navigate = useNavigate()
   const dispatch = useDispatch();
 
