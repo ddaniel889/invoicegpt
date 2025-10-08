@@ -1,7 +1,7 @@
 const { connectDB, validateToken} = require("../services/automate/utils");
 const { meetGPT } = require("../services/gpt-meet");
 const { v4: uuidv4 } = require("uuid");
-const { checkUserPermissions, hasPermission, PERMISSIONS } = require("../utils/checkUserPermissions");
+const { checkUserPermissions, hasPermission, PERMISSIONS, hasTablePermission } = require("../utils/checkUserPermissions");
 const { getGPTData } = require("../services/automate/gpt");
 const { getGPTDataTelematel } = require("../services/automate/pdf");
 const { filterGoogleSheet } = require("../services/automate/api/googlesheet")

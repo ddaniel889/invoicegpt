@@ -1,36 +1,158 @@
 import { useTranslation } from 'react-i18next'
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import styles from './NewTable.module.css'
 import { ReactComponent as PencilEdit } from "../../../assets/pencilEdit.svg";
 import Button from '../../Button/Button'
 import CustomDropdown from '../../CustomDropdown/CustomDropdown'
 import DeleteButton from '../../DeleteButton/DeleteButton'
+import { useDispatch, useSelector } from 'react-redux'
+import {
 
+  DndContext,
+  closestCenter,
+  useSensor,
+  useSensors,
+  PointerSensor,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import SortableItem from '../../NavigationPopups/ContactAssetNavigation/SortableItem'
+import { getVariable } from '../../../../../actions/user'
+import { setShowModal } from '../../../../../slices/userSlices'
 const Columns = ({tableData,setTableData,columnsOptions}) => {
-    const {t} = useTranslation()
+    const {t} = useTranslation("navbarAdmin")
+    const dispatch = useDispatch()
+    const { tableView } = useSelector(state => state.user)
     const [showAllColumns, setShowAllColumns] = useState(false)
+    const [columns, setColumns] = useState([])
+    const [showEye, setShowEye] = useState(null)
+    const sensors = useSensors(useSensor(PointerSensor));
+    console.log('tableView', tableView)
+    console.log('columnsOptions', columnsOptions)
+    console.log('tableData', tableData)
+    console.log('columns', columns)
+    // const columnsToShow = showAllColumns 
+    //   ? tableData.columns 
+    //   : tableData.columns.slice(0, 4)
     
-    const columnsToShow = showAllColumns 
-      ? tableData.columns 
-      : tableData.columns.slice(0, 4)
+    // const hasMoreColumns = tableData.colu
     
-    const hasMoreColumns = tableData.columns.length > 4
+    // mns.length > 4
+
+
+
+  useEffect(() => {
+     dispatch(getVariable({ type: 'tableView' }))
+  }, [])
+
+  useEffect(() => {
+    if (tableView?.variables?.length > 0 && tableData?.tableVariables?.length == 0) {
+     if (tableData?.type?. key == "assets") setColumns(tableView?.assetVariablesDefault || [])
+     else if (tableData?.type?. key == "contacts") setColumns(tableView?.contactVariablesDefault || [])
+     else if (tableData?.type?. key == "docs") setColumns(tableView?.docVariablesDefault || [])
+    }
+  }, [tableData])
+
+  useEffect(() => {
+    setTableData({
+      ...tableData,
+      tableVariables: columns,
+    })
+  }, [columns])
+
+  const handleHidden = (hidden, column) => {
+    const newColumns = columns.map(item => item.id === column.id ? { ...item, hidden } : item)
+    setColumns(newColumns)
+  }
+
+  const deleteParameter = (id) => {
+    const newColumns = columns.filter(item => item.id !== id)
+    setColumns(newColumns)
+  }
+
+  const handleEditParameter = (column, parameterName) => {
+    const newColumns = columns.map(item => item.id === column.id ? { ...item, name: parameterName, category: columns[0].code } : item)
+    setColumns(newColumns)
+  }
+
+  const addOption = () => {
+    dispatch(setShowModal({type: 'createParameter', father: 'newTable'}))
+  }
+
 
   return (
     <div className={styles.fieldContainer}>
     <p className={styles.fieldLabel}>{t("columns")}</p>
     <CustomDropdown
-      options={columnsOptions}
+      options={tableView?.variables.filter(item => item.hasOwnProperty("category")) || []}
       selectedOption={tableData.selectedColumnOption || ""}
+      father="globalVariables"
+      search={true}
+      plusButton={true}
+      customStylesOptions={{height: "150px",
+       overflowY: "scroll",
+       scrollbarWidth: "none"}}
+      customStylesAddOption={{top: '185px'}}
       setSelectedOption={(selectedOption) => {
-        setTableData({
-          ...tableData,
-          selectedColumnOption: selectedOption,
-        });
+        if(columns.map(item => item.name).includes(selectedOption.name)){
+          return
+        }
+        setColumns([ columns[0],
+          {...selectedOption, hidden: false},
+          ...columns.slice(1),
+        ]);
       }}
-      placeholder={t("searchParameter")}
+      placeholder={t("searchVariable")}
+      addOption={addOption}
+      currentVariable={columns.map(item => item.name) || []}
     />
-    <Button
+    <div className={styles.parametersContainer}>
+    <DndContext sensors={sensors} collisionDetection={closestCenter} >
+          <SortableContext items={columns?.filter(item => item?.hasOwnProperty("hidden")).map(p => p.id) || []} strategy={verticalListSortingStrategy}>
+            <ul>
+              {columns?.filter((item) =>
+                item?.hasOwnProperty("hidden")
+              ).map((column, index) => (
+                <SortableItem
+                  father="newTable"
+                  // tableId={tableData.tableId}
+                  parameter={column}
+                  parameters={columns?.filter(item => item?.delete == false)}
+                  key={column.id}
+                  column={column}
+                  index={index}
+                  // showEyes={showEyes}
+                  // setShowEyes={setShowEyes}
+                  // showButtonAdd={showButtonAdd}
+                  // setShowButtonAdd={setShowButtonAdd}
+                  setShowEye={setShowEye}
+                  showEye={showEye}
+                  handleHidden={handleHidden}
+                  // addParameterColumn={addParameterColumn}
+                  deleteParameter={deleteParameter}
+                  // isGroupDragging={draggingGroupId !== null}
+                  // groupId={draggingGroupId}
+                  // showSubtitlesOnly={showSubtitlesOnly}
+                  // onSubtitleClick={handleSubtitleClick}
+                  // searchTerm={searchTerm}
+                     handleEditParameter={handleEditParameter}
+                  // addParameter={addParameter}
+                  // setCurrentParameter={setCurrentParameter}
+                  // data={data || infoBill}
+                  // setCurrentLocalParameter={setCurrentLocalParameter}
+                  // canEdit={canEdit}
+                  // canDelete={canDelete}
+                  // onDeleteParameterWithCode={handleDeleteParameterWithCode}
+                />
+              ))}
+            </ul>
+          </SortableContext>
+        </DndContext>
+    </div>
+    {/* <Button
       type="white"
       headerStyle={{ borderRadius: "999px" }}
       action={() => {
@@ -52,8 +174,8 @@ const Columns = ({tableData,setTableData,columnsOptions}) => {
       }}
     >
       {t("addColumn")}
-    </Button>
-    {Array.isArray(tableData.columns) && tableData.columns.length > 0 && (
+    </Button> */}
+    {/* {Array.isArray(tableData.columns) && tableData.columns.length > 0 && (
       <div className={styles.columnsContainer}>
         {columnsToShow.map((col, idx) => (
           <div key={idx} className={styles.columnItem}>
@@ -147,7 +269,7 @@ const Columns = ({tableData,setTableData,columnsOptions}) => {
           </div>
         )}
       </div>
-    )}
+    )} */}
   </div>
   )
 }

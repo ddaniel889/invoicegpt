@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import styles from "../InfoBill.module.css";
 import Button from "../../../../../components/Button/Button";
 import { useTranslation } from "react-i18next";
@@ -6,12 +6,14 @@ import { ReactComponent as UpdateIcon } from "../../../../../assets/updateIcon.s
 import { ReactComponent as SearchIcon } from "../../../../../assets/searchGray.svg";
 import { ReactComponent as ContactsGreenIcon } from "../../../../../assets/ContactsGreenIcon.svg";
 import { ReactComponent as AssetsGreenIcon } from "../../../../../assets/AssetsGreenIcon.svg";
+import KIcon  from "../../../../../assets/KIcon.svg";
 import { useDispatch } from "react-redux";
 import { getTableAndDataByType, getTableVariablesByType } from "../../../../../../../actions/user";
 import { FaChevronDown } from "react-icons/fa";
 import DeleteButton from "../../../../../components/DeleteButton/DeleteButton";
 import ContactVariables from "./ContactVariables";
 import AssetVariables from "./AssetVariables";
+import SearchIconWithIcon from "../../../../../components/SearchIconWithIcon/SearchIconWithIcon";
 
 const InfoContacts = ({ type = "contacts", stateDoc, setStateDoc }) => {
   const [t] = useTranslation("InfoBill");
@@ -19,13 +21,13 @@ const InfoContacts = ({ type = "contacts", stateDoc, setStateDoc }) => {
   const [search, setSearch] = useState("");
   const [tableData, setTableData] = useState([]);
   const [isFocused, setIsFocused] = useState(false);
+  const searchInputRef = useRef(null);
   
   // Estados para el segundo searchContainer
   const [variablesSearch, setVariablesSearch] = useState("");
   const [variablesData, setVariablesData] = useState([]);
   const [isVariablesFocused, setIsVariablesFocused] = useState(false);
   
-console.log('stateDoc',stateDoc)
 
   const handleGetTableAndDataByType = async () => {
     const response = await dispatch(
@@ -53,6 +55,7 @@ console.log('stateDoc',stateDoc)
           search: variablesSearch 
         })
       );
+      // console.log('response',response)
       setVariablesData(response?.payload?.data?.data || []);
     } else {
       setVariablesData([]);
@@ -87,10 +90,7 @@ console.log('stateDoc',stateDoc)
   };
 
   const handleBlur = () => {
-    // Delay para permitir clicks en el dropdown
-    setTimeout(() => {
-      setIsFocused(false);
-    }, 200);
+    setIsFocused(false);
   };
 
   const handleVariablesFocus = () => {
@@ -98,10 +98,7 @@ console.log('stateDoc',stateDoc)
   };
 
   const handleVariablesBlur = () => {
-    // Delay para permitir clicks en el dropdown
-    setTimeout(() => {
-      setIsVariablesFocused(false);
-    }, 200);
+    setIsVariablesFocused(false);
   };
 
   const handleItemClick = (item, tableId) => {
@@ -135,7 +132,6 @@ console.log('stateDoc',stateDoc)
   const handleVariableClick = (variable) => {
     setVariablesSearch('');
     setIsVariablesFocused(false);
-    
     // Guardar la variable en stateDoc
     if (setStateDoc) {
       setStateDoc((prevState) => {
@@ -242,13 +238,13 @@ console.log('stateDoc',stateDoc)
          />
          <FaChevronDown />
          {isFocused && tableData && tableData.length > 0 && (
-           <div className={styles.dropdown}>
+           <div className={styles.dropdownContactAsset}>
              {tableData.map((tableGroup, tableIndex) => (
                tableGroup.records.map((item, itemIndex) => (
                  <div 
                    key={`${tableIndex}-${itemIndex}`}
-                   className={styles.dropdownItem}
-                   onClick={() => handleItemClick(item, tableGroup.tableId)}
+                   className={styles.dropdownItemContactAsset}
+                   onMouseDown={() => handleItemClick(item, tableGroup.tableId)}
                  >
                    <div className={styles.itemName}>
                      {item.name || item.title || item.email || 'No tiene nombre'}
@@ -268,8 +264,28 @@ console.log('stateDoc',stateDoc)
        
        {/* Segundo searchContainer para variables */}
        {stateDoc && stateDoc[type] && stateDoc[type].length > 0 && (
-         <div className={styles.searchContainer}>
-           <SearchIcon className={styles.searchIcon}/>
+         <div className={`${styles.searchContainer} ${styles.searchContainerContactAsset}`}>
+              <SearchIconWithIcon
+            searchTerm={variablesSearch}
+            setSearchTerm={setVariablesSearch}
+            ref={searchInputRef}
+            stylesComponent={{ margin: "10px 0" }}
+            onFocusP={handleVariablesFocus}
+            onBlurP={handleVariablesBlur}
+            placeholder={
+              type === "contacts" ? t("searchContactVariables") : t("searchAssetVariables")
+            }
+          >
+            <>
+              <div
+                style={{ marginLeft: "5px" }}
+                className={styles.searchIconsWrappers}
+              >
+                <img src={KIcon} alt="kIcon" />
+              </div>
+            </>
+          </SearchIconWithIcon>
+           {/* <SearchIcon className={styles.searchIcon}/>
            <input
              type="text"
              value={variablesSearch}
@@ -280,25 +296,29 @@ console.log('stateDoc',stateDoc)
                type === "contacts" ? t("searchContactVariables") : t("searchAssetVariables")
              }
            />
-           <FaChevronDown />
+           <FaChevronDown /> */}
            {isVariablesFocused && variablesData && variablesData.length > 0 && (
-             <div className={styles.dropdown}>
+             <div className={styles.dropdownContactAsset}>
                {variablesData.map((tableGroup, tableIndex) => (
                  tableGroup.records.map((variable, variableIndex) => (
                    <div 
                      key={`var-${tableIndex}-${variableIndex}`}
-                     className={styles.dropdownItem}
-                     onClick={() => handleVariableClick(variable)}
+                     className={styles.dropdownItemContactAsset}
+                     onMouseDown={() => handleVariableClick(variable)}
                    >
-                     <div className={styles.itemName}>
-                       {variable.name || variable.title || variable.email || 'No tiene nombre'}
+                    <div className={styles.variableIconContainer}>
+                        {variable.image ? (
+                          <img src={variable.image} alt={variable.name} />
+                        ) : (
+                          <div className={styles.variableIconDefault}></div>
+                        )}
+                      </div>
+                   <div className={styles.itemNameDescription}>
+                   <div className={styles.itemName}>
+                       {variable.name || 'No tiene nombre'}
                      </div>
-                     {variable.email && (
-                       <div className={styles.itemEmail}>{variable.email}</div>
-                     )}
-                     {variable.description && (
-                       <div className={styles.itemDescription}>{variable.description}</div>
-                     )}
+                       <div className={styles.itemEmail}>{variable.description || 'Sin descripción'}</div>
+                   </div>
                    </div>
                  ))
                ))}
@@ -320,6 +340,9 @@ console.log('stateDoc',stateDoc)
             variablesData={[{ records: stateDoc[`${type}Variables`] }]}
             onVariableClick={handleVariableClick}
             onRemoveVariable={handleRemoveVariable}
+            stateDoc={stateDoc}
+            setStateDoc={setStateDoc}
+            type={type}
           />
         )
       )}

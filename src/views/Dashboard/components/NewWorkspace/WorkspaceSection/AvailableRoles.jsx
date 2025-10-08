@@ -89,18 +89,20 @@ const AvailableRoles = ({
   InviteToWorkspace,
   userToInvite,
   setUserToInvite,
+  uploadRoleInvite = false,
+  updateWorkspaces
 }) => {
   const [t] = useTranslation("accountSetting");
   const [showAdvancedOptions, setShowAdvancedOptions] = useState(false);
   const [showNewRole, setShowNewRole] = useState(false);
   const [role, setRole] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
-
+  console.log(workspaceData,"workspaceData")
   const clearTypeIfPreset = () => {
     setRole((prev) => {
-      if (!prev) return prev;
+      // if (!prev) return prev;
       if (prev.type && prev.type !== "custom") {
-        return { ...prev, type: "custom" }; 
+        return { ...prev,title: t("custom"), type: t("custom") }; 
       }
       return prev;
     });
@@ -110,7 +112,7 @@ const AvailableRoles = ({
     const preset = ROLE_PRESETS[type];
     setRole({
       type,
-      title: role?.title || "",
+      title: type,
       ...preset,
     });
   };
@@ -160,7 +162,6 @@ const AvailableRoles = ({
       return newValue;
     });
   };
-
 
 
   return (
@@ -248,6 +249,9 @@ const AvailableRoles = ({
 
                 setRole(null);
                 setShowAdvancedOptions(false);
+                if(uploadRoleInvite){
+                  updateWorkspaces()
+                }
               }}
             >
               {t("save")}
@@ -286,7 +290,9 @@ const AvailableRoles = ({
                     type="radio"
                     name="roleType"
                     checked={role?.type === rt}
-                    onChange={() => handleSelectType(rt)}
+                    onChange={() => {
+                      handleSelectType(rt)
+                    }}
                     id={`role-${rt}`}
                   />
                   <div className={styles.roleInfo}>
@@ -314,10 +320,13 @@ const AvailableRoles = ({
                 inputHeight="31px"
                 title=""
                 onChange={(e) =>
-                  setRole((prev) => ({
-                    ...prev,
-                    title: e.target.value,
-                  }))
+                  {
+                    clearTypeIfPreset();
+                    setRole((prev) => ({
+                      ...prev,
+                      title: e.target.value,
+                    }))
+                  }
                 }
                 value={role?.title || ""}
               />

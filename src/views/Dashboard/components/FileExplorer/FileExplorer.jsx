@@ -64,6 +64,7 @@ export default function FileExplorer({
   const navigate = useNavigate();
   const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading, fromHome } = useSelector((state) => state.scaleway);
   const { showColorPicker, colorPickerProps } = useSelector((state) => state.colorPicker);
+  const { selectedCategoryItem } = useSelector((state) => state.docs);
 
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [activePopup, setActivePopup] = useState(null);
@@ -816,32 +817,27 @@ export default function FileExplorer({
     event.preventDefault();
     if (!draggedItem) {
       const files = Array.from(event.dataTransfer.files);
-      const uploadResponse = await dispatch(
-        uploadFiles({ files, currentPath })
-      );
-      const ETag = uploadResponse.payload[0].ETag;
-
-      const pdfFiles = files.filter((file) => file.type === "application/pdf");
-
-      if (pdfFiles.length > 0) {
+      
+      if (files.length > 0) {
         try {
           for (const file of pdfFiles) {
-            await handleFileUpload(file, ETag, "", "", "", "", currentPath);
+            await handleFileUpload(file, ETag, "", "", "", "", currentPath,{});
+//           for (const file of files) {
+//             await handleFileUpload(file, selectedLocationNew, "", "", "", "", currentPath, selectedCategoryItem);
           }
           const userLocalStorage = localStorage.getItem("user");
-          const parsedUser = userLocalStorage
-            ? JSON.parse(userLocalStorage)
-            : null;
+          const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
 
+          await dispatch(getUserFiles({}));
           dispatch(setFromHome(true))
-          await dispatch(getUserFiles({ })).unwrap();
-          dispatch(setFromHome(false))
-
+          await dispatch(getUserFiles({})).unwrap();
+          dispatch(setFromHome(false));
+          
         } catch (error) {
           console.error("Error al subir archivo(s):", error);
         }
       } else {
-        console.warn("No se ha soltado un archivo PDF");
+        console.warn("No se ha soltado un archivo");
       }
     }
   };

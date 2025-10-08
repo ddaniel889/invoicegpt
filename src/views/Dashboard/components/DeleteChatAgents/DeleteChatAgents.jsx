@@ -27,12 +27,13 @@ import {
   getTableDataFiltered,
   createVariable,
   getVariable,
+  getTableDataById,
 } from "../../../../actions/user";
 import { deleteNotification } from "../../../../actions/notifications";
 
 
 import { setChatList, setEmptyChat } from "../../../../slices/chatSlices";
-import { setShowModal, setCloseTableSidebar } from "../../../../slices/userSlices";
+import { setShowModal, setCloseTableSidebar, setReloadTableData } from "../../../../slices/userSlices";
 import { deleteWorkspace, getWorkspacesByIdAction } from "../../../../actions/workspaces";
 
 const DeleteChatAgents = ({
@@ -70,8 +71,6 @@ const DeleteChatAgents = ({
   const { chatList, searchTerm: searchTermState } = useSelector(
     (state) => state.chat
   );
-
-  console.log('se abrio el modal')
 
   const verifyPassword = async () => {
     if (variant === "simple" || btoa(deleteChatsPassword) === user?.password) {
@@ -150,16 +149,31 @@ const DeleteChatAgents = ({
       } else if (type == "asset") {
         handleDeleteCategory(deleteCategory);
       } else if (type == "assetForPopup") {
+        const res = await dispatch(getTableDataById({ tableId: selectedOption.tableId, rowId: selectedOption.rowId }))
         await dispatch(deleteRowTable({ tableId: selectedOption.tableId, rowId: selectedOption.rowId }))
-        await dispatch(getTableDataFiltered({
-          tableId: selectedOption.tableId,
-        }));
+        let tablesSelected = res.payload.data[0].tablesSelected
+        for (const table of tablesSelected) {
+          await dispatch(getTableDataFiltered({
+            tableId: table.id,
+          }));
+        }
+        // let reloadTableData = tablesSelected.filter(table => table.id !== selectedOption.tableId).
+        // map(table =>{return {tableId: table.id, rowId: selectedOption.rowId} })
+
+        // dispatch(setReloadTableData(reloadTableData));
         dispatch(setCloseTableSidebar(selectedOption.rowId));
       } else if (type == "contactForPopup") {
+        const res = await dispatch(getTableDataById({ tableId: selectedOption.tableId, rowId: selectedOption.rowId }))
         await dispatch(deleteRowTable({ tableId: selectedOption.tableId, rowId: selectedOption.rowId }))
-        await dispatch(getTableDataFiltered({
-          tableId: selectedOption.tableId,
-        }));
+        let tablesSelected = res.payload.data[0].tablesSelected
+        for (const table of tablesSelected) {
+          await dispatch(getTableDataFiltered({
+            tableId: table.id,
+          }));
+        }
+        // await dispatch(getTableDataFiltered({
+        //   tableId: selectedOption.tableId,
+        // }));
         dispatch(setCloseTableSidebar(selectedOption.rowId));
       } else if (type == "contact") {
         handleDeleteCategory(deleteCategory);

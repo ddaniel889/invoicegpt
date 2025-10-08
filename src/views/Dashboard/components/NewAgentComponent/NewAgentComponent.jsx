@@ -855,6 +855,10 @@ const NewAgentComponent = ({
                     placeholder={t("nameYourGpt")}
                     value={localAgent?.name || ""}
                     name={"name"}
+                    showEditButton={true}
+                    inputVisible={true}
+                    oneRow={false}
+                    newFormat={true}
                     onSave={(value) => {
                       setLocalAgent((prev) => ({
                         ...prev,
@@ -870,6 +874,10 @@ const NewAgentComponent = ({
                     isTextarea={true}
                     value={localAgent?.description || ""}
                     name={"description"}
+                    showEditButton={true}
+                    inputVisible={true}
+                    oneRow={false}
+                    newFormat={true}
                     onSave={(value) => {
                       setLocalAgent((prev) => ({
                         ...prev,

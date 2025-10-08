@@ -35,7 +35,7 @@ const checkUserPermissions = async (user) => {
     }
 
     
-    const { role,tableAccess = [] } = userMember;
+    const { role,tableAccess = {}} = userMember;
     if (!role) {
       throw new Error("Usuario no tiene rol asignado en el workspace");
     }
@@ -51,8 +51,7 @@ const checkUserPermissions = async (user) => {
         hasAllPermissions: true,
         permissions: role?.permissions || null,
         tableAccess: [], // no importa, porque tiene acceso total
-        hasFullTableAccess, // <-- nueva bandera útil
-
+        hasFullTableAccess, 
         canInviteUsers: true,
         canApproveDocuments: true,
         manageAutomation: 7,
@@ -71,6 +70,7 @@ const checkUserPermissions = async (user) => {
     
     const manageAutomation = permissionArray[0] || 0;
     const manageTables = permissionArray[1] || 0;
+    console.log(tableAccess.permissions,"tableAccess.permissions");
     const manageBots = permissionArray[2] || 0;
     const manageConversations = permissionArray[3] || 0;
     
@@ -84,7 +84,6 @@ const checkUserPermissions = async (user) => {
       tableAccess: Array.isArray(tableAccess) ? tableAccess : [],
       canInviteUsers: role.inviteUsers || false,
       canApproveDocuments: role.approveDocuments || false,
-        
       manageAutomation,
       manageTables,
       manageBots,
@@ -158,6 +157,30 @@ const hasPermission = (userPermissions, permissionType, requiredPermission) => {
   return false;
 };
 
+const hasTablePermission = (userPermissions, tableId, requiredPermission) => {
+  if (userPermissions.hasAllPermissions) {
+    return true;
+  }
+
+  const tablePerm = userPermissions.tableAccess.find(t => t.tableId === tableId);
+
+  if (!tablePerm || !tablePerm.permissions) {
+    return false;
+  }
+
+  const permissionValue = tablePerm.permissions;
+  
+  if (permissionValue === 7) return true;
+  if (permissionValue === 5) return requiredPermission === 1 || requiredPermission === 4;
+  if (permissionValue === 3) return requiredPermission === 1 || requiredPermission === 2;
+  if (permissionValue === 6) return requiredPermission === 2 || requiredPermission === 4;
+  if (permissionValue === 1) return requiredPermission === 1;
+  if (permissionValue === 2) return requiredPermission === 2;
+  if (permissionValue === 4) return requiredPermission === 4;
+
+  return false;
+};
+
 /**
     * Constantes para los tipos de permisos
  * 
@@ -172,5 +195,6 @@ const PERMISSIONS = {
 module.exports = {
   checkUserPermissions,
   hasPermission,
-  PERMISSIONS
+  PERMISSIONS,
+  hasTablePermission
 };

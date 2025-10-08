@@ -13,7 +13,6 @@ const createWorkspaceController = async (req, res) => {
     if (!workspace || typeof workspace !== "object") {
       return res.status(400).json({ message: "Datos de workspace inválidos." });
     }
-
     const db = await connectDB("db_workspaces"); 
 
     const newWorkspace = {
@@ -93,8 +92,8 @@ const createWorkspaceController = async (req, res) => {
 
 const updateWorkspaceController = async (req, res) => {
   try {
-    const { workspace: workspaceUpdates, workspaceId } = req.body;
-
+    const { workspace: workspaceUpdates, workspaceId, roles } = req.body;
+    console.log(workspaceId,"workspaceId")
     if (!workspaceId) {
       return res
         .status(400)
@@ -105,6 +104,17 @@ const updateWorkspaceController = async (req, res) => {
       return res
         .status(400)
         .json({ message: "workspace updates must be an object." });
+    }
+    console.log(roles,'roles')
+     if (roles !== undefined) {
+      if (!Array.isArray(roles)) {
+        return res.status(400).json({ message: "roles must be an array." });
+      }
+      for (const role of roles) {
+        if (typeof role !== "object" || role === null) {
+          return res.status(400).json({ message: "Each role must be an object." });
+        }
+      }
     }
 
     const db = await connectDB("db_workspaces");
@@ -121,6 +131,7 @@ const updateWorkspaceController = async (req, res) => {
     const updatedWorkspace = {
       ...existing,
       ...workspaceUpdates,
+      ...(roles !== undefined && { roles }),
       updatedAt: new Date().toISOString(),
       _rev: existing._rev,
     };

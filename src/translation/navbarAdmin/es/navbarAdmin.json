@@ -410,5 +410,6 @@
  "waitingForAcceptance": "Esperando por confirmación",
  "AnyoneWithAccessTo": "Cualquiera con acceso",
  "shareTable": "Compartir tabla",
- "sharedTablewithWorkspaces": "Compartir con otros workspaces"
+ "sharedTablewithWorkspaces": "Compartir con otros workspaces",
+ "searchVariable": "Buscar variable"
 }

@@ -22,6 +22,7 @@ const {
   checkPinExists,
 
   loginToManagerController,
+  logoutController,
 
 updateTokensController,
 getTokensController,
@@ -44,6 +45,7 @@ getTokensController,
 
   uploadFileController,
   updateFileController,
+  updateAttachmentController,
   getUploadedFilesController,
   getUniqueFileController,
   deleteFileController,
@@ -156,6 +158,8 @@ userManagerRouter
   .post("/validateSecondFactorAuth", validateSecondFactorAuthController)
   .post("/checkBillingStatus", checkBillingStatusController)
 
+  .get("/logout/:deviceId", authenticateToken, logoutController)
+
 
   .post("/createAccount", createAccountController)
   .post("/send-otp", generateAndSendOtpController)
@@ -240,6 +244,7 @@ userManagerRouter
 
   .get('/device-information', authenticateToken, getDeviceInformationController)
   .post('/get-table-and-data-by-type', authenticateToken, getTableAndDataByTypeController)
-  .post('/get-table-variables-by-type', authenticateToken, getTableVariablesByTypeController);
+  .post('/get-table-variables-by-type', authenticateToken, getTableVariablesByTypeController)
+  .post('/update-attachment', authenticateToken, upload.single('pdf'), updateAttachmentController);
  
 module.exports = userManagerRouter;

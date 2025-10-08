@@ -140,7 +140,9 @@ const HomeExplorer = ({
         (member) => member._id === user.id
     );
 
-    const tableAccessIds = currentMember?.tableAccess || [];
+    const tableAccessIds = (currentMember?.tableAccess || [])
+    .filter(item => item?.tableId)
+    .map(item => item.tableId);;
     const sortByOrder = (arr) => {
         if (!arr || !Array.isArray(arr)) return [];
         return [...arr].sort((a, b) => a.order - b.order);
@@ -689,7 +691,6 @@ const HomeExplorer = ({
 
         }
     };
-
     return (
         <>
             <div className={`${styles.container} ${isOpen ? styles.activeTab : ""} ${isTransparent ? styles.isTransparent : ""}`} style={zIndex} >
@@ -817,49 +818,7 @@ const HomeExplorer = ({
                                 onClick={async () => {
 
                                     if (canCreateTables) {
-                                        await dispatch(
-                                            createTable({
-                                                headers: [
-
-                                                    {
-                                                        "title": "parameter 1",
-                                                        "key": "parameter 1",
-                                                        "label": "parameter 1",
-                                                        "type": "",
-                                                        "selected": false,
-                                                        "editing": false
-                                                    }
-                                                ],
-                                                name: "newTable",
-                                                type: "blank",
-                                                color: "black",
-                                                selectedTags: [],
-                                                userEmail: user.email,
-                                                activateAlerts: false,
-                                                accessPermitType: "public",
-                                                selectedColumnOption: "none",
-                                                tags: []
-                                            })
-                                        );
-                                        let tables = [];
-
-                                        const res = await dispatch(getTables());
-                                        if (res.payload?.tables) {
-                                            tables = res.payload.tables;
-                                        }
-
-                                        if (tables.length > 0) {
-                                            for (let table of tables) {
-                                                await dispatch(
-                                                    getTableDataFiltered({
-                                                        tableId: table._id,
-
-                                                    })
-                                                );
-                                            }
-                                        }
-                                        await dispatch(getTablesWithCounts())
-                                        await dispatch(getTableDataMain())
+                                        dispatch(setShowModal('newTable'));
                                     }
 
 
