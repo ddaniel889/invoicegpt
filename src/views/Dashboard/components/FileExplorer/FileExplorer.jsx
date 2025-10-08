@@ -832,7 +832,7 @@ export default function FileExplorer({
           dispatch(setFromHome(true))
           await dispatch(getUserFiles({})).unwrap();
           dispatch(setFromHome(false));
-          
+          }
         } catch (error) {
           console.error("Error al subir archivo(s):", error);
         }
