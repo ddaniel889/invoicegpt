@@ -32,5 +32,8 @@
     "searchTag": "Cerca etichetta",
     "duplicateFolder": "Duplica cartella",
     "edit": "Modificare",
-    "new": "Nuovo" 
+    "new": "Nuovo" ,
+    "adminStorageTitle": "Console di amministrazione",
+    "usagePrefix": "di",
+    "usageSuffix": "utilizzati"
 }

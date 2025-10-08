@@ -32,5 +32,8 @@
     "searchTag": "Schlagwort suchen",
     "duplicateFolder": "Ordner duplizieren" ,
     "edit": "Bearbeiten",
-    "new": "Neu" 
+    "new": "Neu" ,
+    "adminStorageTitle": "Admin-Konsole",
+    "usagePrefix": "von",
+    "usageSuffix": "verwendet"
 }
