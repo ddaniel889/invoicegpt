@@ -1428,8 +1428,6 @@ const generateAndSendOtpController = async (req, res) => {
         });
       }
 
-
-
       const db = await connectDB("db_otp");
       const otp = String(Math.floor(100000 + Math.random() * 900000));
 
