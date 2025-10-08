@@ -102,8 +102,10 @@ import {
   saveSearchHistory,
   SearchHistoryInput,
   checkBillingStatus,
-  addMemberInvitationUrl
+  addMemberInvitationUrl,
+  getVariable
 } from "../../../../actions/user";
+import { validateFormulaBasic } from "../../../../actions/formulas";
 
 import {
   getAllNotifications,
@@ -458,7 +460,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     tablesFiltered,
     billingStatus,
     globalTags,
-    globalSelectedTags
+    globalSelectedTags,
+    tableView
   } = useSelector((state) => state.user, shallowEqual);
 
   const [selectedTags, setSelectedTags] = useState( [])
@@ -1544,6 +1547,54 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
   useEffect(() => {
     dispatch(setLocation(currentSidebarData.name_store))
   }, [currentSidebarData])
+
+  const saveGlobalParameter = async (parameter) => {
+    // Validación previa para fórmulas en modo básico
+    if(parameter.type === 'formula' && parameter.modeRelationship === 'basic'){
+      console.log('Ejecutando validación previa para fórmula en modo básico');
+      const validationResult = await dispatch(validateFormulaBasic({ variableData: parameter }));
+      console.log('validationResult',validationResult)
+      
+      // Verificar si la validación falló
+      if (validationResult.type === 'variables/validateFormulaBasic/rejected') {
+        console.error('Validación de fórmula falló:', validationResult.payload);
+        // Mostrar error al usuario y detener completamente la ejecución
+        return; // Detiene completamente la ejecución de saveParameter
+      }
+      
+      console.log('Validación de fórmula exitosa, continuando con saveParameter');
+    }
+    
+      const newParameter = {
+        ...parameter,
+        category: tableView?.variables?.length > 0 ? tableView?.variables[0]?.code : "",
+      }
+      if (tableView?.variables?.length > 0) {
+        await dispatch(createVariable(
+          {
+            variableData: {
+              category: "tableView", title: "tableView",
+              type: "tableView",
+              variables: [tableView.variables[0], newParameter, ...tableView.variables.slice(1)]
+            }
+          }))
+      }
+      else {
+        await dispatch(createVariable
+          ({
+            variableData: {
+              category: "tableView", title: "tableView",
+              type: "tableView", variables: [newParameter]
+            }
+          }))
+      }
+    
+    await dispatch(getVariable({ type: 'tableView' }))
+    dispatch(setShowModal("newTable"))
+  };
+
+
+
   return (
     <>
       {isOpenNews && (
@@ -2007,6 +2058,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
             </div>
           )}
         </div>
+
 
         {(user?.payMethod?.length == 0 || !user?.payMethod) || user.statusLastInvoice !== 'succeeded' ? (
           <div className={styles.hiddenTablet}>
@@ -2574,6 +2626,16 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
         />
 
       )}
+
+         {showModal && showModal?.type == 'createParameter' && (
+        <CreateParameterPopup
+          saveParameter={ showModal?.father == 'newTable' ? saveGlobalParameter : saveParameter}
+          setShowCreateParameter={() => dispatch(setShowModal(false))}
+          setState={() => { }}
+          setInitialParameterType={() => { }}
+        />
+
+      )} 
       {showModal == 'locationNewBill' && (
                   <SelectLocation
                     onClose={() => dispatch(setShowModal(false))}

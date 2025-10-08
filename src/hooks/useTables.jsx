@@ -22,7 +22,7 @@ import {
   getTableDataById,
   getTableDataMain,
   updateWidthColumn,
-  updateOrderColumn
+  updateOrderColumn,
 } from "../actions/user";
 import optionDots from "../views/Dashboard/assets/optionDots.svg";
 import emptyImage from "../views/Dashboard/assets/ImageEmpty.svg";
@@ -1775,6 +1775,7 @@ const calcTopSafe = (rect, tooltipH) => {
   };
 
   const updateParameter = async (parameter, tableId ) => {
+
     await dispatch(updateVariableTableData({
       tableId: tableId,
       mainId: tableDataMap[tableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]._id,
@@ -1796,7 +1797,7 @@ const calcTopSafe = (rect, tooltipH) => {
     }
     let userData = await dispatch(getTableDataById({tableId: tableId, rowId: parameter.rowId}))
     userData = userData.payload.data[0]
-    if(userData?.tablesSelected?.length > 1){
+    if(userData?.tablesSelected?.length > 0){
       
       await dispatch(updateTableData({ tableId: userData?.tableId, data: userData }));
       userData?.tablesSelected?.forEach(async (table) => {

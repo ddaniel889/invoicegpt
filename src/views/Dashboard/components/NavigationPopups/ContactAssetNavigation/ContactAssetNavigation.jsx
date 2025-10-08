@@ -196,6 +196,7 @@ const ContactAssetNavigation = ({
   const [file, setFile] = useState(null);
   const [mailModal, setMailModal] = useState(false);
   const dispatch = useDispatch()
+
   const getButtonPositions = () => {
     const container = document.querySelector(`.${styles.btnContactInfoContainer}`);
     if (!container) return null;
@@ -205,6 +206,7 @@ const ContactAssetNavigation = ({
     const containerRect = container.getBoundingClientRect();
 
     
+
 
     buttons.forEach((button, index) => {
       const rect = button.getBoundingClientRect();
@@ -246,16 +248,6 @@ const ContactAssetNavigation = ({
   };
 
   let currentVariables = tableDataMap[assetTableId || contactTableId]?.filter(tab => tab?.hasOwnProperty("main"))[0]?.variables
-  // if((currentVariables?.length === 0 || !currentVariables) &&  assetTableId || contactTableId){
-  //   console.log('entra al if de no hay currentVariables', currentVariables)
-  //   const fn = async () => {
-  //     const res = await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
-  //     if(res.payload?.data){
-  //       currentVariables = res.payload.data.filter(tab => tab?.hasOwnProperty("main"))[0]?.variables
-  //     }
-  //   }
-  //   fn()
-  // }
 
   useEffect(() => {
     if (!activeId) {
@@ -947,7 +939,6 @@ const ContactAssetNavigation = ({
 
 
   const addParameterVisibleList = async (parameter) => {
-    console.log('parameter', parameter)
 
     const tableData = await dispatch(getTableDataFiltered({ tableId: assetTableId || contactTableId }))
     const tableDataMap = tableData.payload.data
