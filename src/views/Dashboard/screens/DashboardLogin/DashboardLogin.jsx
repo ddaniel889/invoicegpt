@@ -203,7 +203,7 @@ const DashboardLogin = () => {
               accessToken: response.payload.token,
             };
             localStorage.setItem("user", JSON.stringify(accountData));
-
+            localStorage.setItem('isOpenNews', 'false');
             if (response.payload.role === "user") {
               navigate("/admin/chat");
             } else if (

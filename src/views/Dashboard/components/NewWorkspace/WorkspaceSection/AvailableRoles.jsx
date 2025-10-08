@@ -297,8 +297,8 @@ const AvailableRoles = ({
                   />
                   <div className={styles.roleInfo}>
                     <label htmlFor={`role-${rt}`}>
-                      <p>{t(rt)}</p>
-                      <span>{t(`${rt}Info`)}</span>
+                      <p>{t(`roles.${rt}`)}</p>
+                      <span>{t(`roles.${rt}Info`)}</span>
                     </label>
                   </div>
                 </div>

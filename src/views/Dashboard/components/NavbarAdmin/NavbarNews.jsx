@@ -4,14 +4,22 @@ import styles from "./NavbarNews.module.css";
 import { ReactComponent as IconArrowDown } from "../../screens/News/assets/icon-arrow-down.svg";
 import { ReactComponent as IconArrowUp } from "../../screens/News/assets/icon-arrow-up.svg";
 import ModalBlackBgTemplate from '../ModalBlackBgTemplate/ModalBlackBgTemplate';
+import { getNews } from "../../../../actions/news";
 
 const NavbarNews = () => {
     const globalNews = useSelector((state) => state.news.news);
-    const [news, setNews] = useState([]);
 
-    useEffect(() => {
-        setNews(globalNews)
-    }, [globalNews]);
+
+    const hardFallback = [];
+
+    const safeParse = (v) => { try { return JSON.parse(v) } catch { return [] } };
+    const cachedNews = safeParse(localStorage.getItem('cachedNews') || '[]');
+
+    const baseNews =
+    (Array.isArray(globalNews) && globalNews.length) ? globalNews
+    : (Array.isArray(cachedNews) && cachedNews.length) ? cachedNews
+    : hardFallback;
+
     const [selectedNews, setSelectedNews] = useState([]);
     const [showPopUpNews, setShowPopUpNews] = useState(false);
     
@@ -19,24 +27,47 @@ const NavbarNews = () => {
         setShowPopUpNews(false);
     };
     
+    const dispatch = useDispatch();
+
+    const newsKickRef = React.useRef(false);
+  if (!newsKickRef.current) {
+    newsKickRef.current = true;
+    setTimeout(() => {
+      dispatch(getNews({ search: '', limit: 50, skip: 0 }));
+    }, 0);
+  }
+         useEffect(() => {
+           if (!Array.isArray(globalNews) || globalNews.length === 0) {
+             dispatch(getNews({ search: '', limit: 50, skip: 0 }));
+           }
+         }, [dispatch, globalNews?.length]);
+
+
+    useEffect(() => {
+        if (Array.isArray(globalNews) && globalNews.length) {
+            localStorage.setItem('cachedNews', JSON.stringify(globalNews.slice(0, 60)));
+        }
+        }, [globalNews?.length]);
+    
     const carouselItems = useMemo(() => {
-    if (!Array.isArray(news) || news.length === 0) {
-        return [];
-    }
+        const src = Array.isArray(baseNews) ? baseNews : [];
+        if (!src.length) return [];
+        let duplicated = [...src];
+        while (duplicated.length < src.length * 3) {
+            duplicated = duplicated.concat(src);
+        }
+        return duplicated;
+        }, [baseNews]);
+        
 
-    let duplicatedNews = [...news];
-    while (duplicatedNews.length < news.length * 3) {
-        duplicatedNews = [...duplicatedNews, ...news];
-    }
-
-    return duplicatedNews;
-    }, [globalNews]);
 
     return (
         <div>
-            <div className={styles.popUpNewsCarousel}>
+            <div className={styles.popUpNewsCarousel}
+            style={{ minHeight: 48}}>
                <div className={styles.popUpNewsCarouselContent}>
-                    {Array.isArray(news) && news.length > 0 && (
+                    {carouselItems.length > 0 && (
+                        
                         carouselItems.map((item, index) => (
                             <div
                                 key={`${index}-${item._id || index}`}

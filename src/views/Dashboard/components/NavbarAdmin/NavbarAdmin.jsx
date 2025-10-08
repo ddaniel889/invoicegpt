@@ -70,6 +70,7 @@ import AddDiscount from "../AddDiscount/AddDiscount";
 import AddTax from "../AddTax/AddTax";
 import AddLocation from "../AddLocation/AddLocation";
 import SendEmailModal from "../SendEmailModal/SendEmailModal.jsx";
+import { selectedWorkspaceUserId } from '../../../../actions/user'
 import {
   getSelectedWorkspace,
   getWorkspacesByIdAction,
@@ -79,7 +80,7 @@ import {
 import { setSelectedWorkspaceId } from "../../../../slices/workspacesSlices.js";
 
 import useColors from "../../../../hooks/NavbarAdmin/useColors.js";
-
+import { getNews } from "../../../../actions/news";
 import {
   setBillingStatus,
   setFatherNewBill,
@@ -133,6 +134,7 @@ import {
   openColorPicker 
 } from "../../../../slices/colorPickerSlices.js";
 import CategoryDocument from "./CategoryDocument/CategoryDocument.jsx";
+
 
 
 
@@ -344,6 +346,11 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
     }
   };
 
+  const handleSaveUpgrade = async (workspace, workspaceId) => {
+      await dispatch(selectedWorkspaceUserId({ workspaceId: workspaceId }));
+      await dispatch(setSelectedWorkspaceId(workspaceId));
+      await dispatch(getSelectedWorkspace())
+  };
 
   const addFilterPath = (nuevoFiltro) => {
     const searchParams = new URLSearchParams(location.search);
@@ -1362,11 +1369,18 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
 
 
   const [isOpenNews, setIsOpenNews] = useState(() => {
-    const stored = localStorage.getItem('isOpenNews');
-    if (stored === 'true') return true;
-    if (stored === 'false') return false;
-    return window.location.pathname.includes('/news');
+  return localStorage.getItem('isOpenNews') !== 'false';
   });
+
+  useEffect(() => {
+  console.log('[NavbarAdmin] isOpenNews ->', isOpenNews);
+}, [isOpenNews]);
+
+  useEffect(() => {
+  localStorage.setItem('isOpenNews', isOpenNews ? 'true' : 'false');
+  }, [isOpenNews]);
+
+
 
   const [searchTerm, setSearchTerm] = useState("");
   const [isFocus, setIsFocus] = useState(false);
@@ -1424,24 +1438,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
       }));
     }
   }, [selectedCurrency])
-
-
-  useEffect(() => {
-    if (isOpenNews) {
-      localStorage.setItem('isOpenNews', 'true');
-      if (!location.pathname.includes('/news')) {
-        navigate('/news');
-      }
-    } else {
-      localStorage.setItem('isOpenNews', 'false');
-    }
-  }, [isOpenNews]);
-
-  useEffect(() => {
-    if (location.pathname.includes('/news')) {
-      if (!isOpenNews) setIsOpenNews(true);
-    }
-  }, [location.pathname]);
 
 
   const [selected, setSelected] = useState(1)
@@ -1597,17 +1593,28 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
 
   return (
     <>
-      {isOpenNews && (
-        <div className={styles.NavbarNews}>
+      <div
+          className={styles.NavbarNews}
+          style={{
+            position: 'sticky',
+            top: 0,
+            display: isOpenNews ? 'block' : 'none',
+          }}
+        >
           <NavbarNews />
+
           <div
             className={styles.close}
-            onClick={() => setIsOpenNews(false)}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setIsOpenNews(false);
+            }}
           >
             <IconClose />
           </div>
         </div>
-      )}
+
 
       {(isHoverMixedTable && isHoverMixedTable?.name == "add") && (
         <TableSkeletonContainer
@@ -1616,7 +1623,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
           user={user}
         />
       )}
-      <div className={`${styles.navbarAdmin}`}>
+      <div className={`${styles.navbarAdmin}`}
+      style={{ overflow: 'visible', isolation: 'isolate' }} >
         <div
           className={`${styles.loading} ${isLoading ? styles.active : ""}`}
         />
@@ -1684,7 +1692,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { }, setIsOpenSidebar, setA
                               e.preventDefault()
                               e.stopPropagation()
                               if (workspace?.currentMember?.status !== "pending") {
-                                alert(2)
                                 handleSaveUpgrade(workspace, workspace._id)
                               }
                             }

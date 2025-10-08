@@ -115,7 +115,7 @@ const locale = languageMap[currentLanguageDisplayName] || "es-ES";
             <div>
               <div className={styles.access}>
                 <span className={styles.accessType}>{t("fullAccess")}</span>
-                <span className={styles.rol}>Admin</span>
+                <span className={styles.rol}>{t(`roles.${workspaceData?.currentMember?.role?.type}`)}</span>
               </div>
             </div>
           </div>
