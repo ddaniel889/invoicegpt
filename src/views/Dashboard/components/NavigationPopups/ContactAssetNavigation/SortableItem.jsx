@@ -589,7 +589,7 @@ console.log('parameter', parameter)
               {categoryIcons[tableData.category]}
               </div>
             <div className={styles.absoluteIcon}>
-              {tableAccess && (
+              {(tableAccess || tableData?.tableShared) && (
                 <IconCommunity height="17" width="18px" fill="white"/>
               )}
             </div>

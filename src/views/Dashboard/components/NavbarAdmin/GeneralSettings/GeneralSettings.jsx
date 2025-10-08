@@ -1,7 +1,7 @@
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import React, { useState, useCallback, useMemo, useEffect } from "react";
+import React, { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import styles from "./GeneralSettings.module.css";
 import { ReactComponent as AccountSettingIcon } from "../../../assets/AccountSettingIcon.svg";
 import { ReactComponent as ConnectedAppsSettingIcon } from "../../../assets/ConnectedAppsSettingIcon.svg";
@@ -119,7 +119,6 @@ const GeneralSettings = ({
   useEffect(() => {
     setSelectedOption(currentSetting)
   }, [currentSetting])
-  console.log(selectedOption,'selectedOption')
   useEffect(() => {
     if (userData && initialUserData) {
       const hasDataChanged = JSON.stringify(userData) !== JSON.stringify(initialUserData);
@@ -299,15 +298,35 @@ const GeneralSettings = ({
       dispatch(getWorkspacesByIdAction({ userId: user.id }));
     }
   };
-  const updateWorkspaces = async () => {
-    const { currentMember, ...workspaceToSend } = workspaceData;
+
+  const workspaceDataRef = useRef(workspaceData);
+    useEffect(() => {
+      workspaceDataRef.current = workspaceData;
+      updateWorkspaces(true);
+    }, [workspaceData?.roles]);
+
+  const updateWorkspaces = async (inviteToRoleWorkspace = false) => {
+    const currentWorkspaceData = workspaceDataRef.current;
+
+    let workspaceToSend;
+    if (inviteToRoleWorkspace) {
+      workspaceToSend = { ...currentWorkspaceData };
+    } else {
+      const { currentMember, ...rest } = workspaceData;
+      workspaceToSend = rest;
+    }
+
     const res = await dispatch(
-      updateWorkspaceAction({ workspace: workspaceToSend, workspaceId: workspaceData._id, roles: workspaceData.roles })
+      updateWorkspaceAction({
+        workspace: workspaceToSend,
+        workspaceId: currentWorkspaceData._id,
+      })
     );
-    if (res?.meta?.requestStatus == "fulfilled") {
+
+    if (res?.meta?.requestStatus === "fulfilled" && !inviteToRoleWorkspace) {
       close();
       dispatch(getWorkspacesByIdAction({ userId: user.id }));
-      dispatch(getSelectedWorkspace())
+      dispatch(getSelectedWorkspace());
     }
   };
 

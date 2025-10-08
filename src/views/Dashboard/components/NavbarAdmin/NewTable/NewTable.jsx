@@ -89,14 +89,26 @@ const NewTable = () => {
   write: false
 });
 
-const permissionValue = (permissions.read ? 1 : 0) + (permissions.write ? 2 : 0);
+const permissionValue = permissions.write ? 2 : (permissions.read ? 1 : 0);
 
-const handlePermissionChange = (type) => {
-  setPermissions(prev => ({
-    ...prev,
-    [type]: !prev[type]
-  }));
-};
+  const handlePermissionChange = (type) => {
+    setPermissions(prev => {
+      if (type === 'write') {
+        return {
+          ...prev,
+          write: !prev.write,
+          read: !prev.write ? true : prev.read
+        };
+      } else if (type === 'read') {
+        return {
+          ...prev,
+          read: !prev.read,
+          write: prev.write && !prev.read ? false : prev.write
+        };
+      }
+      return prev;
+    });
+  };
 
   const closeWorkspace = () => {
     setWorkspacesShare(false);

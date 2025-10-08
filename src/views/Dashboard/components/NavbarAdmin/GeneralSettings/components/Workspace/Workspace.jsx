@@ -39,9 +39,7 @@ const Workspace = ({
   userToInvite,
   setShowMergePlan,
   workspaceData,
-  updateWorkspaces
 }) => {
-  console.log(workspaceData,'workspaceData3')
   const [t] = useTranslation(["accountSetting", "Preview"]);
   const [searchTerm, setSearchTerm] = useState("");
   const [showFilters, setShowFilters] = useState(false);
@@ -191,7 +189,6 @@ const Workspace = ({
         setShowMergePlan={setShowMergePlan}
         setWorkspaceData={setWorkspaceData}
         workspaceData={workspaceData}
-        updateWorkspaces={updateWorkspaces}
       />
     ) : workspaces.length === 0 ? (
       <div className={styles.SkeletonScreenContainer}>

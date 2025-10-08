@@ -19,7 +19,6 @@ const InviteToWorkspace = ({
   setShowMergePlan,
   workspaceData,
   setWorkspaceData,
-  updateWorkspaces,
   currentWorkspace
 }) => {
   const [t] = useTranslation("accountSetting");
@@ -149,7 +148,6 @@ const InviteToWorkspace = ({
           setUserToInvite={setUserToInvite}
           userToInvite={userToInvite}
           InviteToWorkspace={true}
-          updateWorkspaces={updateWorkspaces}
         />
       </div>
     </div>

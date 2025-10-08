@@ -142,7 +142,7 @@ const HomeExplorer = ({
 
     const tableAccessIds = (currentMember?.tableAccess || [])
     .filter(item => item?.tableId)
-    .map(item => item.tableId);;
+    .map(item => item.tableId);
     const sortByOrder = (arr) => {
         if (!arr || !Array.isArray(arr)) return [];
         return [...arr].sort((a, b) => a.order - b.order);

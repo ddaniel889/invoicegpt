@@ -376,16 +376,19 @@ useEffect(() => {
             <div>
             </div>
           </div>
-        {agent.length > 0 &&
-          agent.map((item) => (
-            <div
-              key={item.id}
-              style={{cursor:"pointer"}}
-              className={`${styles.cardsContainer} ${botsOpen && styles.cardContainerOpen} ${animationBots && styles.animation}`}
-            >
-              <CardExplore imageUrl={item.image} review={item.averageRating} data={item} />
-            </div>
-          ))}
+            {agent.length > 0 ? (
+                agent.map((item) => (
+                  <div
+                    key={item.id}
+                    className={`${styles.cardsContainer} ${botsOpen ? styles.cardContainerOpen : ''} ${animationBots ? styles.animation : ''}`}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <CardExplore imageUrl={item.image} review={item.averageRating} data={item} />
+                  </div>
+                ))
+              ) : (
+                <div className={styles.noAgentsText}>{t('noAgentsFound')}</div>
+              )}
          
           <div
             onClick={() => setBotsOpen(!botsOpen)}
