@@ -924,9 +924,9 @@
 		align-items: flex-start;
 		gap: 10px;
 		overflow-x: scroll;
-		width: calc(100% - 278px);
+		width: fit-content;
+		min-width: calc(100% - 16.62rem);
 		padding: 10px;
-		bottom: 73px;
 		position: absolute;
 		left: 0px;
 		scrollbar-width: none;

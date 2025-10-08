@@ -206,6 +206,10 @@ const getEmail = async (req, res) => {
 };
 
 async function sendOtpEmail(nombre, email, otp, language = "Español",type="sendOtp") {
+  console.log("Enviando OTP a:", email, "Idioma:", language);
+  if (!email) {
+    throw new Error("Email is required to send OTP.");
+  }
   const transporter = nodemailer.createTransport({
     service: "gmail",
     auth: {
