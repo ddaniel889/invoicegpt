@@ -461,6 +461,7 @@ export const updateAccountPassword = createAsyncThunk(
   }
 );
 
+
 export const sendOTP = createAsyncThunk(
   "user/send-otp",
   async ({ nombre, email, language }, { rejectWithValue }) => {
@@ -1088,14 +1089,14 @@ export const reorderedTable = createAsyncThunk(
 );
 export const createTable = createAsyncThunk(
   "user/create-table",
-  async ({ id,headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags, workspacestotable }, { rejectWithValue }) => {
+  async ({ id,headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags, workspacestotable, tableVariables }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
       const response = await apiBackend.post(`/user/create-table`, {
-        id,headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags, workspacestotable
+        id,headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags, workspacestotable, tableVariables
       }, {
         headers: {
           Authorization: `Bearer ${token}`,

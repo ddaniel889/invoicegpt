@@ -178,6 +178,7 @@ console.log(selectedWorkspaces,'selectedWorkspaces')
         selectedColumnOption: tableData.selectedColumnOption,
         tags: tableData.tags,
         workspacestotable: selectedWorkspaces,
+        tableVariables: tableData.tableVariables || [],
       })
     );
     let tables = [];

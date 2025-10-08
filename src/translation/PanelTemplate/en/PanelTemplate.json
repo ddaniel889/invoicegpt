@@ -32,5 +32,8 @@
     "searchTag": "Search tag",
     "duplicateFolder": "Duplicate folder" ,
     "edit": "Edit" ,
-    "new": "New" 
+    "new": "New" ,
+     "adminStorageTitle": "Admin Console",
+    "usagePrefix": "of",
+    "usageSuffix": "used"
 }

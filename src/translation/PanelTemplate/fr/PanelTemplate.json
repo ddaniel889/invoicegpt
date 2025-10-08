@@ -32,5 +32,8 @@
     "searchTag": "Rechercher une étiquette",
     "duplicateFolder": "Dupliquer le dossier" ,
     "edit": "Éditer" ,
-    "new": "Nouveau" 
+    "new": "Nouveau" ,
+    "adminStorageTitle": "Console d'administration",
+    "usagePrefix": "sur",
+    "usageSuffix": "utilisés"
 }

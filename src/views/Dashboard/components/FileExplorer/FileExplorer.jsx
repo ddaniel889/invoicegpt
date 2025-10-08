@@ -51,6 +51,7 @@ import { getDocsBGColor, updateDocBGColorAction } from "../../../../actions/docs
 import useColors from "../../../../hooks/NavbarAdmin/useColors";
 import { openColorPicker, closeColorPicker } from "../../../../slices/colorPickerSlices";
 import ColorPicker from "../ColorPicker/ColorPicker";
+import StorageCard from "../StorageCard/StorageCard";
 export default function FileExplorer({
   isOpen,
   swiped,
@@ -824,7 +825,7 @@ export default function FileExplorer({
             await handleFileUpload(file, ETag, "", "", "", "", currentPath,{});
 //           for (const file of files) {
 //             await handleFileUpload(file, selectedLocationNew, "", "", "", "", currentPath, selectedCategoryItem);
-//           }
+          }
           const userLocalStorage = localStorage.getItem("user");
           const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
 
@@ -832,8 +833,8 @@ export default function FileExplorer({
           dispatch(setFromHome(true))
           await dispatch(getUserFiles({})).unwrap();
           dispatch(setFromHome(false));
-          
-        } }catch (error) {
+          }
+        } catch (error) {
           console.error("Error al subir archivo(s):", error);
         }
       } else {
@@ -1494,6 +1495,8 @@ export default function FileExplorer({
             </div>
           )}
         </div>
+        
+        <StorageCard />
 
         {showSelectCurrencyPopup && (
           <SelectCurrencyPopup

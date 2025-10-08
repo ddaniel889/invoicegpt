@@ -32,5 +32,8 @@
     "searchTag":"Buscar etiqueta",
     "duplicateFolder": "Duplicar pasta",
     "edit": "Editar" ,
-    "new": "Novo"
+    "new": "Novo",
+    "adminStorageTitle": "Console de Administração",
+    "usagePrefix": "de",
+    "usageSuffix": "usados"
 }

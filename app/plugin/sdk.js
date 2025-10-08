@@ -21,6 +21,113 @@ const nano = require("nano")("http://admin:1234@127.0.0.1:5984");
 
 
 
+
+
+
+
+
+
+
+
+const http = require("http");
+const express = require("express");
+const app = express();
+
+const serverws = http.createServer(app);
+const WebSocket = require("ws");
+const wss = new WebSocket.Server({ server: serverws, path: "/ws" }); 
+
+
+
+const wsRooms = new Map();
+const wsClientState = new WeakMap();
+const roomSeenMessageIds = new Map();
+// Presence tracking per roomId
+const presenceByRoom = new Map();
+
+const MAX_SEEN_IDS_PER_ROOM = 2000;
+
+function getOrCreateRoom(roomId) {
+  if (!wsRooms.has(roomId)) wsRooms.set(roomId, new Set());
+  return wsRooms.get(roomId);
+}
+
+function trackSeenMessage(roomId, messageId) {
+  if (!roomSeenMessageIds.has(roomId)) roomSeenMessageIds.set(roomId, new Set());
+  const set = roomSeenMessageIds.get(roomId);
+  set.add(messageId);
+  if (set.size > MAX_SEEN_IDS_PER_ROOM) {
+    const trimmed = Array.from(set).slice(Math.floor(MAX_SEEN_IDS_PER_ROOM / 2));
+    roomSeenMessageIds.set(roomId, new Set(trimmed));
+  }
+}
+
+function hasSeenMessage(roomId, messageId) {
+  const set = roomSeenMessageIds.get(roomId);
+  return !!(set && set.has(messageId));
+}
+
+function getOrCreatePresence(roomId) {
+  if (!presenceByRoom.has(roomId)) presenceByRoom.set(roomId, new Map());
+  return presenceByRoom.get(roomId);
+}
+
+function buildPresenceSnapshot(roomId) {
+  const roomPresence = presenceByRoom.get(roomId);
+  if (!roomPresence) return [];
+  return Array.from(roomPresence.values()).map(p => ({ ...p }));
+}
+
+function parseAgentName(userAgent) {
+  const ua = (userAgent || '').toLowerCase();
+  if (ua.includes('edg/')) return 'Edge';
+  if (ua.includes('chrome') && !ua.includes('chromium') && !ua.includes('edg/')) return 'Chrome';
+  if (ua.includes('firefox')) return 'Firefox';
+  if (ua.includes('safari') && !ua.includes('chrome')) return 'Safari';
+  if (ua.includes('chromium')) return 'Chromium';
+  if (ua.includes('opera') || ua.includes('opr/')) return 'Opera';
+  return 'Unknown';
+}
+
+function safeJsonParse(str) {
+  try { return JSON.parse(str); } catch { return null; }
+}
+
+function broadcastToRoom(roomId, data, exceptWs) {
+  const room = wsRooms.get(roomId);
+  if (!room) return;
+  const payload = JSON.stringify(data);
+  room.forEach(client => {
+    // console.log('client', client)
+
+    // if (client !== exceptWs && client.readyState === WebSocket.OPEN) {
+    if (client.readyState === WebSocket.OPEN) {
+      client.send(payload);
+    }
+  });
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 const connectDB = async (tableName) => {
   let db;
   try {
@@ -54,20 +161,11 @@ const meetGPT = async ({
   token,
   agent,
   prompt,
-  agentId,
+  // agentId,
   chatId,
   selectedWorkspace,
-  selectedAutomate,
+  // selectedAutomate,
   timestamp,
-  threadId,
-  docId,
-  appId,
-  scrapId,
-  imageId,
-  replyId,
-  isRAG,
-  isHelper,
-  type,
 }) => {
   return new Promise(async (resolve, reject) => {
     try {
@@ -106,13 +204,13 @@ const meetGPT = async ({
           });
           const userData = result.docs[0];
 
+          const updatedDoc = {
+            ...userData,
+            tokenGPT: tokenObject.token,
+            _rev: userData._rev,
+          };
 
-          const updated = await updateAccount({
-            data: {
-              ...userData,
-              tokenGPT: tokenObject.token
-            },
-          })
+          const resp = await db.insert(updatedDoc);
 
           text = `El token ha sido ingresado correctamente. ¡Acceso autorizado! 🎉`
 
@@ -145,11 +243,11 @@ const meetGPT = async ({
           res,
           prompt,
           userId: id,
-          agentId: agentId,
+          agent: agent,
           chatId: chatId,
           selectedWorkspace: selectedWorkspace,
-          threadId: threadId,
-          docId: docId,
+          // threadId: threadId,
+          // docId: docId,
           token: token,
           timestamp: timestamp,
         })
@@ -183,7 +281,8 @@ const meetGPT = async ({
 
 
       let promptRAG = ''
-      if (isRAG) {
+      // if (isRAG) {
+      if (agent.isRAG) {
         promptRAG = `
         Items a analizar:
         ${JSON.stringify(isRAG)}
@@ -302,19 +401,20 @@ const meetGPT = async ({
       ${promptRAG}
       Devuelveme el JSON completo, no me devuelvas nada más.
       `
-      
+
 
 
       let json_response = null
 
 
-      if (isHelper) {
+      // if (isHelper) {
+      if (true) {
         await meetHelper({
           res,
           type: prompt,
           conf: {
             userId: id,
-            agentId: agentId,
+            agentId: agent,
             chatId: chatId,
             selectedWorkspace: selectedWorkspace,
             token: token,
@@ -360,26 +460,6 @@ const meetGPT = async ({
 
         json_response = JSON.parse(value_response[1])
       }
-
-
-      if (selectedAutomate && json_response?.type.startsWith('automate-')) {
-        await meetAutomate({
-          res,
-          text: prompt,
-          type: json_response.type,
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId,
-            selectedWorkspace: selectedWorkspace,
-            selectedAutomate: selectedAutomate,
-            token: token,
-          }
-        })
-        return false
-      }
-
-
 
       if (json_response?.type === 'exit-agent') {
         await meetExitAgent({
@@ -455,348 +535,7 @@ const meetGPT = async ({
             agent: agent,
           }
         })
-      } else if (appId || json_response?.type === 'add-app') {
-
-        await meetApp({
-          res,
-          prompt,
-          type: 'add-app',
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId,
-            selectedWorkspace: selectedWorkspace,
-            appId: appId || 'new-app'
-          }
-        })
-
-      } else if (json_response?.type === 'deliver') {
-
-        await meetDeliver({
-          res,
-          prompt,
-          type: 'deliver',
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId,
-            selectedWorkspace: selectedWorkspace
-          }
-        })
-
-      } else if (json_response?.type === 'gym') {
-        await meetGym({
-          res,
-          text: prompt,
-          type: 'gym',
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId,
-            selectedWorkspace: selectedWorkspace
-          }
-        })
-      } else if (json_response?.type === 'location') {
-        await meetLocation({
-          res,
-          text: prompt,
-          type: 'location',
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId,
-            selectedWorkspace: selectedWorkspace
-          }
-        })
-      } else if (json_response?.type === 'helper') {
-        await meetHelper({
-          res,
-          text: prompt,
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId,
-            token: token,
-            selectedWorkspace: selectedWorkspace
-          }
-        })
-      } else if (json_response?.type === 'timer') {
-        await meetTimer({
-          res,
-          text: prompt,
-          type: 'timer',
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId,
-            selectedWorkspace: selectedWorkspace
-          }
-        })
-      } else if (json_response?.type === 'clock') {
-        await meetClock({
-          res,
-          text: prompt,
-          type: 'ubi',
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId,
-            selectedWorkspace: selectedWorkspace
-          }
-        })
-      } else if (json_response?.type == 'script') {
-        await meetScript({
-          res,
-          token,
-          prompt,
-          type: 'script',
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId,
-            agent: agent,
-            selectedWorkspace: selectedWorkspace
-          }
-        })
-      } else if (json_response?.type == 'api') {
-        await meetApi({
-          res,
-          token,
-          prompt,
-          type: 'api',
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId,
-            agent: agent,
-            selectedWorkspace: selectedWorkspace
-          }
-        })
-      } else if (json_response?.type === 'online') {
-
-        await meetOnline({
-          res,
-          token,
-          prompt,
-          type: 'online',
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId,
-            selectedWorkspace: selectedWorkspace
-          }
-        })
-
-      } else if (scrapId || json_response?.type === 'scraping') {
-
-        await meetScraping({
-          res,
-          token,
-          prompt: {
-            ...json_response,
-            prompt: prompt
-          },
-          type: 'scraping',
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId,
-            scrapId: scrapId,
-            selectedWorkspace: selectedWorkspace
-          }
-        })
-
-      } else if (
-        imageId ||
-        json_response?.type === 'image' ||
-        json_response?.type === 'edit-image' ||
-        json_response?.type === 'improve-image' ||
-        json_response?.type === 'image-variation' || 
-        json_response?.type === 'image-save' || 
-        json_response?.type === 'media' || 
-        json_response?.type === 'analyze-image') {
-
-        await meetImage({
-          res,
-          token,
-          prompt,
-          type: json_response?.type ?? 'imageId',
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId,
-            imageId: imageId,
-            selectedWorkspace: selectedWorkspace
-          }
-        })
-
-      } else if (json_response?.type === 'audio') {
-
-
-        await meetAudio({
-          res,
-          token,
-          prompt: json_response?.data,
-          type: 'audio',
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId,
-            selectedWorkspace: selectedWorkspace
-          }
-        })
-
-      } else if (json_response?.type === 'action') {
-        await meetAction({
-          res,
-          token,
-          text: prompt,
-          type: 'action',
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId,
-            selectedWorkspace: selectedWorkspace
-          }
-        })
-      } else if (json_response?.type === 'worklow') {
-        await meetWorkflow({
-          res,
-          text: prompt,
-          type: 'worfklow',
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId,
-            selectedWorkspace: selectedWorkspace
-          }
-        })
-
-
-      } else if (json_response?.type === 'graph') {
-
-        await meetGraph({
-          res,
-          token,
-          prompt,
-          type: 'graph',
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId,
-            selectedWorkspace: selectedWorkspace
-          }
-        })
-      } else if (json_response?.type === 'table') {
-
-        await meetTable({
-          res,
-          prompt,
-          type: 'table',
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId,
-            selectedWorkspace: selectedWorkspace
-          }
-        })
-      } else if (json_response?.type === 'token') {
-        await meetToken({
-          res,
-          token,
-          agent,
-          prompt,
-          type: 'token',
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId,
-            selectedWorkspace: selectedWorkspace
-          }
-        })
-      } else if (json_response?.type === 'other') {
-        await meetOther({
-          res,
-          token,
-          agent,
-          prompt,
-          type: 'other',
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId,
-            selectedWorkspace: selectedWorkspace,
-            selectedAutomate: selectedAutomate
-          }
-        })
-      } else if (json_response?.type === 'add-assets' || json_response?.type === 'add-contacts' || json_response?.type === 'add-agents') {
-        await meetAddItem({
-          res,
-          prompt,
-          data: json_response.data,
-          type: 'add-assets',
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId
-          }
-        })
-      } else if (json_response?.type === 'search-docs' || json_response?.type === 'search-assets' || json_response?.type === 'search-contacts' || json_response?.type === 'search-agents' || json_response?.type === 'search-apps' || json_response?.type === 'search-workspaces' || json_response?.type === 'search-tables') {
-        await meetSearchItem({
-          res,
-          prompt,
-          data: json_response,
-          type: json_response?.type,
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId,
-            selectedWorkspace: selectedWorkspace
-          }
-        })
-      } else if (isRAG && (json_response?.type === 'edit-docs' || json_response?.type === 'edit-assets' || json_response?.type === 'edit-contacts' || json_response?.type === 'edit-agents')) {
-
-        await meetEditItem({
-          res,
-          prompt,
-          type: 'edit-docs',
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId
-          }
-        })
-      } else if (isRAG && (json_response?.type === 'delete-docs' || json_response?.type === 'delete-assets' || json_response?.type === 'delete-contacts' || json_response?.type === 'delete-agents')) {
-        await meetDeleteItem({
-          res,
-          prompt,
-          type: 'delete-docs',
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId
-          }
-        })
-
-      } else if (!isRAG) {
-        await sendTextData({
-          res,
-          text: 'No se encontro ninguna acción para realizar',
-          type: 'text',
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId
-          }
-        })
-
-        resolve({
-          success: true,
-          text: 'Mira tu nueva tabla'
-        })
-
-        return false
-      }
+      } 
     } catch (e) {
       console.error('Error in meetGPT:', e);
       resolve({
@@ -838,12 +577,12 @@ const ensureTable = async ({
       mainDocument = byName.docs && byName.docs.length > 0 ? byName.docs[0] : null;
     }
 
-    
+
     // if (!mainDocument && type) {
     //   const byType = await tableDb.find({ selector: { type } });
     //   mainDocument = byType.docs && byType.docs.length > 0 ? byType.docs[0] : null;
     // }
-    
+
     console.log('!!mainDocument', mainDocument)
     if (!mainDocument) {
       // Create base table document
@@ -867,13 +606,13 @@ const ensureTable = async ({
       // })))
 
       const defaultHeaders = Object.keys(data)
-      .map((variable) => ({
-        key: variable,
-        label: variable,
-        type: 'textBox',
-        title: variable,
-        selected: false,
-      }));
+        .map((variable) => ({
+          key: variable,
+          label: variable,
+          type: 'textBox',
+          title: variable,
+          selected: false,
+        }));
 
       const dataDbName = `db_${selectedWorkspace}_table_${currentTableId}`;
       const dataDb = await connectDB(dataDbName);
@@ -926,7 +665,7 @@ const ensureTableAndInsert = async ({ selectedWorkspace, tableId, tableName, typ
     console.log('inserttt, data')
     await dataDb.insert(data);
   }
-  
+
 
   return { tableId: resolvedTableId, dataDbName };
 };
@@ -988,34 +727,6 @@ const replaceNotFoundWithEmptyString = (obj) => {
 
 
 
-const extractCodeBlocks = (fullCode) => {
-  const regexTripleQuotes = /```(\w+)[\s\S]+?```/g
-  let matchesTripleQuotes = [...fullCode.matchAll(regexTripleQuotes)]
-
-  if (matchesTripleQuotes.length > 0) {
-    const codeBlock = matchesTripleQuotes[0][0]
-    const codeType = matchesTripleQuotes[0][1].toLowerCase()
-
-    const cleanedCodeBlock = codeBlock
-      .replace(/```(\w+)/, '')
-      .replace(/```$/, '')
-      .trim()
-
-    const cleanedCodeWithoutComments = cleanedCodeBlock
-      .split('\n')
-      .filter((line) => !line.trim().startsWith('//'))
-      .join('\n')
-
-    return [codeType, cleanedCodeWithoutComments]
-  } else {
-    const regexComments = /^\/\/.*$/gm
-    const cleanedCodeWithoutComments = fullCode
-      .replace(regexComments, '')
-      .trim()
-
-    return ['plaintext', cleanedCodeWithoutComments]
-  }
-}
 
 
 
@@ -1408,8 +1119,6 @@ const assistantPromptAgent = async ({
   conf,
   data = null,
 }) => {
-
-
 
   const fnAgent = async ({
     res,
@@ -2991,77 +2700,7 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
   });
 };
 
-const assistantLanguage = async ({ text, language = "español", token = null }) => {
-  try {
-    let systemPrompt = []
 
-    if (typeof text === 'object') {
-      const arrText = Object.entries(text).map(([key, value]) => `Texto ${key}:${value}`).join('\n')
-      const arrExample = Object.entries(text).reduce((acc, [key, value]) => ({ ...acc, [key]: value }), {})
-
-      systemPrompt = [{
-        role: 'user',
-        content: `
-      Eres un experto en traducciones.
-      Traduceme el siguiente texto al ${language}:
-      ${arrText}
-  
-      *Reglas*
-      - Devuelve el texto traducido en el mismo idioma que el texto original
-      
-      Devuelve en el formato: 
-  
-      {
-        "name": "nombre traducido",
-        ${arrExample}
-      }
-      `}]
-    } else {
-      systemPrompt = [{
-        role: 'user',
-        content: `
-      Eres un experto en traducciones.
-      Traduceme el siguiente texto al ${language}:
-      text: ${text}
-  
-      *Reglas*
-      - Devuelve el texto traducido en el mismo idioma que el texto original
-      - No devuelvas nada más que el texto traducido
-      
-      Devuelve en el formato: 
-      {
-        "text": "texto traducido"
-      }
-      `}]
-    }
-
-
-    const response = await axios.post("https://api.openai.com/v1/chat/completions", {
-      model: "gpt-4o-mini",
-      temperature: 0.7,
-      max_tokens: 2096,
-      messages: systemPrompt
-    }, {
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      }
-    });
-
-
-    const value_response = extractCodeBlocks(response.data.choices[0].message.content)
-
-    if (typeof value_response[1] === 'object') {
-      return JSON.parse(value_response[1])
-    } else {
-      return value_response[1]
-    }
-
-  } catch (error) {
-    console.error('Error in languageToLan:', error);
-    return "español"
-  }
-}
 
 const generateGuidedQuestion = async ({
   res,
@@ -3374,59 +3013,6 @@ const moveToNextQuestion = async ({
 
 */
 
-const fnPrompt = async ({
-    res,
-    prompt,
-    userId,
-    agentId,
-    chatId,
-    selectedWorkspace,
-    threadId,
-    docId,
-    token,
-    timestamp
-  }) => {
-    try {
-  
-      const fn = prompt.split('-')[1]
-  
-      switch (fn) {
-        case 'createApiScraping':
-          createApiScraping({ res, userId, agentId, chatId, selectedWorkspace, timestamp, })
-          break
-        case 'cancelApiScraping':
-          cancelApiScraping({ res, userId, chatId, selectedWorkspace, timestamp })
-          break
-        case 'createTableFromApi':
-          createTableFromApi({ res, userId, agentId, chatId, selectedWorkspace, timestamp, })
-          break
-  
-        case 'addDoc':
-          addDoc({ res, userId, token, prompt, agentId, chatId, selectedWorkspace, timestamp, })
-          break
-        case 'openDoc':
-          openDoc({ res, userId, chatId, selectedWorkspace, timestamp, })
-          break
-        case 'cancelDoc':
-          cancelDoc({ res, userId, chatId, selectedWorkspace, timestamp, })
-          break
-  
-        case 'addToken':
-          addToken({ res, userId, token, prompt, agentId, chatId, selectedWorkspace, timestamp, })
-          break
-        case 'cancelToken':
-          cancelToken({ res, userId, chatId, selectedWorkspace, timestamp, })
-          break
-  
-      }
-  
-  
-      return false
-    } catch (error) {
-      console.error('Error in fnPrompt:', error);
-    }
-  }
-
 
 /*
 
@@ -3437,19 +3023,19 @@ const fnPrompt = async ({
 
 
 
-// Robust stream writer with backpressure handling
-const writeStreamLine = async (res, line) => {
-  try {
-    if (!res || typeof res.write !== 'function') return;
-    if (res.writableEnded || res.destroyed) return;
-    const ok = res.write(line);
-    if (!ok) {
-      await new Promise((resolve) => res.once('drain', resolve));
-    }
-  } catch (e) {
-    // socket may be closed; swallow
-  }
-};
+// // Robust stream writer with backpressure handling
+// const writeStreamLine = async (res, line) => {
+//   try {
+//     if (!res || typeof res.write !== 'function') return;
+//     if (res.writableEnded || res.destroyed) return;
+//     const ok = res.write(line);
+//     if (!ok) {
+//       await new Promise((resolve) => res.once('drain', resolve));
+//     }
+//   } catch (e) {
+//     // socket may be closed; swallow
+//   }
+// };
 
 const sendTextData = async ({
   res,
@@ -3560,20 +3146,20 @@ const sendTextData = async ({
       };
 
 
-      if(message.isImage){
-        
+      if (message.isImage) {
+
         data = JSON.stringify(data)
         message.text = data;
 
       }
 
 
-      if(!chat.messages){
+      if (!chat.messages) {
         chat.messages = []
       }
-      
+
       chat.messages.push(message)
-      
+
 
       chat.updatedAt = new Date().toISOString()
 
@@ -3632,7 +3218,17 @@ const sendTextData = async ({
       }
 
       for (let i = 0; i < n; i++) {
-        await writeStreamLine(res, JSON.stringify(sendData) + '\n');
+        // await writeStreamLine(res, JSON.stringify(sendData) + '\n');
+        try {
+          if (!res || typeof res.write !== 'function') return;
+          if (res.writableEnded || res.destroyed) return;
+          const ok = res.write(JSON.stringify(sendData) + '\n');
+          if (!ok) {
+            await new Promise((resolve) => res.once('drain', resolve));
+          }
+        } catch (e) {
+          // socket may be closed; swallow
+        }
       }
     }
 
@@ -3648,170 +3244,182 @@ const sendRealTime = async ({
   systemPrompt,
   selectedWorkspace = null,
   selectedAutomate = null,
-  userId = null,
-  agentId = null,
-  chatId = null,
-  threadId = null,
-  docId = null,
-  appId = null,
-  scrapId = null,
-  imageId = null,
 }) => {
-  return new Promise(async (resolve, reject) => {
-    try {
-      // If chat manager is initialized, enqueue task to worker-based streaming
-      if (global.chatManager && typeof global.chatManager.addTask === 'function') {
-        const { v4: uuidv4 } = require('uuid');
-        const taskId = uuidv4();
+  try {
+    const text = 'Hello, world!'
 
-        global.chatManager.addTask({
-          type: 'CHAT',
-          id: taskId,
-          name: `chat-${chatId || 'nochat'}`,
-          data: {
-            res,
-            stream: {
-              token,
-              systemPrompt,
-              meta: { threadId, docId, appId, scrapId, imageId },
-            },
-            conf: { userId, agentId, chatId, selectedWorkspace, selectedAutomate },
-            resolve
-          }
-        });
-        return; // manager will resolve
-      }
-    } catch (err) {
-      // fallback to local streaming
+    return {
+      success: true,
+      text: text
     }
-
-    try {
-
-      const response = await axios({
-        method: 'post',
-        url: 'https://api.openai.com/v1/chat/completions',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        data: {
-          model: 'gpt-4o-mini',
-          messages: systemPrompt,
-
-          stream: true
-        },
-        responseType: 'stream'
-      });
-
-      let text = ''
-      let buffer = ''
-      const MIN_CHUNK_SIZE = 30
-      let timestamp = new Date().toISOString()
-
-      response.data.on('data', async chunk => {
-        const lines = chunk.toString().split('\n').filter(line => line.trim() !== '');
-
-        for (const line of lines) {
-          if (line.startsWith('data: ')) {
-            const jsonStr = line.replace('data: ', '');
-            if (jsonStr === '[DONE]') {
-        
-            }
-
-            try {
-              const json = JSON.parse(jsonStr);
-              const content = json.choices?.[0]?.delta?.content;
-
-              if (content) {
-                buffer += content
-
-                if (buffer.length >= MIN_CHUNK_SIZE) {
-                  await sendTextData({
-                    res,
-                    data: {
-                      text: buffer,
-                      timestamp
-                    },
-                    type: 'stream',
-                    conf: {
-                      threadId: threadId,
-                      docId: docId,
-                      appId: appId,
-                      scrapId: scrapId,
-                      imageId: imageId
-                    }
-                  })
-                  text += buffer
-                  buffer = ''
-                }
-              }
-            } catch (err) {
-              console.error('Error al parsear JSON:', err.message);
-            }
-          }
-        }
-      });
-
-      response.data.on('end', async () => {
-        if (userId && agentId && chatId) {
-          await sendTextData({
-            res,
-            text: text,
-            type: 'bot-end',
-            conf: {
-              userId: userId,
-              agentId: agentId,
-              chatId: chatId,
-              threadId: threadId,
-              selectedWorkspace: selectedWorkspace,
-              selectedAutomate: selectedAutomate,
-              docId: docId,
-              appId: appId,
-              scrapId: scrapId,
-              imageId: imageId
-            }
-          })
-        }
-        resolve({
-          success: true,
-          text: text
-        })
-      });
-
-      response.data.on('error', err => {
-        console.error('Error de stream:', err.message);
-        reject({
-          success: false,
-          text: 'Error al procesar la solicitud2'
-        })
-      });
-    } catch (error) {
-      console.error('Error in sendRealTime:', error);
-      reject({
-        success: false,
-        text: 'Error al procesar la solicitud1'
-      })
+  } catch (error) {
+    console.error('Error sending real time:', error);
+    return {
+      success: false,
+      text: 'Error al procesar la solicitud'
     }
-  })
+  }
+
 }
 
+// const sendRealTime = async ({
+//   res,
+//   token,
+//   systemPrompt,
+//   selectedWorkspace = null,
+//   selectedAutomate = null,
+//   userId = null,
+//   agentId = null,
+//   chatId = null,
+//   threadId = null,
+//   docId = null,
+//   appId = null,
+//   scrapId = null,
+//   imageId = null,
+// }) => {
+//   return new Promise(async (resolve, reject) => {
+//     try {
+//       // If chat manager is initialized, enqueue task to worker-based streaming
+//       if (global.chatManager && typeof global.chatManager.addTask === 'function') {
+//         const { v4: uuidv4 } = require('uuid');
+//         const taskId = uuidv4();
+
+//         global.chatManager.addTask({
+//           type: 'CHAT',
+//           id: taskId,
+//           name: `chat-${chatId || 'nochat'}`,
+//           data: {
+//             res,
+//             stream: {
+//               token,
+//               systemPrompt,
+//               meta: { threadId, docId, appId, scrapId, imageId },
+//             },
+//             conf: { userId, agentId, chatId, selectedWorkspace, selectedAutomate },
+//             resolve
+//           }
+//         });
+//         return; // manager will resolve
+//       }
+//     } catch (err) {
+//       // fallback to local streaming
+//     }
+
+//     try {
+
+//       const response = await axios({
+//         method: 'post',
+//         url: 'https://api.openai.com/v1/chat/completions',
+//         headers: {
+//           'Authorization': `Bearer ${token}`,
+//           'Content-Type': 'application/json'
+//         },
+//         data: {
+//           model: 'gpt-4o-mini',
+//           messages: systemPrompt,
+
+//           stream: true
+//         },
+//         responseType: 'stream'
+//       });
+
+//       let text = ''
+//       let buffer = ''
+//       const MIN_CHUNK_SIZE = 30
+//       let timestamp = new Date().toISOString()
+
+//       response.data.on('data', async chunk => {
+//         const lines = chunk.toString().split('\n').filter(line => line.trim() !== '');
+
+//         for (const line of lines) {
+//           if (line.startsWith('data: ')) {
+//             const jsonStr = line.replace('data: ', '');
+//             if (jsonStr === '[DONE]') {
+
+//             }
+
+//             try {
+//               const json = JSON.parse(jsonStr);
+//               const content = json.choices?.[0]?.delta?.content;
+
+//               if (content) {
+//                 buffer += content
+
+//                 if (buffer.length >= MIN_CHUNK_SIZE) {
+//                   await sendTextData({
+//                     res,
+//                     data: {
+//                       text: buffer,
+//                       timestamp
+//                     },
+//                     type: 'stream',
+//                     conf: {
+//                       threadId: threadId,
+//                       docId: docId,
+//                       appId: appId,
+//                       scrapId: scrapId,
+//                       imageId: imageId
+//                     }
+//                   })
+//                   text += buffer
+//                   buffer = ''
+//                 }
+//               }
+//             } catch (err) {
+//               console.error('Error al parsear JSON:', err.message);
+//             }
+//           }
+//         }
+//       });
+
+//       response.data.on('end', async () => {
+//         if (userId && agentId && chatId) {
+//           await sendTextData({
+//             res,
+//             text: text,
+//             type: 'bot-end',
+//             conf: {
+//               userId: userId,
+//               agentId: agentId,
+//               chatId: chatId,
+//               threadId: threadId,
+//               selectedWorkspace: selectedWorkspace,
+//               selectedAutomate: selectedAutomate,
+//               docId: docId,
+//               appId: appId,
+//               scrapId: scrapId,
+//               imageId: imageId
+//             }
+//           })
+//         }
+//         resolve({
+//           success: true,
+//           text: text
+//         })
+//       });
+
+//       response.data.on('error', err => {
+//         console.error('Error de stream:', err.message);
+//         reject({
+//           success: false,
+//           text: 'Error al procesar la solicitud2'
+//         })
+//       });
+//     } catch (error) {
+//       console.error('Error in sendRealTime:', error);
+//       reject({
+//         success: false,
+//         text: 'Error al procesar la solicitud1'
+//       })
+//     }
+//   })
+// }
 
 
 
 
-const updateAccount = async ({ data }) => {
-  const db = await connectDB("db_accounts");
-  const existingDoc = await db.get(data.id);
 
-  const updatedDoc = {
-    ...existingDoc,
-    ...data,
-    _rev: existingDoc._rev,
-  };
 
-  const resp = await db.insert(updatedDoc);
-  return resp
-};
 
 const updateAuth = async ({ data, id }) => {
 
@@ -3843,28 +3451,370 @@ const updateAuth = async ({ data, id }) => {
   return resp
 };
 
-        
-  
-  module.exports = {
-    fnPrompt,
-    meetGPT,
 
-    connectDB,
 
-    sendTextData,
-    sendRealTime,
-    updateAuth,
-    updateAccount,
+module.exports = {
+  meetGPT,
 
-    extractCodeBlocks,
-    assistantLanguage,
-    assistantAgent,
-    assistantPromptAgent,
-    assistantPrompt,
+  connectDB,
 
-    validateToken,
+  sendTextData,
+  sendRealTime,
+  updateAuth,
 
-    saveNotificationData,
-    saveAttachmentData,
+  assistantAgent,
+  assistantPromptAgent,
+  assistantPrompt,
 
+  validateToken,
+
+  saveNotificationData,
+  saveAttachmentData,
+
+}
+
+
+
+const fnPrompt = async ({
+  res,
+  prompt,
+  userId,
+  agentId,
+  chatId,
+  selectedWorkspace,
+  threadId,
+  docId,
+  token,
+  timestamp
+}) => {
+  try {
+
+    const fn = prompt.split('-')[1]
+
+    switch (fn) {
+      case 'createApiScraping':
+        createApiScraping({ res, userId, agentId, chatId, selectedWorkspace, timestamp, })
+        break
+      case 'cancelApiScraping':
+        cancelApiScraping({ res, userId, chatId, selectedWorkspace, timestamp })
+        break
+      case 'createTableFromApi':
+        createTableFromApi({ res, userId, agentId, chatId, selectedWorkspace, timestamp, })
+        break
+
+      case 'addDoc':
+        addDoc({ res, userId, token, prompt, agentId, chatId, selectedWorkspace, timestamp, })
+        break
+      case 'openDoc':
+        openDoc({ res, userId, chatId, selectedWorkspace, timestamp, })
+        break
+      case 'cancelDoc':
+        cancelDoc({ res, userId, chatId, selectedWorkspace, timestamp, })
+        break
+
+      case 'addToken':
+        addToken({ res, userId, token, prompt, agentId, chatId, selectedWorkspace, timestamp, })
+        break
+      case 'cancelToken':
+        cancelToken({ res, userId, chatId, selectedWorkspace, timestamp, })
+        break
+
+    }
+
+
+    return false
+  } catch (error) {
+    console.error('Error in fnPrompt:', error);
   }
+}
+
+
+
+const extractCodeBlocks = (fullCode) => {
+  const regexTripleQuotes = /```(\w+)[\s\S]+?```/g
+  let matchesTripleQuotes = [...fullCode.matchAll(regexTripleQuotes)]
+
+  if (matchesTripleQuotes.length > 0) {
+    const codeBlock = matchesTripleQuotes[0][0]
+    const codeType = matchesTripleQuotes[0][1].toLowerCase()
+
+    const cleanedCodeBlock = codeBlock
+      .replace(/```(\w+)/, '')
+      .replace(/```$/, '')
+      .trim()
+
+    const cleanedCodeWithoutComments = cleanedCodeBlock
+      .split('\n')
+      .filter((line) => !line.trim().startsWith('//'))
+      .join('\n')
+
+    return [codeType, cleanedCodeWithoutComments]
+  } else {
+    const regexComments = /^\/\/.*$/gm
+    const cleanedCodeWithoutComments = fullCode
+      .replace(regexComments, '')
+      .trim()
+
+    return ['plaintext', cleanedCodeWithoutComments]
+  }
+}
+
+
+
+
+
+/*
+
+*/
+
+
+
+wss.on("connection", (ws) => {
+  console.log("Cliente conectado");
+
+  wsClientState.set(ws, { userId: null, userName: null, rooms: new Set(), connectionId: `${Date.now()}-${Math.random().toString(36).slice(2)}`, userAgent: null, clientId: null });
+
+  ws.on("message", (raw) => {
+    const text = raw.toString();
+    const data = safeJsonParse(text);
+
+    if (!data || typeof data !== "object" || !data.type) {
+      return;
+    }
+
+    const { type, roomId, user, messageId, payload } = data;
+    const state = wsClientState.get(ws);
+    // Lightweight ping/pong for latency measurement
+    if (type === 'ping') {
+      try {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({
+            type: 'pong',
+            roomId,
+            at: Date.now(),
+            clientAt: payload?.at || Date.now(),
+          }));
+        }
+      } catch (_) {}
+      return;
+    }
+
+
+    if(!user) return;
+    
+    if (type === "join") {
+      if (!roomId) return;
+      const room = getOrCreateRoom(roomId);
+      room.add(ws);
+      state.rooms.add(roomId);
+      state.userId = user.id || state.userId;
+      state.userName = user.name || state.userName;
+      state.userAgent = user?.agent || state.userAgent;
+      state.clientId = user?.clientId || state.clientId;
+      state.selectedWorkspace = user?.workspaceId || user?.selectedWorkspace || state.selectedWorkspace || 'defaultworkspace';
+      const connectionId = state.clientId || state.connectionId;
+      const agentName = parseAgentName(state.userAgent || '');
+      const roomPresence = getOrCreatePresence(roomId);
+      const now = Date.now();
+      const existing = roomPresence.get(connectionId);
+      const indexForAgent = existing ? existing.agentIndex : (Array.from(roomPresence.values()).filter(p => p.agentName === agentName).length + 1);
+      roomPresence.set(connectionId, {
+        connectionId,
+        userId: state.userId,
+        userName: state.userName,
+        agentName,
+        agentIndex: indexForAgent,
+        status: 'active', // active | pending | inactive
+        typing: false,
+        visible: true,
+        connectedAt: existing?.connectedAt || now,
+        lastSeenAt: now,
+        roomId,
+      });
+      if (ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: "joined", roomId }));
+        // send presence snapshot to the newly joined client
+        ws.send(JSON.stringify({ type: 'presence_snapshot', roomId, connections: buildPresenceSnapshot(roomId), at: Date.now() }));
+        // notify room about presence update
+        broadcastToRoom(roomId, { type: 'presence_update', roomId, connections: buildPresenceSnapshot(roomId), at: Date.now() }, ws);
+      }
+      return;
+    }
+
+    if (type === "typing" || type === "stop_typing") {
+      if (!roomId) return;
+      // update typing in presence map
+      const roomPresence = getOrCreatePresence(roomId);
+      const connectionId = state.clientId || state.connectionId;
+      const entry = roomPresence.get(connectionId);
+      if (entry) {
+        entry.typing = type === 'typing';
+        entry.lastSeenAt = Date.now();
+      }
+      broadcastToRoom(roomId, {
+        type,
+        roomId,
+        userId: user.id || state.userId,
+        userName: user.name || state.userName,
+        at: Date.now(),
+      }, ws);
+      // also broadcast presence update for ordered UI
+      broadcastToRoom(roomId, { type: 'presence_update', roomId, connections: buildPresenceSnapshot(roomId), at: Date.now() }, ws);
+      return;
+    }
+
+    if (type === 'visibility') {
+      if (!roomId) return;
+      const roomPresence = getOrCreatePresence(roomId);
+      const connectionId = state.clientId || state.connectionId;
+      const entry = roomPresence.get(connectionId);
+      if (entry) {
+        entry.visible = !!payload?.visible;
+        entry.lastSeenAt = Date.now();
+      }
+      broadcastToRoom(roomId, { type: 'presence_update', roomId, connections: buildPresenceSnapshot(roomId), at: Date.now() }, ws);
+      return;
+    }
+
+    // Client indicates it has read/seen a message
+    if (type === 'read') {
+      if (!roomId || !messageId) return;
+      broadcastToRoom(roomId, {
+        type: 'read',
+        roomId,
+        messageId,
+        userId: user.id || state.userId,
+        userName: user.name || state.userName,
+        at: Date.now(),
+      });
+      return;
+    }
+
+    if (type === "message") {
+      if (!roomId || !messageId) return;
+      if (hasSeenMessage(roomId, messageId)) return; 
+      trackSeenMessage(roomId, messageId);
+
+      console.log('payload', payload)
+      const enriched = {
+        type: "message",
+        roomId,
+        userId: user.id || state.userId,
+        userName: user.name || state.userName,
+        messageId,
+        serverTimestamp: Date.now(),
+        payload,
+      };
+      broadcastToRoom(roomId, enriched, ws);
+      // Acknowledge delivery back to the sender
+      try {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({
+            type: 'delivered',
+            roomId,
+            messageId,
+            at: Date.now(),
+          }));
+        }
+      } catch (e) {}
+
+      // Persist user message to plugin document in db_[workspace]_action
+      (async () => {
+        try {
+          const workspaceId = state.selectedWorkspace || 'defaultworkspace';
+          if (!workspaceId) {
+            console.log('[ws.persist] missing workspaceId; skip save', { roomId, userId: state.userId, selectedWorkspace: state.selectedWorkspace });
+            return;
+          }
+          const db = await connectDB(`db_${workspaceId}_action`);
+          let doc = null;
+          try { doc = await db.get(roomId); } catch (e1) {
+            try {
+              const found = await db.find({ selector: { _id: roomId } });
+              doc = (found && Array.isArray(found.docs) && found.docs.length > 0) ? found.docs[0] : null;
+            } catch (e2) {
+              doc = null;
+            }
+          }
+          const nowIso = new Date().toISOString();
+          if (!doc) {
+            doc = {
+              _id: roomId,
+              type: 'plugin',
+              workspaceId,
+              name: '',
+              description: '',
+              uis: [],
+              states: [],
+              status: [],
+              debug: [],
+              messages: [],
+              logs: {},
+              createdAt: nowIso,
+              updatedAt: nowIso,
+            };
+          }
+          if (!Array.isArray(doc.messages)) doc.messages = [];
+          const prevLen = doc.messages.length;
+          const text = typeof payload?.text === 'string' ? payload.text : (payload ? JSON.stringify(payload) : '');
+          const ts = payload?.timestamp ? (typeof payload.timestamp === 'string' ? payload.timestamp : new Date(payload.timestamp).toISOString()) : nowIso;
+          doc.messages.push({
+            type: 'me',
+            text,
+            timestamp: ts,
+          });
+          doc.updatedAt = nowIso;
+          const saveResp = await db.insert(doc);
+          console.log('[ws.persist] saved message', { workspaceId, pluginId: roomId, prevLen, nextLen: prevLen + 1, rev: saveResp?.rev });
+        } catch (err) {
+          console.error('[ws.persist] save error', err?.message || err);
+        }
+      })();
+      return;
+    }
+
+    if (type === "bot_update") {
+      if (!roomId || !payload) return;
+      broadcastToRoom(roomId, {
+        type: "bot_update",
+        roomId,
+        payload,
+        at: Date.now(),
+      }, ws);
+      return;
+    }
+  });
+
+  ws.on("close", () => {
+    const state = wsClientState.get(ws);
+    if (state) {
+      state.rooms.forEach((roomId) => {
+        const room = wsRooms.get(roomId);
+        if (room) {
+          room.delete(ws);
+          if (room.size === 0) wsRooms.delete(roomId);
+        }
+        // mark presence as inactive but keep history until TTL
+        const roomPresence = getOrCreatePresence(roomId);
+        const entry = roomPresence.get(state.clientId || state.connectionId);
+        if (entry) {
+          entry.status = 'inactive';
+          entry.typing = false;
+          entry.lastSeenAt = Date.now();
+        }
+        broadcastToRoom(roomId, { type: 'presence_update', roomId, connections: buildPresenceSnapshot(roomId), at: Date.now() });
+      });
+    }
+    wsClientState.delete(ws);
+    console.log("Cliente desconectado");
+  });
+
+  ws.on("error", (error) => {
+    console.log('error', error)
+  });
+});
+
+
+serverws.listen(3004, () => {
+  console.log("WebSocket server is running on port 3004");
+});

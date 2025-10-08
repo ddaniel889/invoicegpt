@@ -72,8 +72,6 @@ const DeleteChatAgents = ({
     (state) => state.chat
   );
 
-  console.log('se abrio el modal')
-
   const verifyPassword = async () => {
     if (variant === "simple" || btoa(deleteChatsPassword) === user?.password) {
       setPasswordError(false);

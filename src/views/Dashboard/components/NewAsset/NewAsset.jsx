@@ -374,14 +374,10 @@ await dispatch(updateVariableTableData({
     setUserData(response.payload.data[0])
 
 
-     if(userData?.tablesSelected?.length > 1){
-      console.log('entra en if para actualizar de parameter con varias tablas seleccionadas')
-      console.log('userData', userData)
-      console.log('userData?.tablesSelected', userData?.tablesSelected)
+     if(userData?.tablesSelected?.length > 0){
       await dispatch(updateTableData({ tableId: userData?.tableId, data: userData }));
       userData?.tablesSelected?.forEach(async (table) => {
-        console.log('entra en forEach para actualizar de parameter con una tabla seleccionada')
-        console.log('table', table)
+
         await dispatch(getTableDataFiltered({tableId: table?.id}));
             await dispatch(refreshTableInfo({ tableId: table?.id }));
       })
@@ -2007,7 +2003,7 @@ await dispatch(updateVariableTableData({
                 parameterAssetRef={parameterAssetRef}
                 setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
                 tableType={tableType ? tableType : userData.type ? userData.type : null}
-                assetTableId={contactTableId ? contactTableId : userData.tableId ? userData.tableId : tableId}
+                assetTableId={ userData.tableId ? userData.tableId : tableId}
                 saveParameter={saveParameter}
                 showPopupNewAsset={showPopupNewAsset}
                 setShowDeleteTableModalParameter={setShowDeleteTableModalParameter}

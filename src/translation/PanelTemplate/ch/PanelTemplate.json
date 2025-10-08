@@ -32,5 +32,8 @@
     "searchTag": "搜索标签",
     "duplicateFolder": "复制文件夹" ,
     "edit": "编辑" ,
-    "new": "新" 
+    "new": "新" ,
+    "adminStorageTitle": "管理控制台",
+    "usagePrefix": "中的",
+    "usageSuffix": "已用"
 }
