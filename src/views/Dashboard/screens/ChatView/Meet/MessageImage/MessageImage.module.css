@@ -1,0 +1,756 @@
+.imageWrapper {
+	max-width: 360px !important;
+	height: auto;
+	font-family:
+		-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.imageFrame {
+	background: #eff1f4;
+	border: 1px solid #e0e0e0;
+	border-radius: 12px;
+	width: 100%;
+	max-width: 360px;
+	overflow: hidden;
+}
+
+.imageFrame a {
+	text-decoration: none;
+}
+
+.topBar {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 8px 8px;
+}
+
+.topBarRight {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	justify-content: center;
+}
+
+.dateVersion {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.date {
+	font-size: 14px;
+	color: #6c757d;
+	font-weight: 500;
+}
+
+.version {
+	font-size: 14px;
+	color: #adb5bd;
+}
+
+.saveButton {
+	height: 32px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	background: #10a37f;
+	color: white;
+	border: none;
+	border-radius: 6px;
+	padding: 8px 16px;
+	font-size: 14px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: background-color 0.2s;
+}
+
+.openButton,
+.downloadButton {
+	width: 32px;
+	height: 32px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	background: #ffffff;
+	color: #495057;
+	border: 1px solid #dee2e6;
+	border-radius: 6px;
+	padding: 8px;
+	font-size: 14px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: background-color 0.2s;
+}
+
+.saveButton:hover {
+	background: #0d8a6f;
+}
+
+.openButton:hover {
+	background-color: #fafafa;
+	color: #10a37f;
+}
+
+.saveIcon,
+.openIcon,
+.downloadIcon {
+	width: 16px;
+	height: 16px;
+}
+
+.imageContainer {
+	position: relative;
+	padding: 8px;
+	display: flex;
+	justify-content: end;
+	align-items: end;
+}
+
+.mainImage {
+	width: 100%;
+	border-radius: 8px;
+	box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+	object-fit: contain;
+}
+
+.imageOverlayButtons {
+	position: absolute;
+	margin: 10px;
+	display: flex;
+	gap: 10px;
+}
+
+.overlayButton {
+	background-color: #3a3a3c;
+	color: white;
+	border: 1px solid #545458;
+	border-radius: 8px;
+	padding: 10px 15px;
+	cursor: pointer;
+	transition: background-color 0.2s;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.overlayButton:hover {
+	background-color: #545458;
+}
+
+.sparklesIcon {
+	width: 12px;
+	height: 12px;
+	color: black;
+}
+
+.bottomSection {
+	padding: 20px 8px;
+}
+
+.fileInfo {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 12px;
+}
+
+.fileInfoName {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	cursor: pointer;
+}
+
+.fileName {
+	font-size: 14px;
+	color: #757575;
+	font-weight: 500;
+}
+
+.fileSize {
+	font-size: 12px;
+	color: #6c757d;
+	padding: 4px 8px;
+	border-radius: 4px;
+}
+
+.nameInput {
+	width: 100%;
+}
+
+.nameInputField {
+	width: 100%;
+	padding: 10px 12px;
+	border: none;
+	border-radius: 8px;
+	font-size: 14px;
+	color: #495057;
+	background: white;
+	box-sizing: border-box;
+	outline: none;
+}
+
+.nameInputField:focus {
+	border: 1px solid #10a37f;
+	box-shadow: 0 0 10px 0 rgba(16, 163, 127, 0.1);
+}
+
+.nameInputField::placeholder {
+	color: #adb5bd;
+}
+
+.containerEditButtons {
+	display: none;
+	gap: 5px;
+	flex-direction: column;
+	padding: 10 0px;
+	margin-top: 10px;
+}
+
+.secondaryImageButton {
+	height: 32px;
+	display: inline-block;
+	align-items: center;
+	gap: 8px;
+	background: rgba(255, 255, 255, 0.95);
+	text-overflow: ellipsis;
+	color: #121212;
+	border: 1px solid #dee2e6;
+	border-radius: 6px;
+	padding: 8px 16px;
+	font-size: 12px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: background-color 0.2s;
+	overflow: hidden;
+	white-space: nowrap;
+	box-sizing: border-box;
+	text-align: left;
+	font-family:
+		-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.primaryImageButton {
+	height: 32px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	background: #10a37f;
+	color: white;
+	border: none;
+	border-radius: 6px;
+	padding: 8px 16px;
+	font-size: 14px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: background-color 0.2s;
+}
+
+.improvePanelContainer {
+	margin-top: 16px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px; 
+	align-items: flex-start;
+}
+
+.gridContainer {
+	overflow: auto;
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 5px;
+	padding: 16px;
+}
+
+.section h4 {
+	margin-bottom: 10px;
+	color: #222;
+	max-width: 160px;
+}
+
+.buttonGroup {
+	display: flex;
+	flex-direction: column; 
+}
+
+.tableWrapper {
+  margin: 16px 0;
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background: white;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+  padding: 8px 0;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.controlButton {
+  background: none;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  padding: 6px 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.controlButton:hover {
+  background-color: #f5f5f5;
+}
+
+.controlButton.active {
+  background-color: #e8f5e9;
+  border-color: #c8e6c9;
+  color: #2e7d32;
+}
+
+.controlButton.active svg {
+  fill: #2e7d32;
+}
+
+.tableWrapper table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tableWrapper th,
+.tableWrapper td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.tableWrapper th {
+  background-color: #f9f9f9;
+  font-weight: 500;
+  color: #555;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.tableWrapper tr:hover {
+  background-color: #f9f9f9;
+}
+
+.actionButton {
+  width: 100%;
+  height: 32px;
+  background-color: #10a37f;
+  color: white;
+	border: none;
+	border-radius: 8px;
+	padding: 10px 15px;
+	cursor: pointer;
+	font-weight: 500;
+	transition: background-color 0.2s;
+	font-size: 11px;
+	display: flex;
+	align-items: center;
+	justify-content: left;
+	gap: 8px;
+	line-clamp: 1;
+	text-overflow: ellipsis;
+	overflow: hidden;
+	white-space: nowrap;
+	box-sizing: border-box;
+	text-align: left;
+	font-family:
+		-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.actionButton:hover {
+	background-color: #0f8b6c;
+}
+
+
+.maskingOverlay {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	align-items: center;
+}
+
+.canvas {
+	position: absolute;
+	top: 0;
+	left: 0;
+	cursor: crosshair;
+}
+
+.controls {
+	position: relative;
+	z-index: 10;
+	background-color: rgba(0, 0, 0, 0.7);
+	padding: 10px;
+	border-radius: 8px;
+	margin-bottom: 20px;
+	display: flex;
+	gap: 10px;
+}
+
+.promptInput {
+	flex-grow: 1;
+	background-color: #1c1c1e;
+	border: 1px solid #3a3a3c;
+	color: white;
+	border-radius: 8px;
+	padding: 8px 12px;
+	font-size: 14px;
+}
+
+.controls button {
+	background-color: #3a3a3c;
+	color: white;
+	border: 1px solid #545458;
+	border-radius: 8px;
+	padding: 8px 16px;
+	cursor: pointer;
+}
+
+.controls button.applyButton {
+	background-color: #0a84ff;
+	border-color: #0a84ff;
+}
+
+.loadingState {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	padding: 20px;
+	background-color: #f8f9fa;
+	border-radius: 8px;
+	margin: 16px;
+	border: 1px solid #e9ecef;
+}
+
+.loadingState p {
+	color: #6c757d;
+	font-size: 14px;
+	font-weight: 500;
+	margin: 0;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.loadingState p::before {
+	content: "";
+	width: 16px;
+	height: 16px;
+	border: 2px solid #e9ecef;
+	border-top: 2px solid #10a37f;
+	border-radius: 50%;
+	animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+	0% {
+		transform: rotate(0deg);
+	}
+	100% {
+		transform: rotate(360deg);
+	}
+}
+
+.analyzingWrapper {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	padding: 20px;
+	gap: 5px;
+}
+
+.analyzingText {
+	color: #6c757d;
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.analyzingDots span {
+	animation: blink 1.4s infinite both;
+}
+
+.analyzingDots .dot1 {
+	animation-delay: 0s;
+}
+
+.analyzingDots .dot2 {
+	animation-delay: 0.2s;
+}
+
+.analyzingDots .dot3 {
+	animation-delay: 0.4s;
+}
+
+@keyframes blink {
+	0% {
+		opacity: 0.2;
+	}
+	20% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0.2;
+	}
+}
+
+.optionsContainer {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	gap: 8px;
+	margin-top: 10px;
+}
+
+.buttonGroupContent {
+	width: 100%;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+}
+
+.improveBar {
+	width: 100%;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	margin-top: 8px;
+}
+
+.improveDiv {
+	flex: 1;
+	height: 1px;
+	background: rgba(0,0,0,0.15);
+	box-shadow: inset 0 1px 1px rgba(255,255,255,0.4),
+	            inset 0 -1px 1px rgba(0,0,0,0.2);
+}
+
+
+.improveButton {
+	height: 32px;
+	width: auto;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	border: none;
+	color: #222;
+	padding: 8px 16px;
+	font-size: 13px;
+	font-weight: 550;
+	cursor: pointer;
+	backdrop-filter: blur(10px);
+	transition: all 0.2s;
+	white-space: nowrap;
+	flex-shrink: 0;
+}
+
+.improveButton:disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+.connectionError{
+	font-size: small;
+	color: red;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-direction: column;
+	gap: 4px;
+
+}
+
+.buttonReload{
+	font-size: small;
+	padding: 4px;
+	border: none;
+	border-radius: 2px;
+	background-color: rgba(255,255,255,0.5);
+	cursor: pointer;
+	transition: background-color 0.2s;
+}
+
+.buttonReload:hover{
+	background-color: rgba(255,255,255,0.8);
+}
+
+/* Error Container - Mensaje de error mejorado */
+.errorContainer {
+	width: 100%;
+	padding: 20px;
+	background: #fef2f2;
+	border: 1px solid #fecaca;
+	border-radius: 8px;
+	margin: 16px 0;
+}
+
+.errorContent {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	align-items: flex-start;
+}
+
+.errorIcon {
+	font-size: 24px;
+	margin-bottom: 8px;
+}
+
+.errorText h4 {
+	margin: 0 0 8px 0;
+	color: #dc2626;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.errorText p {
+	margin: 0;
+	color: #7f1d1d;
+	font-size: 14px;
+	line-height: 1.4;
+}
+
+.errorActions {
+	display: flex;
+	gap: 12px;
+	flex-wrap: wrap;
+	margin-top: 8px;
+}
+
+.muteButton,
+.supportButton {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 8px 12px;
+	border-radius: 6px;
+	font-size: 12px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: all 0.2s ease;
+	border: 1px solid;
+}
+
+.muteButton {
+	background: #f0f9ff;
+	color: #0369a1;
+	border-color: #0ea5e9;
+}
+
+.muteButton:hover {
+	background: #e0f2fe;
+	transform: translateY(-1px);
+}
+
+.supportButton {
+	background: #f8fafc;
+	color: #64748b;
+	border-color: #cbd5e1;
+}
+
+.supportButton:hover {
+	background: #f1f5f9;
+	transform: translateY(-1px);
+}
+
+.errorDetails {
+	margin-top: 12px;
+	padding-top: 12px;
+	border-top: 1px solid #fecaca;
+}
+
+.errorDetails small {
+	color: #7f1d1d;
+	font-size: 12px;
+}
+
+/* Media Container - Para contenido genérico */
+.mediaContainer {
+	width: 100%;
+	padding: 20px;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 8px;
+	margin: 16px 0;
+}
+
+.mediaContent {
+	display: flex;
+	gap: 16px;
+	align-items: flex-start;
+}
+
+.mediaIcon {
+	font-size: 32px;
+	flex-shrink: 0;
+}
+
+.mediaText h4 {
+	margin: 0 0 8px 0;
+	color: #334155;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.mediaText p {
+	margin: 0 0 12px 0;
+	color: #64748b;
+	font-size: 14px;
+	line-height: 1.4;
+}
+
+.mediaDetails {
+	margin-top: 12px;
+	background: #ffffff;
+	border: 1px solid #e2e8f0;
+	border-radius: 6px;
+	padding: 12px;
+}
+
+.mediaDetails summary {
+	cursor: pointer;
+	font-weight: 500;
+	color: #475569;
+	padding: 8px;
+	background: #f8fafc;
+	border-radius: 4px;
+	transition: all 0.2s ease;
+}
+
+.mediaDetails summary:hover {
+	background: #f1f5f9;
+}
+
+.mediaDetails pre {
+	background: #f8fafc;
+	padding: 12px;
+	border-radius: 4px;
+	font-size: 12px;
+	overflow-x: auto;
+	margin-top: 8px;
+	white-space: pre-wrap;
+	word-break: break-all;
+}

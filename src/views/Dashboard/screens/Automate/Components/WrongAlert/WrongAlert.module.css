@@ -1,0 +1,46 @@
+.wrongAlert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 9px;
+  min-height: 38px;
+  background-color: var(--_16c09821-background);
+  border: 1px solid var(--_16c09821-background);
+  padding: 10px;
+}
+
+
+
+.iconContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  color: var(--10b981-background);
+}
+
+.messageContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.message {
+  font-size: 14px;
+  line-height: 16px;
+  color: #4F5660;
+}
+
+.buttonClose {
+  background-color: transparent;
+  border: none;
+  color: #0065f1;
+  text-decoration: underline;
+  padding: 0;
+}

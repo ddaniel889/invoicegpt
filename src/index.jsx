@@ -1,0 +1,300 @@
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { createRoot } from "react-dom/client";
+import { DndProvider } from "react-dnd";
+import { HTML5Backend } from "react-dnd-html5-backend";
+import { I18nextProvider } from "react-i18next";
+import { Provider } from "react-redux";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useSelector, useDispatch } from "react-redux";
+import React, { Suspense, lazy, useEffect, useState } from "react";
+import tinycolor from 'tinycolor2';
+import "./index.css";
+import AccountsDashboard from "./views/Dashboard/screens/AccountSettings/AccountsDashboard.jsx";
+import Automate from "./views/Dashboard/screens/Automate/Automate.jsx";
+import CalendarView from "./views/Dashboard/screens/CalendarView/CalendarView.jsx";
+import ChatView from "./views/Dashboard/screens/ChatView/ChatView.jsx";
+import ChatViewInterface from "./views/Dashboard/screens/ChatViewInterface/ChatViewInterface.jsx";
+import ContactForm from "./views/Dashboard/screens/ContactForm/ContactForm.jsx";
+import Dashboard from "./views/Dashboard/screens/DashboardHome/Dashboard.jsx";
+import DashboardLogin from "./views/Dashboard/screens/DashboardLogin/DashboardLogin.jsx";
+import ErrorPage from "./views/Dashboard/screens/ErrorPage/ErrorPage.jsx";
+import ExploreCommuniti from "./views/Dashboard/screens/ExploreCommuniti/ExploreCommuniti.jsx";
+import FreeTrial from "./views/Dashboard/screens/FreeTrial/FreeTrial.jsx";
+import HelpPage from "./views/Dashboard/screens/HelpPage/HelpPage.jsx";
+import i18n from "./i18.js";
+import Instructions from "./views/Dashboard/screens/Instructions/Instructions.jsx";
+import InvoicePanel from "./views/Dashboard/screens/InvoicePanel/InvoicePanel.jsx";
+import InvoicePDF from "./views/Dashboard/screens/InvoicePDF/InvoicePDF.jsx";
+import LandingPage from "./views/Dashboard/screens/Landing/Landing.jsx";
+import Loading from "./views/Dashboard/components/Loading/Loading.jsx";
+import NewAgentComponent from "./views/Dashboard/components/NewAgentComponent/NewAgentComponent.jsx";
+import NewsViewer from "./views/Dashboard/screens/News/NewsViewer.jsx";
+import PanelTemplateWrapper from "./views/Dashboard/components/PanelTemplate/PanelTemplateWrapper.jsx";
+import Pricing from "./views/Dashboard/screens/Pricing/Pricing.jsx";
+import SharePDF from "./views/Dashboard/screens/SharePDF/SharePDF.jsx";
+import Tables from "./views/Dashboard/screens/Tables/Tables.jsx";
+import Terms from "./views/Dashboard/screens/Terms/TermsAndConditions.jsx";
+import UpdatePage from "./views/Dashboard/screens/UpdatePage/UpdatePage.jsx";
+import UsersDashboard from "./views/Dashboard/screens/AccountSettings/UsersDashboard.jsx";
+import { getAllNotificationsNotViewed } from "./actions/notifications";
+import { getAllUserAutomations } from "./actions/automate";
+import { getUserFiles } from "./actions/scaleway";
+import { loginToManager } from "./actions/user";
+import { AuthProvider, useAuth } from "./hooks/useAuth";
+import store from "./utils/store";
+import { setIsAppleOS } from "./slices/userSlices.js";
+import NewContact from "./views/Dashboard/components/NewContact/NewContact.jsx";
+import NewAsset from "./views/Dashboard/components/NewAsset/NewAsset.jsx";
+import NewBIll from "./views/Dashboard/components/NewBIll/NewBIll.jsx";
+import IdeConnection from "./views/Dashboard/screens/ChatViewInterface/IdeConnection.jsx";
+
+const Layout = () => {
+
+  const ComponentPrivate = () => {
+    const navigate = useNavigate();
+
+    const { user, loading } = useAuth();
+    const { theme, themeColor } = useSelector(state => state.theme);
+    const [init, setInit] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
+    const location = useLocation();
+    const backgroundLocation = location.state?.backgroundLocation;
+    const { userFiles } = useSelector((state) => state.scaleway);
+    const { workspaceSelected } = useSelector((state) => state.workspace);
+    const dispatch = useDispatch();
+
+    function generateColorsFromBase(baseHex) {
+      const base = tinycolor(baseHex);
+
+      const color2 = base.clone().lighten(10).toHexString();
+      const color2_8 = base.clone().lighten(10).setAlpha(0.8).toHex8String();
+      const color2_6 = base.clone().lighten(10).setAlpha(0.6).toHex8String();
+      const color2_5 = base.clone().lighten(10).setAlpha(0.5).toHex8String();
+      const color2_4 = base.clone().lighten(10).setAlpha(0.4).toHex8String();
+
+      const color3 = tinycolor.mix('#ffffff', base, 90).toHexString();
+      const color4 = base.clone().lighten(10).setAlpha(0.13).toHex8String();
+      const color5 = color2;
+      const color6 = base.clone().lighten(10).setAlpha(0.18).toHex8String();
+
+      const baseDarken = base.clone().darken(10).toHexString();
+      return {
+        '--_10a37f-background': base.toHexString(),
+
+        '--10b981-background': base.toHexString(),
+        '--_0b745a-background': baseDarken,
+
+        '--009f7a-color': color3,
+
+        '--_16c098-background': color2,
+        '--e6fff9-background': color3,
+        '--_16c09821-background': color4,
+
+        '--_16c098-color': color5,
+
+        '--_16c0982e-background': color6,
+
+        '--16C097-fill': color2,
+
+      };
+    }
+
+    let component = <Loading />;
+
+
+    const getNotificationsFnPending = async () => {
+      try {
+        const response = await dispatch(
+          getAllNotificationsNotViewed()
+        );
+      } catch (error) {
+        console.error("Error fetching notifications:", error);
+      }
+    };
+
+    useEffect(() => {
+      console.log('useEffect-workspaceSelected', workspaceSelected)
+      if (user) {
+        const userLocalStorage = localStorage.getItem("user");
+        const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
+        dispatch(
+          getAllUserAutomations({
+            token: parsedUser.accessToken,
+          })
+
+        );
+        dispatch(
+          getUserFiles({
+            token: parsedUser.accessToken
+          })
+        );
+
+        getNotificationsFnPending().then()
+      }
+
+
+      setInit(true);
+
+      const timer = setTimeout(() => {
+        setIsLoading(false);
+        if (user && user.success == false) {
+          navigate(`/login`);
+        } else {
+          component = <Loading />;
+        }
+
+      }, 666);
+
+      if (user?.language) {
+        localStorage.setItem('language', user.language);
+      }
+
+
+      return () => clearTimeout(timer);
+    }, [workspaceSelected]);
+    
+
+    useEffect(() => {
+      if (typeof window !== "undefined") {
+        const isApple = /Mac|iPhone|iPad|iPod/.test(navigator.platform);
+        dispatch(setIsAppleOS(isApple))
+      }
+
+
+      const isIncognite = localStorage.getItem('isIncognite');
+      if (isIncognite) {
+        document.documentElement.classList.add('isIncognite');
+      }
+    }, []);
+
+    useEffect(() => {
+
+      const colors = generateColorsFromBase(themeColor);
+      Object.entries(colors).forEach(([key, value]) => { document.documentElement.style.setProperty(key, value); });
+
+
+      document.documentElement.setAttribute("data-theme", theme);
+
+    }, [theme, themeColor]);
+
+    if (!init || isLoading || loading) {
+      return component;
+
+    }
+
+    return (
+      <>
+        <Routes location={backgroundLocation || location}>
+
+          {<Route path="/ide" element={<PanelTemplateWrapper isOpenChat={true}><PrivateComponent /></PanelTemplateWrapper>} /> }
+          {<Route path="/ide/:pluginId" element={<PanelTemplateWrapper isOpenChat={true}><PrivateComponent /></PanelTemplateWrapper>} /> }
+          <Route path="/ide" element={<PanelTemplateWrapper isOpenChat={true}><ChatViewInterface /></PanelTemplateWrapper>} />
+          <Route path="/ide/:pluginId" element={<PanelTemplateWrapper isOpenChat={true}><ChatViewInterface /></PanelTemplateWrapper>} />
+          <Route path="/ide/connect/:pluginId" element={<IdeConnection />} />
+
+          <Route path="/tables/settings/*" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
+          <Route path="/tables" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
+          <Route path="/tables/:id/settings/*" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
+          <Route path="/tables/:id" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
+
+          <Route path="/instructions" element={<PanelTemplateWrapper isOpenChat={true}><Instructions /></PanelTemplateWrapper>} />
+
+          <Route path="/help" element={<PanelTemplateWrapper><HelpPage appTheme={true} /></PanelTemplateWrapper>}></Route>
+          <Route path="/help/:categoryId" element={<PanelTemplateWrapper><HelpPage appTheme={true} /></PanelTemplateWrapper>}></Route>
+          <Route path="/news" element={<PanelTemplateWrapper><NewsViewer /></PanelTemplateWrapper>}></Route>
+          <Route path="/news/*" element={<PanelTemplateWrapper><NewsViewer /></PanelTemplateWrapper>}></Route>
+          <Route path="/home/*" element={<PanelTemplateWrapper><Dashboard /></PanelTemplateWrapper>}></Route>
+          <Route path="/home/accept-invite/:workspaceId/settings/workspace" element={<PanelTemplateWrapper><Dashboard /></PanelTemplateWrapper>}></Route>
+          {<Route path="/notification/*" element={<PanelTemplateWrapper><NotificationsView /></PanelTemplateWrapper>}></Route> }
+          <Route path="/accounts" element={<PanelTemplateWrapper><AccountsDashboard /></PanelTemplateWrapper>} />
+          <Route path="/accounts/settings/*" element={<PanelTemplateWrapper><AccountsDashboard /></PanelTemplateWrapper>} />
+          <Route path="/marketplace" element={<PanelTemplateWrapper><ExploreCommuniti /></PanelTemplateWrapper>} />
+          <Route path="/marketplace/settings/*" element={<PanelTemplateWrapper><ExploreCommuniti /></PanelTemplateWrapper>} />
+          <Route path="/users/*" element={<PanelTemplateWrapper><UsersDashboard /></PanelTemplateWrapper>} />
+          <Route path="/invoice/:id" element={<PanelTemplateWrapper><InvoicePDF /></PanelTemplateWrapper>} />
+          <Route path="/invoice/:id/*" element={<PanelTemplateWrapper><InvoicePDF /></PanelTemplateWrapper>} />
+          { <Route path="/docs" element={<PanelTemplateWrapper><Transactions /></PanelTemplateWrapper>} /> }
+          { <Route path="/docs/:içd/settings/*" element={<PanelTemplateWrapper><Transactions /></PanelTemplateWrapper>} /> }
+          { <Route path="/docs/:id" element={<PanelTemplateWrapper><Transactions /></PanelTemplateWrapper>} />}
+          <Route path="/docs/:contactId/:docsId/*" element={<PanelTemplateWrapper><NewBIll /></PanelTemplateWrapper>} />
+          <Route path="/contacts/:contactId" element={<PanelTemplateWrapper><NewContact /></PanelTemplateWrapper>}></Route>
+            <Route path="/assets/:assetId" element={<PanelTemplateWrapper><NewAsset /></PanelTemplateWrapper>}></Route>
+          <Route path="/calendar" element={<PanelTemplateWrapper ><CalendarView /></PanelTemplateWrapper>} />
+          <Route path="/calendar/:tag" element={<PanelTemplateWrapper ><CalendarView /></PanelTemplateWrapper>} />
+          <Route path="/calendar/:tag/:kanbanId" element={<PanelTemplateWrapper ><CalendarView /></PanelTemplateWrapper>} />
+          <Route path="/calendar/:tag/:kanbanId/:taskId" element={<PanelTemplateWrapper ><CalendarView /></PanelTemplateWrapper>} />
+          <Route path="/chat" element={<PanelTemplateWrapper isOpenChat={true}><ChatView /></PanelTemplateWrapper>} />
+          <Route path="/chat/:agentId" element={<PanelTemplateWrapper isOpenChat={true}><ChatView /></PanelTemplateWrapper>} />
+          <Route path="/chat/:agentId/:chatId/*" element={<PanelTemplateWrapper isOpenChat={true}><ChatView /></PanelTemplateWrapper>} />
+          <Route path="/bot" element={<PanelTemplateWrapper isOpenChat={true}><NewAgentComponent /></PanelTemplateWrapper>} />
+          <Route path="/bot/:id" element={<PanelTemplateWrapper isOpenChat={true}><NewAgentComponent /></PanelTemplateWrapper>} />
+          <Route path="/panel/path/:path/settings/*" element={<PanelTemplateWrapper><InvoicePanel /></PanelTemplateWrapper>} />
+          <Route path="/panel/path/:path" element={<PanelTemplateWrapper><InvoicePanel /></PanelTemplateWrapper>} />
+          <Route path="/panel/:id/settings/*" element={<PanelTemplateWrapper><InvoicePanel /></PanelTemplateWrapper>} />
+          <Route path="/panel/:id" element={<PanelTemplateWrapper><InvoicePanel /></PanelTemplateWrapper>} />
+          <Route path="/panel" element={<PanelTemplateWrapper><InvoicePanel /></PanelTemplateWrapper>} />
+          <Route path="/error" element={<PanelTemplateWrapper><ErrorPage /></PanelTemplateWrapper>} />
+          <Route path="/workflow" element={<PanelTemplateWrapper><Automate /></PanelTemplateWrapper>} />
+          <Route path="/workflow/settings/*" element={<PanelTemplateWrapper><Automate /></PanelTemplateWrapper>} />
+          <Route path="*" element={<PanelTemplateWrapper isOpenChat={true}><ChatView /></PanelTemplateWrapper>} />
+        </Routes>
+        {backgroundLocation && (
+          <Routes >
+            <Route path="/contacts/:contactId" element={<PanelTemplateWrapper><NewContact /></PanelTemplateWrapper>}></Route>
+            <Route path="/assets/:assetId" element={<PanelTemplateWrapper><NewAsset /></PanelTemplateWrapper>}></Route>
+            <Route path="/bot" element={<NewAgentComponent />} />
+            <Route path="/bot/:id" element={<NewAgentComponent />} />
+            <Route path="/panel/:id" element={<InvoicePanel />} />
+          </Routes>
+        )}
+      </>
+    );
+  };
+
+  return (//
+    <>
+      <I18nextProvider i18n={i18n}>
+        <DndProvider backend={HTML5Backend}>
+          <Provider store={store}>
+            <AuthProvider>
+              <BrowserRouter>
+                <Routes >
+                  <Route path="/home" element={<LandingPage />} />
+                  <Route path="/go/:id" element={<LandingPage />} />
+                  <Route path="/contact" element={<ContactForm />} />
+                  <Route path="/pricing" element={<Pricing />} />
+                  <Route path="/update" element={<UpdatePage />} />
+                  <Route path="/update/:categoryId" element={<UpdatePage />} />
+                  <Route path="/help/:categoryId" element={<HelpPage />} />
+                  <Route path="/help" element={<HelpPage />} />
+                  <Route path="/terms" element={<Terms />} />
+
+                  <Route path="/freetrial" element={<FreeTrial />} />
+                  <Route path="/login" element={<DashboardLogin />} />
+                  <Route path="/register" element={<DashboardLogin />} />
+                  <Route path="/recover" element={<DashboardLogin />} />
+                  <Route path="/otp" element={<DashboardLogin />} />
+
+                  <Route path="/share/:id" element={<ContactForm />} />
+                  <Route path="/view/:id" element={<SharePDF />} />
+
+                  <Route path="/admin/*" element={<ComponentPrivate />} />
+
+                  <Route path="/:referralCode" element={<LandingPage />} />
+                </Routes>
+              </BrowserRouter>
+            </AuthProvider>
+          </Provider>
+        </DndProvider>
+      </I18nextProvider>
+    </>
+  );
+};
+
+const container = document.getElementById("app");
+if (container) {
+  const root = createRoot(container);
+  root.render(<Layout />);
+} else {
+  console.error("Error No se encontró el contenedor con id 'root'.");
+}

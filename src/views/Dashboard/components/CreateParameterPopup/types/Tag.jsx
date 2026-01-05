@@ -1,0 +1,129 @@
+import { useTranslation } from "react-i18next";
+import React, { useState } from "react";
+import styles from "../CreateParameterPopup.module.css";
+import { ReactComponent as PencilEdit } from "../../../assets/pencilEdit.svg";
+import { ReactComponent as WhiteXCloseIcon } from "../../../assets/WhiteXCloseIcon.svg";
+import Button from "../../Button/Button";
+import CustomDropdown from "../../CustomDropdown/CustomDropdown";
+import DeleteButton from "../../DeleteButton/DeleteButton";
+import LabelParameters from "../LabelParameters";
+
+const Tag = ({
+  parameterData,
+  setParameterData,
+  handleChange,
+  editingInput,
+  setEditingInput,
+  setShowAddTags,
+}) => {
+  const [t] = useTranslation("Contacts");
+  const [tempSelectedTag, setTempSelectedTag] = useState(null);
+  
+  function lightenHexColor(hex, percent) {
+    hex = hex.replace(/^#/, "");
+  
+    if (hex.length === 3) {
+      hex = hex.split("").map((c) => c + c).join("");
+    }
+  
+    const num = parseInt(hex, 16);
+  
+    let r = (num >> 16) & 255;
+    let g = (num >> 8) & 255;
+    let b = num & 255;
+  
+    const lighten = (c) =>
+      Math.min(255, Math.floor(c + (255 - c) * (percent / 100)));
+  
+    r = lighten(r);
+    g = lighten(g);
+    b = lighten(b);
+  
+    return `rgb(${r}, ${g}, ${b})`;
+  }
+
+  const handleAddTag = () => {
+    if (tempSelectedTag) {
+      const selectedTagData = parameterData.tags.find(tag => tag.name === tempSelectedTag);
+      
+      if (selectedTagData) {
+        const tagExists = parameterData.selectedtags?.some(tag => tag.id === selectedTagData.id);
+        
+        if (!tagExists) {
+          const updatedSelectedTags = [...(parameterData.selectedtags || []), selectedTagData];
+          handleChange({ name: "selectedtags", newValue: updatedSelectedTags });
+        }
+      }
+      
+      setTempSelectedTag(null);
+    }
+  };
+
+  const handleRemoveTag = (tagId) => {
+    const updatedSelectedTags = parameterData.selectedtags?.filter((tag) => tag.id !== tagId) || [];
+    handleChange({ name: "selectedtags", newValue: updatedSelectedTags });
+  };
+
+  return (
+    <div>
+      <div className={styles.tagsContainerHeader}>
+        <div>
+          <CustomDropdown
+            editable={true}
+            options={
+              parameterData?.tags?.map(tag => tag.name) || []
+            }              
+            selectedOption={tempSelectedTag}
+            setSelectedOption={(option) => setTempSelectedTag(option)}
+            placeholder={t('selectATag')}
+          />
+        </div>
+        <Button 
+          action={handleAddTag}
+          disabled={!tempSelectedTag}
+          type="gray"
+          headerStyle={{borderRadius: "999px"}}
+        >
+          {t('add')}
+        </Button>
+        <Button
+          action={() => {
+            setShowAddTags(true);
+          }}
+          type="white"
+          headerStyle={{ borderRadius: "999px" }}
+        >
+          {t("addTag")}
+        </Button>
+      </div>
+      <div className={styles.dropdownContainer}>
+      </div>
+      <div className={styles.tagsContainer}>
+        {parameterData?.selectedtags?.map((tag) => (
+          <div key={tag.id} className={styles.tag}>
+            <div className={styles.taContent}>
+              <span style={{ backgroundColor: lightenHexColor(tag.color, 80),color: tag.color }}>
+                {tag.name}
+              </span>
+            </div>
+            <div className={styles.actionsTag}>
+              <Button type="border"><PencilEdit/></Button>
+              <DeleteButton
+                action={() => handleRemoveTag(tag.id)}
+                type={"black"}
+                CustonIcon={WhiteXCloseIcon}
+                customIconStyles={{
+                  height: "30px",
+                  minWidth: "30px",
+                  background: "#6E6E80",
+                }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default Tag;

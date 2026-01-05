@@ -1,0 +1,231 @@
+.ItemNavigation {
+
+  li {
+    text-decoration: none;
+    color: var(--db-background);
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    min-width: 100%;
+    border-radius: 10px;
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--f5-background);
+    }
+  }
+}
+
+.ItemNavigation {
+  cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0px;
+  width: 100%;
+  padding-left: 0;
+  margin: 0px;
+
+  .active {
+    background-color: var(--white-color);
+
+    .iconContainer {
+      background-color: var(--_10a37f-background);
+    }
+
+    a,
+    button {
+      /* color: var(--_10a37f-background); */
+      /* font-weight: bold; */
+    }
+  }
+
+
+  li,
+  span {
+    list-style: none;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    padding: 6px 2px;
+    color: var(--black);
+    border-radius: 10px;
+
+    a,
+    button {
+      text-decoration: none;
+      background-color: transparent;
+      outline: none;
+      border: none;
+      color: var(--_374151-color);
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+
+      svg {
+        height: 15px;
+        width: 15px;
+        color: var(--_67-color);
+        fill: var(--black);
+      }
+
+      .iconContainer {
+        background-color: #10A37F;
+        background-color: #C5C5C5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px;
+        border-radius: 6px;
+
+        svg {
+          color: #fff;
+          fill: #fff;
+        }
+      }
+
+      .iconStoke {
+        color: #0D0D0D;
+        stroke: #0D0D0D
+      }
+
+      .activeIcon {
+        color: var(--_10a37f-background);
+        fill: var(--_10a37f-background);
+      }
+
+      .activeIconStoke {
+        color: var(--_10a37f-background);
+        stroke: var(--_10a37f-background);
+      }
+
+    }
+  }
+
+
+  .gridContainer {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+    p {
+      margin: 0;
+      padding: 0;
+    }
+  }
+
+
+  .gridContainer>li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .gridContainer button {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font: inherit;
+  }
+
+  .icon,
+  .activeIcon,
+  .iconStoke,
+  .activeIconStoke {
+    width: 20px;
+    height: 20px;
+  }
+
+  .truncate {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+    margin: 0px;
+  }
+}
+
+.labelContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  text-wrap: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--black);
+
+}
+
+.documentsAssociated {
+  svg {
+    height: 14px !important;
+    width: 14px !important;
+  }
+}
+
+.switchContainer {
+  margin-bottom: -9px;
+}
+
+.labelContainerWithSwitch {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  justify-content: space-between;
+  height: 100%;
+  font-weight: 600;
+}
+
+
+
+@media (width<=768px) {
+  .ItemNavigation {
+    display: flex;
+    align-items: center;
+    overflow-x: auto;
+    overflow-y: clip;
+  }
+
+
+}
+
+.searchIconsWrappers {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: var(--db-background);
+  cursor: pointer;
+  user-select: none;
+  border-radius: 3px;
+}
+
+.ItemNavigationOfContactAssetNavigation {
+  gap: 20px;
+
+  li {
+    border-bottom: none;
+
+    .labelContainerWithSwitch {
+
+      font-weight: 100;
+
+    }
+
+  }
+}

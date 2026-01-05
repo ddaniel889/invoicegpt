@@ -1,0 +1,224 @@
+.inputContainer {
+  display: flex;
+  flex-direction: column;
+  width: calc(100% - 20px);
+  padding: 10px;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 6px;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.required {
+  color: #ef4444;
+  margin-left: 2px;
+}
+
+.inputWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+  background-color: #ffffff;
+  transition: all 0.2s ease-in-out;
+}
+
+.inputWrapper:hover {
+  border-color: #9ca3af;
+}
+
+.inputWrapper.focused {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.inputWrapper.error {
+  border-color: #ef4444;
+}
+
+.inputWrapper.error.focused {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+.inputWrapper.disabled {
+  background-color: #f9fafb;
+  border-color: #e5e7eb;
+  cursor: not-allowed;
+}
+
+.inputWrapper.filled {
+  background-color: #f3f4f6;
+  border: none;
+}
+
+.inputWrapper.outlined {
+  background-color: transparent;
+  border-width: 2px;
+}
+
+.leftIcon {
+  display: flex;
+  align-items: center;
+  padding-left: 12px;
+  color: #6b7280;
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  font-size: 16px;
+}
+
+.inputContent {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  padding: 10px;
+  color: #111827;
+  font-family: inherit;
+  border: none;
+  outline: none;
+}
+
+.input::placeholder {
+  color: #9ca3af;
+}
+
+.input:disabled {
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.input.readOnly {
+  cursor: default;
+}
+
+  
+.messageContainer {
+  margin-top: 6px;
+  min-height: 20px;
+}
+
+.helperText {
+  font-size: 14px;
+  color: #6b7280;
+  line-height: 1.4;
+}
+
+.errorMessage {
+  font-size: 14px;
+  color: #ef4444;
+  line-height: 1.4;
+  display: flex;
+  align-items: flex-start;
+}
+
+.errorMessage::before {
+  content: "⚠";
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+
+.inputWrapper.focused .leftIcon {
+  color: #3b82f6;
+}
+
+.inputWrapper.error.focused .leftIcon {
+  color: #ef4444;
+}
+
+.inputWrapper.disabled .leftIcon {
+  color: #d1d5db;
+}
+
+@media (max-width: 640px) {
+  .input {
+    font-size: 16px;
+  }
+  
+  .inputContainer.small .input {
+    font-size: 14px;
+  }
+  
+  .inputContainer.large .input {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .label {
+    color: #f3f4f6;
+  }
+  
+  .inputWrapper {
+    background-color: #1f2937;
+    border-color: #374151;
+  }
+  
+  .inputWrapper:hover {
+    border-color: #4b5563;
+  }
+  
+  .inputWrapper.disabled {
+    background-color: #111827;
+    border-color: #374151;
+  }
+  
+  .inputWrapper.filled {
+    background-color: #374151;
+  }
+  
+  .input {
+    color: #f3f4f6;
+  }
+  
+  .input::placeholder {
+    color: #9ca3af;
+  }
+  
+  .input:disabled {
+    color: #6b7280;
+  }
+  
+  .leftIcon {
+    color: #9ca3af;
+  }
+  
+  .inputWrapper.focused .leftIcon {
+    color: #60a5fa;
+  }
+  
+  .helperText {
+    color: #9ca3af;
+  }
+}
+
+.inputWrapper {
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.leftIcon {
+  transition: color 0.15s ease-in-out;
+}
+
+.input:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}

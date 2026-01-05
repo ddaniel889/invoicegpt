@@ -1,0 +1,187 @@
+
+.react-flow,
+.react-flow__node,
+.react-flow__edge,
+.react-flow__viewport,
+.react-flow__renderer,
+.react-flow__pane,
+.react-flow__controls,
+.react-flow__background,
+.react-flow__minimap,
+.react-flow__attribution,
+.operatorNode,
+.flowArea {
+
+  contain: layout style paint;
+  
+
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  perspective: 1000px;
+  
+  box-sizing: border-box;
+  
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  
+  min-width: 0;
+  min-height: 0;
+}
+
+.react-flow__node,
+.operatorNode {
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.react-flow__node--dragging,
+.operatorNode--dragging {
+  transition: none;
+}
+
+.react-flow__node *,
+.operatorNode *,
+.react-flow * {
+  contain: layout style paint;
+  transform: translateZ(0);
+}
+
+@keyframes resizeObserverFix {
+  from { opacity: 1; }
+  to { opacity: 1; }
+}
+
+.react-flow__node,
+.operatorNode {
+  animation: none !important;
+}
+
+.react-flow__node,
+.operatorNode {
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+}
+
+.flowArea {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.react-flow__node,
+.operatorNode {
+  position: relative;
+  display: block;
+  
+  margin: 0;
+  padding: 1rem;
+  
+  width: auto;
+  height: auto;
+}
+
+.react-flow__viewport {
+ 
+  transform: translateZ(0);
+  will-change: transform;
+  
+  overflow: visible;
+}
+
+.react-flow__node[style*="display: none"],
+.operatorNode[style*="display: none"] {
+  contain: strict;
+}
+
+.react-flow__renderer {
+  contain: layout style paint;
+  transform: translateZ(0);
+}
+
+.react-flow__controls,
+.react-flow__background {
+  contain: strict;
+  transform: translateZ(0);
+}
+
+.react-flow__node.react-flow__node--selected,
+.operatorNode.selected {
+  transform: translateZ(0) scale(1.02);
+}
+
+* {
+
+  contain: layout style paint;
+}
+
+.react-flow__edge-path,
+.react-flow__edge-text {
+  contain: strict;
+}
+
+.react-flow,
+.flowArea {
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+.react-flow__node.animating,
+.operatorNode.animating {
+  contain: strict;
+  pointer-events: none;
+}
+
+.react-flow__node--dragging,
+.operatorNode--dragging {
+  contain: strict;
+  transform: translateZ(0);
+}
+
+.react-flow__pane {
+  contain: layout style paint;
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+.react-flow__handle {
+  contain: strict;
+  transform: translateZ(0);
+}
+
+.react-flow__background {
+  contain: strict;
+  transform: translateZ(0);
+}
+
+.react-flow__node,
+.operatorNode {
+
+  --node-width: auto;
+  --node-height: auto;
+  
+  width: var(--node-width);
+  height: var(--node-height);
+  
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+.react-flow__edge {
+  contain: strict;
+  transform: translateZ(0);
+}
+
+.react-flow__minimap {
+  contain: strict;
+  transform: translateZ(0);
+}
+
+.react-flow__controls {
+  contain: strict;
+  transform: translateZ(0);
+}
+
+.react-flow__attribution {
+  contain: strict;
+  transform: translateZ(0);
+} 

@@ -1,0 +1,66 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+.variableListModal {
+  position: fixed;
+  background-color: var(--white-color);
+  z-index: 3;
+  min-width: 400px;
+  max-width: 90vw;
+  border-radius: 8px;
+  -webkit-border-radius: 8px;
+  -moz-border-radius: 8px;
+  -ms-border-radius: 8px;
+  -o-border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  max-height: 80vh;
+  overflow-y: auto;
+  .variablesList
+{
+    display: flex;
+    flex-direction: column;
+
+    p {
+      font-weight: 500;
+      padding: 10px 5px;
+      color: var(--_292d32-color);
+      &:hover {
+        background-color: var(--db-background);
+      }
+    }
+  }
+  p {
+    font-weight: 500;
+    padding: 10px 5px;
+  }
+  .newConcept {
+    background-color: var(--f5-background);
+    padding: 10px 30px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #666666;
+
+    svg {
+      width: 10px;
+      height: 10px;
+    }
+  }
+}
+
+
+.searchIconsWrappers {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: var(--db-background);
+  cursor: pointer;
+  user-select: none;
+  border-radius: 3px;
+}

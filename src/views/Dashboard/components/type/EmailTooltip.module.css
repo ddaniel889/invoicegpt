@@ -1,0 +1,19 @@
+.emailField {
+  width: auto;
+}
+
+.emailIcon svg {
+  width: 100%;
+  height: 100%;
+  fill: white;
+  color: white;
+  preserveAspectRatio: none;
+  viewBox: 0 0 14 14;
+}
+
+.emailIcon path {
+  stroke: white;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.16667;
+}

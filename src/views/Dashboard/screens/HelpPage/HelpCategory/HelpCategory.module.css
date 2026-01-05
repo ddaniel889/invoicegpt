@@ -1,0 +1,22 @@
+.helpCategoryContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  justify-content: left;
+  height: fit-content;
+  position: sticky;
+  /* top: 55px; */
+  top: 0;
+}
+
+.searchContainerIcon {
+  background-color: var(--gray-100);
+  padding: 4px;
+  border-radius: 4px;
+  height: 22px;
+  width: 22px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+}

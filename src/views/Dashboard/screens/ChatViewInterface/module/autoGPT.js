@@ -1,0 +1,4 @@
+/*
+Esta funcion hara magia conectara el testing y los ws para 
+crear un agente que cree modulos perifericos con los que desarrollar el sotware
+*/

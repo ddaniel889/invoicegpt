@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 16 16">
+  <mask id="a" width="16" height="16" x="0" y="0" maskUnits="userSpaceOnUse" style="mask-type:luminance">
+    <path fill="#fff" d="M0 0h16v16H0V0Z"/>
+  </mask>
+  <g mask="url(#a)">
+    <path fill="#000" stroke="#ECECF1" stroke-width=".4" d="M8 .2a7.8 7.8 0 1 1 .001 15.6A7.8 7.8 0 0 1 8 .2Zm0 1.6a6.2 6.2 0 1 0 .001 12.4A6.2 6.2 0 0 0 8 1.8Z"/>
+    <path fill="#000" d="M11.465 10h-6.93A3.998 3.998 0 0 0 8 12c1.48 0 2.773-.804 3.465-2ZM6 7a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm6 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/>
+  </g>
+</svg>

@@ -1,0 +1,773 @@
+.ContactAssetNavigation {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-behavior: smooth;
+
+  .deleteContact {
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    color: var(--red-color);
+    gap: 7px;
+    font-family: Inter;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 16.9px;
+    cursor: pointer;
+
+    .icon {
+      display: flex;
+      padding: 5px;
+      align-items: center;
+      gap: 10px;
+      border-radius: 200px;
+      background: var(--ed-background);
+    }
+  }
+
+  .parameters {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    cursor: pointer;
+    color: var(--black);
+    pointer-events: auto;
+
+    svg {
+      width: 13px;
+      height: 13px;
+    }
+  }
+
+  .searchIconsWrappers {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    background: var(--db-background);
+    cursor: pointer;
+    user-select: none;
+    border-radius: 3px;
+  }
+
+  .parametersContainer {
+    min-height: fit-content;
+    transition: all 300ms;
+    -webkit-transition: all 300ms;
+    -moz-transition: all 300ms;
+    -ms-transition: all 300ms;
+    -o-transition: all 300ms;
+    overflow: hidden;
+    interpolate-size: allow-keywords;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    pointer-events: auto;
+
+    ul {
+      li {
+        all: unset;
+        text-decoration: none;
+        color: var(--_374151-color);
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-sizing: border-box;
+
+        .infoParameterItem {
+          display: flex;
+          align-items: center;
+          max-width: 80%;
+        }
+      }
+    }
+  }
+
+  ul {
+    padding: 0;
+    margin: 0;
+
+    .active {
+      border-left: 4px solid var(--_10a37f-background);
+      border-radius: 10px;
+      background-color: var(--db-background);
+
+      a {
+        color: var(--_10a37f-background);
+        font-weight: bold;
+      }
+    }
+
+    li {
+      list-style: none;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      padding: 5px;
+
+      a {
+        text-decoration: none;
+        color: var(--_374151-color);
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+      }
+    }
+  }
+}
+
+.icon {
+  right: 10px;
+  cursor: pointer;
+  opacity: 1;
+}
+
+.visible {
+  opacity: 1;
+}
+
+.eye {
+  width: 20px;
+  height: 20px;
+}
+
+.btnContactInfoContainer {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  justify-content: center;
+  pointer-events: auto;
+
+  button {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    padding: 0;
+
+    svg {
+      color: #FFFFFF;
+      fill: #FFFFFF;
+    }
+
+    .activeBtn {
+      color: #FFFFFF;
+      fill: #FFFFFF;
+    }
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.dataInfo {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  pointer-events: auto;
+
+  p {
+    margin: 0px;
+    color: var(--black);
+  }
+
+  span {
+    color: var(--_67-color);
+  }
+}
+
+.tagsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: auto;
+
+  .tag {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    span {
+      width: 100%;
+      padding: 10px 20px;
+      border-radius: 10px;
+    }
+  }
+}
+
+.addParameterColumn {
+  min-width: 20px;
+  height: 20px;
+  font-size: 16px;
+  background-color: var(--db-background);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.buttonsForSeeContainer {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 8px;
+  pointer-events: auto;
+
+  .buttonForSee {
+    width: 100%;
+    border: none;
+    border-radius: 8px;
+    background: #EAEAEA;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #6E6E80;
+    padding: 10px;
+    cursor: pointer
+  }
+}
+
+.displayList {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.lessCategoryContainer {
+  display: flex;
+  align-items: center;
+  margin-left: -10px;
+  padding: 15px 0px;
+}
+
+.lessCategory {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  span {
+    color: var(--_10a37f-background);
+  }
+}
+
+.textAndDragContainer {
+  display: flex;
+  align-items: center;
+  padding: 5px 0px;
+}
+
+.textContainer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  .text {
+    display: flex;
+    flex-direction: column;
+
+    .span1 {
+      color: var(--black);
+    }
+
+    .span2 {
+      color: #8E8E93;
+    }
+  }
+}
+
+
+.expandableContainer {
+  width: 100%;
+  overflow: hidden;
+  display: none;
+  transition: max-height 1s ease;
+  max-height: 0px;
+  pointer-events: auto;
+  background: var(--db-background);
+
+  ul {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+}
+
+.searchOpen {
+  max-height: 700px;
+  overflow: visible;
+  position: absolute;
+  background: var(--db-background);
+  bottom: 50px;
+  /* margin-bottom: 50px; */
+  display: block;
+  min-height: 250px;
+
+
+
+  background: var(--white-color);
+  border: 1px solid var(--db-background);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  padding: 4px 0;
+  margin: 0;
+  list-style: none;
+  z-index: 9;
+  /* min-width: 120px; */
+
+  .parameterItem {
+    padding: 12px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--black);
+    transition: background-color 0.2s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    &:hover {
+      background-color: var(--f5-background);
+  }
+  }
+}
+
+.iconParameter {
+  width: 12px;
+  height: 12px;
+  fill: var(--white-color);
+  color: var(--white-color);
+  cursor: grab;
+}
+
+.textParameter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--_374151-color);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  padding: 5px 10px;
+
+  span {
+    display: none;
+  }
+}
+
+.iconTable path:last-child {
+  color: var(--white-color);
+}
+
+.noneNameTable {
+  width: 90%;
+  height: 16px;
+  color: var(--1e293b-color);
+  background: linear-gradient(90deg, var(--ed-background) 25%, var(--white-color) 50%, var(--f5-background) 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+  border-radius: 10px;
+  padding: 0px 10px;
+  margin-left: -9px;
+  opacity: 0.3;
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.iconContainer{
+  position: relative;
+  .categoryIcon{
+    position: absolute;
+    bottom: 0px;
+    right: 0px;
+    height: 15px;
+    width: 15px;
+    svg{
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+    }
+  }
+
+}
+
+.menuItemIcon {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border-radius: 6px;
+
+
+  > svg {
+    position: relative;
+
+
+  }
+
+  label {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+  }
+
+}
+
+.menuItemIcon {
+  &:hover {
+    background: var(--f5-background);
+  }
+}
+
+.menuSections {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-bottom: 1px solid var(--gray-100);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .menuItem {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    width: 100%;
+    border-radius: 10px;
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-radius: 15px;
+    font-size: 12px;
+    padding: 6px 0px;
+    margin-left: -4px;
+
+    &:hover {
+      background-color: var(--f5-background);
+    }
+
+    label {
+      font-size: 10px;
+      color: var(--white-color);
+      margin-left: auto;
+      background: red;
+      margin: 0px;
+      margin-left: auto;
+      padding: 2px 4px;
+      font-size: 8px;
+      border-radius: 10px;
+      font-size: 8px;
+    }
+
+    .menuItemIcon {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      border-radius: 6px;
+
+      svg {
+        width: 24px;
+        height: 24px;
+        position: relative;
+      }
+
+      label {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+      }
+
+    }
+
+    .tablesIcon {
+      svg {}
+    }
+  }
+}
+
+.tagsContainer2 {
+  display: flex;
+  gap: 10px;
+  pointer-events: auto;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+}
+
+.tag2 {
+  display: flex;
+  padding: 4px;
+  border-radius: 4px;
+  justify-content: center;
+  gap: 5px;
+  font-size: 12px;
+
+  .x {
+    cursor: pointer;
+  }
+}
+
+.textParameterContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  span {
+    font-size: 10px;
+    overflow: hidden;
+    line-height: 1;
+    margin: 0;
+    padding: 0;
+  }
+
+  .nameParameter {
+    color: var(--black);
+
+
+  }
+
+  .subNameParameter {
+    color: var(--_67-color);
+
+
+  }
+}
+
+.iconParameterContainer {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background-color: #666666;
+}
+
+.contentParameterItemContainer {
+  position: relative;
+  background-color: #f5f5f5;
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  border-radius: 4px;
+  padding: 5px;
+}
+
+.plusCategory {
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  background-color: var(--_10a37f-background);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--white-color);
+  border: none;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 20px;
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 16.9px;
+}
+
+.checkCircleFeatures {
+
+  svg {
+
+    stroke: #10a37f;
+    height: 20px;
+    width: 20px;
+  }
+}
+
+.parametersOpacityContainer {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.deleteAssetContainer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  color: #E7000B;
+  font-size: 12px;
+  padding: 20px 10px;
+  pointer-events: auto;
+
+}
+
+.tooltipContainer {
+  position: relative !important;
+}
+
+.tooltip {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 1;
+}
+
+.contactNavigation {
+  margin-top: 0px;
+}
+
+.newTagsIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  svg {
+    width: 22px;
+    height: 22px;
+    stroke: #FFFFFF;
+    fill: transparent !important;
+  }
+}
+
+.btnTooltip {
+  width: 100%;
+}
+
+.plusIconCircleGreenContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.buttonsContainer {
+  display: flex;
+  gap: 10px;
+  pointer-events: auto;
+  position: fixed;
+  bottom: 0px;
+  background: #f5f5f5;
+  padding: 8px 14px;
+  z-index: 1;
+}
+
+.newPrintIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: transparent !important;
+  }
+}
+
+.DownloadNewIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+
+  svg {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+.plinthpaceContainer {
+  height: 40px;
+  padding: 12px;
+}
+
+.approveContainer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  p {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16.9px;
+    color: #10A37F;
+  }
+
+}
+
+.approveDocumentIcon {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  svg {
+    width: 15px;
+    height: 15px;
+    fill: white
+  }
+}
+
+.buttonsContainerPopup {
+  position: relative;
+}
+.absoluteIcon {
+  position: absolute;
+  top: 17px;
+  left: 16px;
+  background-color: #10a37f;
+  border-radius: 4px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}

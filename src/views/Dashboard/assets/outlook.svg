@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="29" height="31" fill="none" viewBox="0 0 29 31">
+  <mask id="a" width="29" height="31" x="0" y="0" maskUnits="userSpaceOnUse" style="mask-type:luminance">
+    <path fill="#fff" d="M28.8.691H.2v29.616h28.6V.69Z"/>
+  </mask>
+  <g mask="url(#a)">
+    <path fill="#1066B5" d="M25.225 2.543h-14.3c-.987 0-1.788.829-1.788 1.85v22.212c0 1.023.8 1.851 1.788 1.851h14.3c.987 0 1.787-.828 1.787-1.85V4.393c0-1.022-.8-1.851-1.787-1.851Z"/>
+    <path fill="url(#b)" d="M25.225 2.543h-14.3c-.987 0-1.788.829-1.788 1.85v22.212c0 1.023.8 1.851 1.788 1.851h14.3c.987 0 1.787-.828 1.787-1.85V4.393c0-1.022-.8-1.851-1.787-1.851Z"/>
+    <path fill="#32A9E7" d="M18.075 5.32H9.137v9.255h8.938V5.32Z"/>
+    <path fill="#167EB4" d="M18.075 14.574H9.137v9.255h8.938v-9.255Z"/>
+    <path fill="#32A9E7" d="M27.012 14.574h-8.937v9.255h8.938v-9.255Z"/>
+    <path fill="#58D9FD" d="M27.012 5.32h-8.937v9.255h8.938V5.32Z"/>
+    <mask id="d" width="22" height="16" x="7" y="13" maskUnits="userSpaceOnUse" style="mask-type:alpha">
+      <path fill="url(#c)" d="M7.35 13.648h19.663c.987 0 1.787.829 1.787 1.851v11.106c0 1.023-.8 1.851-1.788 1.851H9.137c-.987 0-1.787-.828-1.787-1.85V13.647Z"/>
+    </mask>
+    <g mask="url(#d)">
+      <path fill="#135298" d="M28.8 13.648v3.702h-1.788v-3.702H28.8Z"/>
+      <path fill="url(#e)" d="M28.8 28.457V15.5L6.456 28.457H28.8Z"/>
+      <path fill="url(#f)" d="M7.35 28.457V15.5l22.344 12.957H7.35Z"/>
+    </g>
+    <path fill="#000" fill-opacity=".3" d="M7.35 11.798c0-1.534 1.2-2.777 2.681-2.777h5.363c1.48 0 2.681 1.243 2.681 2.777v11.106c0 1.533-1.2 2.776-2.681 2.776H7.35V11.798Z"/>
+    <path fill="url(#g)" d="M14.5 7.17H1.987C1 7.17.2 7.999.2 9.02v12.958c0 1.022.8 1.85 1.787 1.85H14.5c.987 0 1.788-.828 1.788-1.85V9.02c0-1.022-.8-1.851-1.788-1.851Z"/>
+    <path fill="#fff" d="M12.712 15.565v-.154c0-2.666-1.852-4.538-4.454-4.538-2.616 0-4.483 1.884-4.483 4.563v.154c0 2.666 1.852 4.538 4.469 4.538 2.602 0 4.468-1.884 4.468-4.563Zm-2.107.025c0 1.769-.961 2.833-2.347 2.833-1.386 0-2.362-1.09-2.362-2.858v-.154c0-1.77.962-2.833 2.348-2.833 1.371 0 2.361 1.09 2.361 2.858v.154Z"/>
+  </g>
+  <defs>
+    <linearGradient id="b" x1="9.137" x2="27.012" y1="15.5" y2="15.5" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#064484"/>
+      <stop offset="1" stop-color="#0F65B5"/>
+    </linearGradient>
+    <linearGradient id="c" x1="7.35" x2="28.8" y1="25.466" y2="25.466" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1B366F"/>
+      <stop offset="1" stop-color="#2657B0"/>
+    </linearGradient>
+    <linearGradient id="e" x1="28.8" x2="7.35" y1="21.978" y2="21.978" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#44DCFD"/>
+      <stop offset=".453" stop-color="#259ED0"/>
+    </linearGradient>
+    <linearGradient id="f" x1="7.35" x2="28.8" y1="21.978" y2="21.978" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#259ED0"/>
+      <stop offset="1" stop-color="#44DCFD"/>
+    </linearGradient>
+    <linearGradient id="g" x1=".2" x2="16.288" y1="15.499" y2="15.499" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#064484"/>
+      <stop offset="1" stop-color="#0F65B5"/>
+    </linearGradient>
+  </defs>
+</svg>

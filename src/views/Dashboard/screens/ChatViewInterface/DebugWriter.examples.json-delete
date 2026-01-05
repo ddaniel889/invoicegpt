@@ -1,0 +1,18 @@
+[
+  {
+    "title": "Plan de producto — Investigación y estrategia",
+    "type": "pensando",
+    "text": "Paso 1: Contexto y objetivos\nDesarrollar un producto que optimice la gestión de facturas con IA.\nDefinir métricas de éxito (adopción, NPS, eficiencia operativa).\n\nPaso 2: Investigación de usuarios\nEntrevistas con 12 pymes, shadowing en flujos reales, análisis de fricciones.\nDocumentar insights, JTBD y arquetipos.\n\nPaso 3: Mapa de soluciones\nPrototipos de extracción de datos, validación de campos, conciliación bancaria.\nAnálisis de impactos técnicos y regulatorios.\n\nPaso 4: Riesgos y mitigaciones\nDetección de PII, políticas de retención, idempotencia y auditoría.\nEstrategia de fallback manual y alertas.\n\nPaso 5: Roadmap y KPIs\nFases por hitos trimestrales, instrumentación y tablero de métricas."
+  },
+  {
+    "title": "Diseño UI — Sistema de componentes",
+    "type": "diseñando",
+    "text": "1. Principios de diseño\nConsistencia, accesibilidad y rendimiento.\n\n2. Paleta y tipografía\nDefinir tokens de color (modo claro/oscuro), escalas tipográficas y espaciados.\n\n3. Componentes base\nBotones, formularios, tablas con estados, avisos y banners.\n\n4. Patrones de interacción\nValidación inline, carga progresiva, edición en línea, accesos rápidos.\n\n5. Librería y documentación\nStorybook con ejemplos, guidelines y casos límite."
+  },
+  {
+    "title": "Entrega — Pipeline y despliegue",
+    "type": "ejecutando",
+    "text": "- Construcción\nCompilación, verificación de tipos y tests.\n\n- Seguridad\nEscaneo de dependencias, políticas de secretos y SAST.\n\n- Despliegue\nCanary, migraciones con rollback y smoke tests.\n\n- Observabilidad\nLogs estructurados, métricas de latencia/errores y trazas distribuidas.\n\n- Post-mortem\nPlantilla y checklist de acciones correctivas."
+  }
+]
+

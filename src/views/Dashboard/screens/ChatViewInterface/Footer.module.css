@@ -1,0 +1,221 @@
+.footer{
+    background: var(--f5-background);
+    color: #374151;
+    border-radius: 10px;
+
+    .container{
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 14px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .top{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .brand{
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .logo{
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        color: #111827;
+    }
+
+    .tagline{
+        font-size: 12px;
+        color: #6b7280;
+    }
+
+    .quickLinks{
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+
+        li{
+            margin: 0;
+            padding: 0;
+        }
+
+        a{
+            display: inline-block;
+            text-decoration: none;
+            color: #374151;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 6px 10px;
+            font-size: 13px;
+            transition: transform 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+
+            &:hover{
+                background: #ffffff;
+                transform: translateY(-1px);
+                box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+            }
+        }
+    }
+
+    .meta{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        border-top: 1px solid #e5e7eb;
+        padding-top: 10px;
+        font-size: 12px;
+        color: #6b7280;
+    }
+
+    .madeWith{
+        --export: 1;
+    }
+
+    .copyright{
+        --export: 1;
+    }
+}
+
+
+/**/
+
+.progressUI{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+
+    .progressList{
+        display: flex;
+        flex-direction: row;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        li {
+            list-style: none;
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+            cursor: pointer;
+            &:hover {
+                color: #000;
+            }
+        }
+    }
+    .progressVotes{
+        display: flex;
+        flex-direction: row;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        span {
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+            cursor: pointer;
+            &:hover {
+                color: #000;
+            }
+        }
+    }
+}
+
+
+
+.debugUI{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+
+
+.connectionUI{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+
+    .connectionList {
+        display: flex;
+        flex-direction: row;
+        b {
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+        }
+    }
+    span {
+        font-size: 12px;
+        color: #666;
+        text-align: center;
+    }
+    div {
+        display: flex;
+        flex-direction: row;
+    }
+}
+
+
+
+.performanceUI{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+
+    span {
+        font-size: 12px;
+        color: #666;
+        text-align: center;
+    }
+    ul.performanceList {
+        display: flex;
+        flex-direction: row;
+        li {
+            list-style: none;
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+
+            label {
+                font-size: 12px;
+                color: #666;
+                text-align: center;
+            }
+            span {
+                font-size: 12px;
+                color: #666;
+                text-align: center;
+            }
+        }
+    }
+}

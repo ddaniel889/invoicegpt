@@ -1,0 +1,335 @@
+.folderIndicator {
+  border-radius: 8px;
+  max-width: 100%;
+  animation: slideIn_s2W7z 0.3s ease-out;
+}
+
+.indicatorContent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  gap: 12px;
+}
+
+.folderInfo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.folderIcon,
+.fileIcon {
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.folderPath {
+  color: #6b7280;
+  font-size: 13px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.separator {
+  color: #d1d5db;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.fileName {
+  color: #1f2937;
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileType {
+  color: #6b7280;
+  font-size: 11px;
+  font-style: italic;
+  flex-shrink: 0;
+}
+
+.selectedLines {
+  color: #3b82f6;
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+  background: #eff6ff;
+  padding: 1px 4px;
+  border-radius: 3px;
+  border: 1px solid #dbeafe;
+  animation: highlightIn 0.2s ease-in;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chatButton {
+  padding: 4px 8px;
+  border: 1px solid #10b981;
+  background: #10b981;
+  color: white;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.chatButton:hover {
+  background: var(--_10a37f-background);
+  border-color: var(--_10a37f-background);
+  transform: scale(1.02);
+}
+
+.chatButton:active {
+  transform: scale(0.98);
+}
+
+.chatButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.noAgentMessage {
+  padding: 4px 8px;
+  border: 1px solid #f59e0b;
+  background: #fef3c7;
+  color: #92400e;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  cursor: help;
+  opacity: 0.8;
+}
+
+.addDocumentButton {
+  padding: 4px 8px;
+  border: 1px solid #3b82f6;
+  background: #3b82f6;
+  color: white;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.addDocumentButton:hover {
+  background: #2563eb;
+  border-color: #2563eb;
+  transform: scale(1.02);
+}
+
+.addDocumentButton:active {
+  transform: scale(0.98);
+}
+
+.addDocumentButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.openChatButton {
+  padding: 4px 8px;
+  border: 1px solid #3b82f6;
+  background: #3b82f6;
+  color: white;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.openChatButton:hover {
+  background: #2563eb;
+  border-color: #2563eb;
+  transform: scale(1.02);
+}
+
+.openChatButton:active {
+  transform: scale(0.98);
+}
+
+.openChatButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.successMessage {
+  padding: 4px 8px;
+  background: #10b981;
+  color: white;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  animation: fadeIn 0.3s ease-in;
+}
+
+.closeButton {
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: #f3f4f6;
+  color: #6b7280;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+}
+
+.closeButton:hover {
+  background: #e5e7eb;
+  color: #374151;
+  transform: scale(1.05);
+}
+
+.closeButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+
+.actionsList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+
+  .actionItem {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    .actionIcon {
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .actionName {
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .actionCategory {
+      font-size: 12px;
+      color: #6b7280;
+    }
+  }
+}
+
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes highlightIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+    background: #dbeafe;
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+    background: #eff6ff;
+  }
+}
+
+@media (max-width: 768px) {
+  .folderIndicator {
+    margin: 0 10px;
+  }
+
+  .indicatorContent {
+    padding: 10px 12px;
+  }
+
+  .folderPath,
+  .fileName {
+    font-size: 12px;
+  }
+
+  .fileType {
+    font-size: 10px;
+  }
+
+  .addDocumentButton {
+    padding: 3px 6px;
+    font-size: 10px;
+  }
+
+  .actions {
+    gap: 6px;
+  }
+}

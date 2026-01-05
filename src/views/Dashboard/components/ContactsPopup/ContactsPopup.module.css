@@ -1,0 +1,157 @@
+.contacts {
+  position: absolute;
+  bottom: 100%;
+  width: 100%;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  background-color: var(--white-color);
+  border: 1px solid var(--db-background);
+  border-radius: 10px;
+  -webkit-border-radius: 10px;
+  -moz-border-radius: 10px;
+  -ms-border-radius: 10px;
+  -o-border-radius: 10px;
+  z-index: 99;
+  .contact,.asset {
+    display: flex;
+    align-items: center;
+    display: flex;
+    gap: 10px;
+    padding: 5px;
+    cursor: pointer;
+    height: 50px;
+    img {
+      border-radius: 999px;
+      -webkit-border-radius: 999px;
+      -moz-border-radius: 999px;
+      -ms-border-radius: 999px;
+      -o-border-radius: 999px;
+      object-fit: cover;
+    }
+    .iconImages {
+      height: 20px;
+      width: 20px;
+      border-radius: 0;
+      object-fit: initial;
+    }
+    p {
+      color: #09090b;
+    }
+    span {
+      color: #666666;
+      font-size: 13px;
+    }
+  }
+
+  .chatCard{
+    border-radius: 8px;
+    background-color: var(--white-color);
+    border: 1px solid #00000024;
+           p {
+      margin: 0;
+      font-size: 14px;
+      font-weight: bold;
+           }
+    span {
+      color: #666666;
+      font-size: 13px;
+    }
+}
+  .newContactInfoClient {
+    background-color: var(--f5-background);
+    padding: 10px;
+    padding-left: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+}
+
+
+
+.chatCard:hover{
+ background-color: var(--f5-background);
+}
+
+.baseImport{
+  padding-right: 10px;
+}
+
+.assetContainer{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  span {
+    color: #666666;
+    font-size: 13px;
+  }
+}
+
+.assetContainer:hover{
+  background-color: var(--f5-background);
+ }
+
+.littleAndGrey{
+  font-size: 13px;
+
+  svg {
+    stroke: black;
+    font-size: 13px;
+    font-weight: 200;
+  }
+}
+
+.transparent{
+  background-color: transparent !important;
+  border: none !important;
+}
+
+
+.sectionTitle {
+  color: #666666;
+  padding: 4px;
+  font-size: 14px;
+  font-weight: 600;
+    
+    span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+  }
+  .backGroundImg{
+    padding: 3px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    height: 30px;
+    width: 30px;
+    justify-content: center;
+  }
+  
+  .loadingImage{
+    display: none;
+  }
+  
+  .iconImages {
+    height: 20px;
+    width: 20px;
+    border-radius: 0;
+    object-fit: initial;
+    &.iconClosed{
+      width: 20px;
+      height: 24px;
+      margin-left: -3px;
+      margin-right: -2px;
+      border-radius: 8px;
+    }
+  }
+  

@@ -1,0 +1,50 @@
+.notificationActivity{
+  display: flex;
+  align-items: center;
+  background-color: #10a37e15;
+  gap: 10px;
+  color: #717182;
+  padding: 10px;
+
+  p{
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+}
+
+.notificationIconContainer{
+  position: relative;
+  width: fit-content;
+  svg{
+    height: 40px;
+    width: 40px;
+  }
+
+  .typeNotification{
+    position: absolute;
+    bottom: 0px;
+    right: -5px;
+    background-color: #0000FF;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    svg{
+      height: 10px;
+      width: 10px;
+      color: #fff;
+      fill: #fff;
+    }
+  }
+}
+.notificationDot{
+  height: 7px;
+  min-width: 7px;
+  background-color: var(--_10a37f-background);
+  border-radius: 999px;
+}

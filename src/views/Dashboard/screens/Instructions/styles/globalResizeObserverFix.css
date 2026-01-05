@@ -1,0 +1,73 @@
+
+.react-flow,
+.react-flow__node,
+.react-flow__edge,
+.react-flow__viewport,
+.react-flow__renderer,
+.react-flow__pane,
+.react-flow__controls,
+.react-flow__background,
+.react-flow__minimap,
+.react-flow__attribution {
+  contain: layout style paint;
+  
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  perspective: 1000px;
+  
+  box-sizing: border-box;
+  
+  min-width: 0;
+  min-height: 0;
+  
+  will-change: transform;
+}
+
+.react-flow__node {
+  transition: none;
+}
+
+.react-flow__node--dragging {
+  transition: none !important;
+}
+
+.react-flow__edge {
+  transition: stroke 0.2s ease, stroke-width 0.2s ease;
+}
+
+.react-flow__viewport {
+  overflow: hidden;
+}
+
+.react-flow__pane {
+  position: relative;
+}
+
+.operatorNode {
+  contain: layout style paint;
+  transform: translateZ(0);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.react-flow *,
+.operatorNode * {
+  contain: layout style paint;
+  transform: translateZ(0);
+}
+
+* {
+  transition-property: transform, opacity;
+  transition-duration: 0.2s;
+  transition-timing-function: ease;
+}
+
+[draggable="true"] {
+  transition: none;
+}
+
+.flowArea,
+.instructionsContainer,
+.mainContent {    
+  contain: layout style paint;
+  transform: translateZ(0);
+} 

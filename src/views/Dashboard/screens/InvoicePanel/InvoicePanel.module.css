@@ -1,0 +1,27 @@
+
+.container {
+  display: flex;
+  height: 93vh;
+  margin: 0;
+  padding: 0;
+  background-color: var(--white-color);
+  font-family: "Inter", serif;
+  position: relative;
+}
+
+.inputContainer {
+  width: 100%;
+  label {
+    height: 100%;
+    width: 100%;
+    color: #646e8a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  input[type="file"] {
+    display: none;
+  }
+  
+}

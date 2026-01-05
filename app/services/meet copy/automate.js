@@ -1,0 +1,100 @@
+const axios = require("axios");
+const { extractCodeBlocks } = require("../automate/utils");
+const { sendTextData } = require("../processChat.js");
+const { assistantAgent, assistantPrompt, assistantPromptAgent } = require("../automate/utils.js");
+
+const { defaultAgents } = require("../../../src/utils/agentsModule.js");
+
+
+const meetAutomate = async ({
+    res,
+    text,
+    type,
+    conf
+}) => {
+    try {
+        const fn = type.split('-')[1]
+
+        const agent = defaultAgents[conf?.selectedAutomate?.type || 'workflow'] || []
+
+        if(fn == 'auth') {
+            const subFn = type.split('-')[2]
+
+            if(subFn == 'connect') {
+
+                const response = await assistantPromptAgent({
+                    res,
+                    prompt: text,
+                    conf,
+                    data: agent.data,
+                })
+    
+            } else if(subFn == 'help') {
+                const response = await assistantPrompt({
+                    res,
+                    type: 'automate',
+                    prompt: {
+                        num: Math.floor(Math.random() * 3) + 1,
+                        interlocutors: [
+                            'FacturaGPT: host y lider de la conversación',
+                        ],
+                        kpis: [
+                            'FacturaGPT va a ayudar a extraer información usando los interlocutores que son variables del scrap',
+                            'Cada interlocutar es una variable habla sobre ella',
+                            'Simula que FacturaGPT esta hablando a las variables para definir como seran',
+                        ]
+                    },
+                    conf
+                })
+
+            }
+        } else if(fn == 'connect') {
+            const response = await assistantPromptAgent({
+                res,
+                prompt: text,
+                conf,
+                data: agent.data,   
+            })
+
+        } else if(fn == 'help') {
+
+            const response = await assistantPrompt({
+                res,
+                type: 'automate',
+                prompt: {
+                    num: Math.floor(Math.random() * 3) + 1,
+                    interlocutors: [
+                        'FacturaGPT: host y lider de la conversación',
+                    ],
+                    kpis: [
+                        'FacturaGPT va a ayudar a extraer información usando los interlocutores que son variables del scrap',
+                        'Cada interlocutar es una variable habla sobre ella',
+                        'Simula que FacturaGPT esta hablando a las variables para definir como seran',
+                    ]
+                },
+                conf
+            })
+
+        } else if(fn == 'delete') {
+            const response = await assistantPromptAgent({
+                res,
+                prompt: text,
+                conf
+            })
+        } else if(fn == 'modify') {
+            const response = await assistantPromptAgent({
+                res,
+                prompt: text,
+                conf
+            })
+        }
+
+        return false
+    } catch (error) {
+        console.error(error)
+    }
+}
+
+module.exports = {
+    meetAutomate
+}

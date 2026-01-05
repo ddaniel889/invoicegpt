@@ -1,0 +1,22 @@
+.BeforeApproving {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 90%;
+  margin: 20px auto;
+  background: var(--ed-background);
+  border-radius: 10px;
+  max-height: 50vh;
+}
+
+.approveDocumentIcon {
+  svg{
+    fill:white
+  }
+}
+.cancelDocumentIcon {
+  svg{
+    fill:var(--black-color)
+  }
+}

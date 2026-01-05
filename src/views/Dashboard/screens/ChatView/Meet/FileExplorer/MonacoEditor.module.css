@@ -1,0 +1,67 @@
+.monacoContainer {
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+
+
+.monacoContainer :global(.JSXElement.JSXText.tastyPizza) {
+  color: #d4d4d4 !important;
+}
+
+.monacoContainer :global(.JSXElement.JSXIdentifier) {
+  color: #569cd6 !important;
+}
+
+.monacoContainer :global(.JSXElement.JSXAttribute) {
+  color: #9cdcfe !important;
+}
+
+.monacoContainer :global(.JSXElement.JSXAttributeValue) {
+  color: #ce9178 !important;
+}
+
+.monacoContainer :global(.JSXElement.JSXExpression) {
+  color: #dcdcaa !important;
+}
+
+.monacoContainer :global(.JSXElement.JSXClosingElement) {
+  color: #569cd6 !important;
+}
+
+.monacoContainer :global(.JSXElement.JSXSelfClosingElement) {
+  color: #569cd6 !important;
+}
+
+.monacoContainer :global(.JSXElement.JSXFragment) {
+  color: #569cd6 !important;
+}
+
+.monacoContainer :global(.JSXElement.JSXOpeningElement) {
+  color: #569cd6 !important;
+}
+
+.monacoContainer :global(.JSXElement.JSXClosingFragment) {
+  color: #569cd6 !important;
+}
+
+.monacoContainer :global(.JSXElement.JSXOpeningFragment) {
+  color: #569cd6 !important;
+}
+
+.expanded .monacoContainer {
+  height: calc(100vh - 120px);
+}
+
+@media (max-width: 768px) {
+  .monacoContainer {
+    font-size: 12px;
+  }
+  
+  .monacoContainer :global(.monaco-editor) {
+    font-size: 12px !important;
+  }
+} 

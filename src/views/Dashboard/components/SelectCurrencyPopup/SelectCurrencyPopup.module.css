@@ -1,0 +1,80 @@
+.bg {
+  background-color: var(--_00000033-background);
+  height: 100vh;
+  width: 100vw;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 999999;
+}
+
+.bgFixed {
+  background-color: var(--_00000033-background);
+  height: 100vh;
+  width: 100vw;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 999999;
+}
+
+.ShowSelectCurrencyPopup {
+  background-color: var(--f5-background);
+  z-index: 999999;
+  border-radius: 10px;
+  overflow: hidden;
+  @media (width<768px) {
+    height: 100vh;
+    width: 100vw;
+    max-width: 100vw;
+  }
+}
+.scroll{
+  overflow-y: scroll;
+  height: 400px;
+  background-color: var(--white-color);
+  width: 98%;
+  margin: 0 auto;
+  border-radius: 10px;
+  @media (width<768px) {
+    height: calc(100% - 60px);
+  }
+}
+
+.currencyContent {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+
+  p {
+    margin: 0;
+  }
+  .currencyName {
+    color: #404145;
+  }
+  .currencyDesc {
+    color: #74767e;
+  }
+  .currencyItem {
+    justify-content: space-between;
+    align-items: center;
+    display: flex;
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--gray-50);
+    cursor: pointer;
+    &:hover {
+      background: var(--gray-100);
+    }
+  }
+  .selectedName {
+    font-weight: bold;
+  }
+}
+.currencyContent::-webkit-scrollbar {
+  display: none;
+}

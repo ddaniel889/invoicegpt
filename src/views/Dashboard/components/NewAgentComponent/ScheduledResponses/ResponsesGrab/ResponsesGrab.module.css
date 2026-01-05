@@ -1,0 +1,489 @@
+.scheduledItem {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+
+  input:disabled,
+  textarea:disabled {
+    background-color: transparent;
+    cursor: initial;
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 11px;
+    top: 30px;
+    height: calc(var(--scheduled-height, 100%) - 30px);
+    width: 2px;
+    background: linear-gradient(180deg, var(--_16c09821-background) 0%, var(--_16c09821-background) 100%);
+    border-radius: 2px;
+  }
+}
+
+
+
+
+.toggleSwitch {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 24px;
+  margin-bottom: 0;
+
+  input {
+    opacity: 0;
+    width: 0 !important;
+    height: 0 !important;
+    display: none;
+    cursor: pointer;
+  }
+}
+
+.slider {
+  position: absolute;
+  background-color: #ccc;
+  border-radius: 24px;
+  width: 100%;
+  height: 100%;
+  transition: background-color 0.3s;
+  left: 0;
+
+  &::before {
+    content: "";
+    position: absolute;
+    height: 20px;
+    width: 20px;
+    left: 4px;
+    bottom: 2px;
+    background-color: var(--white-color);
+    border-radius: 50%;
+    transition: transform 0.3s;
+  }
+}
+
+
+.toggleSwitch input:checked+.slider {
+  background-color: var(--_10a37f-background);
+}
+
+.toggleSwitch input:checked+.slider::before {
+  transform: translateX(14px);
+  -webkit-transform: translateX(14px);
+  -moz-transform: translateX(14px);
+  -ms-transform: translateX(14px);
+  -o-transform: translateX(14px);
+}
+
+.deleteButtonBlack {
+  cursor: pointer;
+}
+
+.responseheader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-left: 0px;
+
+  .inputTitle:disabled {
+    max-width: 250px;
+    background-color: none;
+  }
+
+  .inputTitle {
+    outline: none;
+    border: none;
+    width: 100%;
+    background-color: transparent;
+    padding: 4px;
+  }
+
+  .optionsResponsesGrab {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: fit-content;
+  }
+
+  .responseInfoContainer {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .responseInfo {
+    padding: 0px;
+    color: #92959862;
+    display: flex;
+    align-items: center;
+    background-color: #F4F4F4;
+    width: 100%;
+
+  }
+
+  .grabIcon {
+    outline: none;
+    border: none;
+    background-color: transparent;
+    cursor: grab;
+    display: flex;
+    align-items: center;
+    padding: 4px;
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.05);
+    }
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    .icon {
+      width: 16px;
+      height: 16px;
+      opacity: 0.6;
+    }
+  }
+}
+
+.responsesBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 0px;
+}
+
+.responseItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background-color: var(--f5-background);
+  border-radius: 6px;
+  margin-left: 20px;
+  position: relative;
+  width: 100%;
+
+  input {
+    background-color: transparent;
+    outline: none;
+    border: none;
+    width: 100%;
+  }
+
+  .grabIcon {
+    outline: none;
+    border: none;
+    background-color: transparent;
+    cursor: grab;
+    display: flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: 3px;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.05);
+    }
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    .icon {
+      width: 14px;
+      height: 14px;
+      opacity: 0.5;
+    }
+  }
+
+}
+
+
+
+
+
+
+.addResponse {
+  outline: none;
+  border: 1px solid #b8b8b8;
+  border-radius: 4px;
+  height: 28px;
+  width: 26px;
+  background-color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+
+  input,
+  textarea {
+    border: none;
+    outline: none;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--_67-color);
+    background-color: var(--f5-background);
+    border-radius: 5px;
+    box-sizing: border-box;
+    width: 100%;
+    field-sizing: content;
+    min-height: 21px !important;
+    padding: 8px;
+    font-family: "Inter", sans-serif;
+    box-sizing: border-box;
+    resize: none;
+
+    &::placeholder {
+      color: var(--_67-color);
+    }
+  }
+}
+
+
+.responsesBlock {
+  overflow: hidden;
+  transition: height 0.3s ease;
+}
+
+.expand {
+  height: auto;
+  padding-top: 12px;
+}
+
+.collapse {
+  height: 0;
+  padding-top: 0;
+  overflow: hidden;
+}
+
+.ArrowDown {
+  transition: transform 0.3s ease;
+  cursor: pointer;
+  height: 15px;
+  width: 15px;
+}
+
+.rotatedArrow {
+  transform: rotate(180deg);
+}
+
+.questionContainer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.EntryContainer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0px;
+  background-color: var(--f5-background);
+  border-radius: 6px;
+  position: relative;
+  width: 100%;
+
+  input {
+    width: 100%;
+    background-color: transparent;
+    outline: none;
+    border: none;
+  }
+}
+
+.grabIcon {
+  outline: none;
+  border: none;
+  background-color: transparent;
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  .icon {
+    width: 15px;
+    height: 15px;
+    opacity: 0.6;
+  }
+}
+
+.questionGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding-left: 10px;
+  margin-left: 10px;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 20px;
+    top: 30px;
+    height: calc(var(--entry-height, 100%) - 30px);
+    width: 2px;
+    background: linear-gradient(180deg, var(--_16c09821-background) 0%, var(--_16c09821-background) 100%);
+    border-radius: 1px;
+  }
+}
+
+
+.scheduledItem[data-dragging="true"] {
+  opacity: 0.8;
+  transform: rotate(2deg);
+}
+
+.questionGroup[data-dragging="true"] {
+  opacity: 0.8;
+  transform: rotate(1deg);
+}
+
+.responseItem[data-dragging="true"] {
+  opacity: 0.8;
+  transform: rotate(0.5deg);
+}
+
+.actionsContainer {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  .actionsButtonContainer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background-color: #F4F4F4;
+    padding: 4px;
+    border-radius: 6px;
+    width: fit-content;
+    overflow-x: auto;
+  }
+
+  textarea {
+    background-color: #F4F4F4;
+    width: 100%;
+    box-sizing: border-box;
+    resize: none;
+    outline: none;
+    border: none;
+  }
+}
+
+
+.actionsDropdownContainer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.responseItemContainer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.codeContainer {
+  position: relative;
+  min-height: 100px;
+
+  .deleteButton {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+  }
+}
+
+.actions {
+  margin-left: 20px;
+}
+
+.responseContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-left: 20px;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 9px;
+    top: 30px;
+    height: calc(var(--response-height, 100%) - 30px);
+    width: 2px;
+    background: linear-gradient(180deg, #757575 0%, #757575 100%);
+    border-radius: 2px;
+    opacity: 0;
+  }
+
+  &.hasActions::before {
+    opacity: 1;
+  }
+}
+
+.variableModalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999999999999;
+}
+
+.variableModal {
+  background-color: white;
+  border-radius: 8px;
+  padding: 20px;
+  max-width: 500px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  z-index: 999999999999;
+}
+
+.variableSelector {
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+  background-color: #f9f9f9;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background-color 0.2s ease;
+  width: 100%;
+}
+
+.variableSelector:hover {
+  background-color: #f0f0f0;
+}

@@ -1,0 +1,119 @@
+.statsHeader {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+  margin-bottom: 14px;
+  padding: 10px 10px 0px;
+  align-items: flex-start;
+}
+
+.statCard {
+  background: var(--white-color);
+  padding: 8px 14px 0px;
+  border-radius: 12px;
+  height: -webkit-fill-available;
+  height: -moz-available;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  gap: 4px;
+
+  .title{
+    color:var(--black)
+  }
+
+  &.default {
+    border: 1px solid var(--db-background);
+  }
+
+  &.green {
+    background: var(--_10a37f-background);
+  }
+}
+
+.statCard.container {
+  border: 1px solid var(--db-background);
+  border-radius: 12px;
+}
+
+.statCard h3 {
+  font-size: 13px;
+  color: var(--_67-color);
+
+  margin: 0px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.statCard.green .statValue {
+  color: var(--_10a37f-background);
+}
+
+.statCard.green-bg {
+  background: linear-gradient(135deg, var(var(--_10a37f-background)) 0%, var(--_10a37f-background) 100%);
+  color: var(--white-color);
+}
+
+.statCard.green-bg h3,
+.statCard.green-bg .statSubtitle {
+  color: var(--f5-background);
+}
+
+.statValue {
+  font-size: 30px;
+  font-weight: bold;
+  padding-bottom: 4px;
+  color: var(--1e293b-color);
+  display: inline-flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.statValue.border {
+  border-bottom: 3px solid var(--db-background);
+}
+
+.statSubtitle {
+  font-size: 12px;
+  color: var(--_9b-color);
+  text-align: right;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: flex-end;
+ 
+
+  .statSubtitleValue {
+    font-weight: 600;
+    color:var(--_9b-color);
+  }
+   .grey{
+    color:var(--_9b-color);
+  }
+  .statSubtitleText{
+    font-weight: 500;
+  }
+}
+
+
+
+
+@media (max-width: 1024px) {
+  .statsHeader {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .statsHeader {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

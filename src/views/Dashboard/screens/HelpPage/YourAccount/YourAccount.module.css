@@ -1,0 +1,250 @@
+.subtitle{
+    font-size: 24px;
+    font-weight: 600;
+    color: #10A37F;
+    margin: 16px 0;
+}
+.SteepCategory{
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.SteepCategory{
+  h3{
+    font-weight: 600;
+    font-size: 17px;
+}
+h4{
+  font-weight: 600;
+  font-size: 16px;
+}
+h5{
+  font-weight: 600;
+  font-size: 15px;
+  margin: 0;
+}
+} 
+
+.card{
+    background-color: #ECFDF5;
+    padding: 10px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    border: #10A37F 1px solid;
+    display: flex;
+    gap: 25px;
+    align-items: center;
+    h4{
+      color: #064E3B;
+      font-size: 16px;
+      font-weight: 600; 
+      padding: 0;
+      margin: 0;
+  }
+  svg{
+    width: 50px;
+  }
+}
+
+.SteepCategory{
+  .olstyle {
+    list-style: none;
+    counter-reset: item;
+    padding-left: 0;
+    position: relative; 
+  }
+} 
+.textGray{
+  color: #6E6E80;
+  margin: 20px 0;
+  font-size: 16px;
+  font-weight: 600;
+  
+} 
+.SteepCategory{
+
+  .olstyle::before {
+    content: '';
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    bottom: 10px;
+    width: 2px;
+    background: #f5f5f5;
+    z-index: 0;
+  }
+} 
+
+.SteepCategory .olstyle > li {
+  counter-increment: item;
+  position: relative;
+  padding-left: 3rem;
+  margin-bottom: 2rem;
+  z-index: 1;
+}
+
+.SteepCategory .olstyle > li::before {
+  content: counter(item);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 28px;
+  height: 28px;
+  background: #f5f5f5;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  color: #000;
+  font-size: 14px;
+  z-index: 2;
+  border: 1px solid #e0e0e0;
+}
+.SteepCategory  ul {
+  list-style: none;
+  padding-left: 0;
+}
+.SteepCategory  ul li {
+  position: relative;
+  padding-left: 1.2em;
+  color: black;
+  margin: 6px;
+}
+
+.SteepCategory ul li::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: black;
+  font-weight: bold;
+  font-size: 1.2em;
+  line-height: 1;
+}
+.SteepCategory a{  
+    color: #000;
+    text-decoration: underline;
+}
+
+.SteepCategory .secondarySubTitle{
+    color: #71717A;
+    font-weight: bold;
+}
+.SteepCategory{
+  p, span, li, td, th{
+    font-size: 13px;
+  }
+} 
+.cardContent p{
+    color: #669C8D;
+    margin: 0;
+}
+.cardContent a{
+    color: #10A37F;
+    text-decoration: none;
+}
+.padUl{
+  padding-bottom: 22px;
+}
+.gptVideo{
+  text-align: center;
+  width: 100%;
+  height: 483px;
+}
+.SteepCategory p{
+  padding: 0;
+  margin: 15px 0;
+}
+.containerFlags{
+  display: flex;
+  justify-content: space-between;
+  p svg{
+    width: 30px;
+    height: 30px;
+    border-radius: 15px;
+  }
+}
+.contentFlags{
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.coinContainer {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  max-height: 250px;
+}
+
+.coinItem {
+  display: flex;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  white-space: nowrap;
+  color: #868686;
+}
+.IconContainer{
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.tableContainer{
+  display: flex;
+  gap: 5px;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+.InLine{
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+.inColumn{
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.tableWrapper {
+  overflow: hidden;
+  border-radius: 10px;
+  width: 100%;
+}
+
+.customTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  table-layout: fixed;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.customTable th {
+  background-color: #e0e0e0;
+  color: #000;
+  padding: 12px 8px;
+  text-align: left;
+  font-weight: 600;
+}
+
+.customTable tbody {
+  background-color: white;
+}
+
+.customTable tbody td {
+  padding: 8px 8px;
+  color: #333;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.semibold{
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .shortcutsContainer {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,77 @@
+.paymentSingleOptionContainer {
+  display: flex;
+  gap: 22px;
+  width: 100%;
+  align-items: center;
+  justify-content: flex-start;
+}
+.paymentSingleOptionContainer input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  display: inline-block;
+  align-self: center;
+}
+
+.paymentSingleOptionIcons {
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+}
+
+.iconWrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 28px;
+  background: #fdfdfc;
+  border-radius: 3px;
+  border: 1px solid #e2e2e2;
+}
+
+.paymentSingleOptionText {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  div {
+    color: var(--black);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  span {
+    color: #9c9c9c;
+    font-size: 14px;
+    font-weight: 400;
+  }
+}
+
+
+
+.radioInputDisabled{
+  cursor: initial !important;
+}
+
+.paymentSingleOptionIcons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.iconWrapper img {
+  max-height: 18px;
+  width: auto;
+}
+
+.meta {
+  font-size: 11px;
+  line-height: 1.1;
+}
+
+.paymentSingleOptionContainer > span {
+  margin-left: auto;
+  font-size: 13px;
+  color: #666;
+}

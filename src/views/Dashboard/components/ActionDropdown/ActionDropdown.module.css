@@ -1,0 +1,247 @@
+
+.relationshipDropdownContainer {
+    background-color: #f4f4f4;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+    padding: 4px 10px;
+    border-radius: 6px;
+    position: relative;
+  
+    .relationshipDropdownIcon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      min-width: 30px;
+      border-radius: 6px;
+      svg {
+        height: 30px;
+        width: 30px;
+      }
+    }
+  }
+
+  .workflowSelected {
+    .relationshipDropdownIcon{
+      background-color: #fff;
+      img{
+        height: 100%;
+        width: 100%;
+      }
+    }
+  }
+
+  .actionsDropdownContainer{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .searchInputContainer {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 200px;
+  }
+
+  .searchInput {
+    width: 100%;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    outline: none;
+    background-color: transparent;
+    outline: none;
+    transition: border-color 0.2s ease;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    height: 30px;
+  }
+
+
+  .dropdownArrow {
+    position: absolute;
+    right: 12px;
+    color: #666;
+    transition: transform 0.2s ease;
+    pointer-events: none;
+  }
+
+  .dropdownArrow.rotated {
+    transform: rotate(180deg);
+  }
+
+  .dropdownOptions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 1000;
+    margin-top: 4px;
+  }
+
+  .search {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    border-bottom: 1px solid #f0f0f0;
+    gap: 8px;
+    background-color: #f8f9fa;
+  }
+
+  .search input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 14px;
+    padding: 4px 0;
+  }
+
+  .search input::placeholder {
+    color: #999;
+  }
+
+  .search > div:first-child {
+    display: flex;
+    align-items: center;
+    color: #666;
+  }
+
+  .search > div:last-child {
+    color: #ccc;
+    font-size: 12px;
+  }
+
+  .optionItem {
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .optionItem:last-child {
+    border-bottom: none;
+  }
+
+  .optionItem:hover {
+    background-color: #f8f9fa;
+  }
+
+  .optionItem:active {
+    background-color: #e9ecef;
+  }
+
+  .noOptions {
+    padding: 12px;
+    text-align: center;
+    color: #666;
+    font-style: italic;
+  }
+
+  .breadcrumbs {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    padding: 8px 12px;
+    margin: 0px;
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #e9ecef;
+  }
+
+  .breadcrumbsItem {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+
+  .breadcrumbs .icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 16px;
+    min-height: 16px;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    background: #fff;
+  }
+
+  .breadcrumbs .arrow {
+    font-size: 12px;
+    color: #666;
+  }
+
+  .breadcrumbs b {
+    font-size: 12px;
+    font-weight: 500;
+    color: #333;
+  }
+
+  .variableModalOverlay {
+    position: absolute;
+    background-color: #fff;
+    top: calc(100% + 10px);
+    z-index: 1001;
+    left: 0;
+    width: 100%;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+
+  .search {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    background: var(--f5-background);
+    padding: 10px;
+    border-radius: 8px;
+    margin: 0px 10px 4px;
+    align-items: center;
+
+    .icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    input {
+        background: transparent;
+        border: none;
+        outline: none;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--black);
+        width: 100%;
+    }
+
+    div {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        line-height: 12px;
+        font-weight: 500;
+        min-width: 20px;
+        min-height: 20px;
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+        background: var(--white-color);
+        justify-content: center;
+    }
+}

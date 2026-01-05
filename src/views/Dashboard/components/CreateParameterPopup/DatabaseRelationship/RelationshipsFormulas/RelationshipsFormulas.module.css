@@ -1,0 +1,322 @@
+
+.relationshipDropdownContainer {
+  background-color: #f4f4f4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 6px;
+
+  svg{
+    height: 20px;
+width: 20px;
+  }
+
+  .relationshipDropdownIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 30px;
+    min-width: 30px;
+    border-radius: 6px;
+    svg {
+      height: 100%;
+      width: 100%;
+    }
+  }
+  .defaultIcon{
+    background-color: var(--16C097-fill);
+    svg{
+      fill: #fff;
+    }
+  }
+}
+.customIcon{
+  svg{
+    height: 100% !important;
+    width: 100% !important;
+  }
+}
+.relationshipMain {
+  position: relative;
+}
+.relationshipMain::before {
+  content: "";
+  position: absolute;
+  top: 45px;
+  left: 20px; 
+  width: 3px;
+  height: calc(100% - 45px);
+  background-color: #7575752a;
+}
+.relationship {
+  display: flex;
+  gap: 10px;
+  flex-direction: column;
+  margin-left: 30px;
+  position: relative;
+}
+.relationship:not(.relationshipMain)::before {
+  content: "";
+  position: absolute;
+  top: 45px;
+  left: 45px;
+  width: 3px;
+  height: calc(100% - 45px);
+  background-color: #7575752a;
+}
+.relationshipHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  min-height: 45px;
+  position: relative;
+}
+
+.addRelationshipContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--_10a37f-background);
+  height: 30px;
+  min-width: 30px;
+  width: fit-content;
+  border-radius: 999px;
+  cursor: pointer;
+  svg {
+    fill: #fff;
+  }
+}
+
+
+.grabHandle {
+  cursor: grab;
+  padding: 5px;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.grabHandle:hover {
+  background-color: #e0e0e0;
+}
+
+.grabHandle:active {
+  cursor: grabbing;
+  background-color: #d0d0d0;
+}
+
+.relationshipDropdownContainer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+}
+
+.relationshipDropdownIcon {
+  font-size: 18px;
+}
+
+
+.removeRelationshipContainer {
+  cursor: pointer;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background-color: #ffebee;
+  color: #f44336;
+  font-weight: bold;
+  transition: background-color 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.removeRelationshipContainer:hover {
+  background-color: #ffcdd2;
+}
+
+.relationshipChildren {
+  padding: 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.addFirstLevelRelationship {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background-color: #f5f5f5;
+  border: 2px dashed #ccc;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 15px;
+  justify-content: center;
+  font-weight: 500;
+  color: #666;
+}
+
+.addFirstLevelRelationship:hover {
+  background-color: #e8f5e8;
+  border-color: #4caf50;
+  color: #4caf50;
+}
+
+.relationship[data-dragging="true"] {
+  opacity: 0.5;
+  transform: rotate(5deg);
+}
+
+.relationship[data-droppable="true"] {
+  background-color: #f0f8f0;
+  border-color: #4caf50;
+}
+
+@keyframes dragStart {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.02);
+  }
+}
+
+@keyframes dragEnd {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.relationship[data-dragging="true"] {
+  animation: dragStart 0.2s ease-out;
+}
+
+.relationship:not([data-dragging="true"]) {
+  animation: dragEnd 0.2s ease-out;
+}
+
+.dropIndicator {
+  margin: 10px 0;
+  padding: 10px;
+}
+
+.dropZone {
+  border: 2px dashed #4caf50;
+  border-radius: 8px;
+  background-color: #f0f8f0;
+  padding: 15px;
+  text-align: center;
+  color: #4caf50;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  animation: pulse 1.5s infinite;
+}
+
+.dropZone span {
+  font-size: 14px;
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 768px) {
+  .relationshipHeader {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 15px;
+  }
+
+  .relationshipLevel2,
+  .relationshipLevel3,
+  .relationshipLevel4,
+  .relationshipLevel5 {
+    margin-left: 10px;
+  }
+
+  .grabHandle {
+    align-self: flex-start;
+  }
+}
+
+
+
+.relationshipLevel1 {
+  margin-left: 0;
+}
+
+.openCloseOperation{
+  background-color: #F4F4F4;
+  height: 45px;
+  width: 40px;
+  color: #757575;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 20px;
+  z-index: 2;
+}
+
+.openCloseOperationChildren{
+  margin-left: 25px;
+}
+
+.openCloseOperation.disabled{
+  opacity: 0.3;
+  cursor: default;
+}
+.operationDropdownContainer{
+  width: fit-content;
+}
+
+.buttonsOptions{
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+
+.searchIconsWrappers {
+  display: flex
+  ;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      background: var(--ececf1-background);
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+      border-radius: 3px;
+}
+
+.selectedOptionContainer{
+  position: absolute;
+  background-color: #fff;
+  height: 300px;
+  overflow-y: auto;
+}
+

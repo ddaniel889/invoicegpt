@@ -1,0 +1,247 @@
+.tooltipContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0 0 11px 0;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.arrow {
+  display: flex;
+  height: 21.213px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: -11px;
+  position: relative;
+  flex-shrink: 0;
+  width: 21.213px;
+}
+
+.arrowShape {
+  flex: none;
+  transform: rotate(315deg);
+}
+
+.arrowBox {
+  background-color: #2c2c2c;
+  width: 15px;
+  height: 15px;
+}
+
+.popup {
+  background-color: #2c2c2c;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  margin-bottom: -11px;
+  padding: 4px;
+  position: relative;
+  border-radius: 8px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.popupWide {
+  width: 199px;
+}
+
+.fieldContainer {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+
+  svg{
+    width: 15px;
+    height: 15px;
+    color:white;
+  }
+}
+
+.fieldRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.fieldContent {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 10px;
+  position: relative;
+  width: 100%;
+}
+
+.fieldContentStart {
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.fieldHeader {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 0;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.fieldHeaderFull {
+  width: 100%;
+}
+
+.fieldTitle {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0;
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+}
+
+.titleText {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-style: normal;
+  position: relative;
+  flex-shrink: 0;
+  color: #ffffff;
+  font-size: 14px;
+  text-align: left;
+  white-space: nowrap;
+  letter-spacing: -0.21px;
+  line-height: 20px;
+}
+
+.fieldInfo {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.fieldInfoGrow {
+  flex-basis: 0;
+  flex-grow: 1;
+  min-height: 1px;
+  min-width: 1px;
+}
+
+.infoText {
+  font-family: 'Roboto', sans-serif;
+  font-weight: 400;
+  position: relative;
+  flex-shrink: 0;
+  color: #cacaca;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  font-variation-settings: 'wdth' 100;
+  line-height: 20px;
+}
+
+.infoTextMultiline {
+  white-space: pre-wrap;
+  line-height: 20px;
+}
+
+.infoTextUnderline {
+  text-decoration-line: underline;
+  text-decoration-skip-ink: none;
+  text-decoration-style: solid;
+  text-underline-position: from-font;
+}
+
+.infoTextStrikethrough {
+  text-decoration-line: line-through;
+  text-decoration-skip-ink: none;
+  text-decoration-style: solid;
+  text-underline-position: from-font;
+  opacity: 0.18;
+}
+
+.icon {
+  position: relative;
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin-right: 10px;
+}
+
+.iconLarge {
+  width: 18px;
+  height: 18px;
+}
+
+.iconExtraLarge {
+  width: 28px;
+  height: 28px;
+}
+
+
+.avatar {
+  position: relative;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+}
+
+.avatarCircle {
+  background-color: #10a37f;
+  border-radius: 50%;
+}
+
+.highlighted {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+}
+
+.priceText {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-style: normal;
+  position: relative;
+  flex-shrink: 0;
+  color: #888787;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  line-height: 1.6;
+}
+
+.contactAssetNavigation {
+  width: auto;
+  max-height: 250px;
+  .popup {
+  }
+}
+
+.customFieldContainer {
+  span {
+    white-space: normal;
+  }
+}

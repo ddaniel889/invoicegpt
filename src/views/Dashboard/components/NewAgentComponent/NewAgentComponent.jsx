@@ -1,0 +1,1341 @@
+import React, { useState, useEffect, useRef } from "react";
+import {
+
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import HeaderCard from "../HeaderCard/HeaderCard";
+import dataCodes from "./codes.json";
+import Button from "../Button/Button";
+import EditableInput from "../EditableInput/EditableInput";
+import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
+import styles from "./NewAgentComponent.module.css";
+import { AutomateDataComponent } from "../../screens/Automate/utils/automatesJson";
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
+import { ReactComponent as MoreCasualGreenIcon } from "../../assets/MoreCasualGreenIcon.svg";
+import { ReactComponent as MoreFormalGreenIcon } from "../../assets/MoreFormalGreenIcon.svg";
+import { ReactComponent as NotificationSoundActive } from "../../assets/NotificationSoundActive.svg";
+import { ReactComponent as NotificationSoundDisabled } from "../../assets/NotificationSoundDisabled.svg";
+import { ReactComponent as WorldIcon } from "../../assets/WorldIcon.svg";
+import { ReactComponent as LanguageIcon } from "../../assets/LanguageIcon.svg";
+import { v4 as uuidv4 } from "uuid";
+import ImageEmpty from "../../assets/ImageEmpty.svg";
+import { ReactComponent as SearchGray } from "../../assets/searchGray.svg";
+import { ReactComponent as Padlock } from "../../assets/PadlockOutlineIcon.svg";
+import ScheduledResponses from "./ScheduledResponses/ScheduledResponses";
+import ChatView, { ChatBody } from "../../screens/ChatView/ChatView";
+import { useNavigate, useParams } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { getAgents } from "../../../../actions/agents";
+import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
+import {
+  createAgent,
+  deleteAgent,
+  deleteChatAgent,
+  fetchByChat,
+  fetchByMenu,
+  getAgentById,
+  getChatAgents,
+  getImagesAgents,
+  updateAgent,
+} from "../../../../actions/chat";
+import { useTranslation } from "react-i18next";
+import { setSelectedAgentSlice } from "../../../../slices/agentSlices";
+import CheckboxWithText from "../CheckboxWithText/CheckboxWithText";
+import InputWithTitle from "../InputWithTitle/InputWithTitle";
+import Title from "./Ttitle";
+import Tab from "./Tab";
+import SliderRangeControl, {
+  SliderRangeControlWithoutButtons,
+} from "./SliderRangeControl/SliderRangeControl";
+import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
+import NavigationPopups from "../NavigationPopups/NavigationPopups";
+import KnowledgeAndSkills from "./KnowledgeAndSkills/KnowledgeAndSkills";
+import Instructions from "./Instructions/Instructions";
+import { languageFlags } from "../../../../utils/flags";
+import { getVariable } from "../../../../actions/user";
+import AddDiscount from "../AddDiscount/AddDiscount";
+import { usePermissions } from "../../../../utils/usePermissions";
+
+
+const NewAgentComponent = ({
+  setShowNewAgent,
+  userData,
+  setUserData,
+  chatAgentId,
+  setSelectedAgent,
+}) => {
+  const data = AutomateDataComponent();
+  const [t] = useTranslation("ChatView");
+  const [showTestAgent, setShowTestAgent] = useState(false);
+  const [tempInstruction, setTempInstruction] = useState("");
+  const [language, setlanguage] = useState("");
+  const [filePayload, setFilePayload] = useState(null);
+  const [inputCode, setInputCode] = useState("");
+  const [discountState, setDiscountState] = useState(false);
+  const [isAnimatingModal, setIsAnimatingModal] = useState(false);
+  const [retention, setRetention] = useState(false);
+  const { user } = useSelector((state) => state.user);
+  const dispatch = useDispatch();
+  const [isLoadBot, setIsLoadBot] = useState(false);
+  const { id } = useParams();
+  const [localAgentId, setLocalAgentId] = useState(null);
+  const [localAgent, setLocalAgent] = useState(
+    userData
+      ? userData
+      : {
+        Capabilities: [],
+        pinned: false,
+        tone: 50,
+        answer: 50,
+        workspaces: [],
+        type: "private",
+        typePay: "singlePayment",
+        temperature: [
+          {
+            subtitle: t('useOfEmojis'),
+            desc: t('useOfEmojisDesc'),
+            value: 1,
+            min: -100,
+            max: 100,
+            id: uuidv4(),
+          }, {
+            subtitle: t('levelOfDetail'),
+            desc: t('levelOfDetailDesc'),
+            value: 1,
+            min: -100,
+            max: 100,
+            id: uuidv4(),
+          },
+          {
+            subtitle: t('ageOfInterlocutor'),
+            desc: t('ageOfInterlocutorDesc'),
+            value: 1,
+            min: -100,
+            max: 100,
+            id: uuidv4(),
+          },
+          {
+            subtitle: t('availabilityAndSuggestions'),
+            desc: t('availabilityAndSuggestionsDesc'),
+            value: 1,
+            min: -100,
+            max: 100,
+            id: uuidv4(),
+          },
+          {
+            subtitle: t('inclusiveLanguage'),
+            desc: t('inclusiveLanguageDesc'),
+            value: 1,
+            min: -100,
+            max: 100,
+            id: uuidv4(),
+          },
+          {
+            subtitle: t('formality'),
+            desc: t('formalityDesc'),
+            value: 1,
+            min: -100,
+            max: 100,
+            id: uuidv4(),
+          },
+          {
+            subtitle: t('presicion'),
+            desc: t('presicionDesc'),
+            value: 1,
+            min: -100,
+            max: 100,
+            id: uuidv4(),
+          },
+          {
+            subtitle: t('coherence'),
+            desc: t('coherenceDesc'),
+            value: 1,
+            min: -100,
+            max: 100,
+            id: uuidv4(),
+          },
+          {
+            subtitle: t('emotionalLanguage'),
+            desc: t('emotionalLanguageDesc'),
+            value: 1,
+            min: -100,
+            max: 100,
+            id: uuidv4(),
+          },
+
+        ],
+      }
+  );
+  const { agents, fatherNewAgent, idFatherNewAgent } = useSelector(
+    (state) => state.agents
+  );
+  const { selectedAgent, searchTerm: searchTermState } = useSelector(
+    (state) => state.chat
+  );
+
+  const [idSelectedAgent, setIdSelectedAgent] = useState(null);
+
+  const [allFiles, setAllFiles] = useState(false);
+
+  const [contactData, setContactData] = useState({
+    contactName: "",
+    companyEmail: "",
+    companyPhoneNumber: [],
+    codeCountry: "",
+    webSite: "",
+    billingEmail: "",
+    contactZ: "",
+    country: "",
+    contactCif: "",
+    preferredCurrency: "",
+    cardNumber: "",
+    companyAddress: "",
+    companyCity: "",
+    companyProvince: "",
+    companyCountry: "",
+    infoBill: [],
+    paymethod: [],
+    parameters: [],
+    selectedtags: [],
+    image: "",
+  });
+  const [editingIndices, setEditingIndices] = useState([]);
+  const [showCreateParameter, setShowCreateParameter] = useState(false);
+
+  const [selectedTypes, setSelectedTypes] = useState([]);
+
+  useEffect(() => {
+    idSelectedAgent ? setLocalAgentId(idSelectedAgent) : setLocalAgentId(id);
+    if (!agents.length > 0) {
+      const fn = async () => {
+        let agents = await dispatch(getAgents({}));
+        agents.payload;
+
+        if (
+          agents.payload &&
+          agents.payload.agents &&
+          Array.isArray(agents.payload.agents)
+        ) {
+          if (idSelectedAgent || id) {
+            const selectedAgent = idSelectedAgent
+              ? agents.payload.agents.find(
+                (agent) => agent._id === idSelectedAgent
+              )
+              : agents.payload.agents.find((agent) => agent._id === id);
+
+            if (selectedAgent) {
+              setLocalAgent(selectedAgent);
+            }
+          }
+        }
+      };
+      fn();
+    }
+
+    if (agents && agents.agents && Array.isArray(agents.agents)) {
+      if (idSelectedAgent || id) {
+        const selectedAgent = idSelectedAgent
+          ? agents.agents.find((agent) => agent._id === idSelectedAgent)
+          : agents.agents.find((agent) => agent._id === id);
+
+        if (selectedAgent) {
+          setLocalAgent(selectedAgent);
+        }
+      }
+    }
+  }, []);
+
+  const [searchStatus, setSearchStatus] = useState(null);
+
+  useEffect(() => {
+    if (localAgent._id) {
+      dispatch(fetchByChat({ chatId: localAgent._id }));
+    }
+  }, [dispatch, localAgent._id]);
+
+  const [tempCapabilities, setTempCapabilities] = useState({
+    webSearch: false,
+    dallEImageGeneration: false,
+    facturaGPTCodeInterpretor: false,
+  });
+
+  useEffect(() => {
+    if (localAgent.Capabilities && localAgent.Capabilities.length > 0) {
+      setTempCapabilities({
+        webSearch: localAgent.Capabilities[0]?.webSearch || false,
+        dallEImageGeneration:
+          localAgent.Capabilities[0]?.dallEImageGeneration || false,
+        facturaGPTCodeInterpretor:
+          localAgent.Capabilities[0]?.facturaGPTCodeInterpretor || false,
+      });
+    }
+  }, [localAgent]);
+
+  const handleChange = ({ name, newValue }) => {
+    if (
+      name === "webSearch" ||
+      name === "dallEImageGeneration" ||
+      name === "facturaGPTCodeInterpretor"
+    ) {
+      const updatedData = {
+        ...localAgent,
+        Capabilities: [...localAgent.Capabilities, { [name]: newValue }],
+        [name]: newValue,
+      };
+      setLocalAgent(updatedData);
+    } else {
+      const updatedData = { ...localAgent, [name]: newValue };
+      setLocalAgent(updatedData);
+    }
+  };
+  const handleAddTemperature = () => {
+    const newTemperature = {
+      id: uuidv4(),
+      name: ``,
+      value: 1,
+      min: -100,
+      max: 100,
+      leftButtonText: "Menor",
+      rightButtonText: "Mayor",
+      subtitle: ``,
+      desc: ""
+    };
+
+    setLocalAgent(prev => ({
+      ...prev,
+      temperature: [...(prev.temperature || []), newTemperature]
+    }));
+  };
+
+  const handleTemperatureChange = (temperatureId, newValue) => {
+    setLocalAgent(prev => ({
+      ...prev,
+      temperature: prev.temperature?.map(temp =>
+        temp.id === temperatureId ? { ...temp, value: newValue } : temp
+      ) || []
+    }));
+  };
+
+  const handleTemperatureSubtitleChange = (temperatureId, newSubtitle) => {
+    setLocalAgent(prev => ({
+      ...prev,
+      temperature: prev.temperature?.map(temp =>
+        temp.id === temperatureId ? { ...temp, subtitle: newSubtitle } : temp
+      ) || []
+    }));
+  };
+
+  const handleTemperatureDescChange = (temperatureId, newDesc) => {
+    setLocalAgent(prev => ({
+      ...prev,
+      temperature: prev.temperature?.map(temp =>
+        temp.id === temperatureId ? { ...temp, desc: newDesc } : temp
+      ) || []
+    }));
+  };
+
+  const handleDeleteTemperature = (temperatureId) => {
+    setLocalAgent(prev => ({
+      ...prev,
+      temperature: prev.temperature?.filter(temp => temp.id !== temperatureId) || []
+    }));
+  };
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  const handleDragEnd = (event) => {
+    const { active, over } = event;
+
+    if (active.id !== over.id) {
+      setLocalAgent(prev => {
+        const oldIndex = prev.temperature?.findIndex(temp => temp.id === active.id) || 0;
+        const newIndex = prev.temperature?.findIndex(temp => temp.id === over.id) || 0;
+
+        return {
+          ...prev,
+          temperature: arrayMove(prev.temperature || [], oldIndex, newIndex)
+        };
+      });
+    }
+  };
+
+  const handleSelectLanguage = (selectedLanguage) => {
+    setlanguage(selectedLanguage);
+    setLocalAgent((prevUserData) => ({
+      ...prevUserData,
+      selectedLanguage: selectedLanguage,
+    }));
+  };
+
+  const handleEnterPress = () => {
+    if (tempInstruction.trim() !== "") {
+      const instructionExists =
+        localAgent.instructions?.includes(tempInstruction);
+
+      if (!instructionExists) {
+        setLocalAgent((prev) => ({
+          ...prev,
+          instructions: [...(prev.instructions || []), tempInstruction],
+        }));
+      }
+      setTempInstruction("");
+    }
+  };
+  const handleModelChange = (selectedModel) => {
+    setLocalAgent((prevUserData) => ({
+      ...prevUserData,
+      aiModel: selectedModel,
+    }));
+  };
+
+  const navigate = useNavigate();
+  const { canCreateTables, permissionsUserInWorkspace, canDeleteTables } = usePermissions();
+  useEffect(() => {
+    if (!canCreateTables && id) {
+      navigate('/admin/chat');
+      localStorage.setItem("lastPath", `/admin/chat`);
+    }
+  }, [canCreateTables, id]);
+
+  const [messages, setMessages] = useState([]);
+  const [inputValue, setInputValue] = useState("");
+
+  const [isTokenValid, setIsTokenValid] = useState(false);
+
+  const handleCheckboxChange = (name, newValue) => {
+    setTempCapabilities((prev) => ({
+      ...prev,
+      [name]: newValue,
+    }));
+  };
+
+  const [showCorporativeModal, setShowCorporativeModal] = useState(false);
+  const [corporativeTitle, setCorporativeTitle] = useState("");
+  const [corporativeMessage, setCorporativeMessage] = useState("");
+  const handleCreateAgent = async () => {
+    if (localAgent.name == "" || localAgent.name == undefined) {
+      setShowCorporativeModal(true);
+      setCorporativeTitle(t("nameIsRequiredForAgent"));
+      setCorporativeMessage(t("enterValidName"));
+
+      return;
+    }
+
+    const updatedUserData = {
+      ...localAgent,
+      Capabilities: [tempCapabilities],
+      chatId: chatAgentId,
+    };
+
+    if (localAgentId) {
+      await dispatch(
+        updateAgent({ agentId: localAgentId, agentData: updatedUserData })
+      );
+    } else {
+      const responseCreateAgent = await dispatch(
+        createAgent({ userData: updatedUserData })
+      );
+
+      dispatch(
+        setSelectedAgentSlice({
+          _id: responseCreateAgent?.payload?.agent._id,
+          img: responseCreateAgent?.payload?.agent.img,
+          name: responseCreateAgent?.payload?.agent.name,
+          pinned: responseCreateAgent?.payload?.agent.pinned,
+          instructions: responseCreateAgent?.payload?.agent.instructions,
+        })
+      );
+      await dispatch(getAgents({}));
+      navigate(`/admin/chat/${responseCreateAgent.payload.agent._id}`);
+    }
+    await dispatch(getAgents({}));
+  };
+
+  useEffect(() => {
+    if (localAgentId) {
+      const fetchAgentData = async () => {
+        dispatch(getAgentById({ localAgentId, setUserData, setlanguage }));
+
+        const responseImage = await dispatch(
+          getImagesAgents({ agentIds: localAgentId })
+        );
+
+        const agentImage = responseImage?.payload?.images?.[0]?.image;
+
+        if (agentImage) {
+          setLocalAgent((prevData) => ({
+            ...prevData,
+            image: agentImage,
+          }));
+        }
+      };
+
+      fetchAgentData();
+    }
+  }, [localAgentId, localAgent._id]);
+
+  const { userAutomations } = useSelector((state) => state.automate);
+
+  const filteredData = userAutomations.filter((item) => {
+    return true;
+  });
+
+  const handleConnectApp = (app) => {
+    setLocalAgent((prevUserData) => ({
+      ...prevUserData,
+      connectedApps: [...(prevUserData.connectedApps || []), app],
+    }));
+  };
+  const [editLanguage, setEditLanguage] = useState(false);
+  const [editCode, setEditCode] = useState(false);
+  const [editInstructions, setEditInstructions] = useState(false);
+  const [editAIModel, setEditAIModel] = useState(false);
+  const { currentChat, loading } = useSelector((state) => state.chat);
+  useEffect(() => {
+    const search = async () => {
+      const res = await dispatch(
+        getChatAgents({ agentName: localAgent._id, type: "agentConfiguration" })
+      );
+      setMessages(res?.payload?.messages || []);
+    };
+    search();
+  }, [localAgent._id]);
+
+  const handleDelete = async () => {
+    await dispatch(
+      deleteAgent({
+        agentId: localAgent._id,
+      })
+    );
+
+    setShowNewAgent
+      ? setShowNewAgent(false)
+      : fatherNewAgent === "chat"
+        ? navigate(`/admin/chat`)
+        : navigate(`/admin/chat/${id}`);
+    setSelectedAgent && setSelectedAgent(null);
+    dispatch(getAgents({}));
+  };
+
+  const handleRestart = async () => {
+    await dispatch(
+      deleteChatAgent({
+        name: localAgent.name,
+      })
+    );
+    setMessages([]);
+    dispatch(getAgents({}));
+  };
+
+  const handleContactData = (field, value) => {
+    const formattedValue =
+      field === "cardNumber" ? formatCardNumber(value) : value;
+
+    setLocalAgent((prev) => ({
+      ...prev,
+      [field]: formattedValue,
+    }));
+  };
+
+  const verifyCode = () => {
+    const foundItem = dataCodes.find((item) => item.code === inputCode);
+
+    if (foundItem) {
+      setLocalAgent((prev) => ({
+        ...prev,
+        inputCode: foundItem,
+      }));
+      setSearchStatus("success");
+    } else {
+      setLocalAgent((prev) => ({
+        ...prev,
+        inputCode: null,
+      }));
+      setSearchStatus("error");
+    }
+  };
+
+  const [initialAgent, setInitialAgent] = useState(null);
+  const [hasAgentChanged, setHasAgentChanged] = useState(false);
+
+  useEffect(() => {
+    if (localAgent?.name && !initialAgent) {
+      setInitialAgent(localAgent);
+    }
+  }, [localAgent, initialAgent]);
+
+  useEffect(() => {
+    if (initialAgent && localAgent) {
+      const hasChanged =
+        JSON.stringify(localAgent) !== JSON.stringify(initialAgent);
+      setHasAgentChanged(hasChanged);
+    }
+  }, [localAgent, initialAgent]);
+
+  const valueToPercentage = (value) => {
+    return ((value - 1) / 4) * 100;
+  };
+
+  const percentageToValue = (percentage) => {
+    return Math.round((percentage / 100) * 4) + 1;
+  };
+
+  const handleExit = () => {
+    const shouldCloseOnly = !!setShowNewAgent;
+    if (shouldCloseOnly) {
+      setShowNewAgent(false);
+    } else {
+      const routes = {
+        chat: `/admin/chat`,
+        contacts: `/admin/contacts`,
+        assets: `/admin/assets`,
+        notification: `/admin/notification`,
+        panel: `/admin/panel/${idFatherNewAgent}`,
+        accounts: `/admin/accounts`,
+        home: `/admin/home`,
+      };
+      const route = routes[fatherNewAgent] || `/admin/chat/${id}`;
+      navigate(route);
+    }
+
+    setInitialAgent(null);
+  };
+
+  const handleSaveOrUpdate = () => {
+    handleCreateAgent();
+    setInitialAgent(null);
+  };
+
+  const [containsArroba, setContainsArroba] = useState(null);
+  const [arrobaCount, setArrobaCount] = useState(0);
+  const [selectItemCount, setSelectItemCount] = useState(0);
+  const [showMiniProfileModal, setShowMiniProfileModal] = useState();
+  const [itemsSelected, setItemsSelected] = useState([]);
+
+  const { rowId, selectedAgentState } = location.state || {};
+
+  useEffect(() => {
+    if (inputValue.includes("@")) {
+      const countArroba = (text) => text.split("@").length - 1;
+      const currentCount = countArroba(inputValue);
+      if (currentCount < arrobaCount) {
+        setSelectItemCount(selectItemCount - 1);
+        setArrobaCount(arrobaCount);
+        let newItemsSelected = [...itemsSelected];
+        newItemsSelected = newItemsSelected.slice(0, -1);
+        setItemsSelected([...newItemsSelected]);
+      }
+      setArrobaCount(currentCount);
+      if (currentCount > selectItemCount) {
+        setContainsArroba(true);
+      } else setContainsArroba(false);
+    } else {
+      setSelectItemCount(0);
+      setItemsSelected([]);
+      setContainsArroba(false);
+    }
+  }, [inputValue]);
+
+  const handleSelectItem = (item) => {
+    const prev = inputValue.split("@").slice(0, -1).join("@");
+    setInputValue(
+      `${prev}@${item.name ? item.name : item.contactName ? item.contactName : "not found"}`
+    );
+    setSelectItemCount(selectItemCount + 1);
+    setItemsSelected([...itemsSelected, item]);
+  };
+
+  const parseText = (text) => {
+    const regex = /(@\w+)/g;
+    const parts = text.split(regex);
+    return parts.map((part, index) => {
+      if (part.startsWith("@")) {
+        return (
+          <span
+            onMouseEnter={() => {
+              if (part != "@not" && !containsArroba)
+                setShowMiniProfileModal((index + 1) / 2 - 1);
+            }}
+            onMouseLeave={() => setShowMiniProfileModal(false)}
+            key={index}
+            className={styles.mentionWrapper}
+          >
+            <span
+              key={index}
+              className={styles.arrobaText}
+              onClick={() => {
+                if (part != "@not" && !containsArroba) {
+                  if ("name" in itemsSelected[(index + 1) / 2 - 1]) {
+                    dispatch(setAsset(itemsSelected[(index + 1) / 2 - 1]));
+                    navigate(
+                      `/admin/assets/${itemsSelected[(index + 1) / 2 - 1]._id}`,
+                      { state: { backgroundLocation: location } }
+                    );
+                  } else if (
+                    "contactName" in itemsSelected[(index + 1) / 2 - 1]
+                  ) {
+                    dispatch(setContact(itemsSelected[(index + 1) / 2 - 1]));
+                    navigate(
+                      `/admin/contacts/${itemsSelected[(index + 1) / 2 - 1]._id}`,
+                      { state: { backgroundLocation: location } }
+                    );
+                  }
+                }
+              }}
+            >
+              {part}
+            </span>
+            {showMiniProfileModal === (index + 1) / 2 - 1 && (
+              <MiniProfileModal
+                item={itemsSelected[(index + 1) / 2 - 1]}
+                showMiniProfileModal={showMiniProfileModal}
+                index={(index + 1) / 2 - 1}
+                name={
+                  itemsSelected[(index + 1) / 2 - 1]?.name
+                    ? itemsSelected[(index + 1) / 2 - 1].name
+                    : itemsSelected[(index + 1) / 2 - 1]?.contactName
+                      ? itemsSelected[(index + 1) / 2 - 1].contactName
+                      : ""
+                }
+                email={
+                  itemsSelected[(index + 1) / 2 - 1]?.companyEmail
+                    ? itemsSelected[(index + 1) / 2 - 1].companyEmail
+                    : itemsSelected[(index + 1) / 2 - 1]?.description
+                      ? itemsSelected[(index + 1) / 2 - 1].description
+                      : ""
+                }
+                imageUrl={
+                  itemsSelected[(index + 1) / 2 - 1]?.image
+                    ? itemsSelected[(index + 1) / 2 - 1].image
+                    : ImageEmpty
+                }
+              />
+            )}
+          </span>
+        );
+      }
+      return part;
+    });
+  };
+
+  const [seeResponses, setSeeResponses] = useState(false);
+  const handleAddScheduledResponse = () => {
+    const newEntry = {
+      id: Date.now(),
+      title: "",
+      entries: [
+        {
+          id: `id_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+          question: "",
+          responses: [{
+            id: `id_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+            text: ""
+          }],
+        },
+      ],
+      frequency: "",
+    };
+    setLocalAgent((prev) => ({
+      ...prev,
+      scheduledResponses: [...(prev.scheduledResponses || []), newEntry],
+    }));
+    setSeeResponses(true);
+  };
+
+  const variables = useSelector((state) => state.variables.variables);
+  useEffect(() => {
+    dispatch(getVariable({ type: "category" }));
+  }, []);
+
+  const handleDiscountQuantityChange = (newDiscountQuantity) => {
+    setLocalAgent((prev) => ({
+      ...prev,
+      DiscountQuantity: newDiscountQuantity.quantity,
+    }));
+  };
+  const soundFiles = {
+    sound1: "/Ringtones/sound1.mp3",
+    sound2: "/Ringtones/sound2.mp3",
+    sound3: "/Ringtones/sound3.mp3",
+  };
+
+  const audioRef = useRef(null);
+
+  const handleTestSound = () => {
+    const selectedSound = localAgent?.selectedSound;
+
+    if (!selectedSound || !soundFiles[selectedSound]) {
+      console.warn("Sonido no encontrado:", selectedSound);
+      return;
+    }
+
+    const src = soundFiles[selectedSound];
+
+    if (audioRef.current) {
+      if (audioRef.current.paused) {
+        if (audioRef.current.src !== src) {
+          audioRef.current.src = src;
+        }
+        audioRef.current.currentTime = 0;
+        audioRef.current.play().catch((error) => {
+          console.error("Error al reproducir el sonido:", error);
+        });
+      } else {
+        audioRef.current.pause();
+      }
+    } else {
+      const audio = new Audio(src);
+      audioRef.current = audio;
+      audio.play().catch((error) => {
+        console.error("Error al reproducir el sonido:", error);
+      });
+    }
+  };
+  return (
+    <>
+      <ModalBlackBgTemplate close={handleExit}>
+        <HeaderCard
+          fatherNewAgent={fatherNewAgent}
+          father="newAgent"
+          setState={handleExit}
+          title={t("newAgent")}
+        >
+          <Button type="white" action={handleExit}>
+            {t("cancel")}
+          </Button>
+          {(!localAgentId || (localAgentId && hasAgentChanged)) && (
+            <Button action={handleSaveOrUpdate}>
+              {localAgentId ? t("update") : t("save")}
+            </Button>
+          )}
+        </HeaderCard>
+
+        <div className={styles.NewAgentContainer}>
+          <div className={styles.leftSide}>
+            <NavigationPopups
+              type={"agent"}
+              setParameters={setLocalAgent}
+              parameters={localAgent.scheduledResponses}
+              data={localAgent}
+              text={t("agent")}
+              setShowTestAgent={setShowTestAgent}
+              handleAddScheduledResponse={handleAddScheduledResponse}
+              setImage={handleContactData}
+            />
+          </div>
+
+          <div className={styles.infoAgentSection} id="scrollContainer">
+            <div className={styles.tabsSection}>
+              <div className={styles.content}>
+                <Title
+                  value={t("generalInformation")}
+                  id={"generalInformation"}
+                />
+
+                <div className={styles.newAgentSection}>
+
+                  <EditableInput
+                    label={t("name")}
+                    placeholder={t("nameYourGpt")}
+                    value={localAgent?.name || ""}
+                    name={"name"}
+                    showEditButton={true}
+                    inputVisible={true}
+                    oneRow={false}
+                    newFormat={true}
+                    onSave={(value) => {
+                      setLocalAgent((prev) => ({
+                        ...prev,
+                        name: value.newValue,
+                      }));
+                    }}
+                    labelClassName={styles.labelName}
+                    textareaInputClassname={styles.textareaEditableInput}
+                  />
+                  <EditableInput
+                    label={t("description")}
+                    placeholder={t("addDescription")}
+                    isTextarea={true}
+                    value={localAgent?.description || ""}
+                    name={"description"}
+                    showEditButton={true}
+                    inputVisible={true}
+                    oneRow={false}
+                    newFormat={true}
+                    onSave={(value) => {
+                      setLocalAgent((prev) => ({
+                        ...prev,
+                        description: value.newValue,
+                      }));
+                    }}
+                    limit={500}
+                    showLimit={true}
+                    labelClassName={styles.labelName}
+                    textareaInputClassname={styles.textareaEditableInput}
+                  />
+
+
+                  <InputWithTitle
+                    bgColor="var(--f4-background)"
+                    titleColor="var(--_18181b-color)"
+                    placeholder={t("addShortCode")}
+                    textStyles={{
+                      display: "flex",
+                      gap: "5px",
+                      fontWeight: 500,
+                      color: "var(--black-color)",
+
+                      userSelect: "none",
+                    }}
+                    inputHeight="31px"
+                    title={`# ${t("uploadDocumentation")}`}
+                    onChange={(e) =>
+                      setLocalAgent((prev) => ({
+                        ...prev,
+                        codeDocumentation: e.target.value,
+                      }))
+                    }
+                    value={localAgent.codeDocumentation}
+                  />
+
+                  <p className={styles.subTitle}>{t("aiModel")}</p>
+
+                  <CustomDropdown
+                    placeholder={
+                      <>
+                        <LanguageIcon
+                          className={styles.detectAutomaticallyIcon}
+                        />
+                        {t("detectAutomatically")}
+                      </>
+                    }
+                    options={languageFlags.map((item) => item.text)}
+                    selectedOption={localAgent?.language}
+                    height="31px"
+                    textStyles={{
+                      display: "flex",
+                      fontWeight: 300,
+
+                      userSelect: "none",
+                    }}
+                    setSelectedOption={(selected) =>
+                      setLocalAgent((prev) => ({
+                        ...prev,
+                        language: selected,
+                      }))
+                    }
+                  />
+
+                  <div className={styles.headerNotificationSound}>
+                    <p className={styles.subTitle}>{t("notificationSound")}</p>
+
+                    <div className={styles.notificationSoundSelect}>
+                      {localAgent?.notificationSound ? (
+                        <NotificationSoundActive />
+                      ) : (
+                        <NotificationSoundDisabled />
+                      )}
+                      <OptionsSwitchComponent
+                        marginLeft="auto"
+                        isChecked={localAgent.notificationSound}
+                        blackBg={true}
+                        setIsChecked={(val) =>
+                          setLocalAgent((prev) => ({
+                            ...prev,
+                            notificationSound: val,
+                          }))
+                        }
+                      />
+                    </div>
+                  </div>
+
+                  <div className={styles.testAudio}>
+                    <Button
+                      action={handleTestSound}
+                      type="white"
+                      headerStyle={{ padding: "4px 8px", color: "#808080" }}
+                    >
+                      <NotificationSoundActive />
+                      {t("testSound")}
+                    </Button>
+                    <CustomDropdown
+                      options={["sound1", "sound2", "sound3"]}
+                      selectedOption={localAgent?.selectedSound}
+                      height="31px"
+                      textStyles={{
+                        display: "flex",
+                        fontWeight: 300,
+
+                        userSelect: "none",
+                      }}
+                      setSelectedOption={(selected) =>
+                        setLocalAgent((prev) => ({
+                          ...prev,
+                          selectedSound: selected,
+                        }))
+                      }
+                    />
+                  </div>
+                  <p className={styles.subTitle}>{t("aiModel")}</p>
+
+                  <CheckboxWithText
+                    state={localAgent.aiModelChecked}
+                    setState={(checked) =>
+                      setLocalAgent((prev) => ({
+                        ...prev,
+                        aiModelChecked: checked,
+                      }))
+                    }
+                    text={t("default")}
+                  />
+                  {localAgent.aiModelChecked && (
+                    <CustomDropdown
+                      placeholder={t("selectAModel")}
+                      options={[
+                        "GPT4O-Mini",
+                        "GPT-4",
+                        "GPT-4 Turbo",
+                        "GPT-3.5",
+                        "LLaMA 3",
+                        "LLaMA 2",
+                        "LLaMA 1",
+                        "Claude 3",
+                        "Claude 2.1",
+                        "Claude Instant",
+                        "Gemini 1.5 Pro",
+                        "Gemini 1.5 Flash",
+                        "Gemini 1 Ultra",
+                        "DeepSeek-V2",
+                        "StableCode 3B",
+                        "StableCode 7B",
+                      ]}
+                      selectedOption={localAgent?.aiModel}
+                      height="31px"
+                      textStyles={{
+                        display: "flex",
+                        fontWeight: 300,
+
+                        userSelect: "none",
+                      }}
+                      setSelectedOption={(option) => {
+                        setLocalAgent((prev) => {
+                          const currentModels = Array.isArray(prev.aiModel)
+                            ? prev.aiModel
+                            : [];
+
+                          if (currentModels.includes(option)) return prev;
+
+                          return {
+                            ...prev,
+                            aiModel: [...currentModels, option],
+                          };
+                        });
+                      }}
+                    />
+                  )}
+
+                  <div className={styles.headerNotificationSound}>
+                    <p className={styles.subTitle}>{t("comunity")}</p>
+
+                    <div className={styles.notificationSoundSelect}>
+                      {localAgent?.type == "private" ? (
+                        <>
+                          <Padlock
+                            className={`${styles.typeIcon} ${localAgent.type == "private" && styles.selectedTypeicon}`}
+                          />{" "}
+                          {t('private')}
+                        </>
+                      ) : (
+                        <>
+                          <WorldIcon
+                            className={`${styles.typeIcon} ${localAgent.type == "public" && styles.selectedTypeicon}`}
+                          />
+                          {t('public')}
+                        </>
+                      )}
+                      <OptionsSwitchComponent
+                        marginLeft="auto"
+                        isChecked={localAgent.type === "public"}
+                        blackBg={true}
+                        setIsChecked={(isChecked) =>
+                          setLocalAgent((prev) => ({
+                            ...prev,
+                            type: isChecked ? "public" : "private",
+                          }))
+                        }
+                      />
+                    </div>
+                  </div>
+
+                  {(localAgent.type === "private" ||
+                    localAgent.type === "public") && (
+                      <>
+                        <CustomDropdown
+                          placeholder={t("category")}
+                          options={(variables?.data ?? []).map(
+                            (variable) => variable.title
+                          )}
+                          selectedOption={localAgent?.category}
+                          height="31px"
+                          textStyles={{
+                            display: "flex",
+                            fontWeight: 300,
+
+                            userSelect: "none",
+                          }}
+                          setSelectedOption={(selected) =>
+                            setLocalAgent((prev) => ({
+                              ...prev,
+                              category: selected,
+                            }))
+                          }
+                        />
+                        {localAgent.type === "private" && (
+                          <div>
+                            <div className={styles.activateKeyContainer}>
+                              <OptionsSwitchComponent
+                                marginLeft="0"
+                                isChecked={localAgent.activateKey}
+                                blackBg={true}
+                                setIsChecked={(val) =>
+                                  setLocalAgent((prev) => ({
+                                    ...prev,
+                                    activateKey: val,
+                                  }))
+                                }
+                              />
+                              <p>{t('key')}</p>
+                              <span>{t('peopleKnowKey')}</span>
+                            </div>
+                            {localAgent.activateKey && (
+                              <InputWithTitle
+                                bgColor="var(--f4-background)"
+                                titleColor="var(--_18181b-color)"
+                                placeholder={t("key")}
+                                textStyles={{
+                                  display: "flex",
+                                  gap: "5px",
+                                  fontWeight: 500,
+                                  color: "var(--black-color)",
+
+                                  userSelect: "none",
+                                }}
+                                inputHeight="31px"
+                                title=""
+                                onChange={(e) =>
+                                  setLocalAgent((prev) => ({
+                                    ...prev,
+                                    key: e.target.value,
+                                  }))
+                                }
+                                value={localAgent.key}
+                              />
+                            )}
+                          </div>
+                        )}
+                      </>
+                    )}
+                  {localAgent.type == "public" && (
+                    <>
+                      <div className={`${styles.typeContact}`}>
+                        <Tab
+                          className={
+                            localAgent.typePay == "free" && styles.selected
+                          }
+                          setLocalAgent={() =>
+                            setLocalAgent((prev) => ({
+                              ...prev,
+                              typePay: "free",
+                            }))
+                          }
+                          title={t("free")}
+                        />
+
+                        <Tab
+                          className={
+                            localAgent.typePay == "singlePayment" &&
+                            styles.selected
+                          }
+                          setLocalAgent={() =>
+                            setLocalAgent((prev) => ({
+                              ...prev,
+                              typePay: "singlePayment",
+                            }))
+                          }
+                          title={t("singlePayment")}
+                        />
+
+                        <Tab
+                          className={
+                            localAgent.typePay == "monthlyPayment" &&
+                            styles.selected
+                          }
+                          setLocalAgent={() =>
+                            setLocalAgent((prev) => ({
+                              ...prev,
+                              typePay: "monthlyPayment",
+                            }))
+                          }
+                          title={t("monthlyPayment")}
+                        />
+                      </div>
+                      {localAgent.typePay != "free" && (
+                        <div className={styles.customLabel}>
+
+                          <div className={styles.infoCustomLabel}>
+                            <InputWithTitle
+                              bgColor="var(--f4-background)"
+                              titleColor="var(--_18181b-color)"
+                              placeholder={t("price")}
+                              textStyles={{
+                                display: "flex",
+                                gap: "5px",
+                                fontWeight: 500,
+                                color: "var(--black-color)",
+
+                                userSelect: "none",
+                              }}
+                              inputHeight="31px"
+                              title=""
+                              onChange={(e) =>
+                                setLocalAgent((prev) => ({
+                                  ...prev,
+                                  price: e.target.value,
+                                }))
+                              }
+                              value={localAgent.price}
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <Title
+              value={t("instructions")}
+              id={"instructions"}
+              rightSide={
+                <>
+
+                </>
+              }
+            />
+            <Instructions
+              localAgent={localAgent}
+              setTempInstruction={setTempInstruction}
+              tempInstruction={tempInstruction}
+              handleEnterPress={handleEnterPress}
+              setLocalAgent={setLocalAgent}
+            />
+            <Title value={t("temperature")} id={"temperature"} />
+            <div className={styles.newAgentSection}>
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+              >
+                <SortableContext
+                  items={localAgent.temperature?.map(temp => temp.id) || []}
+                  strategy={verticalListSortingStrategy}
+                >
+                  {localAgent.temperature?.map((temp, index) => (
+                    <div key={temp.id} className={styles.temperatureItem}>
+                      <SliderRangeControlWithoutButtons
+                        subtitle={temp.subtitle}
+                        desc={temp.desc}
+                        fieldName={temp.name}
+                        value={temp.value}
+                        onChange={(changeData) => handleTemperatureChange(temp.id, changeData.newValue)}
+                        leftButtonText={temp.leftButtonText}
+                        rightButtonText={temp.rightButtonText}
+                        LeftIcon={MoreCasualGreenIcon}
+                        RightIcon={MoreFormalGreenIcon}
+                        min={temp.min}
+                        max={temp.max}
+                        index={index}
+                        id={temp.id}
+                        deleteTemperature={() => handleDeleteTemperature(temp.id)}
+                        onSubtitleChange={(newSubtitle) => handleTemperatureSubtitleChange(temp.id, newSubtitle)}
+                        onDescChange={(newDesc) => handleTemperatureDescChange(temp.id, newDesc)}
+                      />
+
+                    </div>
+                  ))}
+
+                  <Button
+                    type="white"
+                    action={handleAddTemperature}
+                    headerStyle={{ marginRight: "auto", width: "fit-content" }}
+                    rounded={true}
+                  >
+                    {t('addTemperature')}
+                  </Button>
+                </SortableContext>
+              </DndContext>
+            </div>
+            <ScheduledResponses
+              setUserData={setLocalAgent}
+              userData={localAgent}
+              setSeeResponses={setSeeResponses}
+              seeResponses={seeResponses}
+              handleAddScheduledResponse={handleAddScheduledResponse}
+            />
+
+            <Title value={t("knowledgeAndSkills")} id={"knowledgeAndSkills"} />
+            <KnowledgeAndSkills
+              setLocalAgent={setLocalAgent}
+              localAgent={localAgent}
+            />
+          </div>
+        </div>
+      </ModalBlackBgTemplate>
+
+      {discountState && (
+        <AddDiscount
+          setShowDiscountModal={setDiscountState}
+          isAnimating={isAnimatingModal}
+          setIsAnimating={setIsAnimatingModal}
+          setDiscountQuantity={handleDiscountQuantityChange}
+          fatherSelectedDiscount={localAgent.DiscountQuantity}
+          typeVariable="pricing"
+        />
+      )}
+      {showTestAgent && (
+        <ModalBlackBgTemplate>
+          <HeaderCard
+            setState={setShowTestAgent}
+            title={localAgent.name || t("testingAgent")}
+          >
+            <Button type="white">{t("update")}</Button>
+            <Button type="white">{t("clearChat")}</Button>
+          </HeaderCard>
+
+          <div className={styles.chatSection}>
+            <ChatView typeChat={'agentConfiguration'} />
+          </div>
+        </ModalBlackBgTemplate>
+      )}
+    </>
+  );
+};
+
+export default NewAgentComponent;
